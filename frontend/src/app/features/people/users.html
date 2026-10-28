@@ -67,19 +67,43 @@
           </div>
         </div>
       </div>
-      <p class="muted">{{ copy().passwordEmailInfo }}</p>
+      @if (!editingId) { <p class="muted">{{ copy().passwordEmailInfo }}</p> }
       <div class="actions">
         <button
           class="primary"
           type="submit"
-          [disabled]="busy() || userForm.invalid || !draft.team_ids.length"
+          [disabled]="busy() || !!pending || userForm.invalid || !draft.team_ids.length"
         >
           {{ busy() ? copy().saving : copy().save }}</button
-        ><button type="button" [disabled]="busy()" (click)="editor.set(false)">
+        ><button type="button" [disabled]="busy() || !!pending" (click)="editor.set(false)">
           {{ copy().cancel }}
         </button>
       </div>
     </form>
+    @if (editingUser(); as user) {
+      @if (!user.isRoot && user.id !== auth.user()?.id) {
+        <section class="account-controls" aria-labelledby="account-controls-heading">
+          <h3 id="account-controls-heading">{{ copy().accountControls }}</h3>
+          <p class="muted">{{ copy().status }}: {{ copy().statuses[user.status] }}</p>
+          <p class="muted">{{ copy().resetPasswordInfo.replace('{email}', user.email) }}</p>
+          <div class="actions">
+            <button type="button"
+              [disabled]="busy() || !!pending || (user.status !== 'active' && user.status !== 'invited') || draft.email.trim().toLowerCase() !== user.email.toLowerCase()"
+              (click)="sendLink(user)">{{ copy().sendPasswordLink }}</button>
+            @if (user.status !== 'active' && user.status !== 'invited') {
+              <button type="button" [disabled]="busy() || !!pending" (click)="confirm(user, 'activate')">{{ copy().activate }}</button>
+            }
+            @if (user.status !== 'blocked') {
+              <button type="button" [disabled]="busy() || !!pending" (click)="confirm(user, 'block')">{{ copy().block }}</button>
+            }
+            @if (user.status !== 'disabled') {
+              <button type="button" [disabled]="busy() || !!pending" (click)="confirm(user, 'disable')">{{ copy().disable }}</button>
+            }
+            <button class="danger" type="button" [disabled]="busy() || !!pending" (click)="confirm(user, 'remove')">{{ copy().remove }}</button>
+          </div>
+        </section>
+      }
+    }
   </section>
 }
 @if (pending; as selected) {
@@ -153,38 +177,13 @@
                 @if (user.isRoot || user.id === auth.user()?.id) {
                   <a class="button" routerLink="/profile">{{ copy().profile }}</a>
                 } @else {
-                  @if (user.status === 'active' || user.status === 'invited') {
-                    <button type="button" [disabled]="busy()" (click)="sendLink(user)">{{ copy().sendPasswordLink }}</button>
-                  }
                   @if (user.status !== 'removed') {
                     <button type="button" [disabled]="busy()" (click)="open(user)">
                       {{ copy().edit }}
                     </button>
                   }
-                  @if (user.status !== 'active' && user.status !== 'invited') {
-                    <button type="button" [disabled]="busy()" (click)="confirm(user, 'activate')">
-                      {{ copy().activate }}
-                    </button>
-                  }
-                  @if (user.status !== 'removed') {
-                    @if (user.status !== 'blocked') {
-                      <button type="button" [disabled]="busy()" (click)="confirm(user, 'block')">
-                        {{ copy().block }}
-                      </button>
-                    }
-                    @if (user.status !== 'disabled') {
-                      <button type="button" [disabled]="busy()" (click)="confirm(user, 'disable')">
-                        {{ copy().disable }}
-                      </button>
-                    }
-                    <button
-                      class="danger"
-                      type="button"
-                      [disabled]="busy()"
-                      (click)="confirm(user, 'remove')"
-                    >
-                      {{ copy().remove }}
-                    </button>
+                  @if (user.status === 'removed') {
+                    <button type="button" [disabled]="busy()" (click)="confirm(user, 'activate')">{{ copy().activate }}</button>
                   }
                 }
               </div>

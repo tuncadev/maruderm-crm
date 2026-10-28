@@ -49,3 +49,5 @@
 - Regular changes require only `npm run build`; visual acceptance belongs to the owner. Do not run agent browser checks or broad tests by default. Authentication/authorization changes additionally warrant the targeted backend security tests (state the reason). No Next.js checks are needed for this separate application.
 
 - Owner identity clarification (2026-10-28): dashboard topbars show only the colored dot + username beside the avatar, without a separate role badge. Identity rows have one dotted, role-colored username; show a distinct display name only as secondary plain text, and omit it when it duplicates the username (case-insensitive). Avoid two dotted labels for one person. This supersedes earlier name-color/topbar role-badge guidance.
+
+- Owner account-control placement (2026-10-28): Send password reset link, Block, Disable and Remove belong inside User Edit, not the user-list row. Reset targets the saved account email; require saving email edits first. Keep status confirmations, Root/self protections and 24-hour single-use server expiry. Removed rows retain Activate for restoration because they are not editable.

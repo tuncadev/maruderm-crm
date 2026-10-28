@@ -32,6 +32,7 @@ export class Users {
   protected readonly error = signal('');
   protected readonly message = signal('');
   protected readonly editor = signal(false);
+  protected readonly editingUser = signal<StaffUser | null>(null);
   protected draft = this.api.draft();
   protected editingId: number | undefined;
   protected search = '';
@@ -84,6 +85,7 @@ export class Users {
       this.error.set(this.copy().rootProtectedInfo);
       return;
     }
+    this.editingUser.set(user || null);
     this.editingId = user?.id;
     this.draft = this.api.draft(user);
     this.editor.set(true);
@@ -130,14 +132,17 @@ export class Users {
     this.pending = { user, action };
     this.reason = '';
     this.error.set('');
-    this.editor.set(false);
   }
   protected async perform() {
     if (!this.pending || this.busy()) return;
     this.busy.set(true);
     this.error.set('');
     try {
-      await firstValueFrom(this.api.status(this.pending.user.id, this.pending.action, this.reason));
+      const result = await firstValueFrom(this.api.status(this.pending.user.id, this.pending.action, this.reason));
+      if (this.editingUser()?.id === result.id) {
+        this.editingUser.set(result);
+        if (result.status === 'removed') this.editor.set(false);
+      }
       this.pending = null;
       this.message.set(this.copy().saved);
       await this.load(this.page);

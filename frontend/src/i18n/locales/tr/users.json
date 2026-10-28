@@ -101,7 +101,7 @@
     "current_password_invalid": "Mevcut parola yanlış.",
     "password_too_long": "Parola çok uzun. Daha kısa bir parola kullanın.",
     "mail_unavailable": "E-posta gönderimi henüz yapılandırılmadı. Root ile iletişime geçin.",
-    "mail_delivery_failed": "Hesap kaydedildi ancak e-posta gönderilemedi. Şifre bağlantısı gönder düğmesiyle tekrar deneyin.",
+    "mail_delivery_failed": "Hesap kaydedildi ancak e-posta gönderilemedi. Kullanıcı düzenleme ekranından şifre sıfırlama bağlantısını tekrar gönderin.",
     "password_link_throttled": "Çok fazla deneme. Lütfen bekleyip tekrar deneyin.",
     "account_unavailable": "Bu bağlantı geçersiz, süresi dolmuş veya kullanılmış. Yeni bir bağlantı isteyin.",
     "password_prohibited": "Kullanıcıya şifresini 24 saat içinde belirlemesi için tek kullanımlık e-posta bağlantısı gönderilir."
@@ -110,7 +110,9 @@
   "tooManyRequests": "Çok fazla deneme yapıldı. Bir dakika bekleyip tekrar deneyin.",
   "passwordEmailInfo": "Kullanıcıya şifresini 24 saat içinde belirlemesi için tek kullanımlık e-posta bağlantısı gönderilir.",
   "passwordLinkSent": "Şifre bağlantısı gönderildi. 24 saat geçerlidir.",
-  "passwordEmailFailed": "Hesap kaydedildi ancak e-posta gönderilemedi. Şifre bağlantısı gönder düğmesiyle tekrar deneyin.",
-  "sendPasswordLink": "Şifre bağlantısı gönder",
-  "roles": "Roller"
+  "passwordEmailFailed": "Hesap kaydedildi ancak e-posta gönderilemedi. Kullanıcı düzenleme ekranından şifre sıfırlama bağlantısını tekrar gönderin.",
+  "sendPasswordLink": "Şifre sıfırlama bağlantısı gönder",
+  "roles": "Roller",
+  "accountControls": "Hesap işlemleri",
+  "resetPasswordInfo": "{email} adresine 24 saat geçerli, tek kullanımlık şifre sıfırlama bağlantısı gönderilir. Önce e-posta değişikliklerini kaydedin."
 }
