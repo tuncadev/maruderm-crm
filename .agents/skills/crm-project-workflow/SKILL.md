@@ -9,7 +9,7 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 - Root: `/home/strangedenial/Hosting/maruderm/maruderm.crm`. Read its `AGENTS.md` and only the matching subtree rules; Laravel has a nested `backend/AGENTS.md`.
 - This is independent of `maruderm.next` and `maruderm.dev`. Do not build or deploy those siblings for CRM-only changes.
-- Local URL is `https://crm.kangaroo.local`, intentionally using Maruderm WordPress branding. Production hostname is `crm.maruderm.com.ua`. The earlier BabyKangaroo production hostname was superseded by the owner's actual server setup.
+- Local URL is `https://crm.maruderm.local`, using Maruderm WordPress branding; owner corrected the previous BabyKangaroo local hostname on 2026-10-28. Production hostname is `crm.maruderm.com.ua`. The earlier BabyKangaroo production hostname was superseded by the owner's actual server setup.
 - `systemctl --user status/restart maruderm-crm` manages local Angular and Laravel. Nginx configuration and the unit's source copies live under `local/`; the actual site uses the existing mkcert CA. Do not disable TLS checks. Node HTTPS checks need `--use-system-ca`.
 
 ## Change the requested layer
@@ -67,3 +67,5 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 - Owner avatar styling (2026-10-28): use the shared styles.css avatar/table-avatar frame everywhere: 4:5 portrait width-to-height ratio (owner revised from 5:4), 8px corner radius, object-fit:contain to preserve the full image without cropping or distortion. Desktop topbars use 32×40px and user tables use 40×50px. Contexts set --avatar-width only; larger profile images and initials placeholders use the same shape. Topbars, user lists and team-member tables share it. Preserve private avatar storage and server-side image validation/re-encoding.
 
 - Owner avatar background enhancement (2026-10-28): uploaded avatar images use shared/avatar-background.ts (crmAvatarBackground) to fill contain-fit gaps with a subtle gradient from the image’s dominant color. Sample only same-origin loaded pixels using a small local canvas; ignore transparent pixels, retain theme fallback on failure and bound the in-memory cache. No remote analysis service, image upload, browser persistence or changes to private avatar storage. Apply the directive to avatar images in topbars, tables and profile previews; keep 4:5 proportions and 8px corners.
+
+- **2026-10-28, CRM local hostname:** carried the earlier BabyKangaroo hostname into Maruderm work without flagging the mismatch. Owner corrected it to `crm.maruderm.local`. Keep nginx, certificate paths, hosts, Angular allowed hosts, Laravel APP_URL and preview links aligned; product/workspace identity mismatches should be surfaced before sharing links.

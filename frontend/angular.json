@@ -88,7 +88,7 @@
           "builder": "@angular/build:dev-server",
           "options": {
             "allowedHosts": [
-              "crm.kangaroo.local"
+              "crm.maruderm.local"
             ]
           },
           "configurations": {

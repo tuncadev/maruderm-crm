@@ -6,7 +6,7 @@ The CRM is a reusable product for integration with WordPress/WooCommerce ecommer
 
 ## Static Administrator design
 
-Open `https://crm.kangaroo.local/prototypes/administrator/index.html` for the standalone HTML/CSS/JavaScript dashboard reference. It uses sample commerce data, the Administrator green palette, day/night appearance, four languages, a date-range selector and an order-status filter. It is separate from authenticated application routes and does not read or change store or staff data. Unbuilt modules open explanatory previews; they do not perform account or commerce operations.
+Open `https://crm.maruderm.local/prototypes/administrator/index.html` for the standalone HTML/CSS/JavaScript dashboard reference. It uses sample commerce data, the Administrator green palette, day/night appearance, four languages, a date-range selector and an order-status filter. It is separate from authenticated application routes and does not read or change store or staff data. Unbuilt modules open explanatory previews; they do not perform account or commerce operations.
 
 Source files live in `frontend/public/prototypes/administrator/`. Copy lives in `frontend/src/i18n/locales/{uk,ru,en,tr}/administrator.json`; Angular serves these catalogs as static assets alongside the prototype. The prototype shares the existing `crm.appearance` browser preference and local fonts/logo.
 
@@ -41,7 +41,7 @@ cd ..
 npm run dev
 ```
 
-Open **https://crm.kangaroo.local/**, which routes to `/login`. The owner confirmed this hostname should use **Maruderm** branding. Laravel listens only on `127.0.0.1:8011`; Angular binds to `127.0.0.1:4201`. These are internal upstream ports, not the preview URL. Ports are configured in the root ignored `.env`; the nginx upstreams must match them.
+Open **https://crm.maruderm.local/**, which routes to `/login`. The owner corrected the local hostname to match the **Maruderm** product workspace on 2026-10-28. Laravel listens only on `127.0.0.1:8011`; Angular binds to `127.0.0.1:4201`. These are internal upstream ports, not the preview URL. Ports are configured in the root ignored `.env`; the nginx upstreams must match them.
 
 The installed local user service starts at login:
 
@@ -54,9 +54,9 @@ Stop it with `systemctl --user stop maruderm-crm`. This is a local development s
 
 Local host setup consists of:
 
-- `127.0.0.1 crm.kangaroo.local` in `/etc/hosts`.
-- `local/nginx/crm.kangaroo.local.conf` installed under `/etc/nginx/sites-available/` and enabled with a symlink. HTTP redirects to HTTPS; `/api/` goes to Laravel and other requests go to Angular.
-- A mkcert certificate and private key under `/home/strangedenial/Hosting/Certificates/crm.kangaroo.local/`. Private keys are not stored in this project.
+- `127.0.0.1 crm.maruderm.local` in `/etc/hosts`.
+- `local/nginx/crm.maruderm.local.conf` installed under `/etc/nginx/sites-available/` and enabled with a symlink. HTTP redirects to HTTPS; `/api/` goes to Laravel and other requests go to Angular.
+- A mkcert certificate and private key under `/home/strangedenial/Hosting/Certificates/crm.maruderm.local/`. Private keys are not stored in this project.
 - `local/systemd/maruderm-crm.service` installed in `~/.config/systemd/user/` and enabled for user login.
 - `integrations/wordpress/ecommerce-crm-branding.php` symlinked into the local Maruderm `wp-content/mu-plugins/` directory. It exposes `GET /index.php?rest_route=/ecommerce-crm/v1/branding`, supporting both the standard WordPress custom logo and Maruderm's theme-specific logo setting. This local symlink is not a production deployment.
 
@@ -71,7 +71,7 @@ php artisan test --compact tests/Feature/TeamAuthenticationTest.php tests/Featur
 
 These tests cover session login/logout, CSRF, rate limits, disabled/revoked access, Root isolation and team-role inheritance using disposable SQLite. The local MySQL database is not a test target.
 
-Production frontend files build to `frontend/dist/maruderm-crm/browser/`, using `/` as their base URL. The owner created `crm.maruderm.com.ua` with its own PHP-FPM site at `/home/citymody/crm.maruderm.com.ua/www`; this supersedes the earlier proposed BabyKangaroo production hostname. See [delivery and recovery](deploy/README.md) for the feature-branch approval/PR workflow, release checks, server layout and current readiness. The local hostname stays `crm.kangaroo.local`.
+Production frontend files build to `frontend/dist/maruderm-crm/browser/`, using `/` as their base URL. The owner created `crm.maruderm.com.ua` with its own PHP-FPM site at `/home/citymody/crm.maruderm.com.ua/www`; this supersedes the earlier proposed BabyKangaroo production hostname. See [delivery and recovery](deploy/README.md) for the feature-branch approval/PR workflow, release checks, server layout and current readiness. The local hostname stays `crm.maruderm.local`.
 
 ## Staff database
 
