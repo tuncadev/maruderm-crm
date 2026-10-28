@@ -1,0 +1,11 @@
+{
+  "workspace": "Ekibinizin çalışma alanı",
+  "orders": "Siparişler",
+  "customers": "Müşteriler",
+  "inventory": "Stok",
+  "store": "Mağazanız",
+  "language": "Arayüz dili",
+  "checking": "Ortam kontrol ediliyor",
+  "ready": "Yerel ortam hazır",
+  "unavailable": "Hizmet geçici olarak kullanılamıyor"
+}

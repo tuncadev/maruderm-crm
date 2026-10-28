@@ -1,0 +1,17 @@
+[Unit]
+Description=Local ecommerce CRM development servers
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/strangedenial/Hosting/maruderm/maruderm.crm
+Environment=PATH=/home/strangedenial/.local/share/mise/installs/node/24/bin:/usr/local/bin:/usr/bin:/bin
+Environment=NODE_EXTRA_CA_CERTS=/home/strangedenial/.local/share/mkcert/rootCA.pem
+ExecStart=/home/strangedenial/.local/share/mise/installs/node/24/bin/node --env-file=.env scripts/dev.mjs
+Restart=on-failure
+RestartSec=2
+KillSignal=SIGINT
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target

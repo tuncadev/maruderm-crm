@@ -1,0 +1,94 @@
+<main class="login-shell">
+  <section class="brand-panel" aria-labelledby="brand-heading">
+    <a class="brand" href="/login" [attr.aria-label]="branding.name() + ' CRM'">
+      @if (branding.data()?.logoUrl && !logoFailed()) {
+        <img class="brand-logo" [src]="branding.data()!.logoUrl" [alt]="branding.name()" (error)="logoFailed.set(true)">
+      } @else {
+        <span class="wordmark">{{ branding.name() }}</span>
+      }
+      <span class="crm-mark"><img src="/assets/branding/CRM-Logo.png" alt="CRM" width="1774" height="887"></span>
+    </a>
+
+    <div class="brand-content">
+      <h1 id="brand-heading">{{ copy().auth.heroFirst }}<br>{{ copy().auth.heroSecond }}</h1>
+      <p class="brand-description">{{ copy().auth.heroDescription }}</p>
+
+      <div class="workspace-illustration" aria-hidden="true">
+        <div class="orbit orbit-outer"></div>
+        <div class="orbit orbit-inner"></div>
+        <div class="store-node">
+          <span class="store-symbol"><span class="crm-mark"><img src="/assets/branding/CRM-Logo.png" alt="" width="1774" height="887"></span></span>
+          <span>{{ copy().common.store }}</span>
+        </div>
+        <div class="module-node orders-node">
+          <span class="module-icon mint"><crm-icon name="bag" /></span>
+          <span>{{ copy().common.orders }}</span>
+          <span class="module-dot"></span>
+        </div>
+        <div class="module-node customers-node">
+          <span class="module-icon peach"><crm-icon name="people" /></span>
+          <span>{{ copy().common.customers }}</span>
+          <span class="module-dot"></span>
+        </div>
+        <div class="module-node inventory-node">
+          <span class="module-icon lilac"><crm-icon name="box" /></span>
+          <span>{{ copy().common.inventory }}</span>
+          <span class="module-dot"></span>
+        </div>
+        <span class="spark spark-one"></span><span class="spark spark-two"></span>
+      </div>
+    </div>
+
+    <div class="brand-footer"><span class="footer-mark"></span>{{ copy().common.workspace }}</div>
+  </section>
+
+  <section class="form-panel" aria-labelledby="login-heading">
+    <nav class="language-switch" [attr.aria-label]="copy().common.language">
+      @for (language of locale.locales; track language.code) {
+        <button type="button" [lang]="language.code" [attr.aria-label]="language.name" [class.active]="locale.language() === language.code" [attr.aria-pressed]="locale.language() === language.code" (click)="locale.setLanguage(language.code)">{{ language.label }}</button>
+      }
+    </nav>
+
+    <div class="login-content">
+      <div class="login-emblem"><crm-icon name="lock" /></div>
+      <h2 id="login-heading">{{ copy().auth.welcome }}</h2>
+      <p class="introduction">{{ copy().auth.introduction.replace('{site}', branding.name()) }}</p>
+
+      <form (submit)="preview($event)" aria-describedby="preview-notice">
+        <div class="field">
+          <label for="email">{{ copy().auth.email }}</label>
+          <input id="email" name="email" type="email" autocomplete="username" placeholder="name@example.com" required>
+        </div>
+        <div class="field">
+          <label for="password">{{ copy().auth.password }}</label>
+          <div class="password-field">
+            <input id="password" name="password" [type]="passwordVisible() ? 'text' : 'password'" autocomplete="current-password" [placeholder]="copy().auth.passwordPlaceholder" required>
+            <button class="password-toggle" type="button" [attr.aria-label]="passwordVisible() ? copy().auth.hidePassword : copy().auth.showPassword" [attr.aria-pressed]="passwordVisible()" (click)="passwordVisible.set(!passwordVisible())">
+              <crm-icon [name]="passwordVisible() ? 'eyeOff' : 'eye'" />
+            </button>
+          </div>
+        </div>
+        <label class="remember"><input type="checkbox" name="remember"> <span>{{ copy().auth.remember }}</span></label>
+        <button class="sign-in" type="submit"><span>{{ copy().auth.signIn }}</span><crm-icon name="arrow" /></button>
+      </form>
+
+      <div class="preview-notice" id="preview-notice" role="status">
+        <crm-icon name="info" />
+        <p>{{ previewClicked() ? copy().auth.demoResponse : copy().auth.demo }}</p>
+      </div>
+      <p class="staff-note"><crm-icon name="lock" />{{ copy().auth.staffOnly.replace('{site}', branding.name()) }}</p>
+    </div>
+
+    <footer class="form-footer">
+      <span>© {{ 2026 }} {{ branding.name() }}</span>
+      <span class="system-status" [class.ready]="system.state() === 'ready'" [class.unavailable]="system.state() === 'unavailable'" role="status">
+        <span class="status-dot"></span>
+        @switch (system.state()) {
+          @case ('ready') { {{ copy().common.ready }} }
+          @case ('unavailable') { {{ copy().common.unavailable }} }
+          @default { {{ copy().common.checking }} }
+        }
+      </span>
+    </footer>
+  </section>
+</main>

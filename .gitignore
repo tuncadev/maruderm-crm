@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.agents/state/
+.agents/logs/
+.agents/.logging.lock
+__pycache__/
+deploy/artifacts/
+tmp/
+.DS_Store

@@ -1,0 +1,40 @@
+@font-face {
+  font-family: 'Rozetka';
+  src: url('/fonts/RozetkaWeb-Regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Rozetka';
+  src: url('/fonts/RozetkaWeb-Medium.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Rozetka';
+  src: url('/fonts/RozetkaWeb-Bold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --ink: #202023;
+  --muted: #746f7e;
+  --line: #ece9f0;
+  --surface-lilac: #f0edf7;
+  --purple: #7647e9;
+  font-family: 'Rozetka', 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: white;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input { font-family: inherit; }
+button, a, input { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input[type='checkbox']:focus-visible {
+  outline: 3px solid #7647e9;
+  outline-offset: 4px;
+}

@@ -1,0 +1,11 @@
+{
+  "workspace": "Your team’s workspace",
+  "orders": "Orders",
+  "customers": "Customers",
+  "inventory": "Inventory",
+  "store": "Your store",
+  "language": "Interface language",
+  "checking": "Checking the environment",
+  "ready": "Local environment ready",
+  "unavailable": "Service temporarily unavailable"
+}
