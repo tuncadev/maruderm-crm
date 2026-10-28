@@ -1,0 +1,63 @@
+name: Deploy production
+on:
+  pull_request:
+    branches: [master]
+    types: [closed]
+permissions:
+  contents: read
+concurrency:
+  group: crm-maruderm-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.event.pull_request.merged == true && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      RELEASE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+      - uses: ./.github/actions/build
+      - name: Build runtime archive
+        shell: bash
+        run: |
+          composer install --working-dir=backend --no-dev --no-interaction --prefer-dist --optimize-autoloader
+          node deploy/package.mjs "$RELEASE_SHA"
+          sha256sum "deploy/artifacts/$RELEASE_SHA.tar.gz" | cut -d ' ' -f 1 > deploy/artifacts/checksum
+      - name: Configure dedicated SSH identity
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/crm_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/crm_deploy ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<'SSH'
+          Host crm-production
+            HostName citymody.ftp.tools
+            User citymody
+            AddressFamily inet
+            IdentityFile ~/.ssh/crm_deploy
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            ControlMaster auto
+            ControlPath ~/.ssh/crm-%C
+            ControlPersist 5m
+          SSH
+      - name: Upload checked artifact and activate
+        shell: bash
+        run: |
+          incoming=/home/citymody/crm.maruderm.com.ua/deploy-incoming
+          ssh crm-production "mkdir -p '$incoming' && chmod 700 '$incoming'"
+          scp "deploy/artifacts/$RELEASE_SHA.tar.gz" deploy/server/release.py "crm-production:$incoming/"
+          checksum="$(cat deploy/artifacts/checksum)"
+          ssh crm-production "python3 '$incoming/release.py' activate '$RELEASE_SHA' '$checksum'"
+      - name: Remove runner SSH key
+        if: always()
+        shell: bash
+        run: rm -f ~/.ssh/crm_deploy
