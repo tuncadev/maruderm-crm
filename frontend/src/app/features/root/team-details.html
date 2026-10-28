@@ -20,7 +20,7 @@
       <tbody>
         @for (member of selected.members; track member.id) {
           <tr>
-            <td><div class="user-cell">@if (member.avatarUrl) { <img class="table-avatar" [src]="member.avatarUrl" alt=""> } @else { <span class="table-avatar" aria-hidden="true">{{ member.username.slice(0, 2).toUpperCase() }}</span> }<span><a [routerLink]="member.id===auth.user()?.id ? '/profile' : '/root/users'" [queryParams]="member.id===auth.user()?.id ? {} : {edit:member.id}"><strong><crm-user-label [text]="member.username" [roles]="member.roles" /></strong></a>@if (member.name.trim().toLowerCase() !== member.username.trim().toLowerCase()) { <small>{{ member.name }}</small> }<small>{{ member.email }}</small></span></div></td>
+            <td><div class="user-cell">@if (member.avatarUrl) { <img crmAvatarBackground class="table-avatar" [src]="member.avatarUrl" alt=""> } @else { <span class="table-avatar" aria-hidden="true">{{ member.username.slice(0, 2).toUpperCase() }}</span> }<span><a [routerLink]="member.id===auth.user()?.id ? '/profile' : '/root/users'" [queryParams]="member.id===auth.user()?.id ? {} : {edit:member.id}"><strong><crm-user-label [text]="member.username" [roles]="member.roles" /></strong></a>@if (member.name.trim().toLowerCase() !== member.username.trim().toLowerCase()) { <small>{{ member.name }}</small> }<small>{{ member.email }}</small></span></div></td>
             <td>@for (role of selected.roles; track role) { <crm-role-badge [role]="role" /> }</td>
             <td>{{ copy()[member.status] }}</td>
           </tr>

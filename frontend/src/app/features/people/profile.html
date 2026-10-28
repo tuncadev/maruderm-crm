@@ -20,7 +20,7 @@
       <h2>{{ copy().avatar }}</h2>
       <div class="avatar-tools">
         @if (auth.user()?.avatarUrl) {
-          <img
+          <img crmAvatarBackground
             class="avatar profile-avatar"
             [src]="auth.user()!.avatarUrl!"
             [alt]="auth.user()!.name"
