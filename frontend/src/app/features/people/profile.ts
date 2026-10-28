@@ -1,3 +1,4 @@
+import { UserLabel } from '../../shared/user-label';
 import { RoleBadge } from '../../shared/role-badge';
 import { NgStyle } from '@angular/common';
 import { Appearance } from '../../core/appearance';
@@ -16,7 +17,7 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
 
 @Component({
   selector: 'crm-profile',
-  imports: [RoleBadge, NgStyle, ThemeSwitch, FormsModule, RouterLink],
+  imports: [UserLabel, RoleBadge, NgStyle, ThemeSwitch, FormsModule, RouterLink],
   templateUrl: './profile.html',
   styleUrl: './people.css',
 })

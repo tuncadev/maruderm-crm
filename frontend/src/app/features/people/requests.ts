@@ -1,3 +1,4 @@
+import { UserLabel } from '../../shared/user-label';
 import { Branding } from '../../core/branding';
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
@@ -8,7 +9,7 @@ import { PeopleApi, type AccountRequest } from '../../core/people';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 @Component({
   selector: 'crm-staff-requests',
-  imports: [FormsModule],
+  imports: [UserLabel, FormsModule],
   templateUrl: './requests.html',
   styleUrl: './people.css',
 })

@@ -128,6 +128,26 @@ class ProfileAndRequestsTest extends TestCase
         $this->postJson('/api/v1/staff-requests/'.$ticket.'/review', ['decision' => 'approve'])->assertUnprocessable();
     }
 
+    public function test_root_request_directory_projects_requester_roles_without_private_profile_fields(): void
+    {
+        $root = $this->staff('root', RoleName::Root);
+        $admin = $this->staff('admin', RoleName::Administrator);
+        $this->signIn($admin);
+        $this->postJson('/api/v1/staff-requests', [
+            'kind' => 'create_user', 'reason' => 'Another agent is needed.', 'name' => 'Proposed agent',
+            'username' => 'proposed', 'email' => 'proposed@example.test', 'locale' => 'uk', 'timezone' => 'Europe/Kyiv',
+            'team_ids' => [Team::where('slug', 'sales')->value('id')],
+        ])->assertCreated();
+        $this->signIn($root);
+        $this->getJson('/api/v1/staff-requests')->assertOk()
+            ->assertJsonPath('requests.0.requester.username', 'admin')
+            ->assertJsonPath('requests.0.requester.roles', ['administrator'])
+            ->assertJsonPath('requests.0.requestedRoles', ['sales_agent'])
+            ->assertJsonMissingPath('requests.0.requester.teams')
+            ->assertJsonMissingPath('requests.0.requester.password')
+            ->assertJsonMissingPath('requests.0.requester.email');
+    }
+
     public function test_regular_users_cannot_request_creation_and_rejection_preserves_the_target(): void
     {
         $root = $this->staff('root', RoleName::Root);

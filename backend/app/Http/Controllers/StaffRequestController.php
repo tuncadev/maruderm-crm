@@ -63,9 +63,24 @@ class StaffRequestController extends Controller
     public function index(Request $request): JsonResponse
     {
         $data = $request->validate(['status' => ['nullable', Rule::in(['pending', 'approved', 'rejected'])]]);
-        $page = StaffRequest::with('requester:id,name,username', 'target:id,name,username')->where('status', $data['status'] ?? 'pending')->latest()->paginate(25);
+        $page = StaffRequest::with('requester:id,name,username', 'requester.teams.roles', 'target:id,name,username')->where('status', $data['status'] ?? 'pending')->latest()->paginate(25);
 
-        return response()->json(['requests' => $page->items(), 'page' => $page->currentPage(), 'lastPage' => $page->lastPage(), 'total' => $page->total()]);
+        $teams = Team::with('roles')->get()->keyBy('id');
+        $tickets = collect($page->items())->map(function (StaffRequest $ticket) use ($teams): array {
+            $data = $ticket->toArray();
+            // Explicit identity projection keeps unrelated user/team fields private.
+            $data['requester'] = $ticket->requester ? [
+                ...$ticket->requester->only(['id', 'name', 'username']),
+                'roles' => $ticket->requester->inheritedRoleNames(),
+            ] : null;
+            $data['requestedRoles'] = collect($ticket->payload['team_ids'] ?? [])
+                ->flatMap(fn ($id) => $teams->get($id)?->roles->pluck('name') ?? [])
+                ->unique()->values()->all();
+
+            return $data;
+        });
+
+        return response()->json(['requests' => $tickets, 'page' => $page->currentPage(), 'lastPage' => $page->lastPage(), 'total' => $page->total()]);
     }
 
     public function review(Request $request, int $requestId, StaffUserInput $input, ManageStaffUsers $manager, PasswordLinks $links): JsonResponse

@@ -15,6 +15,8 @@
 
 ## Architecture and local work
 
+- Owner identity-display rule (2026-10-28): rendered usernames/user names use shared/user-label.ts with a matching role-colored dot and text, using the same core/role-colors.ts palette as RoleBadge in day/night modes. Multiple roles use canonical STAFF_ROLES precedence, matching Auth.primaryRole. Team member and requester DTOs include canonical inherited role names for consistent identity colors; never infer a user’s primary role from the currently viewed team. Editable form values remain normal inputs.
+
 - Owner role-display rule (2026-10-28): whenever a role is displayed in the CRM, use shared/role-badge.ts with its stable distinct color and localized label in both day/night modes. Reuse it in tables, team settings, profiles, headers and footers; never style roles as a generic pill or plain role label. The Teams directory shows all seven color/role definitions below its heading and description.
 
 - Owner theme requirement (2026-10-28): every current and future role dashboard must support both day and night modes, with an obvious shared switch and a remembered browser preference. Keep each role’s distinct accent/palette in both modes. Night mode should use lighter charcoal surfaces rather than near-black. Apply the shared Appearance service and ThemeSwitch component to dashboard shells and profile pages; use inherited semantic tokens for cards, forms, tables, badges and row hover, never fixed dark-only colors.

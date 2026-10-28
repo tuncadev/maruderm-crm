@@ -85,11 +85,7 @@
 @if (pending; as selected) {
   <section class="panel" role="alertdialog" aria-labelledby="confirm-account">
     <h2 id="confirm-account">
-      {{
-        copy()
-          .confirmAction.replace('{action}', copy()[selected.action])
-          .replace('{name}', selected.user.name)
-      }}
+      {{ copy().confirmAction.replace('{action}', copy()[selected.action]).split('{name}')[0] }}<crm-user-label [text]="selected.user.name" [roles]="selected.user.roles" />{{ copy().confirmAction.replace('{action}', copy()[selected.action]).split('{name}')[1] }}
     </h2>
     @if (selected.action === 'remove') {
       <p class="muted">{{ copy().removeInfo }}</p>
@@ -139,8 +135,8 @@
                   <img class="avatar" [src]="user.avatarUrl" alt="" />
                 }
                 <div>
-                  <strong>{{ user.name }}</strong
-                  ><small>{{ user.username }}</small
+                  <strong><crm-user-label [text]="user.name" [roles]="user.roles" /></strong
+                  ><small><crm-user-label [text]="user.username" [roles]="user.roles" /></small
                   ><small>{{ user.email }}</small>
                 </div>
               </div>

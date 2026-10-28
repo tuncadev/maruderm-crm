@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources;
 
-use App\RoleName;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -10,10 +9,7 @@ class StaffUserResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $this->resource->loadMissing('teams.roles');
-        $roles = $this->teams->flatMap(fn ($team) => $team->roles->pluck('name'))
-            ->filter(fn ($role) => RoleName::tryFrom($role) !== null && ($role !== 'root' || $this->resource->isRootAccount()))
-            ->unique()->values()->all();
+        $roles = $this->resource->inheritedRoleNames();
 
         return [
             'id' => $this->id, 'name' => $this->name, 'username' => $this->username, 'email' => $this->email,

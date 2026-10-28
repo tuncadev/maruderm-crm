@@ -3,6 +3,7 @@
     <header class="profile-header">
       <div>
         <h1>{{ copy().profile }}</h1>
+        <p><crm-user-label [text]="auth.user()?.username" [roles]="auth.user()?.roles" /></p>
         <span class="profile-role"
           >{{ branding.name() }} / <crm-role-badge [role]="auth.primaryRole()" /></span
         >

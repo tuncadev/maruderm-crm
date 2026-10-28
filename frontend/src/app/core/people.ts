@@ -24,7 +24,8 @@ export interface AccountRequest {
   reason: string;
   status: 'pending' | 'approved' | 'rejected';
   payload: UserDraft | null;
-  requester?: { name: string; username: string };
+  requester?: { name: string; username: string; roles: string[] };
+  requestedRoles?: string[];
   review_note: string | null;
   passwordLink?: string;
 }

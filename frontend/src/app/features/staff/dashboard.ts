@@ -1,3 +1,4 @@
+import { UserLabel } from '../../shared/user-label';
 import { RoleBadge } from '../../shared/role-badge';
 import { NgStyle } from '@angular/common';
 import { Appearance } from '../../core/appearance';
@@ -12,7 +13,7 @@ import { TeamApi, type CrmTeam } from '../../core/teams';
 import { Icon } from '../../shared/icon';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 
-@Component({ selector: 'crm-staff-dashboard', imports: [RoleBadge, NgStyle, ThemeSwitch, Icon, RouterLink], templateUrl: './dashboard.html', styleUrl: './dashboard.css' })
+@Component({ selector: 'crm-staff-dashboard', imports: [UserLabel, RoleBadge, NgStyle, ThemeSwitch, Icon, RouterLink], templateUrl: './dashboard.html', styleUrl: './dashboard.css' })
 export class StaffDashboard {
   protected readonly appearance = inject(Appearance);
   protected readonly auth = inject(Auth);

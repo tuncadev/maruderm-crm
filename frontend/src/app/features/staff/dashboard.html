@@ -4,7 +4,7 @@
       @if (branding.data()?.logoUrl && !logoFailed()) { <img class="site-logo" [src]="branding.data()!.logoUrl" [alt]="branding.name()" (error)="logoFailed.set(true)"> }
       @else { <span>{{ branding.name() }}</span> }
     </div>
-    <div class="profile"><crm-theme-switch /><a class="profile-link" routerLink="/profile" [attr.aria-label]="userCopy().profile"><span>{{ auth.user()?.name }}<small><crm-role-badge [role]="auth.primaryRole()" /></small></span>@if(auth.user()?.avatarUrl){<img class="avatar" [src]="auth.user()!.avatarUrl!" alt="">}@else{<span class="avatar" aria-hidden="true">{{ auth.initials() }}</span>}</a><button type="button" [disabled]="loggingOut()" (click)="logout()" [attr.aria-label]="copy().logout"><crm-icon name="logout" /></button></div>
+    <div class="profile"><crm-theme-switch /><a class="profile-link" routerLink="/profile" [attr.aria-label]="userCopy().profile"><span><crm-user-label [text]="auth.user()?.name" [roles]="auth.user()?.roles" /><small><crm-role-badge [role]="auth.primaryRole()" /></small></span>@if(auth.user()?.avatarUrl){<img class="avatar" [src]="auth.user()!.avatarUrl!" alt="">}@else{<span class="avatar" aria-hidden="true">{{ auth.initials() }}</span>}</a><button type="button" [disabled]="loggingOut()" (click)="logout()" [attr.aria-label]="copy().logout"><crm-icon name="logout" /></button></div>
   </header>
   <main>
     <crm-role-badge [role]="auth.primaryRole()" />
@@ -17,7 +17,7 @@
         <section><div class="section-heading"><div><h2>{{ api.text(team.name) }}</h2><p>{{ api.text(team.description) }}</p></div><span class="count">{{ copy().members }}: {{ team.membersCount }}</span></div>
           <div class="team-role"><span>{{ copy().assignedRole }}</span>@for (role of team.roles; track role) { <crm-role-badge [role]="role" /> }</div>
           <div class="table-scroll"><table><thead><tr><th scope="col">{{ copy().user }}</th><th scope="col">{{ copy().inheritedRole }}</th><th scope="col">{{ copy().status }}</th></tr></thead><tbody>
-            @for (member of team.members; track member.id) { <tr><td><strong>{{ member.name }}</strong><small>{{ member.email }}</small></td><td>@for (role of team.roles; track role) { <crm-role-badge [role]="role" /> }</td><td>{{ copy()[member.status] }}</td></tr> }
+            @for (member of team.members; track member.id) { <tr><td><strong><crm-user-label [text]="member.name" [roles]="member.roles" /></strong><small><crm-user-label [text]="member.username" [roles]="member.roles" /></small><small>{{ member.email }}</small></td><td>@for (role of team.roles; track role) { <crm-role-badge [role]="role" /> }</td><td>{{ copy()[member.status] }}</td></tr> }
             @empty { <tr><td colspan="3">{{ copy().noMembers }}</td></tr> }
           </tbody></table></div>
         </section>

@@ -91,6 +91,20 @@ class TeamAuthenticationTest extends TestCase
         $this->getJson('/api/v1/teams/not-a-team')->assertNotFound();
     }
 
+    public function test_member_identity_roles_are_consistent_across_teams_without_exposing_other_team_details(): void
+    {
+        $root = $this->staff('owner');
+        $user = $this->staff('warehouse', RoleName::WarehouseOperator);
+        $user->teams()->attach(Team::where('slug', 'management')->firstOrFail());
+        $this->actingAs($root)->withSession(['staff_version' => $root->auth_version]);
+        $response = $this->getJson('/api/v1/teams/warehouse')->assertOk()
+            ->assertJsonPath('members.0.username', 'warehouse')
+            ->assertJsonMissingPath('members.0.teams')->assertJsonMissingPath('members.0.password');
+        $this->assertEqualsCanonicalizing(['manager', 'warehouse_operator'], $response->json('members.0.roles'));
+        $this->actingAs($user)->withSession(['staff_version' => $user->auth_version]);
+        $this->assertEqualsCanonicalizing($response->json('members.0.roles'), $this->getJson('/api/v1/auth/user')->assertOk()->json('roles'));
+    }
+
     public function test_role_inheritance_is_live_and_legacy_grants_cannot_override_it(): void
     {
         $admin = $this->staff('client', RoleName::Administrator);

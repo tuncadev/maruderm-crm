@@ -1,19 +1,9 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { roleColor } from '../core/role-colors';
 import { Appearance } from '../core/appearance';
 import { LocaleService } from '../core/locale';
 import { type StaffRole } from '../core/roles';
 import { TRANSLATIONS } from '../../i18n/catalog';
-
-// Role colors are stable across all workspaces; appearance only adjusts contrast.
-const ROLE_COLORS: Record<StaffRole, { day: string; night: string }> = {
-  root: { day: '#3655a5', night: '#b8caff' },
-  administrator: { day: '#236344', night: '#9cddb6' },
-  manager: { day: '#086b7b', night: '#8edce9' },
-  sales_agent: { day: '#795706', night: '#f1d17f' },
-  warehouse_operator: { day: '#993c1e', night: '#ffb89f' },
-  accountant: { day: '#733899', night: '#dfb4ff' },
-  viewer: { day: '#505d6b', night: '#c7d0d9' },
-};
 
 @Component({
   selector: 'crm-role-badge',
@@ -26,7 +16,7 @@ export class RoleBadge {
   readonly role = input.required<string>();
   private readonly locale = inject(LocaleService);
   private readonly appearance = inject(Appearance);
-  protected readonly color = computed(() => (ROLE_COLORS[this.role() as StaffRole] || ROLE_COLORS.viewer)[this.appearance.mode()]);
+  protected readonly color = computed(() => roleColor(this.role(), this.appearance.mode()));
   protected readonly label = computed(() => {
     const labels = TRANSLATIONS[this.locale.language()].root.roleLabels;
     return labels[this.role() as StaffRole] || this.role();

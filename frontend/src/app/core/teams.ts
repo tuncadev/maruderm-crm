@@ -10,6 +10,7 @@ export interface TeamMember {
   id: number;
   name: string;
   username: string;
+  roles: string[];
   email: string;
   status: 'active' | 'disabled' | 'invited' | 'blocked';
   avatarUrl?: string | null;

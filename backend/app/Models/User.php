@@ -57,6 +57,16 @@ class User extends Authenticatable
             && $this->teams()->whereHas('roles')->exists();
     }
 
+    /** @return list<string> */
+    public function inheritedRoleNames(): array
+    {
+        $this->loadMissing('teams.roles');
+
+        return $this->teams->flatMap(fn ($team) => $team->roles->pluck('name'))
+            ->filter(fn ($role) => RoleName::tryFrom($role) !== null && ($role !== 'root' || $this->isRootAccount()))
+            ->unique()->values()->all();
+    }
+
     public function avatarUrl(): ?string
     {
         return $this->avatar_path ? '/api/v1/users/'.$this->id.'/avatar?v='.substr(hash('sha256', $this->avatar_path), 0, 12) : null;
