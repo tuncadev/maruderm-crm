@@ -6,7 +6,7 @@ const OrderData = (() => {
  let statuses=[];
  const statusLabel=(status,key)=>messages.liveOrders.statuses[key || status] || status;
  const optionLabel=status=>(status.slug.startsWith('keycrm-')?'KeyCRM · ':'')+statusLabel(status.slug,status.key);
- let state={page:1,per_page:10,search:'',status:''}, controller, overviewController, timer, revision=0;
+ let state={page:1,per_page:10,search:'',status:''}, controller, overviewController, timer, revision=0, recentRange;
  const amount=(value,code)=>{try{return new Intl.NumberFormat(locale,{style:'currency',currency:code}).format(Number(value));}catch{return escape(value)+' '+escape(code);}};
  const date=value=>value?new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short'}).format(new Date(value)):'—';
  const badge=order=>{const tone=['pending','processing','success','cancelled','failed','refunded','paid','shipped','neutral'].includes(order.statusTone)?order.statusTone:'neutral';return `<span class="status status--${tone}">${escape(statusLabel(order.status,order.statusKey))}</span>`;};
@@ -70,19 +70,21 @@ const OrderData = (() => {
    document.querySelectorAll('.avatar').forEach(node=>{if(node.closest('.profile')||node.closest('.header-actions'))node.textContent=user.username.slice(0,2).toUpperCase();});
   }catch{ /* Orders independently report authentication and availability errors. */ }
  }
- async function overview(){
+ async function overview(range){
+  range=range || recentRange;if(range)recentRange=range;
   if(!messages.liveOrders)return;
   overviewController?.abort();overviewController=new AbortController();
   const section=$('#orders');if(!section)return;
   $('#overview-page .notice span:last-child').textContent=copy('otherSample');
-  loadIdentity();
   const wrapper=section.querySelector('.table-wrap');wrapper.innerHTML=`<div class="empty-state">${escape(copy('loading'))}</div>`;
   section.querySelector('h2').textContent=messages.recentOrders;
   section.querySelector('.panel-heading p').textContent=copy('source');
   const filter=$('#filter');filter.hidden=true;filter.disabled=true;
   $('#order-count').textContent='';section.querySelector('.panel-footer>span:last-child').textContent=copy('readOnly');
   try{
-   const data=await api('?page=1',overviewController.signal);
+   const params=new URLSearchParams({page:1});
+   if(range){params.set('after',range.from);params.set('before',range.until);}
+   const data=await api('?'+params,overviewController.signal);
    wrapper.innerHTML=table(data.orders.slice(0,5),true);$('#order-count').textContent=copy('matching')+': '+number(data.total);
    const count=$('.nav-count');if(count)count.textContent=number(data.total);
   }catch(error){if(error.name!=='AbortError')wrapper.innerHTML=errorView(error);}
@@ -94,5 +96,5 @@ const OrderData = (() => {
   if(event.target.closest('[data-order-retry]')){if(location.hash.startsWith('#orders/'))loadDetail(location.hash.split('/')[1]);else if(location.hash==='#orders')loadList();else overview();}
  });
  window.addEventListener('hashchange',()=>{clearTimeout(timer);controller?.abort();});
- return {page,overview};
+ return {page,overview,initialize:loadIdentity,cancelOverview:()=>overviewController?.abort()};
 })();

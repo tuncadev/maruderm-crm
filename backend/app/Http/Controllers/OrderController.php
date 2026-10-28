@@ -19,6 +19,8 @@ class OrderController extends Controller
         $filters = $request->validate([
             'page' => ['sometimes', 'integer', 'min:1', 'max:100000'],
             'per_page' => ['sometimes', 'integer', Rule::in([10, 20, 50, 100])],
+            'after' => ['required_with:before', 'string', 'max:40', 'date'],
+            'before' => ['required_with:after', 'string', 'max:40', 'date', 'after_or_equal:after'],
             'search' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', 'string', 'max:40', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
         ]);

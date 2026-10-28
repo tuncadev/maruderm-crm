@@ -13,6 +13,7 @@ class WooCommerceOrders
         $response = $this->request('', array_filter([
             'page' => $filters['page'] ?? 1, 'per_page' => $filters['per_page'] ?? 10,
             'search' => $filters['search'] ?? '', 'status' => $filters['status'] ?? '',
+            'after' => $filters['after'] ?? '', 'before' => $filters['before'] ?? '',
             'orderby' => 'date', 'order' => 'desc',
             '_fields' => 'id,number,status,currency,total,date_created_gmt,billing,line_items',
         ], fn ($value) => $value !== ''));

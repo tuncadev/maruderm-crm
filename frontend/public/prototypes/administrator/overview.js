@@ -49,13 +49,15 @@ const OverviewData = (() => {
   const params=new URLSearchParams({period:$('#period').value});
   if($('#period').value==='custom'){params.set('from',$('#range-from').value);params.set('to',$('#range-to').value);}
   controller?.abort();controller=new AbortController();snapshot=null;const current=++revision;$('#metrics').setAttribute('aria-busy','true');
+  OrderData.cancelOverview();
+  $('#orders .table-wrap').innerHTML=`<div class="empty-state">${escape(messages.liveOrders.loading)}</div>`;$('#order-count').textContent='';
   $('#metrics').innerHTML=`<div class="overview-alert" role="status">${escape(messages.liveOrders.loading)}</div>`;
   $('#currency-control').hidden=true;$('.attention .count').textContent='—';$('#breakdown-count').textContent='—';$('#reports h2').textContent=copy('orderValue');$('#reports .panel-heading p').textContent=copy('chartHint');$('#reports .axis').innerHTML='<span>—</span><span>—</span><span>—</span><span>—</span>';
   $('#chart-total').textContent='—';$('#line').setAttribute('d','');$('#area').setAttribute('d','');$('#chart-days').textContent='';$('#attention-items').textContent='';$('#status-breakdown').textContent='';
   try{
    const data=await CrmLoading.run(async()=>{const response=await fetch('/api/v1/orders/overview?'+params,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});if(!response.ok){const error=new Error('Overview unavailable');error.status=response.status;throw error;}return response.json();});
-   if(current!==revision)return;snapshot=data;render();
-  }catch(error){if(error.name!=='AbortError'&&current===revision){const message=error.status===422?messages.rangeInvalid:error.status===401?messages.liveOrders.signIn:error.status===403?messages.liveOrders.forbidden:copy('unavailable');$('#metrics').innerHTML=`<div class="overview-alert" role="alert">${escape(message)} <button class="secondary" id="overview-retry">${escape(messages.liveOrders.retry)}</button></div>`;$('#overview-page .notice span:last-child').textContent=copy('unavailable');}}
+   if(current!==revision)return;snapshot=data;render();OrderData.overview({from:data.from,until:data.until});
+  }catch(error){if(error.name!=='AbortError'&&current===revision){const message=error.status===422?messages.rangeInvalid:error.status===401?messages.liveOrders.signIn:error.status===403?messages.liveOrders.forbidden:copy('unavailable');$('#metrics').innerHTML=`<div class="overview-alert" role="alert">${escape(message)} <button class="secondary" id="overview-retry">${escape(messages.liveOrders.retry)}</button></div>`;$('#overview-page .notice span:last-child').textContent=copy('unavailable');$('#orders .table-wrap').textContent=message;}}
   finally{if(current===revision)$('#metrics').setAttribute('aria-busy','false');}
  }
  document.addEventListener('submit',event=>{if(event.target.id==='custom-range'){event.preventDefault();load();}});

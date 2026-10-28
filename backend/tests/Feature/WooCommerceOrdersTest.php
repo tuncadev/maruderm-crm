@@ -155,6 +155,17 @@ class WooCommerceOrdersTest extends TestCase
         Http::assertSent(fn ($request) => $request['per_page'] == 100 && $request['status'] === 'keycrm-19');
     }
 
+    public function test_recent_orders_can_use_the_same_inclusive_overview_boundaries(): void
+    {
+        $this->reader();
+        Http::fake(['*' => Http::response([])]);
+        $this->getJson('/api/v1/orders?after=2026-10-24T00:00:00%2B03:00&before=2026-10-26T23:59:59%2B02:00')->assertOk();
+        Http::assertSent(fn ($request) => $request['after'] === '2026-10-24T00:00:00+03:00'
+            && $request['before'] === '2026-10-26T23:59:59+02:00');
+        $this->getJson('/api/v1/orders?after=invalid&before=also-invalid')->assertUnprocessable();
+        $this->getJson('/api/v1/orders?after=2026-10-24')->assertUnprocessable();
+    }
+
     public function test_completed_paid_and_unknown_statuses_remain_distinct(): void
     {
         foreach (['keycrm-12' => ['completed', 'success'], 'keycrm-20' => ['paid', 'paid'], 'future-stage' => ['future-stage', 'neutral']] as $slug => [$key, $tone]) {
