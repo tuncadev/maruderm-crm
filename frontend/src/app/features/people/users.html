@@ -157,6 +157,8 @@
               <div class="person">
                 @if (user.avatarUrl) {
                   <img class="avatar" [src]="user.avatarUrl" alt="" />
+                } @else {
+                  <span class="avatar" aria-hidden="true">{{ user.username.slice(0, 2).toUpperCase() }}</span>
                 }
                 <div>
                   <strong><crm-user-label [text]="user.username" [roles]="user.roles" /></strong>

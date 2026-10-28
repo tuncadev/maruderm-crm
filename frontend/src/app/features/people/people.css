@@ -184,10 +184,7 @@ td small {
   justify-content: flex-end;
 }
 .avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  object-fit: cover;
+  --avatar-width: 50px;
   display: inline-grid;
   place-items: center;
   background: var(--form-input, var(--root-sidebar, #e0ece5));
@@ -216,8 +213,7 @@ td small {
   margin-bottom: 30px;
 }
 .profile-avatar {
-  width: 88px;
-  height: 88px;
+  --avatar-width: 110px;
   font-size: 28px;
 }
 .avatar-tools {
@@ -291,8 +287,7 @@ td small {
     min-width: 130px;
   }
   .profile-avatar {
-    width: 70px;
-    height: 70px;
+    --avatar-width: 90px;
   }
 }
 

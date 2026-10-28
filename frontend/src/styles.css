@@ -43,3 +43,15 @@ button:focus-visible, a:focus-visible, input[type='checkbox']:focus-visible {
 table tbody > tr:is(:hover, :focus-within) > :is(td, th) {
   background-color: var(--table-row-hover, #d7e2f0);
 }
+
+/* Shared user/team avatar frame: preserve the complete photo inside a 5:4 rectangle. */
+.avatar, .table-avatar {
+  width: var(--avatar-width, 50px);
+  height: calc(var(--avatar-width, 50px) * .8);
+  aspect-ratio: 5 / 4;
+  border-radius: 8px;
+  object-fit: contain;
+  object-position: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
