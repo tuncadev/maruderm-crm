@@ -2,15 +2,17 @@ import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Auth } from '../../core/auth';
+import { STAFF_THEMES } from '../../core/roles';
 import { Branding } from '../../core/branding';
 import { LocaleService } from '../../core/locale';
 import { TeamApi, type CrmTeam } from '../../core/teams';
 import { Icon } from '../../shared/icon';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 
-@Component({ selector: 'crm-administrator-dashboard', imports: [Icon], templateUrl: './dashboard.html', styleUrl: './dashboard.css' })
-export class AdministratorDashboard {
+@Component({ selector: 'crm-staff-dashboard', imports: [Icon], templateUrl: './dashboard.html', styleUrl: './dashboard.css' })
+export class StaffDashboard {
   protected readonly auth = inject(Auth);
+  protected readonly theme = computed(() => STAFF_THEMES[this.auth.primaryRole()]);
   protected readonly branding = inject(Branding);
   protected readonly locale = inject(LocaleService);
   protected readonly api = inject(TeamApi);
@@ -25,7 +27,7 @@ export class AdministratorDashboard {
 
   constructor() {
     const document = inject(DOCUMENT);
-    effect(() => { document.title = `${this.copy().adminDashboard} | ${this.branding.name()} CRM`; });
+    effect(() => { document.title = `${this.copy().roleDashboard.replace('{role}', this.api.role(this.auth.primaryRole()))} | ${this.branding.name()} CRM`; });
     this.load();
   }
   protected load(): void {

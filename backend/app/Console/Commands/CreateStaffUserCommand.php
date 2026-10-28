@@ -20,7 +20,7 @@ class CreateStaffUserCommand extends Command
     {
         $role = RoleName::tryFrom((string) $this->option('role'));
         if (! $role) {
-            $this->error('Role must be root or administrator.');
+            $this->error('Role must be one of: '.implode(', ', array_column(RoleName::cases(), 'value')).'.');
 
             return self::FAILURE;
         }

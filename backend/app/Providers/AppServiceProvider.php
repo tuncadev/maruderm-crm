@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
-use App\Models\Permission;
 use App\Models\User;
+use App\RoleName;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -33,7 +33,8 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by('identity:'.$request->ip().':'.hash('sha256', strtolower(trim((string) $request->input('identity'))))),
         ]);
 
-        foreach ([Permission::ROOT_ACCESS, Permission::USERS_VIEW, Permission::USERS_MANAGE] as $permission) {
+        $permissions = array_unique(array_merge(...array_map(fn (RoleName $role) => $role->permissions(), RoleName::cases())));
+        foreach ($permissions as $permission) {
             Gate::define($permission, fn (User $user): bool => $user->hasPermission($permission));
         }
     }

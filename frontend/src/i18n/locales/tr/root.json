@@ -48,5 +48,16 @@
   "logoutError": "Çıkış yapılamadı. Lütfen tekrar deneyin.",
   "secureWorkspace": "Takımlar üzerinden erişim",
   "adminDashboard": "Yönetici paneli",
-  "adminIntro": "Takımınız, üyeleriniz ve ortak erişiminiz tek bir yerde."
+  "adminIntro": "Takımınız, üyeleriniz ve ortak erişiminiz tek bir yerde.",
+  "roleLabels": {
+    "root": "Root",
+    "administrator": "Yönetici",
+    "manager": "Müdür",
+    "sales_agent": "Satış temsilcisi",
+    "warehouse_operator": "Depo görevlisi",
+    "accountant": "Muhasebeci",
+    "viewer": "Görüntüleyici"
+  },
+  "roleDashboard": "{role} paneli",
+  "staffIntro": "Takımınız, üyeleriniz ve ortak erişiminiz tek bir yerde."
 }

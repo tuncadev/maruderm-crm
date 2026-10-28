@@ -1,14 +1,14 @@
-<div class="client-shell">
+<div class="client-shell" [attr.data-role]="auth.primaryRole()" [style.--accent]="theme().accent" [style.--page]="theme().page" [style.--header]="theme().header" [style.--line]="theme().line" [style.--ink]="theme().ink" [style.--muted]="theme().muted">
   <header>
     <div class="brand"><span class="crm-mark"><img src="/assets/branding/CRM-Logo.png" alt="CRM" width="1774" height="887"></span><span class="brand-divider"></span>
       @if (branding.data()?.logoUrl && !logoFailed()) { <img class="site-logo" [src]="branding.data()!.logoUrl" [alt]="branding.name()" (error)="logoFailed.set(true)"> }
       @else { <span>{{ branding.name() }}</span> }
     </div>
-    <div class="profile"><span>{{ auth.user()?.name }}<small>{{ copy().adminRole }}</small></span><span class="avatar" aria-hidden="true">{{ auth.initials() }}</span><button type="button" [disabled]="loggingOut()" (click)="logout()" [attr.aria-label]="copy().logout"><crm-icon name="logout" /></button></div>
+    <div class="profile"><span>{{ auth.user()?.name }}<small>{{ api.role(auth.primaryRole()) }}</small></span><span class="avatar" aria-hidden="true">{{ auth.initials() }}</span><button type="button" [disabled]="loggingOut()" (click)="logout()" [attr.aria-label]="copy().logout"><crm-icon name="logout" /></button></div>
   </header>
   <main>
-    <span class="role-badge"><crm-icon name="shield" />{{ copy().adminRole }}</span>
-    <h1>{{ copy().adminDashboard }}</h1><p class="intro">{{ copy().adminIntro }}</p>
+    <span class="role-badge"><crm-icon name="shield" />{{ api.role(auth.primaryRole()) }}</span>
+    <h1>{{ copy().roleDashboard.replace('{role}', api.role(auth.primaryRole())) }}</h1><p class="intro">{{ copy().staffIntro }}</p>
     @if (logoutError()) { <p role="alert">{{ copy().logoutError }}</p> }
     @if (loading()) { <p role="status">{{ copy().loading }}</p> }
     @else if (failed()) { <p role="alert">{{ copy().loadError }}</p><button type="button" (click)="load()">{{ copy().retry }}</button> }
@@ -24,5 +24,5 @@
       } @empty { <p>{{ copy().noTeams }}</p> }
     }
   </main>
-  <footer><span>© 2026 {{ branding.name() }} / {{ copy().adminRole }}</span><nav [attr.aria-label]="copy().language">@for (language of locale.locales; track language.code) { <button type="button" [lang]="language.code" [attr.aria-label]="language.name" [attr.aria-pressed]="locale.language() === language.code" (click)="locale.setLanguage(language.code)">{{ language.label }}</button> }</nav></footer>
+  <footer><span>© 2026 {{ branding.name() }} / {{ api.role(auth.primaryRole()) }}</span><nav [attr.aria-label]="copy().language">@for (language of locale.locales; track language.code) { <button type="button" [lang]="language.code" [attr.aria-label]="language.name" [attr.aria-pressed]="locale.language() === language.code" (click)="locale.setLanguage(language.code)">{{ language.label }}</button> }</nav></footer>
 </div>

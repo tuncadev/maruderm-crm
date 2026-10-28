@@ -36,7 +36,7 @@ export class TeamApi {
   text(value: Record<Locale, string>): string { return value[this.locale.language()] || value.uk; }
   role(value: string): string {
     const copy = TRANSLATIONS[this.locale.language()].root;
-    return value === 'root' ? copy.rootRole : value === 'administrator' ? copy.adminRole : value;
+    return copy.roleLabels[value as keyof typeof copy.roleLabels] || value;
   }
   private fail(error: HttpErrorResponse) {
     if (error.status === 401) {

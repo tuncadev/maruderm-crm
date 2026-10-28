@@ -4,7 +4,7 @@ Independent ecommerce CRM foundation: Angular 22 + TypeScript frontend and Larav
 
 ## Current scope
 
-Local username-or-email login now uses Laravel session authentication, remember-me, CSRF protection and rate limiting. Root users enter the charcoal dashboard at `/root`; Administrators enter a separate green workspace at `/dashboard`. Both use real CRM database records. There are no connected order/customer/inventory services. Passwords and session tokens are never stored in browser storage.
+Local username-or-email login now uses Laravel session authentication, remember-me, CSRF protection and rate limiting. Root users enter the charcoal dashboard at `/root`; Non-Root staff enter a role-themed workspace at `/dashboard` (green for Administrator). Both use real CRM database records. There are no connected order/customer/inventory services. Passwords and session tokens are never stored in browser storage.
 
 Translations live in `frontend/src/i18n/locales/{en,uk,ru,tr}/`, with separate `auth.json`, `common.json` and `root.json` files for each language. Translators edit JSON values without changing application code; see the [translation guide](frontend/src/i18n/README.md). English defines the reference keys and Ukrainian remains the default interface language.
 
@@ -16,7 +16,7 @@ The site name and logo come from Maruderm WordPress via `GET /api/v1/branding`. 
 
 ## Run locally
 
-The Root dashboard's **CRM Teams** directory opens each team's settings and individual member table at `/root/teams/:teamId`. Roles are assigned to teams and inherited by their members. Administrator pages show only that user's own teams and members. Team settings are currently read-only; editing teams or staff is not exposed. Old `/preview/root` URLs redirect to authenticated pages. The existing local accounts `strangedenial` and `admin` belong to Product team/Root and Store administration/Administrator respectively; their passwords were preserved.
+The Root dashboard's **CRM Teams** directory opens each team's settings and individual member table at `/root/teams/:teamId`. Roles are assigned to teams and inherited by their members. Non-Root pages show only that user's own teams and members. Team settings are currently read-only; editing teams or staff is not exposed. Old `/preview/root` URLs redirect to authenticated pages. The existing local accounts `strangedenial` and `admin` belong to Product team/Root and Store administration/Administrator respectively; their passwords were preserved.
 
 Requirements: a Node version accepted by `frontend/package.json`, npm, PHP 8.3+ with Laravel's required extensions, and Composer.
 
@@ -71,7 +71,7 @@ The isolated local MySQL database `maruderm_crm` now contains the staff users, r
 
 The users table contains `id`, `name`, unique `username`, unique `email`, `password` (hash), optional `phone` and `avatar_path`, `locale`, `timezone`, `status`, `email_verified_at`, `last_login_at`, `remember_token`, `created_at` and `updated_at`. Usernames/emails are normalized to lowercase. Newly created local accounts are active, default to Ukrainian and Europe/Kyiv, and have no fabricated email-verification or login timestamps.
 
-Roles belong to teams through `role_team`; staff belong to teams through `team_user`. Teams contain localized names/descriptions. Effective roles and permissions are resolved through these memberships on each protected request. Legacy `user_roles` rows remain for an explicit bootstrap operation and no longer grant authorization. Initial roles are `root` (product team) and `administrator` (client). Permission `root.access` is restricted to active Root users; both roles have staff view/manage permissions. Disabled users fail permission checks. The Root directory/settings/member endpoints require server-side `root.access`. Administrator APIs return only the caller’s teams. No user/team mutation endpoints are exposed.
+Roles belong to teams through `role_team`; staff belong to teams through `team_user`. Teams contain localized names/descriptions. Effective roles and permissions are resolved through these memberships on each protected request. Legacy `user_roles` rows remain for an explicit bootstrap operation and no longer grant authorization. Initial roles are `root` (product team) and `administrator` (client). Permission `root.access` is restricted to active Root users; both roles have staff view/manage permissions. Disabled users fail permission checks. The Root directory/settings/member endpoints require server-side `root.access`. Non-Root APIs return only the caller’s teams. No user/team mutation endpoints are exposed.
 
 For a new, separately configured CRM database:
 
@@ -89,6 +89,24 @@ php artisan crm:create-user USERNAME EMAIL --role=administrator
 The command asks for a hidden password. Automation may inject `CRM_BOOTSTRAP_PASSWORD` into that process's environment; never put passwords in command arguments, source files or committed seed data. Passwords require at least 8 characters, an uppercase letter, a lowercase letter and a symbol; numbers are optional. The same rule is enforced when a plaintext password is assigned to a user model. Passwords and remember tokens are hidden during model serialization.
 
 The role seeder is repeatable and does not create test accounts, reset passwords or remove user-assigned permissions. Account creation rejects duplicate usernames/emails instead of overwriting them. Credentials for the two initial requested accounts were supplied only through temporary process environments, not saved in files.
+
+## Staff roles and local setup
+
+All seven discussed roles are supported: **Root, Administrator, Manager, Sales agent, Warehouse operator, Accountant and Viewer**. Each has a canonical team. Root keeps the charcoal dashboard; non-Root roles share a workspace with distinct palettes: green, blue, amber, coral, purple and slate respectively. Labels and team names support all four interface languages.
+
+Specialists do not inherit staff administration or Root privileges. Manager handles operational permissions; Sales is limited to orders/customers; Warehouse to inventory/shipments; Accountant to financial permissions. Viewer has read-only access to its own team until other sections are explicitly granted. Commerce modules and their field-level data restrictions still require separate implementation.
+
+Missing local teams and accounts use a reviewed, additive plan:
+
+```bash
+cd backend
+php artisan crm:provision-role-teams --dry-run --no-interaction
+# Review ../tmp/staff-roles/REPORT.md, plan.json and changes.csv.
+# After owner approval, substitute the exact current code:
+php artisan crm:provision-role-teams --confirm=CONFIRMATION_CODE --no-interaction
+```
+
+The command is restricted to the local MySQL maruderm_crm database, rejects stale plans, keeps existing accounts/memberships/passwords, and creates only missing active members. New test passwords are generated at application time and saved only to ignored `.env.staff.local` (mode 0600); they are never printed. This is a local credentials file, not an application configuration import. The receipt records before-state, additions and read-back without password values. Failure rolls back the transaction. Any later removal/rollback must review this receipt, preserve records edited since provisioning, and receive its own explicit data-change approval. No production database or account is copied or changed.
 
 ## Authentication and next phase
 

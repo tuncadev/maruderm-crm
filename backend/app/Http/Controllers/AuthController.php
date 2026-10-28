@@ -23,7 +23,7 @@ class AuthController extends Controller
             return response()->json(['code' => 'invalid_credentials'], 401);
         }
         $user = $request->user();
-        if (! $user->hasRole(RoleName::Root) && ! $user->hasRole(RoleName::Administrator)) {
+        if (! $user->isStaff()) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -58,7 +58,7 @@ class AuthController extends Controller
         return [
             'id' => $user->id, 'name' => $user->name, 'username' => $user->username,
             'email' => $user->email, 'locale' => $user->locale,
-            'roles' => $user->teams->flatMap(fn ($team) => $team->roles->pluck('name'))->unique()->values()->all(),
+            'roles' => $user->teams->flatMap(fn ($team) => $team->roles->pluck('name'))->filter(fn ($role) => RoleName::tryFrom($role) !== null)->unique()->values()->all(),
         ];
     }
 }

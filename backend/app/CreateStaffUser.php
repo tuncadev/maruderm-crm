@@ -29,7 +29,7 @@ class CreateStaffUser
         ])->validate();
 
         return DB::transaction(function () use ($data, $role): User {
-            $slug = $role === RoleName::Root ? 'product' : 'store-administration';
+            $slug = $role->teamSlug();
             $team = Team::where('slug', $slug)->whereHas('roles', fn ($query) => $query->where('name', $role->value))->firstOrFail();
             $user = User::create($data);
             $user->teams()->attach($team);

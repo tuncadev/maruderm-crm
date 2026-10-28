@@ -12,7 +12,7 @@ Route::prefix('api/v1')->group(function (): void {
     Route::post('auth/logout', [AuthController::class, 'logout'])->middleware('auth');
     Route::middleware(['auth', ActiveStaff::class])->group(function (): void {
         Route::get('auth/user', [AuthController::class, 'current']);
-        Route::get('my-teams', [TeamController::class, 'mine'])->middleware('can:users.view');
+        Route::get('my-teams', [TeamController::class, 'mine']);
         Route::middleware('can:root.access')->group(function (): void {
             Route::get('teams', [TeamController::class, 'index']);
             Route::get('teams/{team:slug}', [TeamController::class, 'show']);

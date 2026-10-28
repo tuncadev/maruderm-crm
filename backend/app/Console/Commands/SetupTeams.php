@@ -18,7 +18,7 @@ class SetupTeams extends Command
     {
         $plan = [];
         foreach (RoleName::cases() as $role) {
-            $slug = $role === RoleName::Root ? 'product' : 'store-administration';
+            $slug = $role->teamSlug();
             $team = Team::where('slug', $slug)->whereHas('roles', fn ($query) => $query->where('name', $role->value))->firstOrFail();
             foreach (User::whereHas('roles', fn ($query) => $query->where('name', $role->value))->get() as $user) {
                 $plan[] = [$team, $user];

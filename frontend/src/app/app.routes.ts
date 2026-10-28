@@ -11,7 +11,7 @@ export const routes: Routes = [
       { path: 'teams/:teamId', loadComponent: () => import('./features/root/team-details').then((m) => m.TeamDetails) },
     ],
   },
-  { path: 'dashboard', canActivate: [staffGuard('administrator')], loadComponent: () => import('./features/administrator/dashboard').then(m => m.AdministratorDashboard) },
+  { path: 'dashboard', canActivate: [staffGuard('staff')], loadComponent: () => import('./features/staff/dashboard').then(m => m.StaffDashboard) },
   { path: 'preview/root', pathMatch: 'full', redirectTo: 'root' },
   { path: 'preview/root/teams/:teamId', redirectTo: 'root/teams/:teamId' },
   { path: 'login', canActivate: [guestGuard], loadComponent: () => import('./features/auth/login').then((m) => m.Login) },

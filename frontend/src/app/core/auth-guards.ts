@@ -1,15 +1,16 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { Auth } from './auth';
+import { STAFF_ROLES } from './roles';
 
-export function staffGuard(role: 'root' | 'administrator'): CanActivateFn {
+export function staffGuard(role: 'root' | 'staff'): CanActivateFn {
   return async () => {
     const auth = inject(Auth);
     const router = inject(Router);
     try {
       const user = await auth.restore();
       if (!user) return router.parseUrl('/login');
-      const permitted = role === 'root' ? auth.isRoot() : !auth.isRoot() && user.roles.includes('administrator');
+      const permitted = role === 'root' ? auth.isRoot() : !auth.isRoot() && user.roles.some(role => STAFF_ROLES.some(known => known === role));
       return permitted || router.parseUrl(auth.home());
     } catch {
       return router.parseUrl('/login');

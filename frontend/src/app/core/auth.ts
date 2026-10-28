@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { STAFF_ROLES } from './roles';
 
 export interface StaffUser {
   id: number;
@@ -16,6 +17,7 @@ export class Auth {
   private readonly http = inject(HttpClient);
   private restoration?: Promise<StaffUser | null>;
   readonly user = signal<StaffUser | null>(null);
+  readonly primaryRole = computed(() => STAFF_ROLES.find(role => this.user()?.roles.includes(role)) || 'viewer');
   readonly isRoot = computed(() => this.user()?.roles.includes('root') ?? false);
   readonly home = computed(() => this.isRoot() ? '/root' : '/dashboard');
   readonly initials = computed(() => (this.user()?.name || this.user()?.username || '')

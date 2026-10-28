@@ -85,7 +85,7 @@ class TeamAuthenticationTest extends TestCase
         $this->getJson('/api/v1/my-teams')->assertOk()->assertJsonCount(1)
             ->assertJsonPath('0.slug', 'store-administration')->assertJsonPath('0.members.0.id', $admin->id)
             ->assertJsonMissing(['username' => 'owner']);
-        $this->actingAs($root)->getJson('/api/v1/teams')->assertOk()->assertJsonCount(2);
+        $this->actingAs($root)->getJson('/api/v1/teams')->assertOk()->assertJsonCount(count(RoleName::cases()));
         $this->getJson('/api/v1/teams/product')->assertOk()->assertJsonPath('members.0.id', $root->id)
             ->assertJsonPath('roles.0', 'root')->assertJsonMissingPath('members.0.password');
         $this->getJson('/api/v1/teams/not-a-team')->assertNotFound();
@@ -153,6 +153,6 @@ class TeamAuthenticationTest extends TestCase
         $this->assertSame($password, $legacy->fresh()->password);
         $this->assertTrue($legacy->refresh()->hasRole(RoleName::Root));
         $this->assertDatabaseCount('user_roles', 1);
-        $this->assertSame(2, Team::count());
+        $this->assertSame(count(RoleName::cases()), Team::count());
     }
 }

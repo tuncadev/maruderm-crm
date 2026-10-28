@@ -75,6 +75,11 @@ class User extends Authenticatable
         return $this->belongsToMany(Team::class)->withTimestamps();
     }
 
+    public function isStaff(): bool
+    {
+        return $this->status === 'active' && $this->teams()->whereHas('roles', fn ($query) => $query->whereIn('name', array_column(RoleName::cases(), 'value')))->exists();
+    }
+
     public function hasPermission(string $permission): bool
     {
         if ($this->status !== 'active') {

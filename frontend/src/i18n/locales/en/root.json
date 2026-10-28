@@ -48,5 +48,16 @@
   "logoutError": "Could not sign out. Please try again.",
   "secureWorkspace": "Access through teams",
   "adminDashboard": "Administrator dashboard",
-  "adminIntro": "Your team, members and shared access in one place."
+  "adminIntro": "Your team, members and shared access in one place.",
+  "roleLabels": {
+    "root": "Root",
+    "administrator": "Administrator",
+    "manager": "Manager",
+    "sales_agent": "Sales agent",
+    "warehouse_operator": "Warehouse operator",
+    "accountant": "Accountant",
+    "viewer": "Viewer"
+  },
+  "roleDashboard": "{role} dashboard",
+  "staffIntro": "Your team, members and shared access in one place."
 }

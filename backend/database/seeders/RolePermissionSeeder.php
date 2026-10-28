@@ -14,14 +14,12 @@ class RolePermissionSeeder extends Seeder
      */
     public function run(): void
     {
-        $permissions = collect([Permission::ROOT_ACCESS, Permission::USERS_VIEW, Permission::USERS_MANAGE])
+        $permissions = collect(RoleName::cases())->flatMap(fn (RoleName $role) => $role->permissions())->unique()
             ->mapWithKeys(fn (string $name): array => [$name => Permission::firstOrCreate(['name' => $name])->id]);
 
         foreach (RoleName::cases() as $roleName) {
             $role = Role::firstOrCreate(['name' => $roleName->value]);
-            $names = $roleName === RoleName::Root
-                ? $permissions->keys()->all()
-                : [Permission::USERS_VIEW, Permission::USERS_MANAGE];
+            $names = $roleName->permissions();
             $role->permissions()->syncWithoutDetaching($permissions->only($names)->values()->all());
         }
 
