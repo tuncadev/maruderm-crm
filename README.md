@@ -4,6 +4,12 @@ Independent ecommerce CRM foundation: Angular 22 + TypeScript frontend and Larav
 
 The CRM is a reusable product for integration with WordPress/WooCommerce ecommerce projects, packaged alongside a headless WooCommerce + Next.js storefront. Tasks in this project concern the CRM. Its favicon uses the blue CRM product logo, independently of the connected store's branding.
 
+## Static Administrator design
+
+Open `https://crm.kangaroo.local/prototypes/administrator/index.html` for the standalone HTML/CSS/JavaScript dashboard reference. It uses sample commerce data, the Administrator green palette, day/night appearance, four languages, a date-range selector and an order-status filter. It is separate from authenticated application routes and does not read or change store or staff data. Unbuilt modules open explanatory previews; they do not perform account or commerce operations.
+
+Source files live in `frontend/public/prototypes/administrator/`. Copy lives in `frontend/src/i18n/locales/{uk,ru,en,tr}/administrator.json`; Angular serves these catalogs as static assets alongside the prototype. The prototype shares the existing `crm.appearance` browser preference and local fonts/logo.
+
 ## Current scope
 
 Local username-or-email login now uses Laravel session authentication, remember-me, CSRF protection and rate limiting. Root users enter the charcoal dashboard at `/root`; Non-Root staff enter a role-themed workspace at `/dashboard` (green for Administrator). Both use real CRM database records. There are no connected order/customer/inventory services. Passwords and session tokens are never stored in browser storage.
