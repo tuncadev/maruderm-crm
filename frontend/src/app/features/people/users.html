@@ -135,9 +135,9 @@
                   <img class="avatar" [src]="user.avatarUrl" alt="" />
                 }
                 <div>
-                  <strong><crm-user-label [text]="user.name" [roles]="user.roles" /></strong
-                  ><small><crm-user-label [text]="user.username" [roles]="user.roles" /></small
-                  ><small>{{ user.email }}</small>
+                  <strong><crm-user-label [text]="user.username" [roles]="user.roles" /></strong>
+                  @if (user.name.trim().toLowerCase() !== user.username.trim().toLowerCase()) { <small>{{ user.name }}</small> }
+                  <small>{{ user.email }}</small>
                 </div>
               </div>
             </td>

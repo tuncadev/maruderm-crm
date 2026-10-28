@@ -23,12 +23,13 @@
     <h2>
       {{ decision === 'approve' ? copy().approve : copy().reject }}: {{ copy().kinds[ticket.kind] }}
     </h2>
-    <p><crm-user-label [text]="ticket.requester?.name" [roles]="ticket.requester?.roles" /> / <crm-user-label [text]="ticket.requester?.username" [roles]="ticket.requester?.roles" /></p>
+    <p><crm-user-label [text]="ticket.requester?.username" [roles]="ticket.requester?.roles" /></p>
     <p class="reason">{{ ticket.reason }}</p>
     @if (ticket.payload) {
       <div class="request-details">
-        <strong><crm-user-label [text]="ticket.payload.name" [roles]="ticket.requestedRoles" /></strong>
-        <p><crm-user-label [text]="ticket.payload.username" [roles]="ticket.requestedRoles" /> / {{ ticket.payload.email }}</p>
+        <strong><crm-user-label [text]="ticket.payload.username" [roles]="ticket.requestedRoles" /></strong>
+        @if (ticket.payload.name.trim().toLowerCase() !== ticket.payload.username.trim().toLowerCase()) { <p>{{ ticket.payload.name }}</p> }
+        <p>{{ ticket.payload.email }}</p>
       </div>
     }
     <form #reviewForm="ngForm" (ngSubmit)="submit()">
@@ -70,13 +71,12 @@
         @for (ticket of requests(); track ticket.id) {
           <tr>
             <td>
-              <strong><crm-user-label [text]="ticket.requester?.name" [roles]="ticket.requester?.roles" /></strong
-              ><small><crm-user-label [text]="ticket.requester?.username" [roles]="ticket.requester?.roles" /></small>
+              <strong><crm-user-label [text]="ticket.requester?.username" [roles]="ticket.requester?.roles" /></strong>
             </td>
             <td>
               {{ copy().kinds[ticket.kind] }}
               @if (ticket.payload) {
-                <small><crm-user-label [text]="ticket.payload.name" [roles]="ticket.requestedRoles" /> / {{ ticket.payload.email }}</small>
+                <small><crm-user-label [text]="ticket.payload.username" [roles]="ticket.requestedRoles" /> / {{ ticket.payload.email }}</small>
               }
             </td>
             <td class="reason">
