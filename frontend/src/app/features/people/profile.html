@@ -1,17 +1,4 @@
-<div
-  class="profile-shell"
-  [style.--page]="theme().page"
-  [style.--ink]="theme().ink"
-  [style.--muted]="theme().muted"
-  [style.--form-panel]="auth.isRoot() ? '#2c2f34' : '#ffffff'"
-  [style.--form-input]="auth.isRoot() ? '#202226' : '#ffffff'"
-  [style.--form-ink]="theme().ink"
-  [style.--form-muted]="theme().muted"
-  [style.--form-line]="theme().line"
-  [style.--form-accent]="theme().accent"
-  [style.--form-button-ink]="auth.isRoot() ? '#202226' : '#ffffff'"
-  [style.--form-danger]="auth.isRoot() ? '#e9a5a5' : '#a42d2d'"
->
+<div class="profile-shell" [ngStyle]="appearance.styles()" [attr.data-theme]="appearance.mode()">
   <div class="profile-inner">
     <header class="profile-header">
       <div>
@@ -20,7 +7,7 @@
           >{{ branding.name() }} / {{ teamsApi.role(auth.primaryRole()) }}</span
         >
       </div>
-      <a class="button" [routerLink]="auth.home()">{{ copy().backDashboard }}</a>
+      <div class="actions"><crm-theme-switch /><a class="button" [routerLink]="auth.home()">{{ copy().backDashboard }}</a></div>
     </header>
     @if (error()) {
       <p class="notice error" role="alert">{{ error() }}</p>

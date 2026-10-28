@@ -202,12 +202,12 @@ td small {
   background: var(--page);
   color: var(--ink);
   padding: 30px 24px;
-  --table-row-hover: color-mix(in srgb, var(--form-accent) 28%, var(--form-panel));
 }
 .profile-inner {
   max-width: 1000px;
   margin: auto;
 }
+.profile-header > .actions { margin-top: 0; }
 .profile-header {
   display: flex;
   align-items: center;

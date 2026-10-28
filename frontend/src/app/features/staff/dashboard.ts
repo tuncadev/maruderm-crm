@@ -1,18 +1,20 @@
+import { NgStyle } from '@angular/common';
+import { Appearance } from '../../core/appearance';
+import { ThemeSwitch } from '../../shared/theme-switch';
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth';
-import { STAFF_THEMES } from '../../core/roles';
 import { Branding } from '../../core/branding';
 import { LocaleService } from '../../core/locale';
 import { TeamApi, type CrmTeam } from '../../core/teams';
 import { Icon } from '../../shared/icon';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 
-@Component({ selector: 'crm-staff-dashboard', imports: [Icon, RouterLink], templateUrl: './dashboard.html', styleUrl: './dashboard.css' })
+@Component({ selector: 'crm-staff-dashboard', imports: [NgStyle, ThemeSwitch, Icon, RouterLink], templateUrl: './dashboard.html', styleUrl: './dashboard.css' })
 export class StaffDashboard {
+  protected readonly appearance = inject(Appearance);
   protected readonly auth = inject(Auth);
-  protected readonly theme = computed(() => STAFF_THEMES[this.auth.primaryRole()]);
   protected readonly branding = inject(Branding);
   protected readonly locale = inject(LocaleService);
   protected readonly api = inject(TeamApi);

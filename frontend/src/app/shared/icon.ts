@@ -1,6 +1,8 @@
 import { Component, input } from '@angular/core';
 
 const paths = {
+  sun: 'M12 3V1m0 22v-2M3 12H1m22 0h-2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0',
+  moon: 'M21 13.2A9 9 0 0 1 10.8 3 9 9 0 1 0 21 13.2',
   panel: 'M3 4h18v16H3zM9 4v16m6-12-4 4 4 4',
   logout: 'M9 4H4v16h5m6-12 4 4-4 4M9 12h11',
   shield: 'm12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3zM8 12l3 3 5-6',

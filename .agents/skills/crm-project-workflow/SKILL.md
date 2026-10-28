@@ -14,6 +14,8 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 ## Change the requested layer
 
+- All current and future role dashboards require day/night modes (owner request 2026-10-28). Reuse core/appearance.ts and shared/theme-switch.ts; bind Appearance.styles() and data-theme on the shell, including profiles. The browser preference is shared across dashboards and survives refresh; storage failure keeps an in-memory switch. Root defaults to lighter charcoal night, other roles to day until a mode is chosen. Preserve role accents in both modes. Use semantic tokens for all child surfaces/text/statuses and contrasting table hover states; never add fixed dark-only card styles.
+
 - Every table uses the shared full-row hover/focus-within background from frontend/src/styles.css. Set --table-row-hover on the containing dashboard theme; keep it visibly distinct from the normal table surface. Do not add tables without this row state.
 
 - UI: `frontend/src/app/`; shared language registry: `frontend/src/app/core/locales.ts`.

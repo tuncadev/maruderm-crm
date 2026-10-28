@@ -1,4 +1,4 @@
-<div class="root-shell" [class.is-collapsed]="collapsed()" [class.menu-open]="!collapsed()">
+<div [ngStyle]="appearance.styles()" [attr.data-theme]="appearance.mode()" class="root-shell" [class.is-collapsed]="collapsed()" [class.menu-open]="!collapsed()">
   <a class="skip-link" href="#root-content">{{ copy().skip }}</a>
   <header class="topbar">
     <a class="brand" routerLink="/root" [attr.aria-label]="copy().title">
@@ -10,7 +10,7 @@
         <span class="site-name">{{ branding.name() }}</span>
       }
     </a>
-    <div class="profile">
+    <div class="profile"><crm-theme-switch />
       <a class="profile-link" routerLink="/profile" [attr.aria-label]="userCopy().profile"><span class="profile-name">{{ auth.user()?.name }}<span>{{ copy().rootRole }}</span></span>
       @if(auth.user()?.avatarUrl){<img class="avatar" [src]="auth.user()!.avatarUrl!" alt="">}@else{<span class="avatar" aria-hidden="true">{{ auth.initials() }}</span>}</a>
       <button class="icon-button logout" type="button" [disabled]="loggingOut()" (click)="logout()" [attr.aria-label]="copy().logout" [title]="copy().logout"><crm-icon name="logout" /></button>

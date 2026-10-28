@@ -1,9 +1,9 @@
 export const STAFF_ROLES = ['root', 'administrator', 'manager', 'sales_agent', 'warehouse_operator', 'accountant', 'viewer'] as const;
 export type StaffRole = typeof STAFF_ROLES[number];
 
-// Each staff workspace has its own full-page palette; Root keeps its charcoal shell.
+// Day palettes keep every role recognizable; Appearance supplies matching night palettes.
 export const STAFF_THEMES = {
-  root: { accent: '#abc5ff', page: '#25272b', header: '#202226', line: '#3b3e45', ink: '#f0f1f4', muted: '#adb2bd' },
+  root: { accent: '#365f9c', page: '#edf2f8', header: '#dde6f3', line: '#aebdd2', ink: '#23354e', muted: '#52647e' },
   administrator: { accent: '#31765e', page: '#f1f6f3', header: '#e0ece5', line: '#bfcec5', ink: '#213d34', muted: '#526c60' },
   manager: { accent: '#245da1', page: '#eff5fc', header: '#dce9f9', line: '#b6cde8', ink: '#193a64', muted: '#4d6687' },
   sales_agent: { accent: '#8b6511', page: '#fbf7e9', header: '#f4e6b6', line: '#d9c791', ink: '#574216', muted: '#786536' },

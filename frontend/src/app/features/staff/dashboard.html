@@ -1,10 +1,10 @@
-<div class="client-shell" [attr.data-role]="auth.primaryRole()" [style.--accent]="theme().accent" [style.--page]="theme().page" [style.--header]="theme().header" [style.--line]="theme().line" [style.--ink]="theme().ink" [style.--muted]="theme().muted">
+<div [ngStyle]="appearance.styles()" [attr.data-theme]="appearance.mode()" class="client-shell" [attr.data-role]="auth.primaryRole()">
   <header>
     <div class="brand"><span class="crm-mark"><img src="/assets/branding/CRM-Logo.png" alt="CRM" width="1774" height="887"></span><span class="brand-divider"></span>
       @if (branding.data()?.logoUrl && !logoFailed()) { <img class="site-logo" [src]="branding.data()!.logoUrl" [alt]="branding.name()" (error)="logoFailed.set(true)"> }
       @else { <span>{{ branding.name() }}</span> }
     </div>
-    <div class="profile"><a class="profile-link" routerLink="/profile" [attr.aria-label]="userCopy().profile"><span>{{ auth.user()?.name }}<small>{{ api.role(auth.primaryRole()) }}</small></span>@if(auth.user()?.avatarUrl){<img class="avatar" [src]="auth.user()!.avatarUrl!" alt="">}@else{<span class="avatar" aria-hidden="true">{{ auth.initials() }}</span>}</a><button type="button" [disabled]="loggingOut()" (click)="logout()" [attr.aria-label]="copy().logout"><crm-icon name="logout" /></button></div>
+    <div class="profile"><crm-theme-switch /><a class="profile-link" routerLink="/profile" [attr.aria-label]="userCopy().profile"><span>{{ auth.user()?.name }}<small>{{ api.role(auth.primaryRole()) }}</small></span>@if(auth.user()?.avatarUrl){<img class="avatar" [src]="auth.user()!.avatarUrl!" alt="">}@else{<span class="avatar" aria-hidden="true">{{ auth.initials() }}</span>}</a><button type="button" [disabled]="loggingOut()" (click)="logout()" [attr.aria-label]="copy().logout"><crm-icon name="logout" /></button></div>
   </header>
   <main>
     <span class="role-badge"><crm-icon name="shield" />{{ api.role(auth.primaryRole()) }}</span>

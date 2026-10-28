@@ -7,5 +7,8 @@
   "language": "Interface language",
   "checking": "Checking the environment",
   "ready": "Local environment ready",
-  "unavailable": "Service temporarily unavailable"
+  "unavailable": "Service temporarily unavailable",
+  "appearance": "Appearance",
+  "day": "Day",
+  "night": "Night"
 }

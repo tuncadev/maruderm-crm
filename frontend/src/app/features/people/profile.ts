@@ -1,3 +1,6 @@
+import { NgStyle } from '@angular/common';
+import { Appearance } from '../../core/appearance';
+import { ThemeSwitch } from '../../shared/theme-switch';
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -8,16 +11,16 @@ import { Branding } from '../../core/branding';
 import { LocaleService } from '../../core/locale';
 import { PeopleApi, type AccountRequest } from '../../core/people';
 import { TeamApi } from '../../core/teams';
-import { STAFF_THEMES } from '../../core/roles';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 
 @Component({
   selector: 'crm-profile',
-  imports: [FormsModule, RouterLink],
+  imports: [NgStyle, ThemeSwitch, FormsModule, RouterLink],
   templateUrl: './profile.html',
   styleUrl: './people.css',
 })
 export class Profile {
+  protected readonly appearance = inject(Appearance);
   protected readonly auth = inject(Auth);
   protected readonly locale = inject(LocaleService);
   protected readonly branding = inject(Branding);
@@ -25,7 +28,6 @@ export class Profile {
   protected readonly teamsApi = inject(TeamApi);
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].users);
   protected readonly rootCopy = computed(() => TRANSLATIONS[this.locale.language()].root);
-  protected readonly theme = computed(() => STAFF_THEMES[this.auth.primaryRole()]);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly message = signal('');

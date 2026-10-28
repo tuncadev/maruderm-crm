@@ -15,6 +15,8 @@
 
 ## Architecture and local work
 
+- Owner theme requirement (2026-10-28): every current and future role dashboard must support both day and night modes, with an obvious shared switch and a remembered browser preference. Keep each role’s distinct accent/palette in both modes. Night mode should use lighter charcoal surfaces rather than near-black. Apply the shared Appearance service and ThemeSwitch component to dashboard shells and profile pages; use inherited semantic tokens for cards, forms, tables, badges and row hover, never fixed dark-only colors.
+
 - Owner password policy (2026-10-28): Root never supplies passwords for other users. Root-created/approved accounts remain invited with password_setup_required until a single-use email link is consumed within 24 hours. Root resends links; recovery is public and rate limited. Only SMTP with TLS delivers links, never log/array/fallback transports. Keep bearer links out of API responses, logs, browser storage and HTTP query strings. Existing CLI/bootstrap passwords remain unchanged. Configure mail only in ignored backend/.env; production setup is separate.
 
 - Owner account rules (2026-10-28): exactly one Root account. root_accounts has a single allowed primary-key slot and references the canonical Root user. Root cannot be blocked, disabled, removed, or reassigned through application code; self-service profile edits remain allowed. CreateStaffUser/SingletonRoot also enforce this for CLI account creation.
