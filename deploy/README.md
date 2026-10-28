@@ -71,3 +71,5 @@ python3 -m unittest discover -s deploy/tests
 ```
 
 For a local packaged-runtime exercise, install production Composer dependencies in an ignored temporary directory and set `CRM_RUNTIME_VENDOR` when running `node deploy/package.mjs FULL_SHA`. Release-manager overrides `CRM_APP_ROOT`, `CRM_PHP` and `CRM_ORIGIN` exist for sandbox tests only; production Actions uses the fixed CRM host paths. Never point tests at production or the real local CRM database.
+
+The runtime package includes Laravel email views and the four backend language catalogs; these are needed by the staff invitation/password-link workflow. Production WooCommerce orders require separate Read credentials in `shared/.env` and an independently provisioned CRM staff database. Code publication does not supply either from local data.

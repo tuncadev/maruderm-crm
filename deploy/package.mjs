@@ -11,13 +11,15 @@ await mkdir(output, { recursive: true });
 await mkdir(release); // Never overwrite an already prepared release.
 const backend = resolve(release, 'backend');
 await mkdir(backend);
-for (const name of ['app', 'bootstrap', 'config', 'routes', 'public', 'vendor', 'artisan', 'composer.json', 'composer.lock']) {
+for (const name of ['app', 'bootstrap', 'config', 'routes', 'lang', 'public', 'vendor', 'artisan', 'composer.json', 'composer.lock']) {
   const source = name === 'vendor' && process.env.CRM_RUNTIME_VENDOR ? resolve(process.env.CRM_RUNTIME_VENDOR) : resolve(root, 'backend', name);
   await cp(source, resolve(backend, name), { recursive: true });
 }
 for (const name of await readdir(resolve(backend, 'bootstrap/cache'))) {
   if (name !== '.gitignore') await rm(resolve(backend, 'bootstrap/cache', name));
 }
+await mkdir(resolve(backend, 'resources'));
+await cp(resolve(root, 'backend/resources/views'), resolve(backend, 'resources/views'), { recursive: true });
 await mkdir(resolve(backend, 'database'));
 for (const name of ['migrations', 'seeders']) {
   await cp(resolve(root, 'backend/database', name), resolve(backend, 'database', name), { recursive: true });
