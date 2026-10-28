@@ -44,11 +44,11 @@ table tbody > tr:is(:hover, :focus-within) > :is(td, th) {
   background-color: var(--table-row-hover, #d7e2f0);
 }
 
-/* Shared user/team avatar frame: preserve the complete photo inside a 5:4 rectangle. */
+/* Shared user/team avatar frame: preserve the complete photo inside a 4:5 rectangle. */
 .avatar, .table-avatar {
-  width: var(--avatar-width, 50px);
-  height: calc(var(--avatar-width, 50px) * .8);
-  aspect-ratio: 5 / 4;
+  width: var(--avatar-width, 40px);
+  height: calc(var(--avatar-width, 40px) * 1.25);
+  aspect-ratio: 4 / 5;
   border-radius: 8px;
   object-fit: contain;
   object-position: center;
