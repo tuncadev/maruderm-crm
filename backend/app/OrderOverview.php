@@ -10,25 +10,30 @@ class OrderOverview
 {
     public function __construct(private WooCommerceOrders $orders) {}
 
-    public function get(string $period): array
+    public function get(string $period, ?string $from = null, ?string $to = null): array
     {
         $now = CarbonImmutable::now('Europe/Kyiv');
         $start = $period === 'month' ? $now->startOfMonth() : $now->startOfDay()->subDays(6);
+        $end = $now;
+        if ($period === 'custom') {
+            $start = CarbonImmutable::parse($from, 'Europe/Kyiv')->startOfDay();
+            $end = CarbonImmutable::parse($to, 'Europe/Kyiv')->endOfDay()->min($now);
+        }
         $identity = hash('sha256', (string) config('services.woocommerce.url').(string) config('services.woocommerce.key'));
 
-        return Cache::remember('order-overview.'.$identity.'.'.$period.'.'.$now->toDateString(), 30, function () use ($period, $start, $now): array {
+        return Cache::remember('order-overview.'.$identity.'.'.$period.'.'.$start->toDateString().'.'.$end->toDateString(), 30, function () use ($period, $start, $end, $now): array {
             $dates = [];
-            for ($day = $start; $day->lte($now); $day = $day->addDay()) {
+            for ($day = $start; $day->lte($end); $day = $day->addDay()) {
                 $dates[$day->toDateString()] = 0;
             }
-            $rows = $this->orders->overviewRows($start->utc()->toIso8601String(), $now->utc()->toIso8601String());
+            $rows = $this->orders->overviewRows($start->utc()->toIso8601String(), $end->utc()->toIso8601String());
             $groups = [];
             foreach ($rows as $row) {
                 if (empty($row['date_created_gmt'])) {
                     throw new RuntimeException('Missing order date.');
                 }
                 $created = CarbonImmutable::parse($row['date_created_gmt'].'Z')->setTimezone('Europe/Kyiv');
-                if ($created->lt($start) || $created->gt($now) || ($row['status'] ?? '') === 'checkout-draft') {
+                if ($created->lt($start) || $created->gt($end) || ($row['status'] ?? '') === 'checkout-draft') {
                     continue;
                 }
                 $currency = (string) ($row['currency'] ?? '');
@@ -70,7 +75,7 @@ class OrderOverview
             unset($group);
 
             return ['period' => $period, 'timezone' => 'Europe/Kyiv', 'from' => $start->toIso8601String(),
-                'until' => $now->toIso8601String(), 'updatedAt' => $now->utc()->toIso8601String(), 'groups' => array_values($groups)];
+                'until' => $end->toIso8601String(), 'updatedAt' => $now->utc()->toIso8601String(), 'groups' => array_values($groups)];
         });
     }
 

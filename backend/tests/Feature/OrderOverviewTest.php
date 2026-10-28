@@ -88,6 +88,45 @@ class OrderOverviewTest extends TestCase
         ]);
     }
 
+    public function test_custom_calendar_range_includes_both_days_across_dst(): void
+    {
+        $this->signIn();
+        $first = $this->row('pending', '1.00');
+        $first['date_created_gmt'] = '2026-10-23T21:00:00';
+        $last = $this->row('pending', '2.00');
+        $last['date_created_gmt'] = '2026-10-26T21:59:59';
+        $outside = $this->row('pending', '10.00');
+        $outside['date_created_gmt'] = '2026-10-26T22:00:00';
+        Http::fake(['*' => Http::response([$first, $last, $outside])]);
+        $this->getJson('/api/v1/orders/overview?period=custom&from=2026-10-24&to=2026-10-26')->assertOk()
+            ->assertJsonPath('from', '2026-10-24T00:00:00+03:00')
+            ->assertJsonPath('until', '2026-10-26T23:59:59+02:00')
+            ->assertJsonPath('groups.0.orderValue', '3.0000')->assertJsonCount(3, 'groups.0.daily');
+        Http::assertSent(fn ($request) => $request['after'] === '2026-10-23T21:00:00+00:00'
+            && $request['before'] === '2026-10-26T21:59:59+00:00');
+    }
+
+    public function test_custom_dates_are_required_and_invalid_ranges_never_reach_woocommerce(): void
+    {
+        $this->signIn();
+        foreach (['', '&from=2026-10-24', '&from=2026-02-30&to=2026-10-24',
+            '&from=2026-10-26&to=2026-10-24', '&from=2026-10-24&to=2026-10-29',
+            '&from=1969-01-01&to=2026-10-24'] as $query) {
+            $this->getJson('/api/v1/orders/overview?period=custom'.$query)->assertUnprocessable();
+        }
+        Http::assertNothingSent();
+    }
+
+    public function test_custom_range_cache_does_not_mix_dates_and_today_stops_at_now(): void
+    {
+        $this->signIn();
+        Http::fake(['*' => Http::response([])]);
+        $this->getJson('/api/v1/orders/overview?period=custom&from=2026-10-24&to=2026-10-24')->assertOk();
+        $this->getJson('/api/v1/orders/overview?period=custom&from=2026-10-25&to=2026-10-28')->assertOk()
+            ->assertJsonPath('until', '2026-10-28T14:00:00+02:00');
+        Http::assertSentCount(2);
+    }
+
     public function test_over_limit_collection_is_not_reported_as_a_complete_overview(): void
     {
         $this->signIn();

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\OrderOverview;
 use App\RoleName;
 use App\WooCommerceOrders;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -18,6 +19,8 @@ class OrderController extends Controller
         $filters = $request->validate([
             'page' => ['sometimes', 'integer', 'min:1', 'max:100000'],
             'per_page' => ['sometimes', 'integer', Rule::in([10, 20, 50, 100])],
+            'after' => ['required_with:before', 'string', 'max:40', 'date'],
+            'before' => ['required_with:after', 'string', 'max:40', 'date', 'after_or_equal:after'],
             'search' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', 'string', 'max:40', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
         ]);
@@ -31,9 +34,14 @@ class OrderController extends Controller
     public function overview(Request $request, OrderOverview $overview): JsonResponse
     {
         $this->authorizeReader($request);
-        $data = $request->validate(['period' => ['sometimes', Rule::in(['week', 'month'])]]);
+        $today = CarbonImmutable::now('Europe/Kyiv')->toDateString();
+        $data = $request->validate([
+            'period' => ['sometimes', Rule::in(['week', 'month', 'custom'])],
+            'from' => ['exclude_unless:period,custom', 'required', 'date_format:Y-m-d', 'after_or_equal:1970-01-01', 'before_or_equal:'.$today],
+            'to' => ['exclude_unless:period,custom', 'required', 'date_format:Y-m-d', 'after_or_equal:from', 'before_or_equal:'.$today],
+        ]);
         try {
-            return response()->json($overview->get($data['period'] ?? 'week'));
+            return response()->json($overview->get($data['period'] ?? 'week', $data['from'] ?? null, $data['to'] ?? null));
         } catch (Throwable) {
             return response()->json(['code' => 'overview_unavailable'], 503);
         }

@@ -5,13 +5,26 @@ const OverviewData = (() => {
  let controller, revision=0, snapshot, selectedCurrency='';
  const money=(value,currency)=>currency?new Intl.NumberFormat(locale,{style:'currency',currency}).format(Number(value)):new Intl.NumberFormat(locale).format(Number(value));
  const statusLabel=key=>messages.liveOrders.statuses[key] || key;
+ function calendar(){
+  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(part=>[part.type,part.value]));
+  const today=`${parts.year}-${parts.month}-${parts.day}`;
+  const from=$('#range-from'),to=$('#range-to');from.max=today;to.max=today;
+  if(!to.value)to.value=today;
+  if(!from.value){const start=new Date(today+'T12:00:00Z');start.setUTCDate(start.getUTCDate()-6);from.value=start.toISOString().slice(0,10);}
+  from.setCustomValidity('');to.setCustomValidity('');$('#range-error').textContent='';
+  if(from.value&&to.value&&from.value>to.value)to.setCustomValidity(messages.rangeInvalid);
+  $('#custom-range').hidden=$('#period').value!=='custom';
+ }
+
  function render(){
+  const formatter=new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeZone:snapshot.timezone});
+  const rangeLabel=formatter.format(new Date(snapshot.from))+' – '+formatter.format(new Date(snapshot.until));
   const groups=snapshot.groups;const current=groups.find(group=>group.currency===selectedCurrency)||groups[0];selectedCurrency=current?.currency||'';
   const select=$('#overview-currency');select.innerHTML=groups.map(group=>`<option value="${escape(group.currency)}">${escape(group.currency)}</option>`).join('');select.value=selectedCurrency;$('#currency-control').hidden=groups.length<2;
   const group=current||{orderCount:0,orderValue:'0',averageValue:'0',paidCount:0,awaitingPayment:0,readyToShip:0,failed:0,daily:[],statuses:[]};
   const titles=['orderValue','orderCount','averageValue','paidOrders'];
   const values=[money(group.orderValue,selectedCurrency),number(group.orderCount),money(group.averageValue,selectedCurrency),number(group.paidCount)];
-  $('#metrics').innerHTML=titles.map((key,i)=>`<article class="metric"><div class="metric-label"><span>${escape(copy(key))}</span>${icon(['revenue','orders','products','customers'][i])}</div><strong>${escape(values[i])}</strong><div class="metric-bottom">${escape(copy('selectedPeriod'))}</div></article>`).join('');
+  $('#metrics').innerHTML=titles.map((key,i)=>`<article class="metric"><div class="metric-label"><span>${escape(copy(key))}</span>${icon(['revenue','orders','products','customers'][i])}</div><strong>${escape(values[i])}</strong><div class="metric-bottom">${escape(rangeLabel)}</div></article>`).join('');
   $('#chart-total').textContent=money(group.orderValue,selectedCurrency);$('#reports h2').textContent=copy('orderValue');$('#reports .panel-heading p').textContent=copy('chartHint');$('#reports .legend span').textContent=selectedCurrency || copy('orderValue');
   let note=$('#overview-note');if(!note){note=document.createElement('p');note.id='overview-note';note.className='overview-note';$('#reports').append(note);}note.textContent=copy('basis');
   const series=group.daily;const maximum=Math.max(1,...series.map(point=>Number(point.value)));
@@ -31,17 +44,24 @@ const OverviewData = (() => {
  }
  async function load(){
   if(!messages.overviewData)return;
+  calendar();
+  if($('#period').value==='custom'&&!$('#custom-range').reportValidity())return;
+  const params=new URLSearchParams({period:$('#period').value});
+  if($('#period').value==='custom'){params.set('from',$('#range-from').value);params.set('to',$('#range-to').value);}
   controller?.abort();controller=new AbortController();snapshot=null;const current=++revision;$('#metrics').setAttribute('aria-busy','true');
+  OrderData.cancelOverview();
+  $('#orders .table-wrap').innerHTML=`<div class="empty-state">${escape(messages.liveOrders.loading)}</div>`;$('#order-count').textContent='';
   $('#metrics').innerHTML=`<div class="overview-alert" role="status">${escape(messages.liveOrders.loading)}</div>`;
   $('#currency-control').hidden=true;$('.attention .count').textContent='—';$('#breakdown-count').textContent='—';$('#reports h2').textContent=copy('orderValue');$('#reports .panel-heading p').textContent=copy('chartHint');$('#reports .axis').innerHTML='<span>—</span><span>—</span><span>—</span><span>—</span>';
   $('#chart-total').textContent='—';$('#line').setAttribute('d','');$('#area').setAttribute('d','');$('#chart-days').textContent='';$('#attention-items').textContent='';$('#status-breakdown').textContent='';
   try{
-   const data=await CrmLoading.run(async()=>{const response=await fetch('/api/v1/orders/overview?period='+encodeURIComponent($('#period').value),{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});if(!response.ok){const error=new Error('Overview unavailable');error.status=response.status;throw error;}return response.json();});
-   if(current!==revision)return;snapshot=data;render();
-  }catch(error){if(error.name!=='AbortError'&&current===revision){const message=error.status===401?messages.liveOrders.signIn:error.status===403?messages.liveOrders.forbidden:copy('unavailable');$('#metrics').innerHTML=`<div class="overview-alert" role="alert">${escape(message)} <button class="secondary" id="overview-retry">${escape(messages.liveOrders.retry)}</button></div>`;$('#overview-page .notice span:last-child').textContent=copy('unavailable');}}
+   const data=await CrmLoading.run(async()=>{const response=await fetch('/api/v1/orders/overview?'+params,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});if(!response.ok){const error=new Error('Overview unavailable');error.status=response.status;throw error;}return response.json();});
+   if(current!==revision)return;snapshot=data;render();OrderData.overview({from:data.from,until:data.until});
+  }catch(error){if(error.name!=='AbortError'&&current===revision){const message=error.status===422?messages.rangeInvalid:error.status===401?messages.liveOrders.signIn:error.status===403?messages.liveOrders.forbidden:copy('unavailable');$('#metrics').innerHTML=`<div class="overview-alert" role="alert">${escape(message)} <button class="secondary" id="overview-retry">${escape(messages.liveOrders.retry)}</button></div>`;$('#overview-page .notice span:last-child').textContent=copy('unavailable');$('#orders .table-wrap').textContent=message;}}
   finally{if(current===revision)$('#metrics').setAttribute('aria-busy','false');}
  }
- document.addEventListener('change',event=>{if(event.target.id==='overview-currency'){selectedCurrency=event.target.value;if(snapshot)render();}});
+ document.addEventListener('submit',event=>{if(event.target.id==='custom-range'){event.preventDefault();load();}});
+ document.addEventListener('change',event=>{if(['range-from','range-to'].includes(event.target.id)){calendar();}if(event.target.id==='overview-currency'){selectedCurrency=event.target.value;if(snapshot)render();}});
  document.addEventListener('click',event=>{if(event.target.closest('#overview-retry'))load();});
  return {load};
 })();

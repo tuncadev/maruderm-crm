@@ -14,7 +14,7 @@ const number = value => new Intl.NumberFormat(locale).format(value);
 const rows = [
  ['1048','Олена Коваль','Kyiv','processing',3,1840],['1047','Андрій Мельник','Lviv','shipped',2,1260],['1046','Марія Бондар','Odesa','pending',4,2480],['1045','Ірина Шевченко','Kyiv','processing',1,680],['1044','Денис Ткаченко','Dnipro','shipped',2,1420]
 ];
-function renderOrders() { OrderData.overview(); }
+function renderOrders() { OrderData.initialize(); }
 function renderPeriod() { OverviewData.load(); }
 function setTheme(mode) {
  document.documentElement.dataset.theme = mode;

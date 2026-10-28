@@ -272,5 +272,10 @@
   "overviewCurrency": "Para birimi",
   "overviewBreakdown": "Sipariş durumu dağılımı",
   "overviewBreakdownHint": "Seçilen dönem ve para birimi",
-  "previewLabel": "CRM önizlemesi"
+  "previewLabel": "CRM önizlemesi",
+  "customRange": "Özel tarih aralığı",
+  "rangeFrom": "Başlangıç",
+  "rangeTo": "Bitiş",
+  "rangeApply": "Uygula",
+  "rangeInvalid": "Geçerli tarihler seçin; başlangıç bitişten sonra olamaz ve gelecek tarihler seçilemez."
 }
