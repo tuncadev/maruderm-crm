@@ -1,4 +1,12 @@
 <div class="page-heading"><div><h1>{{ copy().teams }}</h1><p>{{ copy().teamsIntro }}</p></div></div>
+<section class="role-legend" aria-labelledby="role-colors-heading">
+  <h2 id="role-colors-heading">{{ copy().roleLegend }}</h2>
+  <ul>
+    @for (role of roles; track role) {
+      <li><crm-role-badge [role]="role" /><p>{{ copy().roleDescriptions[role] }}</p></li>
+    }
+  </ul>
+</section>
 @if (loading()) {
   <p role="status">{{ copy().loading }}</p>
 } @else if (failed()) {
@@ -12,7 +20,7 @@
         @for (team of teams(); track team.id) {
           <tr>
             <td><a class="team-link user-cell" [routerLink]="['/root/teams', team.slug]"><span class="table-avatar" [class.root-avatar]="team.roles.includes('root')">{{ api.text(team.name).slice(0, 1) }}</span><span><strong>{{ api.text(team.name) }} <crm-icon name="chevron" /></strong><small>{{ api.text(team.description) }}</small></span></a></td>
-            <td>@for (role of team.roles; track role) { <span class="role-pill" [class.root-pill]="role === 'root'">{{ api.role(role) }}</span> }</td>
+            <td>@for (role of team.roles; track role) { <crm-role-badge [role]="role" /> }</td>
             <td>{{ team.membersCount }}</td><td>{{ team.roles.includes('root') ? copy().fullAccess : copy().clientAccess }}</td>
           </tr>
         } @empty { <tr><td colspan="4">{{ copy().noTeams }}</td></tr> }

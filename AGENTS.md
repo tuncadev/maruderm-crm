@@ -15,6 +15,8 @@
 
 ## Architecture and local work
 
+- Owner role-display rule (2026-10-28): whenever a role is displayed in the CRM, use shared/role-badge.ts with its stable distinct color and localized label in both day/night modes. Reuse it in tables, team settings, profiles, headers and footers; never style roles as a generic pill or plain role label. The Teams directory shows all seven color/role definitions below its heading and description.
+
 - Owner theme requirement (2026-10-28): every current and future role dashboard must support both day and night modes, with an obvious shared switch and a remembered browser preference. Keep each role’s distinct accent/palette in both modes. Night mode should use lighter charcoal surfaces rather than near-black. Apply the shared Appearance service and ThemeSwitch component to dashboard shells and profile pages; use inherited semantic tokens for cards, forms, tables, badges and row hover, never fixed dark-only colors.
 
 - Owner password policy (2026-10-28): Root never supplies passwords for other users. Root-created/approved accounts remain invited with password_setup_required until a single-use email link is consumed within 24 hours. Root resends links; recovery is public and rate limited. Only SMTP with TLS delivers links, never log/array/fallback transports. Keep bearer links out of API responses, logs, browser storage and HTTP query strings. Existing CLI/bootstrap passwords remain unchanged. Configure mail only in ignored backend/.env; production setup is separate.

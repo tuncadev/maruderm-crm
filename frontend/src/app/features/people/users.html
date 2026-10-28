@@ -125,6 +125,7 @@
         <tr>
           <th scope="col">{{ copy().user }}</th>
           <th scope="col">{{ copy().teams }}</th>
+          <th scope="col">{{ copy().roles }}</th>
           <th scope="col">{{ copy().status }}</th>
           <th scope="col">{{ copy().actions }}</th>
         </tr>
@@ -149,6 +150,7 @@
                 <span class="pill">{{ teamsApi.text(team.name) }}</span>
               }
             </td>
+            <td>@for (role of user.roles; track role) { <crm-role-badge [role]="role" /> }</td>
             <td>{{ copy().statuses[user.status] }}</td>
             <td>
               <div class="row-actions">
@@ -194,7 +196,7 @@
           </tr>
         } @empty {
           <tr>
-            <td colspan="4">{{ copy().noUsers }}</td>
+            <td colspan="5">{{ copy().noUsers }}</td>
           </tr>
         }
       </tbody>

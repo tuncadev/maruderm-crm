@@ -1,3 +1,4 @@
+import { RoleBadge } from '../../shared/role-badge';
 import { NgStyle } from '@angular/common';
 import { Appearance } from '../../core/appearance';
 import { ThemeSwitch } from '../../shared/theme-switch';
@@ -13,7 +14,7 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
 // Staff data is protected by server-side team permissions; this shell is Root-only.
 @Component({
   selector: 'crm-root-dashboard',
-  imports: [NgStyle, ThemeSwitch, Icon, RouterLink, RouterOutlet, RouterLinkActive],
+  imports: [RoleBadge, NgStyle, ThemeSwitch, Icon, RouterLink, RouterOutlet, RouterLinkActive],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })

@@ -14,6 +14,8 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 ## Change the requested layer
 
+- Owner role-display rule (2026-10-28): whenever a role is displayed in the CRM, use shared/role-badge.ts with its stable distinct color and localized label in both day/night modes. Reuse it in tables, team settings, profiles, headers and footers; never style roles as a generic pill or plain role label. The Teams directory shows all seven color/role definitions below its heading and description.
+
 - All current and future role dashboards require day/night modes (owner request 2026-10-28). Reuse core/appearance.ts and shared/theme-switch.ts; bind Appearance.styles() and data-theme on the shell, including profiles. The browser preference is shared across dashboards and survives refresh; storage failure keeps an in-memory switch. Root defaults to lighter charcoal night, other roles to day until a mode is chosen. Preserve role accents in both modes. Use semantic tokens for all child surfaces/text/statuses and contrasting table hover states; never add fixed dark-only card styles.
 
 - Every table uses the shared full-row hover/focus-within background from frontend/src/styles.css. Set --table-row-hover on the containing dashboard theme; keep it visibly distinct from the normal table surface. Do not add tables without this row state.

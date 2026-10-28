@@ -60,5 +60,16 @@
   },
   "roleDashboard": "{role} dashboard",
   "staffIntro": "Your team, members and shared access in one place.",
-  "blocked": "Blocked"
+  "blocked": "Blocked",
+  "roleLegend": "Role colors",
+  "dashboardLabel": "Dashboard",
+  "roleDescriptions": {
+    "root": "CRM oversight and account management.",
+    "administrator": "Store administration; requests user creation from Root.",
+    "manager": "Operations, catalog, inventory and operational reporting.",
+    "sales_agent": "Orders and customer relationships.",
+    "warehouse_operator": "Warehouse inventory and shipments.",
+    "accountant": "Payments, expenses, refunds and financial reporting.",
+    "viewer": "View own team and its members."
+  }
 }

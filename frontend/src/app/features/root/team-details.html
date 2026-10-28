@@ -7,7 +7,7 @@
     <div class="panel-heading"><div class="panel-title"><span class="users-icon"><crm-icon name="shield" /></span><div><h2 id="settings-heading">{{ copy().teamSettings }}</h2><p>{{ copy().settingsIntro }}</p></div></div></div>
     <dl class="settings-grid">
       <div><dt>{{ copy().teamName }}</dt><dd>{{ api.text(selected.name) }}</dd></div>
-      <div><dt>{{ copy().assignedRole }}</dt><dd>@for (role of selected.roles; track role) { <span class="role-pill" [class.root-pill]="role === 'root'">{{ api.role(role) }}</span> }</dd></div>
+      <div><dt>{{ copy().assignedRole }}</dt><dd>@for (role of selected.roles; track role) { <crm-role-badge [role]="role" /> }</dd></div>
       <div><dt>{{ copy().access }}</dt><dd>{{ selected.roles.includes('root') ? copy().fullAccess : copy().clientAccess }}</dd></div>
       <div><dt>{{ copy().roleAssignment }}</dt><dd>{{ copy().inheritedFromTeam }}</dd></div>
     </dl>
@@ -21,7 +21,7 @@
         @for (member of selected.members; track member.id) {
           <tr>
             <td><div class="user-cell"><span class="table-avatar">{{ member.name.slice(0, 1) }}</span><span><a [routerLink]="member.id===auth.user()?.id ? '/profile' : '/root/users'" [queryParams]="member.id===auth.user()?.id ? {} : {edit:member.id}"><strong>{{ member.name }}</strong></a><small>{{ member.email }}</small></span></div></td>
-            <td>@for (role of selected.roles; track role) { <span class="role-pill" [class.root-pill]="role === 'root'">{{ api.role(role) }}</span> }</td>
+            <td>@for (role of selected.roles; track role) { <crm-role-badge [role]="role" /> }</td>
             <td>{{ copy()[member.status] }}</td>
           </tr>
         } @empty { <tr><td colspan="3">{{ copy().noMembers }}</td></tr> }

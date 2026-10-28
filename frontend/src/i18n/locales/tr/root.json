@@ -60,5 +60,16 @@
   },
   "roleDashboard": "{role} paneli",
   "staffIntro": "Takımınız, üyeleriniz ve ortak erişiminiz tek bir yerde.",
-  "blocked": "Engellendi"
+  "blocked": "Engellendi",
+  "roleLegend": "Rol renkleri",
+  "dashboardLabel": "Çalışma alanı",
+  "roleDescriptions": {
+    "root": "CRM gözetimi ve hesap yönetimi.",
+    "administrator": "Mağaza yönetimi; Root’tan kullanıcı oluşturma talebi.",
+    "manager": "Operasyonlar, katalog, stok ve operasyon raporları.",
+    "sales_agent": "Siparişler ve müşteri ilişkileri.",
+    "warehouse_operator": "Depo stoku ve sevkiyatlar.",
+    "accountant": "Ödemeler, giderler, iadeler ve finansal raporlar.",
+    "viewer": "Kendi ekibini ve üyelerini görüntüleme."
+  }
 }

@@ -11,7 +11,7 @@
       }
     </a>
     <div class="profile"><crm-theme-switch />
-      <a class="profile-link" routerLink="/profile" [attr.aria-label]="userCopy().profile"><span class="profile-name">{{ auth.user()?.name }}<span>{{ copy().rootRole }}</span></span>
+      <a class="profile-link" routerLink="/profile" [attr.aria-label]="userCopy().profile"><span class="profile-name">{{ auth.user()?.name }}<crm-role-badge role="root" /></span>
       @if(auth.user()?.avatarUrl){<img class="avatar" [src]="auth.user()!.avatarUrl!" alt="">}@else{<span class="avatar" aria-hidden="true">{{ auth.initials() }}</span>}</a>
       <button class="icon-button logout" type="button" [disabled]="loggingOut()" (click)="logout()" [attr.aria-label]="copy().logout" [title]="copy().logout"><crm-icon name="logout" /></button>
     </div>
@@ -29,14 +29,14 @@
     </nav>
     <div class="workspace-badge" [title]="copy().rootRole">
       <span class="badge-icon"><crm-icon name="shield" /></span>
-      <span class="badge-copy"><strong>{{ copy().rootRole }}</strong><small>{{ copy().productTeam }}</small></span>
+      <span class="badge-copy"><crm-role-badge role="root" /><small>{{ copy().productTeam }}</small></span>
     </div>
   </aside>
 
   <main id="root-content" tabindex="-1">@if (logoutError()) { <p role="alert">{{ copy().logoutError }}</p> }<router-outlet /></main>
 
   <footer class="footer">
-    <span>© 2026 {{ branding.name() }} <span class="footer-separator">/</span> {{ copy().rootRole }}</span>
+    <span>© 2026 {{ branding.name() }} <span class="footer-separator">/</span> <crm-role-badge role="root" /></span>
     <nav class="language-switch" [attr.aria-label]="copy().language">
       @for (language of locale.locales; track language.code) {
         <button type="button" [lang]="language.code" [attr.aria-label]="language.name" [class.active]="locale.language() === language.code" [attr.aria-pressed]="locale.language() === language.code" (click)="locale.setLanguage(language.code)">{{ language.label }}</button>

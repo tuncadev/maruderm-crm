@@ -111,5 +111,6 @@
   "passwordEmailInfo": "The user will receive a single-use email link to set their password within 24 hours.",
   "passwordLinkSent": "Password link sent. It expires after 24 hours.",
   "passwordEmailFailed": "Account saved, but email delivery failed. Use Send password link to retry.",
-  "sendPasswordLink": "Send password link"
+  "sendPasswordLink": "Send password link",
+  "roles": "Roles"
 }

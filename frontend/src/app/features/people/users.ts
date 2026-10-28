@@ -1,3 +1,4 @@
+import { RoleBadge } from '../../shared/role-badge';
 import { Branding } from '../../core/branding';
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
@@ -13,7 +14,7 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
 
 @Component({
   selector: 'crm-users',
-  imports: [FormsModule, RouterLink],
+  imports: [RoleBadge, FormsModule, RouterLink],
   templateUrl: './users.html',
   styleUrl: './people.css',
 })

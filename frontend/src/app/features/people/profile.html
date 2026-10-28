@@ -4,7 +4,7 @@
       <div>
         <h1>{{ copy().profile }}</h1>
         <span class="profile-role"
-          >{{ branding.name() }} / {{ teamsApi.role(auth.primaryRole()) }}</span
+          >{{ branding.name() }} / <crm-role-badge [role]="auth.primaryRole()" /></span
         >
       </div>
       <div class="actions"><crm-theme-switch /><a class="button" [routerLink]="auth.home()">{{ copy().backDashboard }}</a></div>

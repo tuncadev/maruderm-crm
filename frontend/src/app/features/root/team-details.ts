@@ -1,3 +1,4 @@
+import { RoleBadge } from '../../shared/role-badge';
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, signal } from '@angular/core';
@@ -11,7 +12,7 @@ import { TeamApi, type CrmTeam } from '../../core/teams';
 import { Icon } from '../../shared/icon';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 
-@Component({ selector: 'crm-team-details', imports: [Icon, RouterLink], templateUrl: './team-details.html', styleUrl: './root-content.css' })
+@Component({ selector: 'crm-team-details', imports: [RoleBadge, Icon, RouterLink], templateUrl: './team-details.html', styleUrl: './root-content.css' })
 export class TeamDetails {
   private readonly locale = inject(LocaleService);
   protected readonly auth = inject(Auth);

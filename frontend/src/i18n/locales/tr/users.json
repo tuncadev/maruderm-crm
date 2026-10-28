@@ -111,5 +111,6 @@
   "passwordEmailInfo": "Kullanıcıya şifresini 24 saat içinde belirlemesi için tek kullanımlık e-posta bağlantısı gönderilir.",
   "passwordLinkSent": "Şifre bağlantısı gönderildi. 24 saat geçerlidir.",
   "passwordEmailFailed": "Hesap kaydedildi ancak e-posta gönderilemedi. Şifre bağlantısı gönder düğmesiyle tekrar deneyin.",
-  "sendPasswordLink": "Şifre bağlantısı gönder"
+  "sendPasswordLink": "Şifre bağlantısı gönder",
+  "roles": "Roller"
 }
