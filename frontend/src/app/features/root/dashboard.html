@@ -23,7 +23,7 @@
       <button class="icon-button collapse-button" type="button" [attr.aria-label]="collapsed() ? copy().expand : copy().collapse" [attr.aria-expanded]="!collapsed()" aria-controls="root-navigation" (click)="collapsed.set(!collapsed())" [title]="collapsed() ? copy().expand : copy().collapse"><crm-icon name="panel" /></button>
     </div>
     <nav id="root-navigation">
-      <a class="nav-item" href="#crm-users" aria-current="page" [title]="copy().users"><crm-icon name="people" /><span>{{ copy().users }}</span></a>
+      <a class="nav-item" routerLink="/preview/root" (click)="closeMobileMenu()" aria-current="location" [title]="copy().teams"><crm-icon name="people" /><span>{{ copy().teams }}</span></a>
     </nav>
     <div class="workspace-badge" [title]="copy().rootRole">
       <span class="badge-icon"><crm-icon name="shield" /></span>
@@ -31,29 +31,7 @@
     </div>
   </aside>
 
-  <main id="root-content" tabindex="-1">
-    <div class="page-heading">
-      <div><h1>{{ copy().title }}</h1><p>{{ copy().intro }}</p></div>
-      <span class="preview-badge">{{ copy().preview }}</span>
-    </div>
-
-    <section class="users-panel" id="crm-users" aria-labelledby="users-heading">
-      <div class="panel-heading">
-        <div class="panel-title"><span class="users-icon"><crm-icon name="people" /></span><div><h2 id="users-heading">{{ copy().users }}</h2><p>{{ copy().usersIntro }}</p></div></div>
-      </div>
-      <div class="table-scroll">
-        <table>
-          <thead><tr><th scope="col">{{ copy().user }}</th><th scope="col">{{ copy().role }}</th><th scope="col">{{ copy().access }}</th><th scope="col">{{ copy().status }}</th></tr></thead>
-          <tbody>
-            <tr><td><div class="user-cell"><span class="table-avatar root-avatar">PT</span><span><strong>{{ copy().productTeam }}</strong><small>{{ copy().sampleAccount }}</small></span></div></td><td><span class="role-pill root-pill">{{ copy().rootRole }}</span></td><td>{{ copy().fullAccess }}</td><td><span class="status"><span></span>{{ copy().active }}</span></td></tr>
-            <tr><td><div class="user-cell"><span class="table-avatar">SA</span><span><strong>{{ copy().storeAdmin }}</strong><small>{{ copy().sampleAccount }}</small></span></div></td><td><span class="role-pill">{{ copy().adminRole }}</span></td><td>{{ copy().clientAccess }}</td><td><span class="status"><span></span>{{ copy().active }}</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="panel-note"><crm-icon name="info" /><span>{{ copy().previewNote }}</span></div>
-    </section>
-
-  </main>
+  <main id="root-content" tabindex="-1"><router-outlet /></main>
 
   <footer class="footer">
     <span>© 2026 {{ branding.name() }} <span class="footer-separator">/</span> {{ copy().rootRole }}</span>

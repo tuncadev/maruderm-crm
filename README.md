@@ -4,7 +4,7 @@ Independent ecommerce CRM foundation: Angular 22 + TypeScript frontend and Larav
 
 ## Current scope
 
-Local login **preview only**, with Ukrainian/Russian/English/Turkish language switching, password visibility and responsive layout. Submitting the form only displays a preview notice: credentials are never sent or persisted. There are no authentication endpoints or connected order/customer/inventory services.
+Local login and Root team-management **previews only**, with Ukrainian/Russian/English/Turkish language switching and responsive layouts. The login preview includes password visibility. Submitting the form only displays a preview notice: credentials are never sent or persisted. There are no authentication endpoints or connected order/customer/inventory services.
 
 Translations live in `frontend/src/i18n/locales/{en,uk,ru,tr}/`, with separate `auth.json` and `common.json` files for each language. Translators edit JSON values without changing application code; see the [translation guide](frontend/src/i18n/README.md). English defines the reference keys and Ukrainian remains the default interface language.
 
@@ -15,6 +15,8 @@ The footer checks `GET /api/v1/health` through nginx against Laravel's stateless
 The site name and logo come from Maruderm WordPress via `GET /api/v1/branding`. Laravel reads the public WordPress REST endpoint configured in `backend/.env` as `WORDPRESS_BRANDING_URL`, validates the response and caches it for 60 seconds. The integration exposes only the public site name and theme logo. No WordPress credentials are required. UI labels and the document title use that name; if WordPress is unavailable, the screen falls back to generic CRM text.
 
 ## Run locally
+
+The static Root dashboard is available at `/preview/root`, with a distinct charcoal/blue theme. Its **CRM Teams** directory opens each example team's settings and individual member table at `/preview/root/teams/:teamId`. The preview describes team-assigned roles inherited by members. All teams, names and member emails are fictional fixtures; settings are read-only, and team persistence, inherited backend authorization and authentication remain unconnected. Existing staff user-role data is unchanged. The shared dashboard shell preserves branding, navigation and language switching between these pages.
 
 Requirements: a Node version accepted by `frontend/package.json`, npm, PHP 8.3+ with Laravel's required extensions, and Composer.
 

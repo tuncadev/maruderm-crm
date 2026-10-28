@@ -1,0 +1,25 @@
+<div class="page-heading">
+  <div><h1>{{ copy().teams }}</h1><p>{{ copy().teamsIntro }}</p></div>
+  <span class="preview-badge">{{ copy().preview }}</span>
+</div>
+<section class="users-panel" aria-labelledby="teams-heading">
+  <div class="panel-heading">
+    <div class="panel-title"><span class="users-icon"><crm-icon name="people" /></span><div><h2 id="teams-heading">{{ copy().directory }}</h2><p>{{ copy().directoryIntro }}</p></div></div>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col">{{ copy().team }}</th><th scope="col">{{ copy().assignedRole }}</th><th scope="col">{{ copy().members }}</th><th scope="col">{{ copy().access }}</th></tr></thead>
+      <tbody>
+        @for (team of teams; track team.id) {
+          <tr>
+            <td><a class="team-link user-cell" [routerLink]="['/preview/root/teams', team.id]"><span class="table-avatar" [class.root-avatar]="team.roleKey === 'rootRole'">{{ team.initials }}</span><span><strong>{{ copy()[team.nameKey] }} <crm-icon name="chevron" /></strong><small>{{ copy()[team.descriptionKey] }}</small></span></a></td>
+            <td><span class="role-pill" [class.root-pill]="team.roleKey === 'rootRole'">{{ copy()[team.roleKey] }}</span></td>
+            <td>{{ team.members.length }}</td>
+            <td>{{ copy()[team.accessKey] }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="panel-note"><crm-icon name="info" /><span>{{ copy().previewNote }}</span></div>
+</section>
