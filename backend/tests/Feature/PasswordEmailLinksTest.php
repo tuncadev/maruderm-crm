@@ -84,6 +84,7 @@ class PasswordEmailLinksTest extends TestCase
 
     public function test_resending_replaces_the_link_and_it_expires_at_exactly_twenty_four_hours(): void
     {
+        $this->freezeSecond();
         $user = $this->staff();
         app(PasswordLinks::class)->send($user);
         $old = $this->link($user);
@@ -98,6 +99,7 @@ class PasswordEmailLinksTest extends TestCase
 
     public function test_link_works_just_before_expiry_and_invalidates_old_sessions(): void
     {
+        $this->freezeSecond();
         $user = $this->staff();
         $old = $user->auth_version;
         app(PasswordLinks::class)->send($user);
