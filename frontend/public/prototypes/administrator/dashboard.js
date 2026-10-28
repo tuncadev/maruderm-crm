@@ -57,7 +57,7 @@ async function translate(code) {
   $('#stock-items').innerHTML = ['serum','cleanser','toner'].map((key,i) => `<div class="stock-item"><div class="product-art" aria-hidden="true"><span class="bottle"></span></div><div><span class="stock-name">${messages[key]}</span><span class="sku">MRD-00${i+1} · ${[30,200,250][i]} ml</span></div><span class="stock-qty">${messages.remaining.replace('{count}',[4,7,3][i])}</span></div>`).join('');
   $('#close-dialog').setAttribute('aria-label',messages.close); $('#menu').setAttribute('aria-label',messages.menu);
   $('nav').setAttribute('aria-label',messages.menu); $('#metrics').setAttribute('aria-label',messages.summary);
-  setTheme(document.documentElement.dataset.theme); renderOrders(); renderPeriod();
+  setTheme(document.documentElement.dataset.theme); renderOrders(); renderPeriod(); renderPage();
  } catch { $('#language').value = locale; }
 }
 $('#theme').addEventListener('click',() => setTheme(document.documentElement.dataset.theme === 'night' ? 'day' : 'night'));
@@ -70,13 +70,11 @@ document.addEventListener('click',event => {
  const navigation = event.target.closest('[data-nav]');
  if (navigation) {
   const key = navigation.dataset.nav;
-  if (['orders','inventory','reports','overview'].includes(key)) {
-   document.querySelectorAll('[data-nav]').forEach(button => { button.classList.toggle('active',button === navigation); button.removeAttribute('aria-current'); }); navigation.setAttribute('aria-current','location');
-   $(`#${key === 'overview' ? 'main' : key}`).scrollIntoView({block:'start'});
-  } else showModule(key);
+  location.hash = key === 'overview' ? '' : key;
+  renderPage();
   closeMenu();
  }
- const module = event.target.closest('[data-module]'); if (module) showModule(module.dataset.module);
+ const module = event.target.closest('[data-module]'); if (module) { if (module.dataset.module === 'profile') showModule('profile'); else { location.hash = module.dataset.module; renderPage(); } }
  if (document.body.classList.contains('menu-open') && !event.target.closest('aside,#menu')) closeMenu();
 });
 $('#close-dialog').addEventListener('click',() => $('#module-dialog').close());

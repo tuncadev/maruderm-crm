@@ -6,7 +6,7 @@ The CRM is a reusable product for integration with WordPress/WooCommerce ecommer
 
 ## Static Administrator design
 
-Open `https://crm.maruderm.local/prototypes/administrator/index.html` for the standalone HTML/CSS/JavaScript dashboard reference. It uses sample commerce data, the Administrator green palette, day/night appearance, four languages, a date-range selector and an order-status filter. It is separate from authenticated application routes and does not read or change store or staff data. Unbuilt modules open explanatory previews; they do not perform account or commerce operations.
+Open `https://crm.maruderm.local/prototypes/administrator/index.html` for the standalone HTML/CSS/JavaScript dashboard reference. It uses sample commerce data, the Administrator green palette, day/night appearance, four languages, a date-range selector and an order-status filter. It is separate from authenticated application routes and does not read or change store or staff data. The aside opens dedicated Orders, Customers, Products, Inventory, Reports, Team and Settings pages through shareable hash URLs (for example `index.html#orders`). Orders, customers and products include linked detail views; lists support search, Orders supports status filtering, and Reports exports its sample weekly CSV. Team account requests and Settings forms demonstrate layout and feedback without submitting or persisting data. Root retains real account approval and management.
 
 Source files live in `frontend/public/prototypes/administrator/`. Copy lives in `frontend/src/i18n/locales/{uk,ru,en,tr}/administrator.json`; Angular serves these catalogs as static assets alongside the prototype. The prototype shares the existing `crm.appearance` browser preference and local fonts/logo.
 

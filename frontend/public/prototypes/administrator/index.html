@@ -2,7 +2,7 @@
 <html lang="uk" data-theme="day">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>CRM</title><link rel="icon" href="/assets/branding/CRM-Logo.png"><link rel="stylesheet" href="dashboard.css"><script src="dashboard.js" defer></script>
+<title>CRM</title><link rel="icon" href="/assets/branding/CRM-Logo.png"><link rel="stylesheet" href="dashboard.css"><script src="dashboard.js" defer></script><script src="pages.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main" data-t="skip"></a>
@@ -15,14 +15,14 @@
 <div class="workspace">
 <header><div class="breadcrumb"><button id="menu" class="icon-button mobile" aria-expanded="false" aria-controls="sidebar">☰</button><span data-t="workspace"></span><span class="slash">/</span><strong data-t="overview"></strong></div><div class="header-actions"><label><span class="sr" data-t="language"></span><select id="language"><option value="uk">Українська</option><option value="en">English</option><option value="ru">Русский</option><option value="tr">Türkçe</option></select></label><button id="theme" class="icon-button"></button><span class="header-divider"></span><span class="user">● admin</span><span class="avatar small">AD</span></div></header>
 <main id="main" tabindex="-1">
-<div class="heading"><div><div class="date" id="date"></div><h1 data-t="title"></h1><p data-t="intro"></p></div><label class="period"><span class="sr" data-t="period"></span><select id="period"><option value="week" data-t="week"></option><option value="month" data-t="month"></option></select></label></div>
+<div id="overview-page"><div class="heading"><div><div class="date" id="date"></div><h1 data-t="title"></h1><p data-t="intro"></p></div><label class="period"><span class="sr" data-t="period"></span><select id="period"><option value="week" data-t="week"></option><option value="month" data-t="month"></option></select></label></div>
 <div class="notice"><span class="preview-dot"></span><span data-t="demo"></span></div>
 <section class="metrics" id="metrics" aria-label="Summary"></section>
 <div class="analytics-grid"><section class="panel revenue" id="reports"><div class="panel-heading"><div><h2 data-t="revenue"></h2><p data-t="revenueHint"></p></div><span class="legend"><i></i><span data-t="sales"></span></span></div><div class="chart-total"><strong id="chart-total"></strong><span class="trend">↗ 12.8%</span></div><div class="chart"><div class="axis"><span>60k</span><span>40k</span><span>20k</span><span>0</span></div><div class="plot"><svg viewBox="0 0 700 175" preserveAspectRatio="none" role="img" id="sales-chart"><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity=".18"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path id="area" fill="url(#fill)"/><path id="line" fill="none" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><div class="chart-days" id="chart-days"></div></div></div></section>
 <section class="panel attention"><div class="panel-heading"><h2 data-t="attention"></h2><span class="count">3</span></div><div id="attention-items"></div><div class="attention-footer" data-t="attentionHint"></div></section></div>
 <div class="operations-grid"><section class="panel orders" id="orders"><div class="panel-heading"><div><h2 data-t="recentOrders"></h2><p data-t="ordersHint"></p></div><label class="filter"><span class="sr" data-t="filter"></span><select id="filter"><option value="all" data-t="all"></option><option value="processing" data-t="processing"></option><option value="shipped" data-t="shipped"></option><option value="pending" data-t="pending"></option></select></label></div><div class="table-wrap"><table><thead><tr><th data-t="order"></th><th data-t="customer"></th><th data-t="status"></th><th data-t="items"></th><th class="numeric" data-t="total"></th></tr></thead><tbody id="order-rows"></tbody></table></div><div class="panel-footer"><span id="order-count"></span><span data-t="sample"></span></div></section>
 <section class="panel inventory" id="inventory"><div class="panel-heading"><div><h2 data-t="stock"></h2><p data-t="stockHint"></p></div><span class="count warning">3</span></div><div id="stock-items"></div><button class="text-button stock-action" data-module="inventory" data-t="viewStock"></button></section></div>
-<footer><span data-t="footer"></span><span>WooCommerce + Next.js <span class="footer-dot">·</span> CRM</span></footer>
+</div><section id="inner-page" hidden></section><footer><span data-t="footer"></span><span>WooCommerce + Next.js <span class="footer-dot">·</span> CRM</span></footer>
 </main></div>
 <dialog id="module-dialog"><div class="dialog-header"><h2 id="dialog-title"></h2><button id="close-dialog" class="icon-button">×</button></div><p id="dialog-copy"></p><button class="primary" id="dialog-done" data-t="close"></button></dialog>
 </body></html>
