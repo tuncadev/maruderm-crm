@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -27,7 +28,14 @@ class ManageStaffUsers
 
         return DB::transaction(function () use ($actor, $data): User {
             $this->assertTeams($data['team_ids']);
-            $user = User::create(Arr::only($data, ['name', 'username', 'email', 'phone', 'locale', 'timezone', 'password']));
+            if (isset($data['password']) || isset($data['password_confirmation'])) {
+                throw ValidationException::withMessages(['password' => 'password_prohibited']);
+            }
+            $user = new User(Arr::only($data, ['name', 'username', 'email', 'phone', 'locale', 'timezone']));
+            $user->password = Hash::make(Str::random(64));
+            $user->status = 'invited';
+            $user->password_setup_required = true;
+            $user->save();
             $user->teams()->sync($data['team_ids']);
             $this->event($actor, $user, 'created', ['team_ids' => $data['team_ids']]);
 
@@ -48,17 +56,16 @@ class ManageStaffUsers
             if ($user->isDirty('email')) {
                 $user->email_verified_at = null;
             }
-            $passwordChanged = ! empty($data['password']);
-            if ($passwordChanged) {
-                $user->password = $data['password'];
+            if (isset($data['password']) || isset($data['password_confirmation'])) {
+                throw ValidationException::withMessages(['password' => 'password_prohibited']);
             }
-            if ($passwordChanged || $user->isDirty(['email', 'username']) || $before !== collect($data['team_ids'])->sort()->values()->all()) {
+            if ($user->isDirty(['email', 'username']) || $before !== collect($data['team_ids'])->sort()->values()->all()) {
                 $user->auth_version++;
                 $user->remember_token = Str::random(60);
             }
             $user->save();
             $user->teams()->sync($data['team_ids']);
-            $this->event($actor, $user, 'updated', ['team_ids' => $data['team_ids'], 'password_changed' => $passwordChanged]);
+            $this->event($actor, $user, 'updated', ['team_ids' => $data['team_ids']]);
 
             return $user->refresh();
         });
@@ -78,7 +85,7 @@ class ManageStaffUsers
             $user->auth_version++;
             $user->remember_token = Str::random(60);
             if ($action === 'activate') {
-                $user->status = 'active';
+                $user->status = $user->password_setup_required ? 'invited' : 'active';
                 $user->blocked_at = null;
                 if ($user->trashed()) {
                     $user->restore();

@@ -31,7 +31,7 @@ class StaffUserInput
                 }
             }, Password::defaults(), 'confirmed'],
             'status' => ['prohibited'], 'blocked_at' => ['prohibited'], 'deleted_at' => ['prohibited'],
-            'auth_version' => ['prohibited'], 'avatar_path' => ['prohibited'],
+            'password_setup_required' => ['prohibited'], 'auth_version' => ['prohibited'], 'avatar_path' => ['prohibited'],
         ];
         if ($profile) {
             $rules['team_ids'] = ['prohibited'];
@@ -41,8 +41,9 @@ class StaffUserInput
             $rules['team_ids'] = ['required', 'array', 'min:1', 'max:20'];
             $rules['team_ids.*'] = ['bail', 'required', 'integer', 'distinct', 'exists:teams,id'];
         }
-        if ($creationRequest) {
+        if (! $profile) {
             $rules['password'] = ['prohibited'];
+            $rules['password_confirmation'] = ['prohibited'];
         }
 
         $data = $request->validate($rules, [

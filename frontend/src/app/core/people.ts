@@ -26,6 +26,7 @@ export interface AccountRequest {
   payload: UserDraft | null;
   requester?: { name: string; username: string };
   review_note: string | null;
+  passwordLink?: string;
 }
 export type AccountAction = 'activate' | 'block' | 'disable' | 'remove';
 
@@ -60,7 +61,7 @@ export class PeopleApi {
     return this.http.get<StaffUser>('/api/v1/users/' + id).pipe(catchError((e) => this.fail(e)));
   }
   saveUser(draft: UserDraft, id?: number) {
-    const { current_password, ...data } = draft;
+    const { current_password, password, password_confirmation, ...data } = draft;
     return (
       id
         ? this.http.put<StaffUser>('/api/v1/users/' + id, data)
@@ -71,6 +72,9 @@ export class PeopleApi {
     return this.http
       .post<StaffUser>('/api/v1/users/' + id + '/status', { action, reason })
       .pipe(catchError((e) => this.fail(e)));
+  }
+  sendPasswordLink(id: number) {
+    return this.http.post('/api/v1/users/' + id + '/password-link', {}).pipe(catchError((e) => this.fail(e)));
   }
   profile(draft: UserDraft) {
     const { team_ids, ...data } = draft;
@@ -126,15 +130,11 @@ export class PeopleApi {
     id: number,
     decision: 'approve' | 'reject',
     review_note: string,
-    password = '',
-    password_confirmation = '',
   ) {
     return this.http
       .post<AccountRequest>('/api/v1/staff-requests/' + id + '/review', {
         decision,
         review_note,
-        password,
-        password_confirmation,
       })
       .pipe(catchError((e) => this.fail(e)));
   }

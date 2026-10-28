@@ -99,8 +99,17 @@
     "identity_taken": "Kullanıcı adı veya e-posta zaten kullanılıyor.",
     "invalid_username": "Kullanıcı adında harf, rakam, nokta, alt çizgi veya kısa çizgi kullanın.",
     "current_password_invalid": "Mevcut parola yanlış.",
-    "password_too_long": "Parola çok uzun. Daha kısa bir parola kullanın."
+    "password_too_long": "Parola çok uzun. Daha kısa bir parola kullanın.",
+    "mail_unavailable": "E-posta gönderimi henüz yapılandırılmadı. Root ile iletişime geçin.",
+    "mail_delivery_failed": "Hesap kaydedildi ancak e-posta gönderilemedi. Şifre bağlantısı gönder düğmesiyle tekrar deneyin.",
+    "password_link_throttled": "Çok fazla deneme. Lütfen bekleyip tekrar deneyin.",
+    "account_unavailable": "Bu bağlantı geçersiz, süresi dolmuş veya kullanılmış. Yeni bir bağlantı isteyin.",
+    "password_prohibited": "Kullanıcıya şifresini 24 saat içinde belirlemesi için tek kullanımlık e-posta bağlantısı gönderilir."
   },
   "password": "Parola",
-  "tooManyRequests": "Çok fazla deneme yapıldı. Bir dakika bekleyip tekrar deneyin."
+  "tooManyRequests": "Çok fazla deneme yapıldı. Bir dakika bekleyip tekrar deneyin.",
+  "passwordEmailInfo": "Kullanıcıya şifresini 24 saat içinde belirlemesi için tek kullanımlık e-posta bağlantısı gönderilir.",
+  "passwordLinkSent": "Şifre bağlantısı gönderildi. 24 saat geçerlidir.",
+  "passwordEmailFailed": "Hesap kaydedildi ancak e-posta gönderilemedi. Şifre bağlantısı gönder düğmesiyle tekrar deneyin.",
+  "sendPasswordLink": "Şifre bağlantısı gönder"
 }

@@ -19,7 +19,7 @@ class AuthController extends Controller
         ]);
         $identity = strtolower(trim($data['identity']));
         $field = str_contains($identity, '@') ? 'email' : 'username';
-        if (! Auth::attempt([$field => $identity, 'password' => $data['password'], 'status' => 'active', 'blocked_at' => null], $data['remember'] ?? false)) {
+        if (! Auth::attempt([$field => $identity, 'password' => $data['password'], 'status' => 'active', 'blocked_at' => null, 'password_setup_required' => false], $data['remember'] ?? false)) {
             return response()->json(['code' => 'invalid_credentials'], 401);
         }
         $user = $request->user();

@@ -18,6 +18,8 @@ export const routes: Routes = [
   { path: 'dashboard', canActivate: [staffGuard('staff')], loadComponent: () => import('./features/staff/dashboard').then(m => m.StaffDashboard) },
   { path: 'preview/root', pathMatch: 'full', redirectTo: 'root' },
   { path: 'preview/root/teams/:teamId', redirectTo: 'root/teams/:teamId' },
+  { path: 'password/forgot', loadComponent: () => import('./features/auth/password').then(m => m.PasswordPage) },
+  { path: 'password/set', loadComponent: () => import('./features/auth/password').then(m => m.PasswordPage) },
   { path: 'login', canActivate: [guestGuard], loadComponent: () => import('./features/auth/login').then((m) => m.Login) },
   { path: '', pathMatch: 'full', redirectTo: 'login' },
   { path: '**', redirectTo: 'login' },

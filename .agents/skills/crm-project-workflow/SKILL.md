@@ -28,10 +28,13 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 ## Profiles and account controls
 
+- Root create/approval uses ManageStaffUsers to create invited accounts with random inaccessible credentials and password_setup_required=true. PasswordLinks preflights SMTP before creation and reports post-creation delivery failures honestly. User input from Root prohibits password fields; trusted CLI/bootstrap remains separate. The recipient sets their password through /password/set using a single-use fragment token valid strictly less than 24 hours. Resend replaces tokens, consumption locks the token/user records and rotates auth_version/remember_token. Status restoration must not bypass setup. Existing accounts keep their passwords.
+- SMTP placeholders belong in ignored backend/.env (0600), mirrored safely in backend/.env.example; SMTP with TLS is required, log/array/fallback forbidden for reset links. Never log notification/SMTP exceptions containing bearer URLs. Backend email translations live in backend/lang/{uk,ru,en,tr}/password_setup.php, interface copy in the password JSON namespace. Test with Notification::fake; real delivery is pending owner configuration. PasswordEmailLinksTest covers expiry/replay/status restrictions and mail failure.
+
 - StaffUserInput/ManageStaffUsers restrict mutation fields and apply Root-only authorization. Account removals are soft deletes; only Root can restore. Audit data never contains passwords or password hashes.
 - ActiveStaff checks auth_version stored on login; profile credential changes must refresh the authenticated guard instance as well as the session version. Password/identity/team/status changes invalidate older sessions.
 - AvatarController validates and re-encodes uploads using GD, stores PNGs with explicit private visibility and authorizes every read. Preserve randomized paths, content-type/nosniff/CSP headers and no-store responses.
-- Staff requests deduplicate pending actions. Creation approval sets an initial password supplied by Root; requester payloads never contain passwords. Rejecting a request does not mutate the account.
+- Staff requests deduplicate pending actions. Creation approval sends an email setup link; neither Root nor requester supplies the password. Rejecting a request does not mutate the account.
 
 ## Validate proportionally
 

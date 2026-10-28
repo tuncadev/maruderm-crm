@@ -7,11 +7,11 @@ import { Icon } from '../../shared/icon';
 import { Branding } from '../../core/branding';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 import { Auth } from '../../core/auth';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'crm-login',
-  imports: [Icon],
+  imports: [Icon, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })

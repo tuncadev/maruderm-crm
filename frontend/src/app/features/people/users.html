@@ -52,24 +52,6 @@
           >{{ copy().timezone
           }}<input name="timezone" [(ngModel)]="draft.timezone" required maxlength="64"
         /></label>
-        <label class="field"
-          >{{ editingId ? copy().newPassword : copy().password
-          }}<input
-            name="password"
-            [(ngModel)]="draft.password"
-            type="password"
-            [required]="!editingId"
-            minlength="8"
-            autocomplete="new-password" /></label
-        ><label class="field"
-          >{{ copy().confirmPassword
-          }}<input
-            name="password_confirmation"
-            [(ngModel)]="draft.password_confirmation"
-            type="password"
-            [required]="!editingId || !!draft.password"
-            autocomplete="new-password"
-        /></label>
         <div class="field wide">
           <span>{{ copy().teams }}</span>
           <div class="checks">
@@ -85,12 +67,7 @@
           </div>
         </div>
       </div>
-      <p class="muted">
-        {{ copy().passwordHint }}
-        @if (editingId) {
-          {{ copy().passwordOptional }}
-        }
-      </p>
+      <p class="muted">{{ copy().passwordEmailInfo }}</p>
       <div class="actions">
         <button
           class="primary"
@@ -178,12 +155,15 @@
                 @if (user.isRoot || user.id === auth.user()?.id) {
                   <a class="button" routerLink="/profile">{{ copy().profile }}</a>
                 } @else {
+                  @if (user.status === 'active' || user.status === 'invited') {
+                    <button type="button" [disabled]="busy()" (click)="sendLink(user)">{{ copy().sendPasswordLink }}</button>
+                  }
                   @if (user.status !== 'removed') {
                     <button type="button" [disabled]="busy()" (click)="open(user)">
                       {{ copy().edit }}
                     </button>
                   }
-                  @if (user.status !== 'active') {
+                  @if (user.status !== 'active' && user.status !== 'invited') {
                     <button type="button" [disabled]="busy()" (click)="confirm(user, 'activate')">
                       {{ copy().activate }}
                     </button>

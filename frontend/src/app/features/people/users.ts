@@ -104,16 +104,25 @@ export class Users {
     this.busy.set(true);
     this.error.set('');
     try {
-      await firstValueFrom(this.api.saveUser(this.draft, this.editingId));
+      const result = await firstValueFrom(this.api.saveUser(this.draft, this.editingId));
       this.editor.set(false);
       this.draft = this.api.draft();
-      this.message.set(this.copy().saved);
+      this.message.set(result.passwordLink ? (result.passwordLink === 'sent' ? this.copy().passwordLinkSent : this.copy().passwordEmailFailed) : this.copy().saved);
       await this.load(this.page);
     } catch (e) {
       this.error.set(this.api.error(e));
     } finally {
       this.busy.set(false);
     }
+  }
+  protected async sendLink(user: StaffUser) {
+    if (this.busy()) return;
+    this.busy.set(true); this.error.set(''); this.message.set('');
+    try {
+      await firstValueFrom(this.api.sendPasswordLink(user.id));
+      this.message.set(this.copy().passwordLinkSent);
+    } catch (e) { this.error.set(this.api.error(e)); }
+    finally { this.busy.set(false); }
   }
   protected confirm(user: StaffUser, action: AccountAction) {
     this.pending = { user, action };

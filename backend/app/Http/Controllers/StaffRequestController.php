@@ -6,6 +6,7 @@ use App\ManageStaffUsers;
 use App\Models\StaffRequest;
 use App\Models\Team;
 use App\Models\User;
+use App\PasswordLinks;
 use App\RoleName;
 use App\StaffUserInput;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -67,10 +68,10 @@ class StaffRequestController extends Controller
         return response()->json(['requests' => $page->items(), 'page' => $page->currentPage(), 'lastPage' => $page->lastPage(), 'total' => $page->total()]);
     }
 
-    public function review(Request $request, int $requestId, StaffUserInput $input, ManageStaffUsers $manager): JsonResponse
+    public function review(Request $request, int $requestId, StaffUserInput $input, ManageStaffUsers $manager, PasswordLinks $links): JsonResponse
     {
-        $data = $request->validate(['decision' => ['required', Rule::in(['approve', 'reject'])], 'review_note' => ['nullable', 'string', 'max:2000']]);
-        $ticket = DB::transaction(function () use ($request, $requestId, $data, $input, $manager): StaffRequest {
+        $data = $request->validate(['password' => ['prohibited'], 'password_confirmation' => ['prohibited'], 'decision' => ['required', Rule::in(['approve', 'reject'])], 'review_note' => ['nullable', 'string', 'max:2000']]);
+        $ticket = DB::transaction(function () use ($request, $requestId, $data, $input, $manager, $links): StaffRequest {
             $ticket = StaffRequest::whereKey($requestId)->lockForUpdate()->firstOrFail();
             if ($ticket->status !== 'pending') {
                 throw ValidationException::withMessages(['request' => 'request_reviewed']);
@@ -79,9 +80,8 @@ class StaffRequestController extends Controller
                 if ($ticket->kind === 'removal') {
                     $manager->status($request->user(), User::withTrashed()->findOrFail($ticket->target_user_id), 'remove', $data['review_note'] ?? $ticket->reason);
                 } else {
-                    $password = $request->input('password');
-                    $confirmation = $request->input('password_confirmation');
-                    $request->replace([...$ticket->payload, 'password' => $password, 'password_confirmation' => $confirmation]);
+                    $links->ensureReady();
+                    $request->replace($ticket->payload);
                     $user = $manager->create($request->user(), $input->validate($request));
                     $ticket->target_user_id = $user->id;
                 }
@@ -96,6 +96,9 @@ class StaffRequestController extends Controller
             return $ticket;
         });
 
-        return response()->json($ticket);
+        $delivery = $ticket->kind === 'create_user' && $ticket->status === 'approved'
+            ? $links->send(User::findOrFail($ticket->target_user_id)) : null;
+
+        return response()->json([...$ticket->toArray(), 'passwordLink' => $delivery]);
     }
 }

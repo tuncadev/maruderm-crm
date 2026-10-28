@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AvatarController;
+use App\Http\Controllers\PasswordLinkController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StaffRequestController;
 use App\Http\Controllers\TeamController;
@@ -13,6 +14,8 @@ use Illuminate\Support\Facades\Route;
 
 // Included by web.php so session cookies and Laravel request-forgery protection apply.
 Route::prefix('api/v1')->group(function (): void {
+    Route::post('password/email', [PasswordLinkController::class, 'forgot'])->middleware('throttle:5,1');
+    Route::post('password/reset', [PasswordLinkController::class, 'reset'])->middleware('throttle:10,1');
     Route::get('auth/csrf', fn () => response()->noContent());
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:staff-login');
     Route::post('auth/logout', [AuthController::class, 'logout'])->middleware('auth');
@@ -32,6 +35,7 @@ Route::prefix('api/v1')->group(function (): void {
             Route::get('users', [UserManagementController::class, 'index']);
             Route::get('users/{user}', fn (User $user) => response()->json((new StaffUserResource($user))->resolve()));
             Route::post('users', [UserManagementController::class, 'store']);
+            Route::post('users/{user}/password-link', [PasswordLinkController::class, 'send'])->middleware('throttle:10,1');
             Route::put('users/{user}', [UserManagementController::class, 'update']);
             Route::post('users/{userId}/status', [UserManagementController::class, 'status'])->whereNumber('userId');
             Route::get('staff-requests', [StaffRequestController::class, 'index']);

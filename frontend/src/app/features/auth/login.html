@@ -75,6 +75,7 @@
       <div class="preview-notice" id="login-status" role="alert" aria-live="polite">
         @if (errorKey(); as key) { <crm-icon name="info" /><p>{{ copy().auth[key] }}</p> }
       </div>
+      <p><a routerLink="/password/forgot">{{ copy().password.forgot }}</a></p>
       <p class="staff-note"><crm-icon name="lock" />{{ copy().auth.staffOnly.replace('{site}', branding.name()) }}</p>
     </div>
 

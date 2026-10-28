@@ -15,6 +15,8 @@
 
 ## Architecture and local work
 
+- Owner password policy (2026-10-28): Root never supplies passwords for other users. Root-created/approved accounts remain invited with password_setup_required until a single-use email link is consumed within 24 hours. Root resends links; recovery is public and rate limited. Only SMTP with TLS delivers links, never log/array/fallback transports. Keep bearer links out of API responses, logs, browser storage and HTTP query strings. Existing CLI/bootstrap passwords remain unchanged. Configure mail only in ignored backend/.env; production setup is separate.
+
 - Owner account rules (2026-10-28): exactly one Root account. root_accounts has a single allowed primary-key slot and references the canonical Root user. Root cannot be blocked, disabled, removed, or reassigned through application code; self-service profile edits remain allowed. CreateStaffUser/SingletonRoot also enforce this for CLI account creation.
 - Only Root creates or edits accounts or changes status/team membership through /root/users. Administrator can request user creation from /profile; other users can request their own removal with a reason. Root reviews /root/requests. Requests never change accounts before approval.
 - All staff can edit /profile and upload avatars. Identity/password changes require current password, rotate the current session and invalidate other sessions via auth_version. Avatar uploads accept JPEG/PNG/WebP up to 2 MB/2048px, re-encode privately to PNG up to 512px and are served only to self, Root or shared-team members. Never expose private storage directly.

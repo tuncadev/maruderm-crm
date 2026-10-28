@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\StaffUserResource;
 use App\ManageStaffUsers;
 use App\Models\User;
+use App\PasswordLinks;
 use App\StaffUserInput;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,11 +27,14 @@ class UserManagementController extends Controller
             'page' => $page->currentPage(), 'lastPage' => $page->lastPage(), 'total' => $page->total()]);
     }
 
-    public function store(Request $request, StaffUserInput $input, ManageStaffUsers $manager): JsonResponse
+    public function store(Request $request, StaffUserInput $input, ManageStaffUsers $manager, PasswordLinks $links): JsonResponse
     {
-        $user = $manager->create($request->user(), $input->validate($request));
+        $data = $input->validate($request);
+        $links->ensureReady();
+        $user = $manager->create($request->user(), $data);
+        $delivery = $links->send($user);
 
-        return response()->json((new StaffUserResource($user))->resolve(), 201);
+        return response()->json([...(new StaffUserResource($user))->resolve(), 'passwordLink' => $delivery], 201);
     }
 
     public function update(Request $request, User $user, StaffUserInput $input, ManageStaffUsers $manager): JsonResponse

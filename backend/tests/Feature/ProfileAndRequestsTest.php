@@ -9,6 +9,7 @@ use App\RoleName;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -19,6 +20,8 @@ class ProfileAndRequestsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => 'smtp.example.test', 'mail.from.address' => 'crm@example.test', 'app.url' => 'https://crm.example.test']);
+        Notification::fake();
         $this->seed(RolePermissionSeeder::class);
     }
 
@@ -116,9 +119,12 @@ class ProfileAndRequestsTest extends TestCase
         $this->getJson('/api/v1/staff-requests')->assertForbidden();
         $this->getJson('/api/v1/my-requests')->assertOk()->assertJsonCount(1);
         $this->signIn($root);
-        $this->postJson('/api/v1/staff-requests/'.$ticket.'/review', ['decision' => 'approve', 'password' => 'FixturePassword!', 'password_confirmation' => 'FixturePassword!'])->assertOk();
+        $this->postJson('/api/v1/staff-requests/'.$ticket.'/review', ['decision' => 'approve'])->assertOk();
         $this->assertDatabaseHas('users', ['username' => 'requested']);
-        $this->assertTrue(User::where('username', 'requested')->firstOrFail()->hasRole(RoleName::SalesAgent));
+        $created = User::where('username', 'requested')->firstOrFail();
+        $this->assertSame('invited', $created->status);
+        $this->assertTrue($created->password_setup_required);
+        $this->assertTrue($created->teams()->where('slug', 'sales')->exists());
         $this->postJson('/api/v1/staff-requests/'.$ticket.'/review', ['decision' => 'approve'])->assertUnprocessable();
     }
 

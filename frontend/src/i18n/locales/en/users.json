@@ -99,8 +99,17 @@
     "identity_taken": "The username or email is already in use.",
     "invalid_username": "Use letters, numbers, dots, underscores or hyphens for the username.",
     "current_password_invalid": "The current password is incorrect.",
-    "password_too_long": "The password is too long. Use a shorter password."
+    "password_too_long": "The password is too long. Use a shorter password.",
+    "mail_unavailable": "Email delivery is not configured yet. Contact Root.",
+    "mail_delivery_failed": "Account saved, but email delivery failed. Use Send password link to retry.",
+    "password_link_throttled": "Too many attempts. Please wait and try again.",
+    "account_unavailable": "This link is invalid, expired or already used. Request a new link.",
+    "password_prohibited": "The user will receive a single-use email link to set their password within 24 hours."
   },
   "password": "Password",
-  "tooManyRequests": "Too many attempts. Wait a minute and try again."
+  "tooManyRequests": "Too many attempts. Wait a minute and try again.",
+  "passwordEmailInfo": "The user will receive a single-use email link to set their password within 24 hours.",
+  "passwordLinkSent": "Password link sent. It expires after 24 hours.",
+  "passwordEmailFailed": "Account saved, but email delivery failed. Use Send password link to retry.",
+  "sendPasswordLink": "Send password link"
 }

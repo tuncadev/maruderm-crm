@@ -15,6 +15,8 @@ export interface StaffUser {
   status: 'active' | 'invited' | 'disabled' | 'blocked' | 'removed';
   avatarUrl: string | null;
   isRoot: boolean;
+  passwordSetupRequired: boolean;
+  passwordLink?: string;
   teams: {id: number; slug: string; name: Record<Locale,string>}[];
   roles: string[];
 }

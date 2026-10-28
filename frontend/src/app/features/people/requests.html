@@ -33,27 +33,7 @@
     }
     <form #reviewForm="ngForm" (ngSubmit)="submit()">
       @if (decision === 'approve' && ticket.kind === 'create_user') {
-        <div class="grid">
-          <label class="field"
-            >{{ copy().password
-            }}<input
-              name="password"
-              type="password"
-              [(ngModel)]="password"
-              required
-              minlength="8"
-              autocomplete="new-password" /></label
-          ><label class="field"
-            >{{ copy().confirmPassword
-            }}<input
-              name="confirmation"
-              type="password"
-              [(ngModel)]="confirmation"
-              required
-              autocomplete="new-password"
-          /></label>
-        </div>
-        <p class="muted">{{ copy().passwordHint }}</p>
+        <p class="muted">{{ copy().passwordEmailInfo }}</p>
       }
       @if (ticket.kind === 'removal' && decision === 'approve') {
         <p class="muted">{{ copy().removeInfo }}</p>

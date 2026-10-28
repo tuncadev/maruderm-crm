@@ -9,6 +9,7 @@ use App\RoleName;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -19,6 +20,8 @@ class UserManagementTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => 'smtp.example.test', 'mail.from.address' => 'crm@example.test', 'app.url' => 'https://crm.example.test']);
+        Notification::fake();
         $this->seed(RolePermissionSeeder::class);
     }
 
@@ -34,7 +37,7 @@ class UserManagementTest extends TestCase
 
     private function payload(): array
     {
-        return ['name' => 'New person', 'username' => 'new.person', 'email' => 'new@example.test', 'phone' => '', 'locale' => 'uk', 'timezone' => 'Europe/Kyiv', 'team_ids' => [Team::where('slug', 'sales')->value('id')], 'password' => 'FixturePassword!', 'password_confirmation' => 'FixturePassword!'];
+        return ['name' => 'New person', 'username' => 'new.person', 'email' => 'new@example.test', 'phone' => '', 'locale' => 'uk', 'timezone' => 'Europe/Kyiv', 'team_ids' => [Team::where('slug', 'sales')->value('id')]];
     }
 
     public function test_only_root_can_manage_other_users(): void
@@ -64,8 +67,6 @@ class UserManagementTest extends TestCase
         $data = $this->payload();
         $data['username'] = 'sales';
         $data['email'] = 'sales@example.test';
-        $data['password'] = '';
-        $data['password_confirmation'] = '';
         $data['team_ids'] = [Team::where('slug', 'warehouse')->value('id')];
         $this->putJson('/api/v1/users/'.$target->id, $data)->assertOk()->assertJsonPath('roles', ['warehouse_operator']);
         $this->postJson('/api/v1/users/'.$target->id.'/status', ['action' => 'block'])->assertOk()->assertJsonPath('status', 'blocked');
@@ -119,15 +120,16 @@ class UserManagementTest extends TestCase
         $this->assertDatabaseCount('users', 1);
     }
 
-    public function test_hash_shaped_password_input_is_treated_as_plaintext(): void
+    public function test_root_cannot_supply_a_password_for_another_user(): void
     {
         $root = $this->staff('root', RoleName::Root);
+        $target = $this->staff('viewer', RoleName::Viewer);
         $this->signIn($root);
-        $value = Hash::make('weak');
-        $id = $this->postJson('/api/v1/users', [...$this->payload(), 'password' => $value, 'password_confirmation' => $value])->assertCreated()->json('id');
-        $user = User::findOrFail($id);
-        $this->assertTrue(Hash::check($value, $user->password));
-        $this->assertFalse(Hash::check('weak', $user->password));
+        $data = [...$this->payload(), 'password' => 'RootChosenPassword!', 'password_confirmation' => 'RootChosenPassword!'];
+        $this->postJson('/api/v1/users', $data)->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->putJson('/api/v1/users/'.$target->id, $data)->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->assertTrue(Hash::check('FixturePassword!', $target->fresh()->password));
+        $this->assertDatabaseCount('users', 2);
     }
 
     public function test_old_sessions_remain_invalid_after_an_account_is_reactivated(): void

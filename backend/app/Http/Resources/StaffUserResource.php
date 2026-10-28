@@ -19,6 +19,7 @@ class StaffUserResource extends JsonResource
             'id' => $this->id, 'name' => $this->name, 'username' => $this->username, 'email' => $this->email,
             'phone' => $this->phone, 'locale' => $this->locale, 'timezone' => $this->timezone,
             'status' => $this->trashed() ? 'removed' : ($this->blocked_at ? 'blocked' : $this->status),
+            'passwordSetupRequired' => $this->password_setup_required,
             'isRoot' => $this->resource->isRootAccount(), 'roles' => $roles,
             'avatarUrl' => $this->trashed() ? null : $this->resource->avatarUrl(),
             'teams' => $this->teams->map(fn ($team) => ['id' => $team->id, 'slug' => $team->slug, 'name' => $team->name])->all(),

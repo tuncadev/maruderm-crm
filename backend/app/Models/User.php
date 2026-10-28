@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\PasswordSetupNotification;
 use App\RoleName;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -45,6 +46,17 @@ class User extends Authenticatable
         return $this->exists && DB::table('root_accounts')->where('slot', 'root')->where('user_id', $this->id)->exists();
     }
 
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new PasswordSetupNotification($token));
+    }
+
+    public function canSetPasswordByEmail(): bool
+    {
+        return in_array($this->status, ['active', 'invited'], true) && ! $this->blocked_at && ! $this->trashed()
+            && $this->teams()->whereHas('roles')->exists();
+    }
+
     public function avatarUrl(): ?string
     {
         return $this->avatar_path ? '/api/v1/users/'.$this->id.'/avatar?v='.substr(hash('sha256', $this->avatar_path), 0, 12) : null;
@@ -60,7 +72,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
-            'blocked_at' => 'datetime', 'auth_version' => 'integer',
+            'blocked_at' => 'datetime', 'auth_version' => 'integer', 'password_setup_required' => 'boolean',
         ];
     }
 
@@ -94,7 +106,7 @@ class User extends Authenticatable
 
     public function hasRole(RoleName $role): bool
     {
-        return $this->status === 'active' && ! $this->blocked_at && ! $this->trashed()
+        return $this->status === 'active' && ! $this->password_setup_required && ! $this->blocked_at && ! $this->trashed()
             && ($role !== RoleName::Root || $this->isRootAccount())
             && $this->teams()->whereHas('roles', fn ($query) => $query->where('name', $role->value))->exists();
     }
@@ -106,13 +118,13 @@ class User extends Authenticatable
 
     public function isStaff(): bool
     {
-        return $this->status === 'active' && ! $this->blocked_at && ! $this->trashed()
+        return $this->status === 'active' && ! $this->password_setup_required && ! $this->blocked_at && ! $this->trashed()
             && ($this->hasRole(RoleName::Root) || $this->teams()->whereHas('roles', fn ($query) => $query->whereIn('name', array_values(array_diff(array_column(RoleName::cases(), 'value'), ['root']))))->exists());
     }
 
     public function hasPermission(string $permission): bool
     {
-        if ($this->status !== 'active' || $this->blocked_at || $this->trashed()) {
+        if ($this->status !== 'active' || $this->password_setup_required || $this->blocked_at || $this->trashed()) {
             return false;
         }
 

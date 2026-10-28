@@ -27,8 +27,6 @@ export class Requests {
   protected selected: AccountRequest | null = null;
   protected decision: 'approve' | 'reject' = 'approve';
   protected note = '';
-  protected password = '';
-  protected confirmation = '';
   constructor() {
     const document = inject(DOCUMENT);
     const branding = inject(Branding);
@@ -55,8 +53,6 @@ export class Requests {
     this.selected = request;
     this.decision = decision;
     this.note = '';
-    this.password = '';
-    this.confirmation = '';
     this.error.set('');
     this.message.set('');
   }
@@ -65,19 +61,15 @@ export class Requests {
     this.busy.set(true);
     this.error.set('');
     try {
-      await firstValueFrom(
+      const result = await firstValueFrom(
         this.api.review(
           this.selected.id,
           this.decision,
           this.note,
-          this.password,
-          this.confirmation,
         ),
       );
-      this.password = '';
-      this.confirmation = '';
       this.selected = null;
-      this.message.set(this.copy().reviewSaved);
+      this.message.set(result.passwordLink ? (result.passwordLink === 'sent' ? this.copy().passwordLinkSent : this.copy().passwordEmailFailed) : this.copy().reviewSaved);
       await this.load(this.page);
     } catch (e) {
       this.error.set(this.api.error(e));
