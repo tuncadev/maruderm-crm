@@ -47,7 +47,7 @@ const adminPages = (() => {
   $('#overview-page').hidden=page!=='overview';$('#inner-page').hidden=page==='overview';
   document.querySelectorAll('[data-nav]').forEach(button=>{const selected=button.dataset.nav===page;button.classList.toggle('active',selected);button.toggleAttribute('aria-current',selected);if(selected)button.setAttribute('aria-current','page');});
   $('.breadcrumb strong').textContent=messages[page];document.title=messages[page]+' | CRM';
-  if(page==='overview') {$('#inner-page').innerHTML='';return;}
+  if(page==='overview') {$('#inner-page').innerHTML='';OverviewData.load();return;}
   const views={orders:ordersPage,customers:customersPage,products:productsPage,inventory:inventoryPage,reports:reportsPage,team:teamPage,settings:settingsPage};
   $('#inner-page').innerHTML=`<div class="heading"><div><div class="date">Maruderm</div><h1 tabindex="-1">${messages[page]}</h1><p>${p(page+'Intro')}</p></div><span class="preview-label">${page==='orders'?messages.liveOrders.readOnly:messages.sample}</span></div><div class="notice"><span class="preview-dot"></span><span>${page==='orders'?messages.liveOrders.source:messages.demo}</span></div>${page==='orders'?OrderData.page(parts[1]):parts[1] && ['customers','products'].includes(page)?detail(page,parts[1]):views[page]()}<div id="page-feedback" role="status" aria-live="polite"></div>`;
   if(changed) {window.scrollTo(0,0);$('#inner-page h1').focus({preventScroll:true});}

@@ -15,16 +15,7 @@ const rows = [
  ['1048','Олена Коваль','Kyiv','processing',3,1840],['1047','Андрій Мельник','Lviv','shipped',2,1260],['1046','Марія Бондар','Odesa','pending',4,2480],['1045','Ірина Шевченко','Kyiv','processing',1,680],['1044','Денис Ткаченко','Dnipro','shipped',2,1420]
 ];
 function renderOrders() { OrderData.overview(); }
-function renderPeriod() {
- const month = $('#period').value === 'month';
- const values = month ? [1248560,846,1476,218] : [284650,192,1483,47];
- $('#metrics').innerHTML = ['totalSales','totalOrders','averageOrder','newCustomers'].map((key,i) => `<article class="metric"><div class="metric-label"><span>${messages[key]}</span>${icon(['revenue','orders','products','customers'][i])}</div><strong>${i === 0 || i === 2 ? currency(values[i]) : number(values[i])}</strong><div class="metric-bottom"><span class="trend">↗ ${['12.8','8.2','4.3','16.4'][i]}%</span><span>${messages.comparison}</span></div></article>`).join('');
- $('#chart-total').textContent = currency(values[0]);
- const path = month ? 'M0 140 C30 140 40 110 65 118 S110 150 140 100 S190 130 230 85 S280 115 325 64 S365 110 410 65 S465 80 505 40 S565 72 600 30 S665 50 700 10' : 'M0 140 C40 140 65 112 100 120 S165 151 200 105 S265 113 300 74 S365 95 400 86 S465 116 500 56 S565 82 600 42 S665 62 700 15';
- $('#line').setAttribute('d',path); $('#area').setAttribute('d',`${path} L700 175 L0 175 Z`);
- $('#sales-chart').setAttribute('aria-label',messages.chartDescription);
- $('#chart-days').innerHTML = Array.from({length:7},(_,i) => `<span>${month ? [1,5,10,15,20,25,28][i] : new Intl.DateTimeFormat(locale,{weekday:'short'}).format(new Date(2026,9,22+i))}</span>`).join('');
-}
+function renderPeriod() { OverviewData.load(); }
 function setTheme(mode) {
  document.documentElement.dataset.theme = mode;
  CrmLoading.setMode(mode);
@@ -51,12 +42,10 @@ async function translate(code) {
   document.documentElement.lang = code; document.title = `${messages.title} | CRM`;
   document.querySelectorAll('[data-t]').forEach(element => { element.textContent = messages[element.dataset.t]; });
   $('#language').value = code; $('#navigation').innerHTML = ['overview','orders','customers','products','inventory','reports','team','settings'].map((key,i) => `${i === 6 ? '<div class="nav-break"></div>' : ''}<button class="nav-item ${i === 0 ? 'active' : ''}" data-nav="${key}" ${i === 0 ? 'aria-current="page"' : ''}>${icon(key)}<span>${messages[key]}</span>${key === 'orders' ? '<span class="nav-count">…</span>' : ''}</button>`).join('');
-  $('#date').textContent = new Intl.DateTimeFormat(code,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(2026,9,28));
-  $('#attention-items').innerHTML = [['!','awaitingPayment','awaitingPaymentHint'],['↗','readyToShip','readyToShipHint'],['↓','lowStock','lowStockHint']].map(([symbol,title,hint]) => `<div class="attention-item"><span class="attention-icon" aria-hidden="true">${symbol}</span><div><strong>${messages[title]}</strong><p>${messages[hint]}</p></div></div>`).join('');
-  $('#stock-items').innerHTML = ['serum','cleanser','toner'].map((key,i) => `<div class="stock-item"><div class="product-art" aria-hidden="true"><span class="bottle"></span></div><div><span class="stock-name">${messages[key]}</span><span class="sku">MRD-00${i+1} · ${[30,200,250][i]} ml</span></div><span class="stock-qty">${messages.remaining.replace('{count}',[4,7,3][i])}</span></div>`).join('');
+  $('#date').textContent = new Intl.DateTimeFormat(code,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
   $('#close-dialog').setAttribute('aria-label',messages.close); $('#menu').setAttribute('aria-label',messages.menu);
   $('nav').setAttribute('aria-label',messages.menu); $('#metrics').setAttribute('aria-label',messages.summary);
-  setTheme(document.documentElement.dataset.theme); renderOrders(); renderPeriod(); renderPage();
+  setTheme(document.documentElement.dataset.theme); renderOrders(); renderPage();
  } catch { $('#language').value = locale; }
 }
 $('#theme').addEventListener('click',() => setTheme(document.documentElement.dataset.theme === 'night' ? 'day' : 'night'));

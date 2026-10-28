@@ -1,7 +1,7 @@
 {
   "skip": "İçeriğe geç",
   "workspace": "Mağaza çalışma alanı",
-  "store": "Demo mağaza",
+  "store": "WooCommerce mağazası",
   "administrator": "Yönetici",
   "sample": "Örnek veriler",
   "language": "Dil",
@@ -48,7 +48,7 @@
   "cleanser": "Nazik yüz temizleyici",
   "toner": "Nemlendirici tonik",
   "remaining": "{count} kaldı",
-  "footer": "Yönetici çalışma alanı · Statik önizleme",
+  "footer": "CRM çalışma alanı · WooCommerce siparişleri",
   "close": "Kapat",
   "day": "Gündüz moduna geç",
   "night": "Gece moduna geç",
@@ -213,7 +213,14 @@
       "cancelled": "İptal edildi",
       "refunded": "İade edildi",
       "failed": "Başarısız",
-      "checkout-draft": "Ödeme taslağı"
+      "checkout-draft": "Ödeme taslağı",
+      "new": "Yeni sipariş",
+      "confirmed": "Onaylandı, hazırlanıyor",
+      "awaiting-prepayment": "Ön ödeme bekliyor",
+      "shipment-created": "Kargo etiketi oluşturuldu",
+      "ready-to-send": "Gönderime hazır",
+      "in-transit": "Yolda",
+      "paid": "Ödendi"
     },
     "source": "Bağlı WooCommerce mağazasından siparişler",
     "readOnly": "Salt okunur",
@@ -243,7 +250,27 @@
     "taxNote": "Ürün toplamları vergi hariçtir. Sipariş toplamı WooCommerce’deki vergi ve kargo tutarlarını içerir.",
     "notSignedIn": "Giriş yapılmadı",
     "root": "Root",
-    "otherSample": "Siparişler WooCommerce’den gelir. Diğer göstergeler ve modüller örnek veridir."
+    "otherSample": "Genel bakış ve Siparişler WooCommerce verilerini kullanır. Diğer sayfalar örnektir. Tarihler Europe/Kyiv saatindedir; veriler 30 saniye içinde yenilenir.",
+    "showOnPage": "Sayfada göster"
   },
-  "loadingRequests": "Yükleniyor…"
+  "loadingRequests": "Yükleniyor…",
+  "overviewData": {
+    "orderValue": "Sipariş değeri",
+    "orderCount": "Siparişler",
+    "averageValue": "Ortalama sipariş değeri",
+    "paidOrders": "Ödenmiş siparişler",
+    "selectedPeriod": "Seçilen dönem ve para birimi",
+    "chartHint": "Oluşturulma tarihine göre sipariş değeri",
+    "basis": "Tutarlar vergi ve kargoyu içerir. İptal, başarısız, iade siparişler ve taslaklar sipariş değerine dahil değildir. Bu ödeme geliri değildir; tamamlanan teslimat otomatik olarak ödenmiş sayılmaz.",
+    "awaitingPayment": "Ödeme bekliyor",
+    "readyToShip": "Gönderime hazır",
+    "failed": "Başarısız siparişler",
+    "empty": "Bu dönemde sipariş yok.",
+    "notice": "Genel bakış ve Siparişler WooCommerce verilerini kullanır. Diğer sayfalar örnektir. Tarihler Europe/Kyiv saatindedir; veriler 30 saniye içinde yenilenir.",
+    "unavailable": "Genel bakış yüklenemedi. Örnek rakamlarla değiştirilmez."
+  },
+  "overviewCurrency": "Para birimi",
+  "overviewBreakdown": "Sipariş durumu dağılımı",
+  "overviewBreakdownHint": "Seçilen dönem ve para birimi",
+  "previewLabel": "CRM önizlemesi"
 }

@@ -8,12 +8,10 @@ use RuntimeException;
 
 class WooCommerceOrders
 {
-    public const STATUSES = ['pending', 'processing', 'on-hold', 'completed', 'cancelled', 'refunded', 'failed', 'checkout-draft'];
-
     public function listing(array $filters): array
     {
         $response = $this->request('', array_filter([
-            'page' => $filters['page'] ?? 1, 'per_page' => 20,
+            'page' => $filters['page'] ?? 1, 'per_page' => $filters['per_page'] ?? 10,
             'search' => $filters['search'] ?? '', 'status' => $filters['status'] ?? '',
             'orderby' => 'date', 'order' => 'desc',
             '_fields' => 'id,number,status,currency,total,date_created_gmt,billing,line_items',
@@ -26,9 +24,37 @@ class WooCommerceOrders
         return [
             'orders' => array_map(fn (array $order) => $this->summary($order), $data),
             'page' => (int) ($filters['page'] ?? 1),
+            'perPage' => (int) ($filters['per_page'] ?? 10),
+            'statuses' => OrderStatuses::options($data),
             'total' => (int) $response->header('X-WP-Total'),
             'lastPage' => max(1, (int) $response->header('X-WP-TotalPages')),
         ];
+    }
+
+    public function overviewRows(string $after, string $before): array
+    {
+        $rows = [];
+        $deadline = microtime(true) + 20;
+        for ($page = 1; $page <= 20; $page++) {
+            if (microtime(true) > $deadline) {
+                throw new RuntimeException('Overview deadline exceeded.');
+            }
+            $response = $this->request('', [
+                'page' => $page, 'per_page' => 100, 'after' => $after, 'before' => $before,
+                'dates_are_gmt' => true, 'orderby' => 'date', 'order' => 'asc',
+                '_fields' => 'id,status,currency,total,date_created_gmt,date_paid_gmt',
+            ]);
+            $data = $response->json();
+            if (! is_array($data) || ! array_is_list($data)) {
+                throw new RuntimeException('Invalid overview response.');
+            }
+            $rows = [...$rows, ...$data];
+            if ($page >= max(1, (int) $response->header('X-WP-TotalPages'))) {
+                return $rows;
+            }
+        }
+        // Never silently present a partial aggregate as a complete result.
+        throw new RuntimeException('Overview exceeds the safe aggregation limit.');
     }
 
     public function find(int $id): ?array
@@ -86,7 +112,10 @@ class WooCommerceOrders
 
     private function summary(array $order): array
     {
+        $status = OrderStatuses::describe((string) ($order['status'] ?? ''));
+
         return [
+            'statusKey' => $status['key'], 'statusTone' => $status['tone'],
             'id' => (int) ($order['id'] ?? 0), 'number' => (string) ($order['number'] ?? $order['id'] ?? ''),
             'status' => (string) ($order['status'] ?? ''), 'currency' => (string) ($order['currency'] ?? ''),
             'total' => (string) ($order['total'] ?? '0'), 'createdAt' => $this->date($order['date_created_gmt'] ?? null),

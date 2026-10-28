@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\CreateStaffUser;
 use App\Models\User;
+use App\OrderStatuses;
 use App\RoleName;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -107,7 +108,7 @@ class WooCommerceOrdersTest extends TestCase
     {
         $this->reader();
         $this->getJson('/api/v1/orders?page=0')->assertUnprocessable();
-        $this->getJson('/api/v1/orders?status=unknown')->assertUnprocessable();
+        $this->getJson('/api/v1/orders?status=..%2Fprivate')->assertUnprocessable();
         $this->getJson('/api/v1/orders?search='.str_repeat('x', 101))->assertUnprocessable();
         Http::assertNothingSent();
     }
@@ -136,6 +137,31 @@ class WooCommerceOrdersTest extends TestCase
         Http::fake(['*' => Http::sequence()->push(['code' => 'missing'], 404)->push(['unexpected' => 'object'])]);
         $this->getJson('/api/v1/orders/42')->assertNotFound()->assertExactJson(['code' => 'order_not_found']);
         $this->getJson('/api/v1/orders')->assertStatus(503)->assertExactJson(['code' => 'orders_unavailable']);
+    }
+
+    public function test_page_sizes_and_keycrm_status_mapping(): void
+    {
+        $this->reader();
+        $order = $this->order();
+        $order['status'] = 'keycrm-19';
+        Http::fake(['*' => Http::response([$order], 200, ['X-WP-Total' => 13, 'X-WP-TotalPages' => 2])]);
+        $this->getJson('/api/v1/orders')->assertOk()->assertJsonPath('perPage', 10)
+            ->assertJsonPath('orders.0.status', 'keycrm-19')->assertJsonPath('orders.0.statusKey', 'cancelled')
+            ->assertJsonPath('orders.0.statusTone', 'cancelled');
+        foreach ([10, 20, 50, 100] as $size) {
+            $this->getJson('/api/v1/orders?per_page='.$size.'&status=keycrm-19')->assertOk()->assertJsonPath('perPage', $size);
+        }
+        $this->getJson('/api/v1/orders?per_page=30')->assertUnprocessable();
+        Http::assertSent(fn ($request) => $request['per_page'] == 100 && $request['status'] === 'keycrm-19');
+    }
+
+    public function test_completed_paid_and_unknown_statuses_remain_distinct(): void
+    {
+        foreach (['keycrm-12' => ['completed', 'success'], 'keycrm-20' => ['paid', 'paid'], 'future-stage' => ['future-stage', 'neutral']] as $slug => [$key, $tone]) {
+            $status = OrderStatuses::describe($slug);
+            $this->assertSame($key, $status['key']);
+            $this->assertSame($tone, $status['tone']);
+        }
     }
 
     public function test_no_order_mutation_endpoint_is_exposed(): void
