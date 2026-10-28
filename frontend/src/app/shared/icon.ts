@@ -1,6 +1,10 @@
 import { Component, input } from '@angular/core';
 
 const paths = {
+  panel: 'M3 4h18v16H3zM9 4v16m6-12-4 4 4 4',
+  logout: 'M9 4H4v16h5m6-12 4 4-4 4M9 12h11',
+  shield: 'm12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3zM8 12l3 3 5-6',
+  chevron: 'm9 5 7 7-7 7',
   lock: 'M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3',
   eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
   eyeOff: 'm3 3 18 18M10.6 5.1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3.1 4M6.3 6.3A21 21 0 0 0 2 12s3.5 7 10 7c1.5 0 2.9-.4 4.1-1M10 10a3 3 0 0 0 4 4',

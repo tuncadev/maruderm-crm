@@ -2,6 +2,8 @@
 
 ## Git and deployment workflow (owner request 2026-10-28)
 
+- Every new feature uses a new branch. Fetch and compare with `origin/master` before starting and again before committing; determine whether a rebase is needed. Before any approved push, inspect open origin PRs and potential conflicts. Stop on conflicts for owner instructions.
+- Role dashboards must be visually distinct, including their theme colors, so the active workspace is immediately recognizable. Root uses a dark charcoal theme with blue accents. The static Root preview does not authorize authentication implementation.
 - This project overrides the global direct-master integration workflow: create a local `codex/<feature>` branch from updated `master`, work and validate locally, and commit task files locally.
 - Obtain the owner's approval before pushing a feature branch. Approval to create/configure this repository does not authorize merging a PR or deploying the application before its PR is merged.
 - After an approved push, open a PR to `master`. Do not merge it unless the owner explicitly requests that. Never push application changes directly to `master`.

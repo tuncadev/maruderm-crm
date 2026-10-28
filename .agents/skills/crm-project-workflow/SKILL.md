@@ -27,10 +27,12 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 - `npm run build` automatically checks all translation catalogs. `npm run check:backend` runs Pint and PHPUnit. Use `npm run test:i18n` for validator changes and `python3 -m unittest discover -s deploy/tests` for release changes.
 - Inspect desktop/mobile when UI changes. At 320px, verify both logos and all four language buttons fit. Await reactive DOM state before asserting attributes.
 - Laravel file responses are binary responses: assert their file/header in PHPUnit; verify actual HTML through an HTTP/browser check.
+- Browser automation supports a limited locator API: select the h1 by its observed selector or exact accessible name; do not pass unsupported heading-level options.
 - Await all checks before finishing the task log. A successful script launch is not a passed validation. Check the actual task/PR/release state before reporting success.
 
 ## Deliver through the owner's approval gates
 
+- Every new feature gets a new branch. Fetch and compare against origin/master before starting and before committing; check whether a rebase is needed. Before an approved push, inspect unmerged origin PRs and potential conflicts; stop on conflicts.
 - Read `AGENTS.md` for the current workflow. Work and commit locally on `codex/<feature>`, obtain approval before push, then open a PR to `master`. Never auto-merge or apply the global direct-master workflow here.
 - Remote: `git@github-tuncadev:tuncadev/maruderm-crm.git`, verified as `tuncadev` / `tunca.development@gmail.com`. Use `IdentitiesOnly=yes`; verify the API credential separately. Do not expose auth-status output or use One-V credentials.
 - Deployment instructions live in `deploy/README.md`; inspect current workflow files and repository variables instead of assuming the initial setup is already pushed, enabled or live. Merged PRs are the intended production trigger; closing unmerged PRs must not deploy.
