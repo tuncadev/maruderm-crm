@@ -59,5 +59,6 @@
     "viewer": "Görüntüleyici"
   },
   "roleDashboard": "{role} paneli",
-  "staffIntro": "Takımınız, üyeleriniz ve ortak erişiminiz tek bir yerde."
+  "staffIntro": "Takımınız, üyeleriniz ve ortak erişiminiz tek bir yerde.",
+  "blocked": "Engellendi"
 }

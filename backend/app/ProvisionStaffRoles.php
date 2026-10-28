@@ -24,7 +24,7 @@ class ProvisionStaffRoles
             $needsUser = ! $team || ! $team->users()->where('status', 'active')->exists();
             $username = str_replace('_operator', '', str_replace('_agent', '', $roleName->value)).'.demo';
             $email = str_replace('.demo', '', $username).'@example.test';
-            if ($needsUser && User::where('username', $username)->orWhere('email', $email)->exists()) {
+            if ($needsUser && User::withTrashed()->where('username', $username)->orWhere('email', $email)->exists()) {
                 throw new RuntimeException('A planned test identity already exists outside its target team.');
             }
             $roles[] = [

@@ -4,6 +4,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, of, switchMap, tap } from 'rxjs';
+import { Auth } from '../../core/auth';
 import { Branding } from '../../core/branding';
 import { LocaleService } from '../../core/locale';
 import { TeamApi, type CrmTeam } from '../../core/teams';
@@ -13,6 +14,8 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
 @Component({ selector: 'crm-team-details', imports: [Icon, RouterLink], templateUrl: './team-details.html', styleUrl: './root-content.css' })
 export class TeamDetails {
   private readonly locale = inject(LocaleService);
+  protected readonly auth = inject(Auth);
+  protected readonly userCopy = computed(() => TRANSLATIONS[this.locale.language()].users);
   protected readonly api = inject(TeamApi);
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].root);
   protected readonly team = signal<CrmTeam | null>(null);

@@ -1,0 +1,139 @@
+import { Branding } from '../../core/branding';
+import { DOCUMENT } from '@angular/common';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom } from 'rxjs';
+import { Auth, type StaffUser } from '../../core/auth';
+import { LocaleService } from '../../core/locale';
+import { PeopleApi, type AccountAction } from '../../core/people';
+import { TeamApi, type CrmTeam } from '../../core/teams';
+import { TRANSLATIONS } from '../../../i18n/catalog';
+
+@Component({
+  selector: 'crm-users',
+  imports: [FormsModule, RouterLink],
+  templateUrl: './users.html',
+  styleUrl: './people.css',
+})
+export class Users {
+  protected readonly auth = inject(Auth);
+  protected readonly locale = inject(LocaleService);
+  protected readonly api = inject(PeopleApi);
+  protected readonly teamsApi = inject(TeamApi);
+  protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].users);
+  protected readonly users = signal<StaffUser[]>([]);
+  protected readonly teams = signal<CrmTeam[]>([]);
+  protected readonly busy = signal(false);
+  protected readonly loading = signal(true);
+  protected readonly error = signal('');
+  protected readonly message = signal('');
+  protected readonly editor = signal(false);
+  protected draft = this.api.draft();
+  protected editingId: number | undefined;
+  protected search = '';
+  protected page = 1;
+  protected lastPage = 1;
+  protected total = 0;
+  protected pending: { user: StaffUser; action: AccountAction } | null = null;
+  protected reason = '';
+  constructor() {
+    const document = inject(DOCUMENT);
+    const branding = inject(Branding);
+    effect(() => {
+      document.title = `${this.copy().users} | ${branding.name()} CRM`;
+    });
+
+    void this.load();
+    void firstValueFrom(this.teamsApi.list())
+      .then((teams) => this.teams.set(teams.filter((t) => !t.roles.includes('root'))))
+      .catch((e) => this.error.set(this.api.error(e)));
+    inject(ActivatedRoute)
+      .queryParamMap.pipe(takeUntilDestroyed())
+      .subscribe((p) => {
+        if (p.get('edit')) void this.openById(Number(p.get('edit')));
+        else if (p.has('create')) {
+          this.open();
+          const id = Number(p.get('team'));
+          if (id) this.draft.team_ids = [id];
+        }
+      });
+  }
+  protected async load(page = 1) {
+    this.loading.set(true);
+    try {
+      const result = await firstValueFrom(this.api.users(this.search, page));
+      this.users.set(result.users);
+      this.page = result.page;
+      this.lastPage = result.lastPage;
+      this.total = result.total;
+    } catch (e) {
+      this.error.set(this.api.error(e));
+    } finally {
+      this.loading.set(false);
+    }
+  }
+  protected open(user?: StaffUser) {
+    this.error.set('');
+    this.message.set('');
+    this.pending = null;
+    if (user?.isRoot) {
+      this.error.set(this.copy().rootProtectedInfo);
+      return;
+    }
+    this.editingId = user?.id;
+    this.draft = this.api.draft(user);
+    this.editor.set(true);
+  }
+  private async openById(id: number) {
+    if (!Number.isInteger(id) || id < 1) return;
+    try {
+      this.open(await firstValueFrom(this.api.user(id)));
+    } catch (e) {
+      this.error.set(this.api.error(e));
+    }
+  }
+  protected toggleTeam(id: number, event: Event) {
+    this.draft.team_ids = (event.target as HTMLInputElement).checked
+      ? [...this.draft.team_ids, id]
+      : this.draft.team_ids.filter((value) => value !== id);
+  }
+  protected async save() {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      await firstValueFrom(this.api.saveUser(this.draft, this.editingId));
+      this.editor.set(false);
+      this.draft = this.api.draft();
+      this.message.set(this.copy().saved);
+      await this.load(this.page);
+    } catch (e) {
+      this.error.set(this.api.error(e));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+  protected confirm(user: StaffUser, action: AccountAction) {
+    this.pending = { user, action };
+    this.reason = '';
+    this.error.set('');
+    this.editor.set(false);
+  }
+  protected async perform() {
+    if (!this.pending || this.busy()) return;
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      await firstValueFrom(this.api.status(this.pending.user.id, this.pending.action, this.reason));
+      this.pending = null;
+      this.message.set(this.copy().saved);
+      await this.load(this.page);
+    } catch (e) {
+      this.error.set(this.api.error(e));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}

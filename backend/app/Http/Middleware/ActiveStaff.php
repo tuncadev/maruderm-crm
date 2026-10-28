@@ -12,7 +12,7 @@ class ActiveStaff
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
-        if (! $user || ! $user->isStaff()) {
+        if (! $user || ! $user->isStaff() || $request->session()->get('staff_version') !== $user->auth_version) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

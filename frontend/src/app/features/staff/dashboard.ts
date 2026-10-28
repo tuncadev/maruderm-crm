@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { STAFF_THEMES } from '../../core/roles';
 import { Branding } from '../../core/branding';
@@ -9,13 +9,14 @@ import { TeamApi, type CrmTeam } from '../../core/teams';
 import { Icon } from '../../shared/icon';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 
-@Component({ selector: 'crm-staff-dashboard', imports: [Icon], templateUrl: './dashboard.html', styleUrl: './dashboard.css' })
+@Component({ selector: 'crm-staff-dashboard', imports: [Icon, RouterLink], templateUrl: './dashboard.html', styleUrl: './dashboard.css' })
 export class StaffDashboard {
   protected readonly auth = inject(Auth);
   protected readonly theme = computed(() => STAFF_THEMES[this.auth.primaryRole()]);
   protected readonly branding = inject(Branding);
   protected readonly locale = inject(LocaleService);
   protected readonly api = inject(TeamApi);
+  protected readonly userCopy = computed(() => TRANSLATIONS[this.locale.language()].users);
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].root);
   protected readonly teams = signal<CrmTeam[]>([]);
   protected readonly loading = signal(true);

@@ -11,8 +11,8 @@
       }
     </a>
     <div class="profile">
-      <span class="profile-name">{{ auth.user()?.name }}<span>{{ copy().rootRole }}</span></span>
-      <span class="avatar" aria-hidden="true">{{ auth.initials() }}</span>
+      <a class="profile-link" routerLink="/profile" [attr.aria-label]="userCopy().profile"><span class="profile-name">{{ auth.user()?.name }}<span>{{ copy().rootRole }}</span></span>
+      @if(auth.user()?.avatarUrl){<img class="avatar" [src]="auth.user()!.avatarUrl!" alt="">}@else{<span class="avatar" aria-hidden="true">{{ auth.initials() }}</span>}</a>
       <button class="icon-button logout" type="button" [disabled]="loggingOut()" (click)="logout()" [attr.aria-label]="copy().logout" [title]="copy().logout"><crm-icon name="logout" /></button>
     </div>
   </header>
@@ -23,7 +23,9 @@
       <button class="icon-button collapse-button" type="button" [attr.aria-label]="collapsed() ? copy().expand : copy().collapse" [attr.aria-expanded]="!collapsed()" aria-controls="root-navigation" (click)="collapsed.set(!collapsed())" [title]="collapsed() ? copy().expand : copy().collapse"><crm-icon name="panel" /></button>
     </div>
     <nav id="root-navigation">
-      <a class="nav-item" routerLink="/root" (click)="closeMobileMenu()" aria-current="location" [title]="copy().teams"><crm-icon name="people" /><span>{{ copy().teams }}</span></a>
+      <a class="nav-item" routerLink="/root/teams" routerLinkActive="active" (click)="closeMobileMenu()" [title]="copy().teams"><crm-icon name="people" /><span>{{ copy().teams }}</span></a>
+      <a class="nav-item" routerLink="/root/users" routerLinkActive="active" (click)="closeMobileMenu()"><crm-icon name="people" /><span>{{userCopy().users}}</span></a>
+      <a class="nav-item" routerLink="/root/requests" routerLinkActive="active" (click)="closeMobileMenu()"><crm-icon name="info" /><span>{{userCopy().requests}}</span></a>
     </nav>
     <div class="workspace-badge" [title]="copy().rootRole">
       <span class="badge-icon"><crm-icon name="shield" /></span>

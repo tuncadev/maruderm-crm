@@ -10,18 +10,45 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 
 #[Fillable(['name', 'username', 'email', 'password', 'phone', 'avatar_path', 'locale', 'timezone'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::saving(function (User $user): void {
+            if ($user->exists && $user->isRootAccount() && ($user->status !== 'active' || $user->blocked_at || $user->deleted_at)) {
+                throw ValidationException::withMessages(['account' => 'root_protected']);
+            }
+        });
+        static::deleting(function (User $user): void {
+            if ($user->isRootAccount()) {
+                throw ValidationException::withMessages(['account' => 'root_protected']);
+            }
+        });
+    }
+
+    public function isRootAccount(): bool
+    {
+        return $this->exists && DB::table('root_accounts')->where('slot', 'root')->where('user_id', $this->id)->exists();
+    }
+
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path ? '/api/v1/users/'.$this->id.'/avatar?v='.substr(hash('sha256', $this->avatar_path), 0, 12) : null;
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -33,6 +60,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'blocked_at' => 'datetime', 'auth_version' => 'integer',
         ];
     }
 
@@ -66,7 +94,8 @@ class User extends Authenticatable
 
     public function hasRole(RoleName $role): bool
     {
-        return $this->status === 'active'
+        return $this->status === 'active' && ! $this->blocked_at && ! $this->trashed()
+            && ($role !== RoleName::Root || $this->isRootAccount())
             && $this->teams()->whereHas('roles', fn ($query) => $query->where('name', $role->value))->exists();
     }
 
@@ -77,20 +106,21 @@ class User extends Authenticatable
 
     public function isStaff(): bool
     {
-        return $this->status === 'active' && $this->teams()->whereHas('roles', fn ($query) => $query->whereIn('name', array_column(RoleName::cases(), 'value')))->exists();
+        return $this->status === 'active' && ! $this->blocked_at && ! $this->trashed()
+            && ($this->hasRole(RoleName::Root) || $this->teams()->whereHas('roles', fn ($query) => $query->whereIn('name', array_values(array_diff(array_column(RoleName::cases(), 'value'), ['root']))))->exists());
     }
 
     public function hasPermission(string $permission): bool
     {
-        if ($this->status !== 'active') {
+        if ($this->status !== 'active' || $this->blocked_at || $this->trashed()) {
             return false;
         }
 
-        if ($permission === Permission::ROOT_ACCESS) {
+        if (in_array($permission, [Permission::ROOT_ACCESS, Permission::USERS_VIEW, Permission::USERS_MANAGE], true)) {
             return $this->hasRole(RoleName::Root);
         }
 
         return $this->hasRole(RoleName::Root)
-            || $this->teams()->whereHas('roles.permissions', fn ($query) => $query->where('name', $permission))->exists();
+            || $this->teams()->whereHas('roles', fn ($query) => $query->where('name', '!=', 'root')->whereHas('permissions', fn ($permissions) => $permissions->where('name', $permission)))->exists();
     }
 }

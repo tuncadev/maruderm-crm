@@ -16,7 +16,7 @@ The site name and logo come from Maruderm WordPress via `GET /api/v1/branding`. 
 
 ## Run locally
 
-The Root dashboard's **CRM Teams** directory opens each team's settings and individual member table at `/root/teams/:teamId`. Roles are assigned to teams and inherited by their members. Non-Root pages show only that user's own teams and members. Team settings are currently read-only; editing teams or staff is not exposed. Old `/preview/root` URLs redirect to authenticated pages. The existing local accounts `strangedenial` and `admin` belong to Product team/Root and Store administration/Administrator respectively; their passwords were preserved.
+The Root dashboard's **CRM Teams** directory opens each team's settings and individual member table at `/root/teams/:teamId`. Roles are assigned to teams and inherited by their members. Non-Root pages show only that user's own teams and members. Team-role definitions remain read-only. Root manages users and team memberships at `/root/users`, and reviews account requests at `/root/requests`. Staff edit their own information at `/profile`. Old `/preview/root` URLs redirect to authenticated pages. The existing local accounts `strangedenial` and `admin` belong to Product team/Root and Store administration/Administrator respectively; their passwords were preserved.
 
 Requirements: a Node version accepted by `frontend/package.json`, npm, PHP 8.3+ with Laravel's required extensions, and Composer.
 
@@ -58,7 +58,7 @@ For regular changes run `npm run build` (includes translation validation), then 
 
 ```bash
 vendor/bin/pint --dirty --format agent
-php artisan test --compact tests/Feature/TeamAuthenticationTest.php tests/Feature/StaffUsersTest.php
+php artisan test --compact tests/Feature/TeamAuthenticationTest.php tests/Feature/StaffUsersTest.php tests/Feature/UserManagementTest.php tests/Feature/ProfileAndRequestsTest.php
 ```
 
 These tests cover session login/logout, CSRF, rate limits, disabled/revoked access, Root isolation and team-role inheritance using disposable SQLite. The local MySQL database is not a test target.
@@ -71,7 +71,7 @@ The isolated local MySQL database `maruderm_crm` now contains the staff users, r
 
 The users table contains `id`, `name`, unique `username`, unique `email`, `password` (hash), optional `phone` and `avatar_path`, `locale`, `timezone`, `status`, `email_verified_at`, `last_login_at`, `remember_token`, `created_at` and `updated_at`. Usernames/emails are normalized to lowercase. Newly created local accounts are active, default to Ukrainian and Europe/Kyiv, and have no fabricated email-verification or login timestamps.
 
-Roles belong to teams through `role_team`; staff belong to teams through `team_user`. Teams contain localized names/descriptions. Effective roles and permissions are resolved through these memberships on each protected request. Legacy `user_roles` rows remain for an explicit bootstrap operation and no longer grant authorization. Initial roles are `root` (product team) and `administrator` (client). Permission `root.access` is restricted to active Root users; both roles have staff view/manage permissions. Disabled users fail permission checks. The Root directory/settings/member endpoints require server-side `root.access`. Non-Root APIs return only the caller’s teams. No user/team mutation endpoints are exposed.
+Roles belong to teams through `role_team`; staff belong to teams through `team_user`. Teams contain localized names/descriptions. Effective roles and permissions are resolved through these memberships on each protected request. Legacy `user_roles` rows remain for an explicit bootstrap operation and no longer grant authorization. Initial roles are `root` (product team) and `administrator` (client). Permission `root.access` is restricted to active Root users; only Root has staff view/manage permissions; Administrator may request new accounts for Root review. Disabled users fail permission checks. The Root directory/settings/member endpoints require server-side `root.access`. Non-Root APIs return only the caller’s teams. Only Root can mutate user accounts or memberships. Administrators have no direct user-management access.
 
 For a new, separately configured CRM database:
 
@@ -112,4 +112,12 @@ The command is restricted to the local MySQL maruderm_crm database, rejects stal
 
 Laravel's existing session guard handles authentication without additional dependencies. The same-origin `/api/v1/auth/csrf`, `auth/login`, `auth/user` and `auth/logout` routes run through Laravel web/session/request-forgery middleware. Session cookies default to Secure, HttpOnly and SameSite=Lax. Successful login regenerates the session; logout invalidates it. Login is rate limited, and disabled users or users without an active staff team cannot sign in. Staff responses use `Cache-Control: no-store, private`.
 
-User/team editing, invitations and member/role changes are future work. Before enabling mutations, check the acting user's permissions, prevent Administrators from managing Root and protect the last active Root. Production database setup remains separately authorized work; local accounts and passwords are never copied to production. Commerce integrations and any transition from KeyCRM remain separate work.
+Root can add/edit staff, assign non-Root teams, block, disable, activate, remove and restore accounts at `/root/users`. Removal is a soft delete that stops access and preserves history; it is reversible with Activate. Status changes, team changes and credential resets invalidate older sessions using `auth_version`. Management actions are recorded without password values in `staff_events`.
+
+Exactly one Root is enforced by the single-slot `root_accounts` table and `SingletonRoot` creation service. The current Root cannot be removed, blocked, disabled or moved between teams. Root profile changes remain available. Direct Root creation through the console is rejected once the slot is occupied; noncanonical Root-role membership grants no Root privileges.
+
+At `/profile`, all staff can change their name, phone, preferred language and timezone. Changing username, email or password requires their current password and rotates the session, preserving access for the current device while revoking older sessions. Users cannot change their own account status or team membership. Avatars accept JPEG/PNG/WebP up to 2 MB and 2048px, are re-encoded to PNG up to 512px, and remain in private storage. Authorized image reads are limited to the user, Root and members of a shared team. This requires the PHP GD extension.
+
+Non-Root users can submit an account-removal request with a reason. Administrators can submit proposed user details for creation; no password is collected from the requester. Root reviews pending/history requests at `/root/requests`, approves or rejects them with an optional note, and supplies the initial password when approving creation. Duplicate pending requests and repeated approvals are rejected. These are in-app requests; no external messages or emails are sent.
+
+Invitations, recovery/verification email delivery and editable team-role definitions remain future work. Production database setup is separately authorized; local accounts and passwords are never copied to production. Commerce integrations and any transition from KeyCRM remain separate work.

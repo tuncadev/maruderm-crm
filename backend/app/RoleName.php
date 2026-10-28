@@ -32,7 +32,7 @@ enum RoleName: string
 
         return ['teams.own.view', ...match ($this) {
             self::Root => ['root.access', 'users.view', 'users.manage', ...$operational, ...$financial, 'shipments.view', 'shipments.manage'],
-            self::Administrator => ['users.view', 'users.manage', ...$operational, ...$financial, 'shipments.view', 'shipments.manage'],
+            self::Administrator => [...$operational, ...$financial, 'shipments.view', 'shipments.manage'],
             self::Manager => $operational,
             self::SalesAgent => ['orders.view', 'orders.manage', 'customers.view', 'customers.manage'],
             self::WarehouseOperator => ['inventory.view', 'inventory.manage', 'shipments.view', 'shipments.manage'],

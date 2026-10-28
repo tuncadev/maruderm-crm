@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { guestGuard, staffGuard } from './core/auth-guards';
+import { guestGuard, staffGuard, authenticatedGuard } from './core/auth-guards';
 
 export const routes: Routes = [
   {
@@ -7,10 +7,14 @@ export const routes: Routes = [
     canActivate: [staffGuard('root')],
     loadComponent: () => import('./features/root/dashboard').then((m) => m.RootDashboard),
     children: [
-      { path: '', pathMatch: 'full', loadComponent: () => import('./features/root/teams').then((m) => m.Teams) },
+      { path: '', pathMatch: 'full', redirectTo: 'teams' },
+      { path: 'teams', loadComponent: () => import('./features/root/teams').then(m => m.Teams) },
+      { path: 'users', loadComponent: () => import('./features/people/users').then(m => m.Users) },
+      { path: 'requests', loadComponent: () => import('./features/people/requests').then(m => m.Requests) },
       { path: 'teams/:teamId', loadComponent: () => import('./features/root/team-details').then((m) => m.TeamDetails) },
     ],
   },
+  { path: 'profile', canActivate: [authenticatedGuard], loadComponent: () => import('./features/people/profile').then(m => m.Profile) },
   { path: 'dashboard', canActivate: [staffGuard('staff')], loadComponent: () => import('./features/staff/dashboard').then(m => m.StaffDashboard) },
   { path: 'preview/root', pathMatch: 'full', redirectTo: 'root' },
   { path: 'preview/root/teams/:teamId', redirectTo: 'root/teams/:teamId' },

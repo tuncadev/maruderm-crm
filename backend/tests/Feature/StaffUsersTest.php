@@ -60,10 +60,14 @@ class StaffUsersTest extends TestCase
 
         $this->assertTrue(Gate::forUser($root)->allows(Permission::ROOT_ACCESS));
         $this->assertFalse(Gate::forUser($admin)->allows(Permission::ROOT_ACCESS));
-        $this->assertTrue(Gate::forUser($admin)->allows(Permission::USERS_MANAGE));
+        $this->assertFalse(Gate::forUser($admin)->allows(Permission::USERS_MANAGE));
 
-        $root->forceFill(['status' => 'disabled'])->save();
-        $this->assertFalse(Gate::forUser($root)->allows(Permission::ROOT_ACCESS));
+        try {
+            $root->forceFill(['status' => 'disabled'])->save();
+            $this->fail('Root was disabled.');
+        } catch (ValidationException) {
+            $this->assertTrue($root->refresh()->hasRole(RoleName::Root));
+        }
         $admin->forceFill(['status' => 'disabled'])->save();
         $this->assertFalse(Gate::forUser($admin)->allows(Permission::USERS_MANAGE));
     }

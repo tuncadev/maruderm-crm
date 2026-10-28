@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Team;
 use App\Models\User;
 use App\RoleName;
+use App\SingletonRoot;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -32,6 +33,9 @@ class SetupTeams extends Command
         }
         DB::transaction(function () use ($plan): void {
             foreach ($plan as [$team, $user]) {
+                if ($team->slug === 'product') {
+                    app(SingletonRoot::class)->claim($user);
+                }
                 $team->users()->syncWithoutDetaching([$user->id]);
             }
         });

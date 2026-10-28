@@ -27,3 +27,8 @@ export const guestGuard: CanActivateFn = async () => {
     return true;
   }
 };
+
+export const authenticatedGuard: CanActivateFn = async () => {
+  const auth=inject(Auth);const router=inject(Router);
+  try {return (await auth.restore())?true:router.parseUrl('/login');}catch{return router.parseUrl('/login');}
+};

@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { LocaleService, type Locale } from './locale';
 import { STAFF_ROLES } from './roles';
 
 export interface StaffUser {
@@ -8,13 +9,20 @@ export interface StaffUser {
   name: string;
   username: string;
   email: string;
-  locale: string;
+  locale: Locale;
+  phone: string | null;
+  timezone: string;
+  status: 'active' | 'invited' | 'disabled' | 'blocked' | 'removed';
+  avatarUrl: string | null;
+  isRoot: boolean;
+  teams: {id: number; slug: string; name: Record<Locale,string>}[];
   roles: string[];
 }
 
 @Injectable({ providedIn: 'root' })
 export class Auth {
   private readonly http = inject(HttpClient);
+  private readonly locale = inject(LocaleService);
   private restoration?: Promise<StaffUser | null>;
   readonly user = signal<StaffUser | null>(null);
   readonly primaryRole = computed(() => STAFF_ROLES.find(role => this.user()?.roles.includes(role)) || 'viewer');
@@ -27,6 +35,7 @@ export class Auth {
     if (!this.restoration) {
       this.restoration = firstValueFrom(this.http.get<StaffUser>('/api/v1/auth/user')).then(user => {
         this.user.set(user);
+        this.locale.setLanguage(user.locale);
         return user;
       }).catch((error: HttpErrorResponse) => {
         this.user.set(null);
@@ -42,6 +51,7 @@ export class Auth {
     await firstValueFrom(this.http.get('/api/v1/auth/csrf'));
     const user = await firstValueFrom(this.http.post<StaffUser>('/api/v1/auth/login', { identity, password, remember }));
     this.user.set(user);
+    this.locale.setLanguage(user.locale);
     this.restoration = Promise.resolve(user);
   }
 
@@ -54,6 +64,8 @@ export class Auth {
     }
     this.clear();
   }
+
+  accept(user: StaffUser): void { this.user.set(user); this.restoration = Promise.resolve(user); }
 
   clear(): void {
     this.user.set(null);

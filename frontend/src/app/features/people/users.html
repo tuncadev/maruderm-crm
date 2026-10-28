@@ -1,0 +1,232 @@
+<div class="toolbar">
+  <div>
+    <h1>{{ copy().users }}</h1>
+    <p class="muted">{{ copy().usersIntro }}</p>
+  </div>
+  <button class="primary" type="button" (click)="open()">{{ copy().addUser }}</button>
+</div>
+@if (error()) {
+  <p class="notice error" role="alert">{{ error() }}</p>
+}
+@if (message()) {
+  <p class="notice" role="status">{{ message() }}</p>
+}
+@if (editor()) {
+  <section class="panel">
+    <h2>{{ editingId ? copy().editUser : copy().addUser }}</h2>
+    <form #userForm="ngForm" (ngSubmit)="save()">
+      <div class="grid">
+        <label class="field"
+          >{{ copy().name
+          }}<input name="name" [(ngModel)]="draft.name" required maxlength="255" /></label
+        ><label class="field"
+          >{{ copy().username
+          }}<input
+            name="username"
+            [(ngModel)]="draft.username"
+            required
+            minlength="3"
+            maxlength="50"
+            autocomplete="off"
+        /></label>
+        <label class="field"
+          >{{ copy().email
+          }}<input
+            name="email"
+            [(ngModel)]="draft.email"
+            type="email"
+            required
+            email
+            maxlength="255" /></label
+        ><label class="field"
+          >{{ copy().phone }}<input name="phone" [(ngModel)]="draft.phone" maxlength="32"
+        /></label>
+        <label class="field"
+          >{{ copy().language
+          }}<select name="locale" [(ngModel)]="draft.locale">
+            @for (lang of locale.locales; track lang.code) {
+              <option [value]="lang.code">{{ lang.name }}</option>
+            }
+          </select></label
+        ><label class="field"
+          >{{ copy().timezone
+          }}<input name="timezone" [(ngModel)]="draft.timezone" required maxlength="64"
+        /></label>
+        <label class="field"
+          >{{ editingId ? copy().newPassword : copy().password
+          }}<input
+            name="password"
+            [(ngModel)]="draft.password"
+            type="password"
+            [required]="!editingId"
+            minlength="8"
+            autocomplete="new-password" /></label
+        ><label class="field"
+          >{{ copy().confirmPassword
+          }}<input
+            name="password_confirmation"
+            [(ngModel)]="draft.password_confirmation"
+            type="password"
+            [required]="!editingId || !!draft.password"
+            autocomplete="new-password"
+        /></label>
+        <div class="field wide">
+          <span>{{ copy().teams }}</span>
+          <div class="checks">
+            @for (team of teams(); track team.id) {
+              <label
+                ><input
+                  type="checkbox"
+                  [checked]="draft.team_ids.includes(team.id)"
+                  (change)="toggleTeam(team.id, $event)"
+                />{{ teamsApi.text(team.name) }}</label
+              >
+            }
+          </div>
+        </div>
+      </div>
+      <p class="muted">
+        {{ copy().passwordHint }}
+        @if (editingId) {
+          {{ copy().passwordOptional }}
+        }
+      </p>
+      <div class="actions">
+        <button
+          class="primary"
+          type="submit"
+          [disabled]="busy() || userForm.invalid || !draft.team_ids.length"
+        >
+          {{ busy() ? copy().saving : copy().save }}</button
+        ><button type="button" [disabled]="busy()" (click)="editor.set(false)">
+          {{ copy().cancel }}
+        </button>
+      </div>
+    </form>
+  </section>
+}
+@if (pending; as selected) {
+  <section class="panel" role="alertdialog" aria-labelledby="confirm-account">
+    <h2 id="confirm-account">
+      {{
+        copy()
+          .confirmAction.replace('{action}', copy()[selected.action])
+          .replace('{name}', selected.user.name)
+      }}
+    </h2>
+    @if (selected.action === 'remove') {
+      <p class="muted">{{ copy().removeInfo }}</p>
+    }
+    <label class="field"
+      >{{ copy().reasonOptional }}<textarea [(ngModel)]="reason" maxlength="2000"></textarea>
+    </label>
+    <div class="actions">
+      <button class="primary" type="button" [disabled]="busy()" (click)="perform()">
+        {{ copy().confirm }}</button
+      ><button type="button" [disabled]="busy()" (click)="pending = null">
+        {{ copy().cancel }}
+      </button>
+    </div>
+  </section>
+}
+<form class="search" (ngSubmit)="load()">
+  <input
+    name="search"
+    [(ngModel)]="search"
+    [placeholder]="copy().search"
+    [attr.aria-label]="copy().search"
+    maxlength="100"
+  /><button type="submit">{{ copy().searchButton }}</button>
+</form>
+@if (loading()) {
+  <p role="status">{{ copy().loading }}</p>
+}
+<section class="panel">
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ copy().user }}</th>
+          <th scope="col">{{ copy().teams }}</th>
+          <th scope="col">{{ copy().status }}</th>
+          <th scope="col">{{ copy().actions }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of users(); track user.id) {
+          <tr>
+            <td>
+              <div class="person">
+                @if (user.avatarUrl) {
+                  <img class="avatar" [src]="user.avatarUrl" alt="" />
+                }
+                <div>
+                  <strong>{{ user.name }}</strong
+                  ><small>{{ user.username }}</small
+                  ><small>{{ user.email }}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              @for (team of user.teams; track team.id) {
+                <span class="pill">{{ teamsApi.text(team.name) }}</span>
+              }
+            </td>
+            <td>{{ copy().statuses[user.status] }}</td>
+            <td>
+              <div class="row-actions">
+                @if (user.isRoot || user.id === auth.user()?.id) {
+                  <a class="button" routerLink="/profile">{{ copy().profile }}</a>
+                } @else {
+                  @if (user.status !== 'removed') {
+                    <button type="button" [disabled]="busy()" (click)="open(user)">
+                      {{ copy().edit }}
+                    </button>
+                  }
+                  @if (user.status !== 'active') {
+                    <button type="button" [disabled]="busy()" (click)="confirm(user, 'activate')">
+                      {{ copy().activate }}
+                    </button>
+                  }
+                  @if (user.status !== 'removed') {
+                    @if (user.status !== 'blocked') {
+                      <button type="button" [disabled]="busy()" (click)="confirm(user, 'block')">
+                        {{ copy().block }}
+                      </button>
+                    }
+                    @if (user.status !== 'disabled') {
+                      <button type="button" [disabled]="busy()" (click)="confirm(user, 'disable')">
+                        {{ copy().disable }}
+                      </button>
+                    }
+                    <button
+                      class="danger"
+                      type="button"
+                      [disabled]="busy()"
+                      (click)="confirm(user, 'remove')"
+                    >
+                      {{ copy().remove }}
+                    </button>
+                  }
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4">{{ copy().noUsers }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination">
+    <span>{{ copy().total }}: {{ total }}</span
+    ><button type="button" [disabled]="page <= 1 || loading()" (click)="load(page - 1)">
+      {{ copy().previous }}</button
+    ><span>{{ page }} / {{ lastPage }}</span
+    ><button type="button" [disabled]="page >= lastPage || loading()" (click)="load(page + 1)">
+      {{ copy().next }}
+    </button>
+  </div>
+</section>

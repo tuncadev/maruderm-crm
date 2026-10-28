@@ -52,7 +52,7 @@ class TeamAuthenticationTest extends TestCase
 
     public function test_authentication_rejects_bad_password_disabled_and_unteamed_users(): void
     {
-        $user = $this->staff('owner');
+        $user = $this->staff('owner', RoleName::Administrator);
         foreach (['missing', 'owner'] as $identity) {
             $this->postJson('/api/v1/auth/login', ['identity' => $identity, 'password' => 'WrongPassword!'])
                 ->assertUnauthorized()->assertJsonPath('code', 'invalid_credentials');
@@ -80,12 +80,12 @@ class TeamAuthenticationTest extends TestCase
         $root = $this->staff('owner');
         $admin = $this->staff('client', RoleName::Administrator);
         $this->getJson('/api/v1/teams')->assertUnauthorized();
-        $this->actingAs($admin)->getJson('/api/v1/teams')->assertForbidden();
+        $this->actingAs($admin)->withSession(['staff_version' => $admin->auth_version])->getJson('/api/v1/teams')->assertForbidden();
         $this->getJson('/api/v1/teams/product')->assertForbidden();
         $this->getJson('/api/v1/my-teams')->assertOk()->assertJsonCount(1)
             ->assertJsonPath('0.slug', 'store-administration')->assertJsonPath('0.members.0.id', $admin->id)
             ->assertJsonMissing(['username' => 'owner']);
-        $this->actingAs($root)->getJson('/api/v1/teams')->assertOk()->assertJsonCount(count(RoleName::cases()));
+        $this->actingAs($root)->withSession(['staff_version' => $root->auth_version])->getJson('/api/v1/teams')->assertOk()->assertJsonCount(count(RoleName::cases()));
         $this->getJson('/api/v1/teams/product')->assertOk()->assertJsonPath('members.0.id', $root->id)
             ->assertJsonPath('roles.0', 'root')->assertJsonMissingPath('members.0.password');
         $this->getJson('/api/v1/teams/not-a-team')->assertNotFound();
@@ -102,13 +102,13 @@ class TeamAuthenticationTest extends TestCase
         $this->assertFalse(Gate::forUser($admin)->allows(Permission::ROOT_ACCESS));
         $admin->teams()->detach();
         $this->assertFalse($admin->hasPermission(Permission::USERS_VIEW));
-        $this->actingAs($admin)->getJson('/api/v1/auth/user')->assertUnauthorized();
+        $this->actingAs($admin)->withSession(['staff_version' => $admin->auth_version])->getJson('/api/v1/auth/user')->assertUnauthorized();
     }
 
     public function test_disabled_users_lose_access_on_an_existing_session(): void
     {
-        $user = $this->staff('owner');
-        $this->actingAs($user);
+        $user = $this->staff('owner', RoleName::Administrator);
+        $this->actingAs($user)->withSession(['staff_version' => $user->auth_version]);
         $user->forceFill(['status' => 'disabled'])->save();
         $this->getJson('/api/v1/teams')->assertUnauthorized();
         $this->assertGuest();

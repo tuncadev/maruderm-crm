@@ -2,7 +2,7 @@
 @if (loading()) { <p role="status">{{ copy().loading }}</p> }
 @else if (failed()) { <p role="alert">{{ copy().loadError }}</p> }
 @else if (team(); as selected) {
-  <div class="page-heading"><div><h1>{{ api.text(selected.name) }}</h1><p>{{ api.text(selected.description) }}</p></div></div>
+  @if(!selected.roles.includes('root')){<a class="back-link" routerLink="/root/users" [queryParams]="{create:1,team:selected.id}">{{userCopy().addUser}}</a>}<div class="page-heading"><div><h1>{{ api.text(selected.name) }}</h1><p>{{ api.text(selected.description) }}</p></div></div>
   <section class="users-panel settings-panel" aria-labelledby="settings-heading">
     <div class="panel-heading"><div class="panel-title"><span class="users-icon"><crm-icon name="shield" /></span><div><h2 id="settings-heading">{{ copy().teamSettings }}</h2><p>{{ copy().settingsIntro }}</p></div></div></div>
     <dl class="settings-grid">
@@ -20,7 +20,7 @@
       <tbody>
         @for (member of selected.members; track member.id) {
           <tr>
-            <td><div class="user-cell"><span class="table-avatar">{{ member.name.slice(0, 1) }}</span><span><strong>{{ member.name }}</strong><small>{{ member.email }}</small></span></div></td>
+            <td><div class="user-cell"><span class="table-avatar">{{ member.name.slice(0, 1) }}</span><span><a [routerLink]="member.id===auth.user()?.id ? '/profile' : '/root/users'" [queryParams]="member.id===auth.user()?.id ? {} : {edit:member.id}"><strong>{{ member.name }}</strong></a><small>{{ member.email }}</small></span></div></td>
             <td>@for (role of selected.roles; track role) { <span class="role-pill" [class.root-pill]="role === 'root'">{{ api.role(role) }}</span> }</td>
             <td>{{ copy()[member.status] }}</td>
           </tr>

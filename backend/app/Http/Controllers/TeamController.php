@@ -39,7 +39,7 @@ class TeamController extends Controller
         $team->loadMissing('roles');
 
         return [...$this->summary($team), 'members' => $team->users()
-            ->orderBy('name')->get(['users.id', 'name', 'username', 'email', 'status'])
-            ->map(fn ($user) => $user->only(['id', 'name', 'username', 'email', 'status']))->all()];
+            ->orderBy('name')->get(['users.id', 'name', 'username', 'email', 'status', 'blocked_at', 'avatar_path'])
+            ->map(fn ($user) => [...$user->only(['id', 'name', 'username', 'email']), 'status' => $user->blocked_at ? 'blocked' : $user->status, 'avatarUrl' => $user->avatarUrl()])->all()];
     }
 }

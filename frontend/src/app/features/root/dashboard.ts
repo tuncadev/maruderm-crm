@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet, RouterLinkActive } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { Branding } from '../../core/branding';
 import { LocaleService } from '../../core/locale';
@@ -10,7 +10,7 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
 // Staff data is protected by server-side team permissions; this shell is Root-only.
 @Component({
   selector: 'crm-root-dashboard',
-  imports: [Icon, RouterLink, RouterOutlet],
+  imports: [Icon, RouterLink, RouterOutlet, RouterLinkActive],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
@@ -22,6 +22,7 @@ export class RootDashboard {
   protected readonly logoutError = signal(false);
   protected readonly branding = inject(Branding);
   protected readonly locale = inject(LocaleService);
+  protected readonly userCopy = computed(() => TRANSLATIONS[this.locale.language()].users);
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].root);
   protected readonly collapsed = signal(false);
   protected readonly logoFailed = signal(false);

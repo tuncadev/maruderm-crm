@@ -11,7 +11,8 @@ export interface TeamMember {
   name: string;
   username: string;
   email: string;
-  status: 'active' | 'disabled' | 'invited';
+  status: 'active' | 'disabled' | 'invited' | 'blocked';
+  avatarUrl?: string | null;
 }
 export interface CrmTeam {
   id: number;
