@@ -47,7 +47,7 @@ Actions secrets: `SSH_PRIVATE_KEY` (dedicated deployment identity) and `SSH_KNOW
 
 `shared/.env` is created privately with a new production app key, `APP_ENV=production`, `APP_DEBUG=false`, secure cookies, file sessions/cache and log-only mail. Database credentials are deliberately unset until production database setup is authorized. Existing local account passwords are never stored in source or deployment settings.
 
-The production WordPress origin is `https://wp.maruderm.com.ua`. Its new public branding adapter is not yet installed there (verified HTTP 404); publishing that WordPress integration requires its own reviewed source deployment. The CRM handles this with its documented generic-branding fallback. Do not call production branding connected until the adapter is deployed and read back. Authentication and the separate Root menu remain unimplemented.
+The production WordPress origin is `https://wp.maruderm.com.ua`. Its new public branding adapter is not yet installed there (verified HTTP 404); publishing that WordPress integration requires its own reviewed source deployment. The CRM handles this with its documented generic-branding fallback. Do not call production branding connected until the adapter is deployed and read back. Session authentication and role-specific dashboards are implemented locally. Production authentication still requires separately authorized staff database setup; deployment never copies local accounts or provisions that database.
 
 Check the repository variables and actual remote pointer before saying deployment is enabled or an application is live. While setup is awaiting the owner's initial push approval, the repository may still be empty and `DEPLOY_ENABLED` remains false.
 

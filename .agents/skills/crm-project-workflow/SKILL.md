@@ -15,20 +15,21 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 ## Change the requested layer
 
 - UI: `frontend/src/app/`; shared language registry: `frontend/src/app/core/locales.ts`.
-- Translators: `frontend/src/i18n/locales/{en,uk,ru,tr}/{auth,common}.json`. Read `frontend/src/i18n/README.md`; preserve keys and `{site}` variables. English defines the schema, Ukrainian is the default. Add a namespace only with its real feature.
+- Translators: `frontend/src/i18n/locales/{en,uk,ru,tr}/{auth,common,root}.json`. Read `frontend/src/i18n/README.md`; preserve keys and `{site}` variables. English defines the schema, Ukrainian is the default. Add a namespace only with its real feature.
 - WordPress branding: Laravel `/api/v1/branding` reads the public REST adapter from `integrations/wordpress/ecommerce-crm-branding.php`; the local MU-plugin is a symlink. WordPress may use `get_theme_mod('logo')` rather than `custom_logo`. Never substitute a copied logo for a broken connection without reporting it.
 - CRM's own supplied mark is `frontend/public/assets/branding/CRM-Logo.png`. Reuse the existing `.crm-mark` display wrapper: the original PNG has transparent margins and is intentionally preserved byte-for-byte.
-- Staff: isolated MySQL `maruderm_crm`, its own database account in ignored `backend/.env`. Root is the product team; Administrator is the client. Both have staff permissions, only Root has `root.access`; disabled users fail authorization. Initial accounts already exist locally. Never reseed passwords or publish their credentials.
+- Staff: isolated MySQL `maruderm_crm`, its own database account in ignored `backend/.env`. Root is the product team; Administrator is the client. Both have staff permissions inherited through their teams; only Root has `root.access`, and disabled/unassigned users fail authorization. Legacy user_roles grants are not evaluated. Use crm:setup-teams --dry-run before explicitly attaching legacy staff; repeated seed runs do not restore removed memberships or reset team roles. Initial accounts already exist locally. Never reseed passwords or publish their credentials.
 - Password rules are centralized in Laravel and model writes: minimum eight characters, uppercase/lowercase and a symbol; digits optional. New accounts use `CreateStaffUser` / `crm:create-user` with hidden or process-only passwords.
-- Login remains a preview; authentication, Root menu and user-management endpoints are pending. The last active Root must be protected and Administrators prevented from managing Root before mutation endpoints are enabled.
+- Session authentication and team-derived permissions are connected locally. Root uses /root and Administrator /dashboard; /preview/root redirects to protected /root. APIs use Laravel web middleware and CSRF cookies, not browser-stored tokens. Root can read all teams; Administrator can read only /api/v1/my-teams. Team/member editing endpoints remain absent. The last active Root must be protected and Administrators prevented from managing Root before mutation endpoints are enabled.
 
 ## Validate proportionally
 
-- `npm run build` automatically checks all translation catalogs. `npm run check:backend` runs Pint and PHPUnit. Use `npm run test:i18n` for validator changes and `python3 -m unittest discover -s deploy/tests` for release changes.
-- Inspect desktop/mobile when UI changes. At 320px, verify both logos and all four language buttons fit. Await reactive DOM state before asserting attributes.
-- Laravel file responses are binary responses: assert their file/header in PHPUnit; verify actual HTML through an HTTP/browser check.
-- Browser automation supports a limited locator API: select the h1 by its observed selector or exact accessible name; do not pass unsupported heading-level options.
-- Await all checks before finishing the task log. A successful script launch is not a passed validation. Check the actual task/PR/release state before reporting success.
+- Owner rule (2026-10-28): regular Maruderm changes require only the relevant build, with visual acceptance handed to the owner. Do not run agent browser checks or broad tests by default.
+- `npm run build` includes all four translation catalogs. Authentication/authorization changes additionally warrant `php artisan test --compact tests/Feature/TeamAuthenticationTest.php tests/Feature/StaffUsersTest.php` from backend; explain the access-control reason. Tests use disposable SQLite, never the local CRM database.
+- After editing PHP, use `vendor/bin/pint --dirty --format agent`. Preserve built-in CI/deployment checks without duplicating them locally.
+- Laravel SetCacheHeaders skips POST requests: preserve NoStoreStaffResponses for every staff response, including authentication mutations. Factory models need refresh() before relying on database-default status in authorization assertions.
+- Local credential/auth checks must not print cookies, headers, passwords, tokens or env values. Output selected status codes and yes/no findings only.
+- Await all checks before finishing the task log. A successful script launch is not a passed validation.
 
 ## Deliver through the owner's approval gates
 

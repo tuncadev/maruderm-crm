@@ -1,31 +1,40 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, computed, effect, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { catchError, of, switchMap, tap } from 'rxjs';
 import { Branding } from '../../core/branding';
 import { LocaleService } from '../../core/locale';
+import { TeamApi, type CrmTeam } from '../../core/teams';
 import { Icon } from '../../shared/icon';
 import { TRANSLATIONS } from '../../../i18n/catalog';
-import { PREVIEW_TEAMS } from './preview-teams';
 
-@Component({
-  selector: 'crm-team-details',
-  imports: [Icon, RouterLink],
-  templateUrl: './team-details.html',
-  styleUrl: './root-content.css',
-})
+@Component({ selector: 'crm-team-details', imports: [Icon, RouterLink], templateUrl: './team-details.html', styleUrl: './root-content.css' })
 export class TeamDetails {
   private readonly locale = inject(LocaleService);
-  private readonly params = toSignal(inject(ActivatedRoute).paramMap);
+  protected readonly api = inject(TeamApi);
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].root);
-  protected readonly team = computed(() => PREVIEW_TEAMS.find(team => team.id === this.params()?.get('teamId')));
+  protected readonly team = signal<CrmTeam | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly failed = signal(false);
+  protected readonly missing = signal(false);
 
   constructor() {
     const document = inject(DOCUMENT);
     const branding = inject(Branding);
+    inject(ActivatedRoute).paramMap.pipe(
+      tap(() => { this.loading.set(true); this.failed.set(false); this.missing.set(false); this.team.set(null); }),
+      switchMap(params => this.api.get(params.get('teamId') || '').pipe(catchError((error: HttpErrorResponse) => {
+        this.missing.set(error.status === 404);
+        this.failed.set(error.status !== 404);
+        return of(null);
+      }))),
+      takeUntilDestroyed(),
+    ).subscribe(team => { this.team.set(team); this.loading.set(false); });
     effect(() => {
       const team = this.team();
-      document.title = `${team ? this.copy()[team.nameKey] : this.copy().teamNotFound} | ${branding.name()} CRM`;
+      document.title = `${team ? this.api.text(team.name) : this.copy().teams} | ${branding.name()} CRM`;
     });
   }
 }

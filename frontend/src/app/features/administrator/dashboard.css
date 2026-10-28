@@ -1,0 +1,28 @@
+ :host { display: block; color: #213d34; background: #f1f6f3; }
+* { box-sizing: border-box; }
+.client-shell { min-height: 100svh; display: flex; flex-direction: column; border-top: 5px solid #31765e; }
+header { min-height: 94px; padding: 20px 36px; background: #e0ece5; border-bottom: 1px solid #bfcec5; display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+.brand, .profile { display: flex; align-items: center; gap: 18px; }
+.crm-mark { position: relative; width: 142px; aspect-ratio: 3.6; overflow: hidden; flex-shrink: 0; }
+/* Keep the supplied logo intact and clip only its transparent margins. */
+.crm-mark img { position: absolute; width: 142%; max-width: none; left: -21%; top: -80%; height: auto; }
+.brand-divider { width: 1px; height: 26px; background: #a2b7aa; }
+.site-logo { max-width: 135px; max-height: 30px; width: auto; height: auto; }
+.profile > span:first-child { font-size: 14px; text-align: right; } small { display: block; font-size: 11px; color: #526c60; margin-top: 5px; }
+.avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #31765e; color: white; font-size: 13px; }
+button { font: inherit; border: 1px solid #b8cabe; border-radius: 5px; background: transparent; color: #305c48; padding: 8px; cursor: pointer; }
+button:disabled { cursor: wait; opacity: .6; } button:focus-visible { outline: 2px solid #31765e; outline-offset: 3px; }
+.profile button { display: grid; place-items: center; border: 0; }
+main { width: 100%; max-width: 1200px; margin: 0 auto; padding: 48px 36px 60px; flex: 1; min-width: 0; }
+.role-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #326c54; background: #deece2; padding: 7px 11px; border-radius: 5px; }
+.role-badge crm-icon { width: 16px; height: 16px; }
+h1 { font-weight: 500; font-size: 34px; letter-spacing: -.8px; margin: 20px 0 12px; }
+.intro { color: #526c60; font-size: 14px; line-height: 1.6; margin: 0 0 35px; }
+section { background: white; border: 1px solid #c9d7ce; border-radius: 10px; overflow: hidden; margin-top: 22px; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 26px; }
+h2 { font-weight: 500; font-size: 19px; margin: 0 0 8px; } .section-heading p { font-size: 13px; color: #526c60; margin: 0; line-height: 1.6; } .count { font-size: 12px; white-space: nowrap; }
+.team-role { display: flex; gap: 20px; padding: 0 26px 24px; font-size: 12px; } .team-role > span { color: #526c60; }
+.table-scroll { overflow-x: auto; } table { width: 100%; border-collapse: collapse; text-align: left; }
+th { background: #edf4ef; font-weight: 400; font-size: 11px; color: #526c60; } td { font-size: 13px; } th, td { padding: 17px 26px; border-top: 1px solid #dbe5de; } td strong { font-weight: 400; }
+footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 18px 36px; background: #e0ece5; color: #526c60; font-size: 11px; } footer nav { display: flex; gap: 5px; } footer button { font-size: 10px; padding: 6px; border: 0; } footer button[aria-pressed='true'] { background: #31765e; color: white; }
+@media(max-width:700px) { header { padding: 17px 16px; gap: 8px; } .brand { gap: 10px; } .crm-mark { width: 100px; } .site-logo { max-width: 75px; } .profile { gap: 6px; } .profile > span:first-child { display: none; } .avatar { width: 30px; height: 30px; } main { padding: 32px 18px; } h1 { font-size: 27px; } .section-heading { align-items: flex-start; flex-direction: column; padding: 20px; gap: 12px; } .team-role { padding-inline: 20px; } th,td { padding: 14px 12px; overflow-wrap: anywhere; } th:last-child, td:last-child { display: none; } table { table-layout: fixed; } footer { padding: 16px 18px; flex-wrap: wrap; } }

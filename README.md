@@ -4,9 +4,9 @@ Independent ecommerce CRM foundation: Angular 22 + TypeScript frontend and Larav
 
 ## Current scope
 
-Local login and Root team-management **previews only**, with Ukrainian/Russian/English/Turkish language switching and responsive layouts. The login preview includes password visibility. Submitting the form only displays a preview notice: credentials are never sent or persisted. There are no authentication endpoints or connected order/customer/inventory services.
+Local username-or-email login now uses Laravel session authentication, remember-me, CSRF protection and rate limiting. Root users enter the charcoal dashboard at `/root`; Administrators enter a separate green workspace at `/dashboard`. Both use real CRM database records. There are no connected order/customer/inventory services. Passwords and session tokens are never stored in browser storage.
 
-Translations live in `frontend/src/i18n/locales/{en,uk,ru,tr}/`, with separate `auth.json` and `common.json` files for each language. Translators edit JSON values without changing application code; see the [translation guide](frontend/src/i18n/README.md). English defines the reference keys and Ukrainian remains the default interface language.
+Translations live in `frontend/src/i18n/locales/{en,uk,ru,tr}/`, with separate `auth.json`, `common.json` and `root.json` files for each language. Translators edit JSON values without changing application code; see the [translation guide](frontend/src/i18n/README.md). English defines the reference keys and Ukrainian remains the default interface language.
 
 `frontend/src/app/core/locales.ts` is the shared locale registry and source of the locale type and language switcher. The shared locale service updates the document language without depending on a specific screen. The typed catalog exposes each namespace, while build-time validation rejects missing/extra keys, blank text and changed placeholder names.
 
@@ -16,7 +16,7 @@ The site name and logo come from Maruderm WordPress via `GET /api/v1/branding`. 
 
 ## Run locally
 
-The static Root dashboard is available at `/preview/root`, with a distinct charcoal/blue theme. Its **CRM Teams** directory opens each example team's settings and individual member table at `/preview/root/teams/:teamId`. The preview describes team-assigned roles inherited by members. All teams, names and member emails are fictional fixtures; settings are read-only, and team persistence, inherited backend authorization and authentication remain unconnected. Existing staff user-role data is unchanged. The shared dashboard shell preserves branding, navigation and language switching between these pages.
+The Root dashboard's **CRM Teams** directory opens each team's settings and individual member table at `/root/teams/:teamId`. Roles are assigned to teams and inherited by their members. Administrator pages show only that user's own teams and members. Team settings are currently read-only; editing teams or staff is not exposed. Old `/preview/root` URLs redirect to authenticated pages. The existing local accounts `strangedenial` and `admin` belong to Product team/Root and Store administration/Administrator respectively; their passwords were preserved.
 
 Requirements: a Node version accepted by `frontend/package.json`, npm, PHP 8.3+ with Laravel's required extensions, and Composer.
 
@@ -54,12 +54,14 @@ Local host setup consists of:
 
 ## Validation
 
+For regular changes run `npm run build` (includes translation validation), then hand visual acceptance to the owner. Do not run agent browser checks or broad tests by default. Authentication or authorization changes additionally warrant targeted security checks from `backend/`:
+
 ```bash
-npm run build
-npm run check:i18n
-npm run test:i18n
-npm run check:backend
+vendor/bin/pint --dirty --format agent
+php artisan test --compact tests/Feature/TeamAuthenticationTest.php tests/Feature/StaffUsersTest.php
 ```
+
+These tests cover session login/logout, CSRF, rate limits, disabled/revoked access, Root isolation and team-role inheritance using disposable SQLite. The local MySQL database is not a test target.
 
 Production frontend files build to `frontend/dist/maruderm-crm/browser/`, using `/` as their base URL. The owner created `crm.maruderm.com.ua` with its own PHP-FPM site at `/home/citymody/crm.maruderm.com.ua/www`; this supersedes the earlier proposed BabyKangaroo production hostname. See [delivery and recovery](deploy/README.md) for the feature-branch approval/PR workflow, release checks, server layout and current readiness. The local hostname stays `crm.kangaroo.local`.
 
@@ -69,7 +71,7 @@ The isolated local MySQL database `maruderm_crm` now contains the staff users, r
 
 The users table contains `id`, `name`, unique `username`, unique `email`, `password` (hash), optional `phone` and `avatar_path`, `locale`, `timezone`, `status`, `email_verified_at`, `last_login_at`, `remember_token`, `created_at` and `updated_at`. Usernames/emails are normalized to lowercase. Newly created local accounts are active, default to Ukrainian and Europe/Kyiv, and have no fabricated email-verification or login timestamps.
 
-Roles are separate from users: `roles`, `permissions`, `role_permissions` and `user_roles` support multiple roles per user. Initial roles are `root` (product team) and `administrator` (client). Permission `root.access` is restricted to active Root users; both roles have staff view/manage permissions. Disabled users fail permission checks. These are server-side authorization primitives; no user-management API or menu is exposed yet.
+Roles belong to teams through `role_team`; staff belong to teams through `team_user`. Teams contain localized names/descriptions. Effective roles and permissions are resolved through these memberships on each protected request. Legacy `user_roles` rows remain for an explicit bootstrap operation and no longer grant authorization. Initial roles are `root` (product team) and `administrator` (client). Permission `root.access` is restricted to active Root users; both roles have staff view/manage permissions. Disabled users fail permission checks. The Root directory/settings/member endpoints require server-side `root.access`. Administrator APIs return only the caller’s teams. No user/team mutation endpoints are exposed.
 
 For a new, separately configured CRM database:
 
@@ -77,6 +79,9 @@ For a new, separately configured CRM database:
 cd backend
 php artisan migrate --no-interaction
 php artisan db:seed --class=RolePermissionSeeder --no-interaction
+# Existing legacy accounts only: inspect first, then attach without password changes.
+php artisan crm:setup-teams --dry-run --no-interaction
+php artisan crm:setup-teams --no-interaction
 php artisan crm:create-user USERNAME EMAIL --role=root
 php artisan crm:create-user USERNAME EMAIL --role=administrator
 ```
@@ -85,6 +90,8 @@ The command asks for a hidden password. Automation may inject `CRM_BOOTSTRAP_PAS
 
 The role seeder is repeatable and does not create test accounts, reset passwords or remove user-assigned permissions. Account creation rejects duplicate usernames/emails instead of overwriting them. Credentials for the two initial requested accounts were supplied only through temporary process environments, not saved in files.
 
-## Next phase
+## Authentication and next phase
 
-The login screen remains a preview. Next comes Laravel Sanctum session authentication, Root's separate menu and client administration screens. User-management mutations must check the acting user's permissions, prevent Administrators from managing Root accounts and protect the last active Root before those endpoints are enabled. Commerce integrations, ownership of stock/order fields, and any transition from KeyCRM remain separate planned work.
+Laravel's existing session guard handles authentication without additional dependencies. The same-origin `/api/v1/auth/csrf`, `auth/login`, `auth/user` and `auth/logout` routes run through Laravel web/session/request-forgery middleware. Session cookies default to Secure, HttpOnly and SameSite=Lax. Successful login regenerates the session; logout invalidates it. Login is rate limited, and disabled users or users without an active staff team cannot sign in. Staff responses use `Cache-Control: no-store, private`.
+
+User/team editing, invitations and member/role changes are future work. Before enabling mutations, check the acting user's permissions, prevent Administrators from managing Root and protect the last active Root. Production database setup remains separately authorized work; local accounts and passwords are never copied to production. Commerce integrations and any transition from KeyCRM remain separate work.

@@ -24,5 +24,7 @@ class RolePermissionSeeder extends Seeder
                 : [Permission::USERS_VIEW, Permission::USERS_MANAGE];
             $role->permissions()->syncWithoutDetaching($permissions->only($names)->values()->all());
         }
+
+        $this->call(TeamSeeder::class);
     }
 }

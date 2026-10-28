@@ -3,6 +3,8 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+require __DIR__.'/staff.php';
+
 Route::get('/', function () {
     if (is_file(public_path('index.html'))) {
         return response()->file(public_path('index.html'), ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'no-store']);

@@ -66,7 +66,13 @@ class User extends Authenticatable
 
     public function hasRole(RoleName $role): bool
     {
-        return $this->roles()->where('name', $role->value)->exists();
+        return $this->status === 'active'
+            && $this->teams()->whereHas('roles', fn ($query) => $query->where('name', $role->value))->exists();
+    }
+
+    public function teams(): BelongsToMany
+    {
+        return $this->belongsToMany(Team::class)->withTimestamps();
     }
 
     public function hasPermission(string $permission): bool
@@ -75,7 +81,11 @@ class User extends Authenticatable
             return false;
         }
 
+        if ($permission === Permission::ROOT_ACCESS) {
+            return $this->hasRole(RoleName::Root);
+        }
+
         return $this->hasRole(RoleName::Root)
-            || $this->roles()->whereHas('permissions', fn ($query) => $query->where('name', $permission))->exists();
+            || $this->teams()->whereHas('roles.permissions', fn ($query) => $query->where('name', $permission))->exists();
     }
 }

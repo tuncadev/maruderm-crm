@@ -1,7 +1,7 @@
 <div class="root-shell" [class.is-collapsed]="collapsed()" [class.menu-open]="!collapsed()">
   <a class="skip-link" href="#root-content">{{ copy().skip }}</a>
   <header class="topbar">
-    <a class="brand" routerLink="/preview/root" [attr.aria-label]="copy().title">
+    <a class="brand" routerLink="/root" [attr.aria-label]="copy().title">
       <span class="crm-mark"><img src="/assets/branding/CRM-Logo.png" alt="CRM" width="1774" height="887"></span>
       <span class="brand-divider"></span>
       @if (branding.data()?.logoUrl && !logoFailed()) {
@@ -11,9 +11,9 @@
       }
     </a>
     <div class="profile">
-      <span class="profile-name">Ozzy<span>{{ copy().rootRole }}</span></span>
-      <span class="avatar" aria-hidden="true">O</span>
-      <a class="icon-button logout" routerLink="/login" [attr.aria-label]="copy().logout" [title]="copy().logout"><crm-icon name="logout" /></a>
+      <span class="profile-name">{{ auth.user()?.name }}<span>{{ copy().rootRole }}</span></span>
+      <span class="avatar" aria-hidden="true">{{ auth.initials() }}</span>
+      <button class="icon-button logout" type="button" [disabled]="loggingOut()" (click)="logout()" [attr.aria-label]="copy().logout" [title]="copy().logout"><crm-icon name="logout" /></button>
     </div>
   </header>
 
@@ -23,7 +23,7 @@
       <button class="icon-button collapse-button" type="button" [attr.aria-label]="collapsed() ? copy().expand : copy().collapse" [attr.aria-expanded]="!collapsed()" aria-controls="root-navigation" (click)="collapsed.set(!collapsed())" [title]="collapsed() ? copy().expand : copy().collapse"><crm-icon name="panel" /></button>
     </div>
     <nav id="root-navigation">
-      <a class="nav-item" routerLink="/preview/root" (click)="closeMobileMenu()" aria-current="location" [title]="copy().teams"><crm-icon name="people" /><span>{{ copy().teams }}</span></a>
+      <a class="nav-item" routerLink="/root" (click)="closeMobileMenu()" aria-current="location" [title]="copy().teams"><crm-icon name="people" /><span>{{ copy().teams }}</span></a>
     </nav>
     <div class="workspace-badge" [title]="copy().rootRole">
       <span class="badge-icon"><crm-icon name="shield" /></span>
@@ -31,7 +31,7 @@
     </div>
   </aside>
 
-  <main id="root-content" tabindex="-1"><router-outlet /></main>
+  <main id="root-content" tabindex="-1">@if (logoutError()) { <p role="alert">{{ copy().logoutError }}</p> }<router-outlet /></main>
 
   <footer class="footer">
     <span>© 2026 {{ branding.name() }} <span class="footer-separator">/</span> {{ copy().rootRole }}</span>
@@ -40,6 +40,6 @@
         <button type="button" [lang]="language.code" [attr.aria-label]="language.name" [class.active]="locale.language() === language.code" [attr.aria-pressed]="locale.language() === language.code" (click)="locale.setLanguage(language.code)">{{ language.label }}</button>
       }
     </nav>
-    <span class="footer-preview">{{ copy().staticPreview }}</span>
+    <span class="footer-preview">{{ copy().secureWorkspace }}</span>
   </footer>
 </div>

@@ -1,37 +1,33 @@
-<a class="back-link" routerLink="/preview/root"><crm-icon name="arrow" />{{ copy().backToTeams }}</a>
-@if (team(); as selected) {
-  <div class="page-heading">
-    <div><h1>{{ copy()[selected.nameKey] }}</h1><p>{{ copy()[selected.descriptionKey] }}</p></div>
-    <span class="preview-badge">{{ copy().preview }}</span>
-  </div>
+<a class="back-link" routerLink="/root"><crm-icon name="arrow" />{{ copy().backToTeams }}</a>
+@if (loading()) { <p role="status">{{ copy().loading }}</p> }
+@else if (failed()) { <p role="alert">{{ copy().loadError }}</p> }
+@else if (team(); as selected) {
+  <div class="page-heading"><div><h1>{{ api.text(selected.name) }}</h1><p>{{ api.text(selected.description) }}</p></div></div>
   <section class="users-panel settings-panel" aria-labelledby="settings-heading">
     <div class="panel-heading"><div class="panel-title"><span class="users-icon"><crm-icon name="shield" /></span><div><h2 id="settings-heading">{{ copy().teamSettings }}</h2><p>{{ copy().settingsIntro }}</p></div></div></div>
     <dl class="settings-grid">
-      <div><dt>{{ copy().teamName }}</dt><dd>{{ copy()[selected.nameKey] }}</dd></div>
-      <div><dt>{{ copy().assignedRole }}</dt><dd><span class="role-pill" [class.root-pill]="selected.roleKey === 'rootRole'">{{ copy()[selected.roleKey] }}</span></dd></div>
-      <div><dt>{{ copy().access }}</dt><dd>{{ copy()[selected.accessKey] }}</dd></div>
+      <div><dt>{{ copy().teamName }}</dt><dd>{{ api.text(selected.name) }}</dd></div>
+      <div><dt>{{ copy().assignedRole }}</dt><dd>@for (role of selected.roles; track role) { <span class="role-pill" [class.root-pill]="role === 'root'">{{ api.role(role) }}</span> }</dd></div>
+      <div><dt>{{ copy().access }}</dt><dd>{{ selected.roles.includes('root') ? copy().fullAccess : copy().clientAccess }}</dd></div>
       <div><dt>{{ copy().roleAssignment }}</dt><dd>{{ copy().inheritedFromTeam }}</dd></div>
     </dl>
     <div class="panel-note"><crm-icon name="info" /><span>{{ copy().inheritanceNote }}</span></div>
   </section>
   <section class="users-panel" aria-labelledby="members-heading">
-    <div class="panel-heading"><div class="panel-title"><span class="users-icon"><crm-icon name="people" /></span><div><h2 id="members-heading">{{ copy().teamMembers }} <span class="member-count">{{ selected.members.length }}</span></h2><p>{{ copy().membersIntro }}</p></div></div></div>
-    <div class="table-scroll">
-      <table>
-        <thead><tr><th scope="col">{{ copy().user }}</th><th scope="col">{{ copy().inheritedRole }}</th><th scope="col">{{ copy().status }}</th></tr></thead>
-        <tbody>
-          @for (member of selected.members; track member.email) {
-            <tr>
-              <td><div class="user-cell"><span class="table-avatar" [class.root-avatar]="selected.roleKey === 'rootRole'">{{ member.initials }}</span><span><strong>{{ member.name }}</strong><small>{{ member.email }}</small></span></div></td>
-              <td><span class="role-pill" [class.root-pill]="selected.roleKey === 'rootRole'">{{ copy()[selected.roleKey] }}</span></td>
-              <td><span class="status"><span></span>{{ copy().active }}</span></td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    <div class="panel-note"><crm-icon name="info" /><span>{{ copy().membersPreviewNote }}</span></div>
+    <div class="panel-heading"><div class="panel-title"><span class="users-icon"><crm-icon name="people" /></span><div><h2 id="members-heading">{{ copy().teamMembers }} <span class="member-count">{{ selected.membersCount }}</span></h2><p>{{ copy().membersIntro }}</p></div></div></div>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">{{ copy().user }}</th><th scope="col">{{ copy().inheritedRole }}</th><th scope="col">{{ copy().status }}</th></tr></thead>
+      <tbody>
+        @for (member of selected.members; track member.id) {
+          <tr>
+            <td><div class="user-cell"><span class="table-avatar">{{ member.name.slice(0, 1) }}</span><span><strong>{{ member.name }}</strong><small>{{ member.email }}</small></span></div></td>
+            <td>@for (role of selected.roles; track role) { <span class="role-pill" [class.root-pill]="role === 'root'">{{ api.role(role) }}</span> }</td>
+            <td>{{ copy()[member.status] }}</td>
+          </tr>
+        } @empty { <tr><td colspan="3">{{ copy().noMembers }}</td></tr> }
+      </tbody>
+    </table></div>
   </section>
-} @else {
+} @else if (missing()) {
   <div class="page-heading"><div><h1>{{ copy().teamNotFound }}</h1><p>{{ copy().teamNotFoundIntro }}</p></div></div>
 }

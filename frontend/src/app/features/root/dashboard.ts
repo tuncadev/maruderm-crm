@@ -1,12 +1,13 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Auth } from '../../core/auth';
 import { Branding } from '../../core/branding';
 import { LocaleService } from '../../core/locale';
 import { Icon } from '../../shared/icon';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 
-// Static visual preview only. No staff records, authentication or mutations are connected.
+// Staff data is protected by server-side team permissions; this shell is Root-only.
 @Component({
   selector: 'crm-root-dashboard',
   imports: [Icon, RouterLink, RouterOutlet],
@@ -15,6 +16,10 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
 })
 export class RootDashboard {
   private readonly document = inject(DOCUMENT);
+  private readonly router = inject(Router);
+  protected readonly auth = inject(Auth);
+  protected readonly loggingOut = signal(false);
+  protected readonly logoutError = signal(false);
   protected readonly branding = inject(Branding);
   protected readonly locale = inject(LocaleService);
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].root);
@@ -28,6 +33,19 @@ export class RootDashboard {
   protected closeMobileMenu(): void {
     if (this.document.defaultView?.matchMedia('(max-width: 700px)').matches) {
       this.collapsed.set(true);
+    }
+  }
+
+  protected async logout(): Promise<void> {
+    this.loggingOut.set(true);
+    this.logoutError.set(false);
+    try {
+      await this.auth.logout();
+      await this.router.navigateByUrl('/login');
+    } catch {
+      this.logoutError.set(true);
+    } finally {
+      this.loggingOut.set(false);
     }
   }
 }
