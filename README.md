@@ -2,6 +2,8 @@
 
 Independent ecommerce CRM foundation: Angular 22 + TypeScript frontend and Laravel 13 REST backend. The Next.js storefront and WordPress installation are separate applications.
 
+The CRM is a reusable product for integration with WordPress/WooCommerce ecommerce projects, packaged alongside a headless WooCommerce + Next.js storefront. Tasks in this project concern the CRM. Its favicon uses the blue CRM product logo, independently of the connected store's branding.
+
 ## Current scope
 
 Local username-or-email login now uses Laravel session authentication, remember-me, CSRF protection and rate limiting. Root users enter the charcoal dashboard at `/root`; Non-Root staff enter a role-themed workspace at `/dashboard` (green for Administrator). Both use real CRM database records. There are no connected order/customer/inventory services. Passwords and session tokens are never stored in browser storage.
@@ -20,7 +22,7 @@ The Root dashboard's **CRM Teams** directory opens each team's settings and indi
 
 Requirements: a Node version accepted by `frontend/package.json`, npm, PHP 8.3+ with Laravel's required extensions, and Composer.
 
-Node 24 is the local development baseline (`.node-version`). Fonts and favicon are copied from the existing Maruderm storefront and served locally.
+Node 24 is the local development baseline (`.node-version`). Fonts are copied from the existing Maruderm storefront and served locally. The favicon reuses `frontend/public/assets/branding/CRM-Logo.png`.
 
 ```bash
 cp .env.example .env
