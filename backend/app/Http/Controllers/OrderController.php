@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\OrderOverview;
 use App\RoleName;
 use App\WooCommerceOrders;
 use Illuminate\Http\JsonResponse;
@@ -16,13 +17,25 @@ class OrderController extends Controller
         $this->authorizeReader($request);
         $filters = $request->validate([
             'page' => ['sometimes', 'integer', 'min:1', 'max:100000'],
+            'per_page' => ['sometimes', 'integer', Rule::in([10, 20, 50, 100])],
             'search' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::in(WooCommerceOrders::STATUSES)],
+            'status' => ['nullable', 'string', 'max:40', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
         ]);
         try {
             return response()->json($orders->listing($filters));
         } catch (Throwable) {
             return response()->json(['code' => 'orders_unavailable'], 503);
+        }
+    }
+
+    public function overview(Request $request, OrderOverview $overview): JsonResponse
+    {
+        $this->authorizeReader($request);
+        $data = $request->validate(['period' => ['sometimes', Rule::in(['week', 'month'])]]);
+        try {
+            return response()->json($overview->get($data['period'] ?? 'week'));
+        } catch (Throwable) {
+            return response()->json(['code' => 'overview_unavailable'], 503);
         }
     }
 

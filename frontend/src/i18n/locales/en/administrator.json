@@ -48,7 +48,7 @@
   "cleanser": "Gentle facial cleanser",
   "toner": "Hydrating toner",
   "remaining": "{count} left",
-  "footer": "Administrator workspace · Static preview",
+  "footer": "CRM workspace · WooCommerce orders",
   "close": "Close",
   "day": "Switch to day mode",
   "night": "Switch to night mode",
@@ -213,7 +213,14 @@
       "cancelled": "Cancelled",
       "refunded": "Refunded",
       "failed": "Failed",
-      "checkout-draft": "Checkout draft"
+      "checkout-draft": "Checkout draft",
+      "new": "New order",
+      "confirmed": "Confirmed, being prepared",
+      "awaiting-prepayment": "Awaiting prepayment",
+      "shipment-created": "Shipping label created",
+      "ready-to-send": "Ready to ship",
+      "in-transit": "In transit",
+      "paid": "Paid"
     },
     "source": "Orders from the connected WooCommerce store",
     "readOnly": "Read only",
@@ -243,7 +250,26 @@
     "taxNote": "Line totals are before tax. The order total includes tax and shipping, as recorded in WooCommerce.",
     "notSignedIn": "Not signed in",
     "root": "Root",
-    "otherSample": "Orders come from WooCommerce. Other dashboard figures and modules remain sample data."
+    "otherSample": "Overview and Orders use WooCommerce data. Other menu pages remain design samples. Metrics use Europe/Kyiv dates and refresh within 30 seconds.",
+    "showOnPage": "Show on page"
   },
-  "loadingRequests": "Loading…"
+  "loadingRequests": "Loading…",
+  "overviewData": {
+    "orderValue": "Order value",
+    "orderCount": "Orders",
+    "averageValue": "Average order value",
+    "paidOrders": "Paid orders",
+    "selectedPeriod": "Selected period and currency",
+    "chartHint": "Order value by creation date",
+    "basis": "Order totals include tax and shipping. Cancelled, failed, refunded orders and drafts are excluded from order value. This is not payment revenue; completed deliveries do not automatically count as paid.",
+    "awaitingPayment": "Awaiting payment",
+    "readyToShip": "Ready to ship",
+    "failed": "Failed orders",
+    "empty": "No orders in this period.",
+    "notice": "Overview and Orders use WooCommerce data. Other menu pages remain design samples. Metrics use Europe/Kyiv dates and refresh within 30 seconds.",
+    "unavailable": "Overview could not be loaded. No sample figures are substituted."
+  },
+  "overviewCurrency": "Currency",
+  "overviewBreakdown": "Order status breakdown",
+  "overviewBreakdownHint": "Selected period and currency"
 }
