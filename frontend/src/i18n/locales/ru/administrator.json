@@ -272,5 +272,10 @@
   "overviewCurrency": "Валюта",
   "overviewBreakdown": "Распределение статусов заказов",
   "overviewBreakdownHint": "Выбранный период и валюта",
-  "previewLabel": "Обзор CRM"
+  "previewLabel": "Обзор CRM",
+  "customRange": "Свой период",
+  "rangeFrom": "С",
+  "rangeTo": "По",
+  "rangeApply": "Применить",
+  "rangeInvalid": "Выберите корректные даты: начало не позже окончания, без будущих дат."
 }

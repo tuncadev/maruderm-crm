@@ -272,5 +272,10 @@
   "overviewCurrency": "Currency",
   "overviewBreakdown": "Order status breakdown",
   "overviewBreakdownHint": "Selected period and currency",
-  "previewLabel": "CRM preview"
+  "previewLabel": "CRM preview",
+  "customRange": "Custom range",
+  "rangeFrom": "From",
+  "rangeTo": "To",
+  "rangeApply": "Apply range",
+  "rangeInvalid": "Choose valid dates, with From on or before To and no future dates."
 }
