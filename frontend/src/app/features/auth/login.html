@@ -54,10 +54,10 @@
       <h2 id="login-heading">{{ copy().auth.welcome }}</h2>
       <p class="introduction">{{ copy().auth.introduction.replace('{site}', branding.name()) }}</p>
 
-      <form (submit)="preview($event)" aria-describedby="preview-notice">
+      <form (submit)="signIn($event)" [attr.aria-busy]="submitting()" aria-describedby="login-status">
         <div class="field">
-          <label for="email">{{ copy().auth.email }}</label>
-          <input id="email" name="email" type="email" autocomplete="username" placeholder="name@example.com" required>
+          <label for="identity">{{ copy().auth.identity }}</label>
+          <input id="identity" name="identity" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" [placeholder]="copy().auth.identityPlaceholder" maxlength="255" required>
         </div>
         <div class="field">
           <label for="password">{{ copy().auth.password }}</label>
@@ -69,13 +69,13 @@
           </div>
         </div>
         <label class="remember"><input type="checkbox" name="remember"> <span>{{ copy().auth.remember }}</span></label>
-        <button class="sign-in" type="submit"><span>{{ copy().auth.signIn }}</span><crm-icon name="arrow" /></button>
+        <button class="sign-in" type="submit" [disabled]="submitting()"><span>{{ submitting() ? copy().auth.signingIn : copy().auth.signIn }}</span><crm-icon name="arrow" /></button>
       </form>
 
-      <div class="preview-notice" id="preview-notice" role="status">
-        <crm-icon name="info" />
-        <p>{{ previewClicked() ? copy().auth.demoResponse : copy().auth.demo }}</p>
+      <div class="preview-notice" id="login-status" role="alert" aria-live="polite">
+        @if (errorKey(); as key) { <crm-icon name="info" /><p>{{ copy().auth[key] }}</p> }
       </div>
+      <p><a routerLink="/password/forgot">{{ copy().password.forgot }}</a></p>
       <p class="staff-note"><crm-icon name="lock" />{{ copy().auth.staffOnly.replace('{site}', branding.name()) }}</p>
     </div>
 

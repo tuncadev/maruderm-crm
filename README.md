@@ -2,11 +2,19 @@
 
 Independent ecommerce CRM foundation: Angular 22 + TypeScript frontend and Laravel 13 REST backend. The Next.js storefront and WordPress installation are separate applications.
 
+The CRM is a reusable product for integration with WordPress/WooCommerce ecommerce projects, packaged alongside a headless WooCommerce + Next.js storefront. Tasks in this project concern the CRM. Its favicon uses the blue CRM product logo, independently of the connected store's branding.
+
+## Static Administrator design
+
+Open `https://crm.maruderm.local/prototypes/administrator/index.html` for the standalone HTML/CSS/JavaScript dashboard reference. It uses sample commerce data, the Administrator green palette, day/night appearance, four languages, a date-range selector and an order-status filter. The HTML shell is separate from Angular application routes. Orders and recent orders now load private WooCommerce data through authenticated CRM endpoints; all other modules remain sample design references. The aside opens dedicated Orders, Customers, Products, Inventory, Reports, Team and Settings pages through shareable hash URLs (for example `index.html#orders`). Orders use real list/detail data with server-side search, status filtering and pagination. Customer/product details and Reports remain sample data, including the sample weekly CSV. Team account requests and Settings forms demonstrate layout and feedback without submitting or persisting data. Root retains real account approval and management.
+
+Source files live in `frontend/public/prototypes/administrator/`. Copy lives in `frontend/src/i18n/locales/{uk,ru,en,tr}/administrator.json`; Angular serves these catalogs as static assets alongside the prototype. The prototype shares the existing `crm.appearance` browser preference and local fonts/logo.
+
 ## Current scope
 
-Local login **preview only**, with Ukrainian/Russian/English/Turkish language switching, password visibility and responsive layout. Submitting the form only displays a preview notice: credentials are never sent or persisted. There are no authentication endpoints or connected order/customer/inventory services.
+Local username-or-email login now uses Laravel session authentication, remember-me, CSRF protection and rate limiting. Root users enter the charcoal dashboard at `/root`; Non-Root staff enter a role-themed workspace at `/dashboard` (green for Administrator). Both use real CRM database records. WooCommerce orders are connected read-only through authenticated CRM endpoints; customer/catalog/inventory modules remain sample design references. Passwords and session tokens are never stored in browser storage.
 
-Translations live in `frontend/src/i18n/locales/{en,uk,ru,tr}/`, with separate `auth.json` and `common.json` files for each language. Translators edit JSON values without changing application code; see the [translation guide](frontend/src/i18n/README.md). English defines the reference keys and Ukrainian remains the default interface language.
+Translations live in `frontend/src/i18n/locales/{en,uk,ru,tr}/`, with separate `auth.json`, `common.json` and `root.json` files for each language. Translators edit JSON values without changing application code; see the [translation guide](frontend/src/i18n/README.md). English defines the reference keys and Ukrainian remains the default interface language.
 
 `frontend/src/app/core/locales.ts` is the shared locale registry and source of the locale type and language switcher. The shared locale service updates the document language without depending on a specific screen. The typed catalog exposes each namespace, while build-time validation rejects missing/extra keys, blank text and changed placeholder names.
 
@@ -16,9 +24,11 @@ The site name and logo come from Maruderm WordPress via `GET /api/v1/branding`. 
 
 ## Run locally
 
+The Root dashboard's **CRM Teams** directory opens each team's settings and individual member table at `/root/teams/:teamId`. Roles are assigned to teams and inherited by their members. Non-Root pages show only that user's own teams and members. Team-role definitions remain read-only. Root manages users and team memberships at `/root/users`, and reviews account requests at `/root/requests`. Staff edit their own information at `/profile`. Old `/preview/root` URLs redirect to authenticated pages. The existing local accounts `strangedenial` and `admin` belong to Product team/Root and Store administration/Administrator respectively; their passwords were preserved.
+
 Requirements: a Node version accepted by `frontend/package.json`, npm, PHP 8.3+ with Laravel's required extensions, and Composer.
 
-Node 24 is the local development baseline (`.node-version`). Fonts and favicon are copied from the existing Maruderm storefront and served locally.
+Node 24 is the local development baseline (`.node-version`). Fonts are copied from the existing Maruderm storefront and served locally. The favicon reuses `frontend/public/assets/branding/CRM-Logo.png`.
 
 ```bash
 cp .env.example .env
@@ -31,7 +41,7 @@ cd ..
 npm run dev
 ```
 
-Open **https://crm.kangaroo.local/**, which routes to `/login`. The owner confirmed this hostname should use **Maruderm** branding. Laravel listens only on `127.0.0.1:8011`; Angular binds to `127.0.0.1:4201`. These are internal upstream ports, not the preview URL. Ports are configured in the root ignored `.env`; the nginx upstreams must match them.
+Open **https://crm.maruderm.local/**, which routes to `/login`. The owner corrected the local hostname to match the **Maruderm** product workspace on 2026-10-28. Laravel listens only on `127.0.0.1:8011`; Angular binds to `127.0.0.1:4201`. These are internal upstream ports, not the preview URL. Ports are configured in the root ignored `.env`; the nginx upstreams must match them.
 
 The installed local user service starts at login:
 
@@ -44,30 +54,32 @@ Stop it with `systemctl --user stop maruderm-crm`. This is a local development s
 
 Local host setup consists of:
 
-- `127.0.0.1 crm.kangaroo.local` in `/etc/hosts`.
-- `local/nginx/crm.kangaroo.local.conf` installed under `/etc/nginx/sites-available/` and enabled with a symlink. HTTP redirects to HTTPS; `/api/` goes to Laravel and other requests go to Angular.
-- A mkcert certificate and private key under `/home/strangedenial/Hosting/Certificates/crm.kangaroo.local/`. Private keys are not stored in this project.
+- `127.0.0.1 crm.maruderm.local` in `/etc/hosts`.
+- `local/nginx/crm.maruderm.local.conf` installed under `/etc/nginx/sites-available/` and enabled with a symlink. HTTP redirects to HTTPS; `/api/` goes to Laravel and other requests go to Angular.
+- A mkcert certificate and private key under `/home/strangedenial/Hosting/Certificates/crm.maruderm.local/`. Private keys are not stored in this project.
 - `local/systemd/maruderm-crm.service` installed in `~/.config/systemd/user/` and enabled for user login.
 - `integrations/wordpress/ecommerce-crm-branding.php` symlinked into the local Maruderm `wp-content/mu-plugins/` directory. It exposes `GET /index.php?rest_route=/ecommerce-crm/v1/branding`, supporting both the standard WordPress custom logo and Maruderm's theme-specific logo setting. This local symlink is not a production deployment.
 
 ## Validation
 
+For regular changes run `npm run build` (includes translation validation), then hand visual acceptance to the owner. Do not run agent browser checks or broad tests by default. Authentication or authorization changes additionally warrant targeted security checks from `backend/`:
+
 ```bash
-npm run build
-npm run check:i18n
-npm run test:i18n
-npm run check:backend
+vendor/bin/pint --dirty --format agent
+php artisan test --compact tests/Feature/TeamAuthenticationTest.php tests/Feature/StaffUsersTest.php tests/Feature/UserManagementTest.php tests/Feature/ProfileAndRequestsTest.php
 ```
 
-Production frontend files build to `frontend/dist/maruderm-crm/browser/`, using `/` as their base URL. The owner created `crm.maruderm.com.ua` with its own PHP-FPM site at `/home/citymody/crm.maruderm.com.ua/www`; this supersedes the earlier proposed BabyKangaroo production hostname. See [delivery and recovery](deploy/README.md) for the feature-branch approval/PR workflow, release checks, server layout and current readiness. The local hostname stays `crm.kangaroo.local`.
+These tests cover session login/logout, CSRF, rate limits, disabled/revoked access, Root isolation and team-role inheritance using disposable SQLite. The local MySQL database is not a test target.
+
+Production frontend files build to `frontend/dist/maruderm-crm/browser/`, using `/` as their base URL. The owner created `crm.maruderm.com.ua` with its own PHP-FPM site at `/home/citymody/crm.maruderm.com.ua/www`; this supersedes the earlier proposed BabyKangaroo production hostname. See [delivery and recovery](deploy/README.md) for the feature-branch approval/PR workflow, release checks, server layout and current readiness. The local hostname stays `crm.maruderm.local`.
 
 ## Staff database
 
 The isolated local MySQL database `maruderm_crm` now contains the staff users, roles and permissions. A dedicated database account has privileges only on that database; its generated password is stored in ignored `backend/.env`. WordPress databases are not used. Automated database tests run in disposable in-memory SQLite, not the local CRM database.
 
-The users table contains `id`, `name`, unique `username`, unique `email`, `password` (hash), optional `phone` and `avatar_path`, `locale`, `timezone`, `status`, `email_verified_at`, `last_login_at`, `remember_token`, `created_at` and `updated_at`. Usernames/emails are normalized to lowercase. Newly created local accounts are active, default to Ukrainian and Europe/Kyiv, and have no fabricated email-verification or login timestamps.
+The users table contains `id`, `name`, unique `username`, unique `email`, `password` (hash), optional `phone` and `avatar_path`, `locale`, `timezone`, `status`, `email_verified_at`, `last_login_at`, `remember_token`, `created_at` and `updated_at`. Usernames/emails are normalized to lowercase. CLI/bootstrap accounts remain active. Accounts created by Root are invited with password_setup_required until their owner sets a password using an email link. Existing passwords are preserved.
 
-Roles are separate from users: `roles`, `permissions`, `role_permissions` and `user_roles` support multiple roles per user. Initial roles are `root` (product team) and `administrator` (client). Permission `root.access` is restricted to active Root users; both roles have staff view/manage permissions. Disabled users fail permission checks. These are server-side authorization primitives; no user-management API or menu is exposed yet.
+Roles belong to teams through `role_team`; staff belong to teams through `team_user`. Teams contain localized names/descriptions. Effective roles and permissions are resolved through these memberships on each protected request. Legacy `user_roles` rows remain for an explicit bootstrap operation and no longer grant authorization. Initial roles are `root` (product team) and `administrator` (client). Permission `root.access` is restricted to active Root users; only Root has staff view/manage permissions; Administrator may request new accounts for Root review. Disabled users fail permission checks. The Root directory/settings/member endpoints require server-side `root.access`. Non-Root APIs return only the caller’s teams. Only Root can mutate user accounts or memberships. Administrators have no direct user-management access.
 
 For a new, separately configured CRM database:
 
@@ -75,6 +87,9 @@ For a new, separately configured CRM database:
 cd backend
 php artisan migrate --no-interaction
 php artisan db:seed --class=RolePermissionSeeder --no-interaction
+# Existing legacy accounts only: inspect first, then attach without password changes.
+php artisan crm:setup-teams --dry-run --no-interaction
+php artisan crm:setup-teams --no-interaction
 php artisan crm:create-user USERNAME EMAIL --role=root
 php artisan crm:create-user USERNAME EMAIL --role=administrator
 ```
@@ -83,6 +98,63 @@ The command asks for a hidden password. Automation may inject `CRM_BOOTSTRAP_PAS
 
 The role seeder is repeatable and does not create test accounts, reset passwords or remove user-assigned permissions. Account creation rejects duplicate usernames/emails instead of overwriting them. Credentials for the two initial requested accounts were supplied only through temporary process environments, not saved in files.
 
-## Next phase
+## Staff roles and local setup
 
-The login screen remains a preview. Next comes Laravel Sanctum session authentication, Root's separate menu and client administration screens. User-management mutations must check the acting user's permissions, prevent Administrators from managing Root accounts and protect the last active Root before those endpoints are enabled. Commerce integrations, ownership of stock/order fields, and any transition from KeyCRM remain separate planned work.
+All seven discussed roles are supported: **Root, Administrator, Manager, Sales agent, Warehouse operator, Accountant and Viewer**. Each has a canonical team. Root keeps the charcoal dashboard; non-Root roles share a workspace with distinct palettes: green, blue, amber, coral, purple and slate respectively. Labels and team names support all four interface languages.
+
+Specialists do not inherit staff administration or Root privileges. Manager handles operational permissions; Sales is limited to orders/customers; Warehouse to inventory/shipments; Accountant to financial permissions. Viewer has read-only access to its own team until other sections are explicitly granted. Commerce modules and their field-level data restrictions still require separate implementation.
+
+Missing local teams and accounts use a reviewed, additive plan:
+
+```bash
+cd backend
+php artisan crm:provision-role-teams --dry-run --no-interaction
+# Review ../tmp/staff-roles/REPORT.md, plan.json and changes.csv.
+# After owner approval, substitute the exact current code:
+php artisan crm:provision-role-teams --confirm=CONFIRMATION_CODE --no-interaction
+```
+
+The command is restricted to the local MySQL maruderm_crm database, rejects stale plans, keeps existing accounts/memberships/passwords, and creates only missing active members. New test passwords are generated at application time and saved only to ignored `.env.staff.local` (mode 0600); they are never printed. This is a local credentials file, not an application configuration import. The receipt records before-state, additions and read-back without password values. Failure rolls back the transaction. Any later removal/rollback must review this receipt, preserve records edited since provisioning, and receive its own explicit data-change approval. No production database or account is copied or changed.
+
+## Authentication and next phase
+
+Laravel's existing session guard handles authentication without additional dependencies. The same-origin `/api/v1/auth/csrf`, `auth/login`, `auth/user` and `auth/logout` routes run through Laravel web/session/request-forgery middleware. Session cookies default to Secure, HttpOnly and SameSite=Lax. Successful login regenerates the session; logout invalidates it. Login is rate limited, and disabled users or users without an active staff team cannot sign in. Staff responses use `Cache-Control: no-store, private`.
+
+Root can add/edit staff, assign non-Root teams, block, disable, activate, remove and restore accounts at `/root/users`. Removal is a soft delete that stops access and preserves history; it is reversible with Activate. Status changes, team changes and credential resets invalidate older sessions using `auth_version`. Management actions are recorded without password values in `staff_events`.
+
+Exactly one Root is enforced by the single-slot `root_accounts` table and `SingletonRoot` creation service. The current Root cannot be removed, blocked, disabled or moved between teams. Root profile changes remain available. Direct Root creation through the console is rejected once the slot is occupied; noncanonical Root-role membership grants no Root privileges.
+
+At `/profile`, all staff can change their name, phone, preferred language and timezone. Changing username, email or password requires their current password and rotates the session, preserving access for the current device while revoking older sessions. Users cannot change their own account status or team membership. Avatars accept JPEG/PNG/WebP up to 2 MB and 2048px, are re-encoded to PNG up to 512px, and remain in private storage. Authorized image reads are limited to the user, Root and members of a shared team. This requires the PHP GD extension.
+
+Non-Root users can submit an account-removal request with a reason. Administrators can submit proposed user details for creation; no password is collected from the requester. Root reviews pending/history requests at `/root/requests`, approves or rejects them with an optional note, and sends a password setup email when approving creation. Root never supplies another user’s password. Duplicate pending requests and repeated approvals are rejected. Requests remain in-app; approving a creation request sends its recipient a password setup email.
+
+Root creation and approval send a single-use password setup link valid for 24 hours. Root can resend from the user table; existing users can request recovery at `/password/forgot`. Links use a fragment so tokens stay out of HTTP URLs, and are cleared from browser history on opening. Tokens are hashed in the database, replaced on resend and consumed under a database lock. Completing setup activates an invited account and invalidates older sessions; disabled, blocked and removed accounts cannot recover access through a link. Root cannot bypass pending setup with Activate.
+
+Configure `MAIL_HOST`, `MAIL_PORT`, `MAIL_SCHEME` (`smtp` with STARTTLS, or `smtps`), `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` and `MAIL_FROM_NAME` in ignored `backend/.env`. `MAIL_MAILER=smtp` and `MAIL_TIMEOUT=15` are provided; TLS is required. The application refuses log/array mail transports for password links. Missing configuration prevents account creation/approval before any account is added. A delivery failure after creation preserves the invited account, reports the failure and allows Root to retry. No reset links are returned to Root or written to application logs. Real delivery awaits owner-supplied SMTP settings. Email copy and password pages support all four locales.
+
+Editable team-role definitions remain future work. Production database setup is separately authorized; local accounts and passwords are never copied to production. Additional commerce integrations and any transition from KeyCRM remain separate work.
+
+All seven dashboard roles and profile pages support day/night appearance through the header switch. The selected mode is remembered in this browser across navigation and refresh. Root defaults to a lighter charcoal night palette; other roles keep their day defaults until a preference is chosen. Each role retains its own accent in both modes. Future dashboards must use the shared Appearance/ThemeSwitch and semantic surface, text and row-hover tokens.
+
+## Read-only WooCommerce orders
+
+Root and Administrator can follow **WooCommerce orders** from their signed-in dashboards, or open `/prototypes/administrator/index.html#orders` while signed in. The overview's recent orders also come from WooCommerce. Other commerce panels, totals, charts and modules remain explicitly marked samples; they are not computed from real orders.
+
+Laravel exposes session-protected `GET /api/v1/orders` and `GET /api/v1/orders/{id}`. List queries accept `page`, `search` and standard WooCommerce `status`; pages contain at most 20 orders. Both APIs require active staff, `orders.view` and Root/Administrator membership. Other roles remain denied until their commerce field permissions are agreed. No order-write endpoint is exposed. DTOs allowlist fields, omit order keys, payment links, arbitrary metadata and customer IPs, and send private/no-store headers. Detail includes customer contact/address information for authorized readers only. Browser rendering escapes store-supplied text and never stores order data in browser storage. The connector performs only GET requests, sends credentials in an HTTPS Basic header, verifies TLS, disables redirects, and returns generic errors without logging upstream payloads or credentials.
+
+Configure these variables **only in the CRM backend's ignored environment**:
+
+- `WOOCOMMERCE_URL`: store WordPress HTTPS origin (local: `https://maruderm.dev`). The WooCommerce `/wp-json/wc/v3/orders` route must be reachable. The `rest_route` query fallback does not trigger this installed WooCommerce version's authentication detector; do not put credentials into query strings to work around that.
+- `WOOCOMMERCE_CONSUMER_KEY` and `WOOCOMMERCE_CONSUMER_SECRET`: a dedicated WooCommerce REST API key with **Read** permission. Keys never belong in frontend environment files or public assets.
+
+Local setup has a dedicated read-only key attached to the existing local store administrator; its non-secret receipt is in ignored `tmp/woocommerce/key-receipt.json`. Revoke that key in WooCommerce to withdraw access. This did not create, change, import or synchronize any order or customer records. CRM reads the store on request; it does not copy its database.
+
+Local and production environments require separate keys and URLs. A code deployment does not copy local credentials or configure the live store. Before an owner-approved live rollout, create/approve a separate live **Read** key, set these variables in the production CRM's private `shared/.env` and verify the live route and access controls. Missing configuration fails closed with `orders_unavailable`; there is no sample-data fallback on Orders. No production connection or deployment was performed during local implementation.
+
+Focused security checks for this integration: `php artisan test --compact tests/Feature/WooCommerceOrdersTest.php` from `backend/`, plus Pint after PHP changes and the standard frontend build. The prototype's plain JavaScript is copied as an asset, so syntax-check its changed scripts explicitly when editing the connector.
+
+## Global request loading
+
+`frontend/public/assets/ui/request-loader.js` defines the shared `crm-request-loader` circle used by Angular and the standalone Administrator pages. It appears as a non-blocking status indicator, respects reduced motion and takes its surface/text/accent from the active day/night and role theme.
+
+Angular mounts `GlobalLoading` once in the application shell. The `requestLoadingInterceptor` tracks every HttpClient subscription through success, errors and cancellation; `RequestLoading` counts overlapping requests. New HttpClient calls participate automatically. Standalone scripts wrap fetch **and response-body parsing** in `CrmLoading.run(async () => ...)`; always use that wrapper for future prototype requests. The prototype updates the shared indicator's localized label, theme and current-user role colors. Translation requests participate too. No request payloads or credentials enter loading state.

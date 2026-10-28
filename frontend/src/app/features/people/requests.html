@@ -1,0 +1,118 @@
+<div class="toolbar">
+  <div>
+    <h1>{{ copy().requests }}</h1>
+    <p class="muted">{{ copy().requestsIntro }}</p>
+  </div>
+  <label class="field"
+    >{{ copy().status
+    }}<select [(ngModel)]="status" (ngModelChange)="load()">
+      <option value="pending">{{ copy().requestStatuses.pending }}</option>
+      <option value="approved">{{ copy().requestStatuses.approved }}</option>
+      <option value="rejected">{{ copy().requestStatuses.rejected }}</option>
+    </select></label
+  >
+</div>
+@if (error()) {
+  <p class="notice error" role="alert">{{ error() }}</p>
+}
+@if (message()) {
+  <p class="notice" role="status">{{ message() }}</p>
+}
+@if (selected; as ticket) {
+  <section class="panel">
+    <h2>
+      {{ decision === 'approve' ? copy().approve : copy().reject }}: {{ copy().kinds[ticket.kind] }}
+    </h2>
+    <p><crm-user-label [text]="ticket.requester?.username" [roles]="ticket.requester?.roles" /></p>
+    <p class="reason">{{ ticket.reason }}</p>
+    @if (ticket.payload) {
+      <div class="request-details">
+        <strong><crm-user-label [text]="ticket.payload.username" [roles]="ticket.requestedRoles" /></strong>
+        @if (ticket.payload.name.trim().toLowerCase() !== ticket.payload.username.trim().toLowerCase()) { <p>{{ ticket.payload.name }}</p> }
+        <p>{{ ticket.payload.email }}</p>
+      </div>
+    }
+    <form #reviewForm="ngForm" (ngSubmit)="submit()">
+      @if (decision === 'approve' && ticket.kind === 'create_user') {
+        <p class="muted">{{ copy().passwordEmailInfo }}</p>
+      }
+      @if (ticket.kind === 'removal' && decision === 'approve') {
+        <p class="muted">{{ copy().removeInfo }}</p>
+      }
+      <label class="field"
+        >{{ copy().reviewNote
+        }}<textarea name="note" [(ngModel)]="note" maxlength="2000"></textarea>
+      </label>
+      <div class="actions">
+        <button class="primary" type="submit" [disabled]="busy() || reviewForm.invalid">
+          {{ copy().confirm }}</button
+        ><button type="button" [disabled]="busy()" (click)="selected = null">
+          {{ copy().cancel }}
+        </button>
+      </div>
+    </form>
+  </section>
+}
+@if (loading()) {
+  <p role="status">{{ copy().loading }}</p>
+}
+<section class="panel">
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ copy().requester }}</th>
+          <th scope="col">{{ copy().requestType }}</th>
+          <th scope="col">{{ copy().reason }}</th>
+          <th scope="col">{{ copy().actions }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (ticket of requests(); track ticket.id) {
+          <tr>
+            <td>
+              <strong><crm-user-label [text]="ticket.requester?.username" [roles]="ticket.requester?.roles" /></strong>
+            </td>
+            <td>
+              {{ copy().kinds[ticket.kind] }}
+              @if (ticket.payload) {
+                <small><crm-user-label [text]="ticket.payload.username" [roles]="ticket.requestedRoles" /> / {{ ticket.payload.email }}</small>
+              }
+            </td>
+            <td class="reason">
+              {{ ticket.reason }}
+              @if (ticket.review_note) {
+                <small>{{ ticket.review_note }}</small>
+              }
+            </td>
+            <td>
+              @if (ticket.status === 'pending') {
+                <div class="row-actions">
+                  <button type="button" (click)="open(ticket, 'approve')">
+                    {{ copy().approve }}</button
+                  ><button type="button" (click)="open(ticket, 'reject')">
+                    {{ copy().reject }}
+                  </button>
+                </div>
+              } @else {
+                {{ copy().requestStatuses[ticket.status] }}
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4">{{ copy().noRequests }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination">
+    <button type="button" [disabled]="page <= 1 || loading()" (click)="load(page - 1)">
+      {{ copy().previous }}</button
+    ><span>{{ page }} / {{ lastPage }}</span
+    ><button type="button" [disabled]="page >= lastPage || loading()" (click)="load(page + 1)">
+      {{ copy().next }}
+    </button>
+  </div>
+</section>

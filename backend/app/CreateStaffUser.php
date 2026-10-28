@@ -2,7 +2,7 @@
 
 namespace App;
 
-use App\Models\Role;
+use App\Models\Team;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -29,9 +29,13 @@ class CreateStaffUser
         ])->validate();
 
         return DB::transaction(function () use ($data, $role): User {
-            $roleModel = Role::where('name', $role->value)->firstOrFail();
+            $slug = $role->teamSlug();
+            $team = Team::where('slug', $slug)->whereHas('roles', fn ($query) => $query->where('name', $role->value))->firstOrFail();
             $user = User::create($data);
-            $user->roles()->attach($roleModel);
+            if ($role === RoleName::Root) {
+                app(SingletonRoot::class)->claim($user);
+            }
+            $user->teams()->attach($team);
 
             return $user->refresh();
         });

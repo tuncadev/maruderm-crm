@@ -7,5 +7,9 @@
   "language": "Arayüz dili",
   "checking": "Ortam kontrol ediliyor",
   "ready": "Yerel ortam hazır",
-  "unavailable": "Hizmet geçici olarak kullanılamıyor"
+  "unavailable": "Hizmet geçici olarak kullanılamıyor",
+  "appearance": "Görünüm",
+  "day": "Gündüz",
+  "night": "Gece",
+  "loadingRequests": "Yükleniyor…"
 }

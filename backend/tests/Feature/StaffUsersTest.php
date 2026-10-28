@@ -60,10 +60,14 @@ class StaffUsersTest extends TestCase
 
         $this->assertTrue(Gate::forUser($root)->allows(Permission::ROOT_ACCESS));
         $this->assertFalse(Gate::forUser($admin)->allows(Permission::ROOT_ACCESS));
-        $this->assertTrue(Gate::forUser($admin)->allows(Permission::USERS_MANAGE));
+        $this->assertFalse(Gate::forUser($admin)->allows(Permission::USERS_MANAGE));
 
-        $root->forceFill(['status' => 'disabled'])->save();
-        $this->assertFalse(Gate::forUser($root)->allows(Permission::ROOT_ACCESS));
+        try {
+            $root->forceFill(['status' => 'disabled'])->save();
+            $this->fail('Root was disabled.');
+        } catch (ValidationException) {
+            $this->assertTrue($root->refresh()->hasRole(RoleName::Root));
+        }
         $admin->forceFill(['status' => 'disabled'])->save();
         $this->assertFalse(Gate::forUser($admin)->allows(Permission::USERS_MANAGE));
     }
@@ -128,8 +132,8 @@ class StaffUsersTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
         $this->seed(RolePermissionSeeder::class);
 
-        $this->assertSame(2, Role::count());
-        $this->assertSame(3, Permission::count());
+        $this->assertSame(count(RoleName::cases()), Role::count());
+        $this->assertSame(count(array_unique(array_merge(...array_map(fn (RoleName $role) => $role->permissions(), RoleName::cases())))), Permission::count());
         $this->assertSame($password, $user->fresh()->password);
         $this->assertDatabaseCount('users', 1);
     }

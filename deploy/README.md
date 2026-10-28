@@ -47,7 +47,7 @@ Actions secrets: `SSH_PRIVATE_KEY` (dedicated deployment identity) and `SSH_KNOW
 
 `shared/.env` is created privately with a new production app key, `APP_ENV=production`, `APP_DEBUG=false`, secure cookies, file sessions/cache and log-only mail. Database credentials are deliberately unset until production database setup is authorized. Existing local account passwords are never stored in source or deployment settings.
 
-The production WordPress origin is `https://wp.maruderm.com.ua`. Its new public branding adapter is not yet installed there (verified HTTP 404); publishing that WordPress integration requires its own reviewed source deployment. The CRM handles this with its documented generic-branding fallback. Do not call production branding connected until the adapter is deployed and read back. Authentication and the separate Root menu remain unimplemented.
+The production WordPress origin is `https://wp.maruderm.com.ua`. Its new public branding adapter is not yet installed there (verified HTTP 404); publishing that WordPress integration requires its own reviewed source deployment. The CRM handles this with its documented generic-branding fallback. Do not call production branding connected until the adapter is deployed and read back. Session authentication and role-specific dashboards are implemented locally. Production authentication still requires separately authorized staff database setup; deployment never copies local accounts or provisions that database.
 
 Check the repository variables and actual remote pointer before saying deployment is enabled or an application is live. While setup is awaiting the owner's initial push approval, the repository may still be empty and `DEPLOY_ENABLED` remains false.
 
@@ -71,3 +71,5 @@ python3 -m unittest discover -s deploy/tests
 ```
 
 For a local packaged-runtime exercise, install production Composer dependencies in an ignored temporary directory and set `CRM_RUNTIME_VENDOR` when running `node deploy/package.mjs FULL_SHA`. Release-manager overrides `CRM_APP_ROOT`, `CRM_PHP` and `CRM_ORIGIN` exist for sandbox tests only; production Actions uses the fixed CRM host paths. Never point tests at production or the real local CRM database.
+
+The runtime package includes Laravel email views and the four backend language catalogs; these are needed by the staff invitation/password-link workflow. Production WooCommerce orders require separate Read credentials in `shared/.env` and an independently provisioned CRM staff database. Code publication does not supply either from local data.

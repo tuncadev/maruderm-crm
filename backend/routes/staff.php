@@ -1,0 +1,50 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AvatarController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PasswordLinkController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StaffRequestController;
+use App\Http\Controllers\TeamController;
+use App\Http\Controllers\UserManagementController;
+use App\Http\Middleware\ActiveStaff;
+use App\Http\Resources\StaffUserResource;
+use App\Models\User;
+use Illuminate\Support\Facades\Route;
+
+// Included by web.php so session cookies and Laravel request-forgery protection apply.
+Route::prefix('api/v1')->group(function (): void {
+    Route::post('password/email', [PasswordLinkController::class, 'forgot'])->middleware('throttle:5,1');
+    Route::post('password/reset', [PasswordLinkController::class, 'reset'])->middleware('throttle:10,1');
+    Route::get('auth/csrf', fn () => response()->noContent());
+    Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:staff-login');
+    Route::post('auth/logout', [AuthController::class, 'logout'])->middleware('auth');
+    Route::middleware(['auth', ActiveStaff::class])->group(function (): void {
+        Route::get('auth/user', [AuthController::class, 'current']);
+        Route::middleware(['can:orders.view', 'throttle:60,1'])->group(function (): void {
+            Route::get('orders', [OrderController::class, 'index']);
+            Route::get('orders/{orderId}', [OrderController::class, 'show'])->whereNumber('orderId');
+        });
+        Route::get('my-teams', [TeamController::class, 'mine']);
+        Route::put('profile', [ProfileController::class, 'update'])->middleware('throttle:10,1');
+        Route::post('profile/avatar', [AvatarController::class, 'store'])->middleware('throttle:10,1');
+        Route::delete('profile/avatar', [AvatarController::class, 'destroy']);
+        Route::get('users/{user}/avatar', [AvatarController::class, 'show']);
+        Route::get('my-requests', [StaffRequestController::class, 'mine']);
+        Route::get('request-teams', [StaffRequestController::class, 'teams']);
+        Route::post('staff-requests', [StaffRequestController::class, 'store'])->middleware('throttle:10,1');
+        Route::middleware('can:root.access')->group(function (): void {
+            Route::get('teams', [TeamController::class, 'index']);
+            Route::get('teams/{team:slug}', [TeamController::class, 'show']);
+            Route::get('users', [UserManagementController::class, 'index']);
+            Route::get('users/{user}', fn (User $user) => response()->json((new StaffUserResource($user))->resolve()));
+            Route::post('users', [UserManagementController::class, 'store']);
+            Route::post('users/{user}/password-link', [PasswordLinkController::class, 'send'])->middleware('throttle:10,1');
+            Route::put('users/{user}', [UserManagementController::class, 'update']);
+            Route::post('users/{userId}/status', [UserManagementController::class, 'status'])->whereNumber('userId');
+            Route::get('staff-requests', [StaffRequestController::class, 'index']);
+            Route::post('staff-requests/{requestId}/review', [StaffRequestController::class, 'review'])->whereNumber('requestId');
+        });
+    });
+});

@@ -49,6 +49,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "**/administrator.json",
+                "input": "src/i18n/locales",
+                "output": "prototypes/administrator/locales"
               }
             ],
             "styles": [
@@ -82,7 +87,9 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "allowedHosts": ["crm.kangaroo.local"]
+            "allowedHosts": [
+              "crm.maruderm.local"
+            ]
           },
           "configurations": {
             "production": {
