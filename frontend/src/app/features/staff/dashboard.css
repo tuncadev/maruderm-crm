@@ -1,6 +1,6 @@
  :host { display: block; }
 * { box-sizing: border-box; }
-.client-shell { color: var(--ink); background: var(--page); min-height: 100svh; display: flex; flex-direction: column; border-top: 5px solid var(--accent); }
+.client-shell { --table-row-hover: color-mix(in srgb, var(--accent) 28%, white); color: var(--ink); background: var(--page); min-height: 100svh; display: flex; flex-direction: column; border-top: 5px solid var(--accent); }
 header { min-height: 94px; padding: 20px 36px; background: var(--header); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 22px; }
 .brand, .profile { display: flex; align-items: center; gap: 18px; }
 .crm-mark { position: relative; width: 142px; aspect-ratio: 3.6; overflow: hidden; flex-shrink: 0; }

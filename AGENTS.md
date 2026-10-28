@@ -15,6 +15,8 @@
 
 ## Architecture and local work
 
+- Owner UI rule (2026-10-28): every CRM table must visibly change the full row background on hover to a contrasting theme-appropriate color. Reuse the global tbody row rule and inherited --table-row-hover token; maintain the equivalent focus-within state for keyboard navigation.
+
 - Full discussed staff role list: Root, Administrator, Manager, Sales agent, Warehouse operator, Accountant and Viewer. Maintain one canonical team per role; do not silently reduce this list to Root/Administrator. Role-to-team mapping and permissions are centralized in RoleName and localized team data in config/staff-teams.php.
 - Non-Root dashboards share the staff shell with distinct per-role palettes and visible role labels. Operational/financial permission names define future module boundaries; they do not imply connected commerce modules. Specialist roles do not receive users.view/users.manage or root.access.
 - Local population uses crm:provision-role-teams --dry-run, then the exact reviewed --confirm code. It preserves existing accounts and writes newly generated test credentials only to ignored .env.staff.local with mode 0600. Never print that file or reset existing passwords.

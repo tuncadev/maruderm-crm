@@ -1,5 +1,5 @@
 :host { display: block; color-scheme: dark; --root-bg: #25272b; --root-panel: #2c2f34; --root-sidebar: #202226; --root-line: #3b3e45; --root-text: #f0f1f4; --root-muted: #adb2bd; --root-accent: #abc5ff; color: var(--root-text); }
-.root-shell { min-height: 100svh; display: grid; grid-template-columns: 248px minmax(0, 1fr); grid-template-rows: 94px 1fr auto; background: var(--root-bg); }
+.root-shell { --table-row-hover: #334761; min-height: 100svh; display: grid; grid-template-columns: 248px minmax(0, 1fr); grid-template-rows: 94px 1fr auto; background: var(--root-bg); }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; cursor: pointer; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--root-accent); outline-offset: 4px; }

@@ -38,3 +38,8 @@ button:focus-visible, a:focus-visible, input[type='checkbox']:focus-visible {
   outline: 3px solid #7647e9;
   outline-offset: 4px;
 }
+
+/* Shared row state for every current and future CRM table, including keyboard focus. */
+table tbody > tr:is(:hover, :focus-within) > :is(td, th) {
+  background-color: var(--table-row-hover, #d7e2f0);
+}

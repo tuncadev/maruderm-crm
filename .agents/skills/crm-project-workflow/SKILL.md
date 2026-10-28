@@ -14,6 +14,8 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 ## Change the requested layer
 
+- Every table uses the shared full-row hover/focus-within background from frontend/src/styles.css. Set --table-row-hover on the containing dashboard theme; keep it visibly distinct from the normal table surface. Do not add tables without this row state.
+
 - UI: `frontend/src/app/`; shared language registry: `frontend/src/app/core/locales.ts`.
 - Translators: `frontend/src/i18n/locales/{en,uk,ru,tr}/{auth,common,root}.json`. Read `frontend/src/i18n/README.md`; preserve keys and `{site}` variables. English defines the schema, Ukrainian is the default. Add a namespace only with its real feature.
 - WordPress branding: Laravel `/api/v1/branding` reads the public REST adapter from `integrations/wordpress/ecommerce-crm-branding.php`; the local MU-plugin is a symlink. WordPress may use `get_theme_mod('logo')` rather than `custom_logo`. Never substitute a copied logo for a broken connection without reporting it.
