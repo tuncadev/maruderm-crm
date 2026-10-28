@@ -10,5 +10,6 @@
   "unavailable": "Сервис временно недоступен",
   "appearance": "Оформление",
   "day": "День",
-  "night": "Ночь"
+  "night": "Ночь",
+  "loadingRequests": "Загрузка…"
 }

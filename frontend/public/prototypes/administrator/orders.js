@@ -10,9 +10,11 @@ const OrderData = (() => {
  const date=value=>value?new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short'}).format(new Date(value)):'—';
  const badge=value=>`<span class="status ${value==='pending'||value==='on-hold'?'pending':value==='completed'?'shipped':''}">${escape(statusLabel(value))}</span>`;
  async function api(path,signal){
-  const response=await fetch('/api/v1/orders'+path,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'},signal});
-  if(!response.ok){const error=new Error('Order request failed');error.status=response.status;throw error;}
-  return response.json();
+  return CrmLoading.run(async () => {
+   const response=await fetch('/api/v1/orders'+path,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'},signal});
+   if(!response.ok){const error=new Error('Order request failed');error.status=response.status;throw error;}
+   return response.json();
+  });
  }
  function errorView(error){
   const key=error.status===401?'signIn':error.status===403?'forbidden':error.status===404?'notFound':'unavailable';
@@ -52,11 +54,14 @@ const OrderData = (() => {
  }
  async function loadIdentity(){
   try {
-   const response=await fetch('/api/v1/auth/user',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
-   if(!response.ok){document.querySelectorAll('.user').forEach(node=>node.textContent=copy('notSignedIn'));return;}
-   const user=await response.json();
+   const user=await CrmLoading.run(async () => {
+    const response=await fetch('/api/v1/auth/user',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+    return response.ok ? response.json() : null;
+   });
+   if(!user){document.querySelectorAll('.user').forEach(node=>node.textContent=copy('notSignedIn'));return;}
    const role=['root','administrator','manager','sales_agent','warehouse_operator','accountant','viewer'].find(role=>user.roles.includes(role));
    const colors={root:['#3655a5','#b8caff'],administrator:['#236344','#9cddb6'],manager:['#086b7b','#8edce9'],sales_agent:['#795706','#f1d17f'],warehouse_operator:['#993c1e','#ffb89f'],accountant:['#733899','#dfb4ff'],viewer:['#505d6b','#c7d0d9']};
+   CrmLoading.setColors(colors[role]);
    document.querySelectorAll('.user').forEach(node=>{node.textContent='● '+user.username;node.style.setProperty('--identity-day',colors[role]?.[0] || 'var(--muted)');node.style.setProperty('--identity-night',colors[role]?.[1] || 'var(--muted)');node.classList.add('role-user');});
    const badge=$('.profile .role');badge.textContent=role==='root'?copy('root'):messages.pages[role];badge.classList.add('role-user');badge.style.cssText=$('.user').style.cssText;
    document.querySelectorAll('.avatar').forEach(node=>{if(node.closest('.profile')||node.closest('.header-actions'))node.textContent=user.username.slice(0,2).toUpperCase();});

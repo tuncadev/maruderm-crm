@@ -10,5 +10,6 @@
   "unavailable": "Service temporarily unavailable",
   "appearance": "Appearance",
   "day": "Day",
-  "night": "Night"
+  "night": "Night",
+  "loadingRequests": "Loading…"
 }

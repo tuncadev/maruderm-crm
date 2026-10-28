@@ -27,6 +27,7 @@ function renderPeriod() {
 }
 function setTheme(mode) {
  document.documentElement.dataset.theme = mode;
+ CrmLoading.setMode(mode);
  storage.set('crm.appearance',mode);
  $('#theme').textContent = mode === 'night' ? '☀' : '☾';
  $('#theme').setAttribute('aria-label', mode === 'night' ? messages.day : messages.night);
@@ -40,11 +41,13 @@ function showModule(key) {
 async function translate(code) {
  const current = ++request;
  try {
-  const response = await fetch(`locales/${code}/administrator.json`);
-  if (!response.ok) throw new Error('Translation unavailable');
-  const data = await response.json();
+  const data = await CrmLoading.run(async () => {
+   const response = await fetch(`locales/${code}/administrator.json`);
+   if (!response.ok) throw new Error('Translation unavailable');
+   return response.json();
+  });
   if (current !== request) return;
-  messages = data; locale = code; storage.set('crm.prototype.locale',code);
+  messages = data; CrmLoading.setLabel(messages.loadingRequests); locale = code; storage.set('crm.prototype.locale',code);
   document.documentElement.lang = code; document.title = `${messages.title} | CRM`;
   document.querySelectorAll('[data-t]').forEach(element => { element.textContent = messages[element.dataset.t]; });
   $('#language').value = code; $('#navigation').innerHTML = ['overview','orders','customers','products','inventory','reports','team','settings'].map((key,i) => `${i === 6 ? '<div class="nav-break"></div>' : ''}<button class="nav-item ${i === 0 ? 'active' : ''}" data-nav="${key}" ${i === 0 ? 'aria-current="page"' : ''}>${icon(key)}<span>${messages[key]}</span>${key === 'orders' ? '<span class="nav-count">…</span>' : ''}</button>`).join('');

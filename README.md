@@ -152,3 +152,9 @@ Local setup has a dedicated read-only key attached to the existing local store a
 Local and production environments require separate keys and URLs. A code deployment does not copy local credentials or configure the live store. Before an owner-approved live rollout, create/approve a separate live **Read** key, set these variables in the production CRM's private `shared/.env` and verify the live route and access controls. Missing configuration fails closed with `orders_unavailable`; there is no sample-data fallback on Orders. No production connection or deployment was performed during local implementation.
 
 Focused security checks for this integration: `php artisan test --compact tests/Feature/WooCommerceOrdersTest.php` from `backend/`, plus Pint after PHP changes and the standard frontend build. The prototype's plain JavaScript is copied as an asset, so syntax-check its changed scripts explicitly when editing the connector.
+
+## Global request loading
+
+`frontend/public/assets/ui/request-loader.js` defines the shared `crm-request-loader` circle used by Angular and the standalone Administrator pages. It appears as a non-blocking status indicator, respects reduced motion and takes its surface/text/accent from the active day/night and role theme.
+
+Angular mounts `GlobalLoading` once in the application shell. The `requestLoadingInterceptor` tracks every HttpClient subscription through success, errors and cancellation; `RequestLoading` counts overlapping requests. New HttpClient calls participate automatically. Standalone scripts wrap fetch **and response-body parsing** in `CrmLoading.run(async () => ...)`; always use that wrapper for future prototype requests. The prototype updates the shared indicator's localized label, theme and current-user role colors. Translation requests participate too. No request payloads or credentials enter loading state.

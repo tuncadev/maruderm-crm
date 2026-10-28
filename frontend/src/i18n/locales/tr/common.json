@@ -10,5 +10,6 @@
   "unavailable": "Hizmet geçici olarak kullanılamıyor",
   "appearance": "Görünüm",
   "day": "Gündüz",
-  "night": "Gece"
+  "night": "Gece",
+  "loadingRequests": "Yükleniyor…"
 }

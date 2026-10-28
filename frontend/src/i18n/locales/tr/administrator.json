@@ -244,5 +244,6 @@
     "notSignedIn": "Giriş yapılmadı",
     "root": "Root",
     "otherSample": "Siparişler WooCommerce’den gelir. Diğer göstergeler ve modüller örnek veridir."
-  }
+  },
+  "loadingRequests": "Yükleniyor…"
 }

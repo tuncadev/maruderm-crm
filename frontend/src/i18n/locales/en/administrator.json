@@ -244,5 +244,6 @@
     "notSignedIn": "Not signed in",
     "root": "Root",
     "otherSample": "Orders come from WooCommerce. Other dashboard figures and modules remain sample data."
-  }
+  },
+  "loadingRequests": "Loading…"
 }
