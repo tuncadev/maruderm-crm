@@ -1,0 +1,27 @@
+# Maruderm CRM
+
+## Git and deployment workflow (owner request 2026-10-28)
+
+- This project overrides the global direct-master integration workflow: create a local `codex/<feature>` branch from updated `master`, work and validate locally, and commit task files locally.
+- Obtain the owner's approval before pushing a feature branch. Approval to create/configure this repository does not authorize merging a PR or deploying the application before its PR is merged.
+- After an approved push, open a PR to `master`. Do not merge it unless the owner explicitly requests that. Never push application changes directly to `master`.
+- Merged PRs to `master` trigger the production deployment workflow. Closing a PR without merging and pushes to feature branches do not deploy.
+- Initial repository bootstrap is the existing accepted CRM application on `master`; deployment automation is reviewed on its own feature branch/PR.
+- Use only `git@github-tuncadev:tuncadev/maruderm-crm.git` and the `tuncadev` GitHub identity (`tunca.development@gmail.com`). Do not use One-V credentials or remotes.
+- Read `.agents/skills/crm-project-workflow/SKILL.md` for repeatable feature/translation/staff work, and `deploy/README.md` before deployment work. Preserve the distinction between prepared automation, an approved push, a merged PR and an actually verified live release.
+
+## Architecture and local work
+
+- Independent Angular frontend (`frontend/`) and Laravel REST backend (`backend/`). This is a sibling of the Next.js storefront, not part of its deployment.
+- Read `README.md` for local startup and current acceptance scope. Shared Maruderm working rules apply.
+- Read the nested `backend/AGENTS.md` before backend work and the relevant entries in `.agents/lessons.md` before similar work.
+- All interface copy must support Ukrainian, Russian, English and Turkish. Ukrainian is the default. English and Turkish were explicitly requested on 2026-10-28. Use the shared locale registry in `frontend/src/app/core/locales.ts`; every screen must provide all four translations.
+- Store translated interface text in `frontend/src/i18n/locales/<locale>/<namespace>.json`, never in component TypeScript or templates. Follow `frontend/src/i18n/README.md`. English is the reference key structure. Keep matching keys and placeholders in all locales; run `npm run check:i18n` after translation changes (also automatic before production builds).
+- Owner scope, 2026-10-28: local login preview, WordPress branding, and staff database with Root/Administrator accounts. Login authentication and user-management screens remain the next phase. No order, customer, inventory or KeyCRM integration is connected.
+- Local URL: `https://crm.kangaroo.local`. Owner confirmed Maruderm WordPress supplies branding despite the BabyKangaroo hostname. Do not silently change the connected project.
+- The login form intentionally never transmits or stores entered credentials. Keep that behavior until the owner starts authentication implementation.
+- Staff data lives in the isolated local MySQL `maruderm_crm` database, accessed by its own scoped database account through ignored `backend/.env`. Do not connect to any WordPress database.
+- Roles and permissions use `roles`, `permissions`, `role_permissions` and `user_roles`. Root belongs to the product team; Administrator belongs to the client. Use Laravel authorization, including `root.access`, rather than relying on menu visibility.
+- New users are created through `CreateStaffUser` / `php artisan crm:create-user`. Passwords require at least 8 characters, uppercase and lowercase letters and a symbol; digits are optional. Password creation and model updates enforce the same default rule. Never commit initial credentials or silently reset existing account passwords in seeders.
+- Do not sync databases between environments. Local-only work does not authorize production publication.
+- Check with `npm run build` and `npm run check:backend`, then inspect the local UI at desktop and mobile sizes. No Next.js checks are needed for this separate application.

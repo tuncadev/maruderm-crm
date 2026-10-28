@@ -1,0 +1,31 @@
+name: Validate and build CRM
+description: Test Laravel and translations, then build the Angular application
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with:
+        node-version: '24'
+        cache: npm
+        cache-dependency-path: frontend/package-lock.json
+    - uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.4'
+        extensions: mbstring, pdo_mysql, pdo_sqlite, sqlite3, dom, xml, curl, zip
+        tools: composer:v2
+        coverage: none
+    - name: Install and configure test environment
+      shell: bash
+      run: |
+        composer install --working-dir=backend --no-interaction --prefer-dist
+        cp backend/.env.example backend/.env
+        php backend/artisan key:generate --quiet
+        npm ci --prefix frontend
+    - name: Run checks and build
+      shell: bash
+      run: |
+        npm run test:i18n
+        npm run build
+        npm run check:backend
+        python3 -m unittest discover -s deploy/tests -p 'test_*.py'
+        git diff --exit-code

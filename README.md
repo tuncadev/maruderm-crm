@@ -59,7 +59,7 @@ npm run test:i18n
 npm run check:backend
 ```
 
-Production frontend files build to `frontend/dist/maruderm-crm/browser/`, using `/` as their base URL. A dedicated CRM subdomain should serve that directory at its root and route `/api/` to Laravel. Deep frontend routes need an SPA fallback. The requested future production hostname is `crm.babykangaroo.shop`; no production DNS, routing or deployment has been configured.
+Production frontend files build to `frontend/dist/maruderm-crm/browser/`, using `/` as their base URL. The owner created `crm.maruderm.com.ua` with its own PHP-FPM site at `/home/citymody/crm.maruderm.com.ua/www`; this supersedes the earlier proposed BabyKangaroo production hostname. See [delivery and recovery](deploy/README.md) for the feature-branch approval/PR workflow, release checks, server layout and current readiness. The local hostname stays `crm.kangaroo.local`.
 
 ## Staff database
 
