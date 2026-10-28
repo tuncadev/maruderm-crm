@@ -5,6 +5,7 @@ const OrderData = (() => {
  const copy=key=>messages.liveOrders[key];
  let statuses=[];
  const statusLabel=(status,key)=>messages.liveOrders.statuses[key || status] || status;
+ const optionLabel=status=>(status.slug.startsWith('keycrm-')?'KeyCRM · ':'')+statusLabel(status.slug,status.key);
  let state={page:1,per_page:10,search:'',status:''}, controller, overviewController, timer, revision=0;
  const amount=(value,code)=>{try{return new Intl.NumberFormat(locale,{style:'currency',currency:code}).format(Number(value));}catch{return escape(value)+' '+escape(code);}};
  const date=value=>value?new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short'}).format(new Date(value)):'—';
@@ -25,7 +26,7 @@ const OrderData = (() => {
  }
  function page(id){
   state={page:1,per_page:10,search:'',status:''};
-  const html=`<div class="live-banner"><span class="connection"></span><span>${escape(copy('source'))}</span><strong>${escape(copy('readOnly'))}</strong></div>${id?`<a href="#orders" class="back-link">← ${escape(messages.pages.backOrders)}</a>`:`<div class="page-toolbar live-toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input id="live-search" type="search" maxlength="100" placeholder="${escape(messages.pages.search)}" aria-label="${escape(messages.pages.search)}"></label><select id="live-status" aria-label="${escape(messages.filter)}"><option value="">${escape(messages.all)}</option>${statuses.map(status=>`<option value="${escape(status.slug)}">${escape(statusLabel(status.slug,status.key))}</option>`).join('')}</select><label class="page-size">${escape(copy('showOnPage'))}<select id="live-size">${[10,20,50,100].map(size=>`<option value="${size}">${size}</option>`).join('')}</select></label><button class="secondary" data-order-retry>${escape(copy('refresh'))}</button></div>`}<div id="live-order-content" aria-live="polite">${escape(copy('loading'))}</div>`;
+  const html=`<div class="live-banner"><span class="connection"></span><span>${escape(copy('source'))}</span><strong>${escape(copy('readOnly'))}</strong></div>${id?`<a href="#orders" class="back-link">← ${escape(messages.pages.backOrders)}</a>`:`<div class="page-toolbar live-toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input id="live-search" type="search" maxlength="100" placeholder="${escape(messages.pages.search)}" aria-label="${escape(messages.pages.search)}"></label><select id="live-status" aria-label="${escape(messages.filter)}"><option value="">${escape(messages.all)}</option>${statuses.map(status=>`<option value="${escape(status.slug)}">${escape(optionLabel(status))}</option>`).join('')}</select><label class="page-size">${escape(copy('showOnPage'))}<select id="live-size">${[10,20,50,100].map(size=>`<option value="${size}">${size}</option>`).join('')}</select></label><button class="secondary" data-order-retry>${escape(copy('refresh'))}</button></div>`}<div id="live-order-content" aria-live="polite">${escape(copy('loading'))}</div>`;
   queueMicrotask(()=>{if($('#live-order-content')){if(id)loadDetail(id);else loadList();}});
   return html;
  }
@@ -37,7 +38,7 @@ const OrderData = (() => {
    const result=await api('?'+new URLSearchParams(Object.entries(state).filter(([,value])=>value!=='')),controller.signal);
    if(current!==revision||!target.isConnected)return;
    statuses=result.statuses || [];
-   const filter=$('#live-status');if(filter){filter.innerHTML=`<option value="">${escape(messages.all)}</option>`+statuses.map(status=>`<option value="${escape(status.slug)}">${escape(statusLabel(status.slug,status.key))}</option>`).join('');filter.value=state.status;}
+   const filter=$('#live-status');if(filter){filter.innerHTML=`<option value="">${escape(messages.all)}</option>`+statuses.map(status=>`<option value="${escape(status.slug)}">${escape(optionLabel(status))}</option>`).join('');filter.value=state.status;}
    target.innerHTML=`<div class="metrics three live-metrics"><article class="metric"><div class="metric-label">${escape(copy('matching'))}</div><strong>${number(result.total)}</strong></article><article class="metric"><div class="metric-label">${escape(copy('onPage'))}</div><strong>${number(result.orders.length)}</strong></article><article class="metric"><div class="metric-label">${escape(copy('page'))}</div><strong>${result.page} / ${result.lastPage}</strong></article></div><section class="panel">${table(result.orders)}<div class="panel-footer"><span>${escape(copy('matching'))}: ${number(result.total)}</span><div class="pager"><button class="secondary" data-live-page="${result.page-1}" ${result.page<=1?'disabled':''}>${escape(copy('previous'))}</button><button class="secondary" data-live-page="${result.page+1}" ${result.page>=result.lastPage?'disabled':''}>${escape(copy('next'))}</button></div></div></section>`;
    const count=$('.nav-count');if(count)count.textContent=number(result.total);
   }catch(error){if(error.name!=='AbortError'&&current===revision&&target.isConnected)target.innerHTML=errorView(error);}

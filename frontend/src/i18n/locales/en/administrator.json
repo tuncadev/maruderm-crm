@@ -1,7 +1,7 @@
 {
   "skip": "Skip to content",
   "workspace": "Store workspace",
-  "store": "Demo store",
+  "store": "WooCommerce store",
   "administrator": "Administrator",
   "sample": "Sample data",
   "language": "Language",
@@ -271,5 +271,6 @@
   },
   "overviewCurrency": "Currency",
   "overviewBreakdown": "Order status breakdown",
-  "overviewBreakdownHint": "Selected period and currency"
+  "overviewBreakdownHint": "Selected period and currency",
+  "previewLabel": "CRM preview"
 }

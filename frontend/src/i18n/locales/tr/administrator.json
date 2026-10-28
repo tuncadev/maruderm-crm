@@ -1,7 +1,7 @@
 {
   "skip": "İçeriğe geç",
   "workspace": "Mağaza çalışma alanı",
-  "store": "Demo mağaza",
+  "store": "WooCommerce mağazası",
   "administrator": "Yönetici",
   "sample": "Örnek veriler",
   "language": "Dil",
@@ -271,5 +271,6 @@
   },
   "overviewCurrency": "Para birimi",
   "overviewBreakdown": "Sipariş durumu dağılımı",
-  "overviewBreakdownHint": "Seçilen dönem ve para birimi"
+  "overviewBreakdownHint": "Seçilen dönem ve para birimi",
+  "previewLabel": "CRM önizlemesi"
 }

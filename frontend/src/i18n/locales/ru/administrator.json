@@ -1,7 +1,7 @@
 {
   "skip": "Перейти к содержимому",
   "workspace": "Рабочее пространство",
-  "store": "Демонстрационный магазин",
+  "store": "Магазин WooCommerce",
   "administrator": "Администратор",
   "sample": "Демонстрационные данные",
   "language": "Язык",
@@ -271,5 +271,6 @@
   },
   "overviewCurrency": "Валюта",
   "overviewBreakdown": "Распределение статусов заказов",
-  "overviewBreakdownHint": "Выбранный период и валюта"
+  "overviewBreakdownHint": "Выбранный период и валюта",
+  "previewLabel": "Обзор CRM"
 }
