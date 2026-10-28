@@ -23,6 +23,7 @@
       <button class="icon-button collapse-button" type="button" [attr.aria-label]="collapsed() ? copy().expand : copy().collapse" [attr.aria-expanded]="!collapsed()" aria-controls="root-navigation" (click)="collapsed.set(!collapsed())" [title]="collapsed() ? copy().expand : copy().collapse"><crm-icon name="panel" /></button>
     </div>
     <nav id="root-navigation">
+      <a class="nav-item" href="/prototypes/administrator/index.html#orders"><crm-icon name="info" /><span>{{copy().ordersLink}}</span></a>
       <a class="nav-item" routerLink="/root/teams" routerLinkActive="active" (click)="closeMobileMenu()" [title]="copy().teams"><crm-icon name="people" /><span>{{ copy().teams }}</span></a>
       <a class="nav-item" routerLink="/root/users" routerLinkActive="active" (click)="closeMobileMenu()"><crm-icon name="people" /><span>{{userCopy().users}}</span></a>
       <a class="nav-item" routerLink="/root/requests" routerLinkActive="active" (click)="closeMobileMenu()"><crm-icon name="info" /><span>{{userCopy().requests}}</span></a>

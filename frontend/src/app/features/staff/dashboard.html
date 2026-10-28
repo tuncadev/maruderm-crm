@@ -8,6 +8,7 @@
   </header>
   <main>
     <crm-role-badge [role]="auth.primaryRole()" />
+    @if(auth.user()?.roles?.includes('administrator')){<a class="profile-shortcut" href="/prototypes/administrator/index.html#orders">{{copy().ordersLink}}</a>}
     <a class="profile-shortcut" routerLink="/profile">{{userCopy().profile}}</a><h1>{{ copy().dashboardLabel }}</h1><p class="intro">{{ copy().staffIntro }}</p>
     @if (logoutError()) { <p role="alert">{{ copy().logoutError }}</p> }
     @if (loading()) { <p role="status">{{ copy().loading }}</p> }

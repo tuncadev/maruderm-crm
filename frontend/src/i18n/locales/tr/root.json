@@ -71,5 +71,6 @@
     "warehouse_operator": "Depo stoku ve sevkiyatlar.",
     "accountant": "Ödemeler, giderler, iadeler ve finansal raporlar.",
     "viewer": "Kendi ekibini ve üyelerini görüntüleme."
-  }
+  },
+  "ordersLink": "WooCommerce siparişleri"
 }

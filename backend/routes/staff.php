@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AvatarController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PasswordLinkController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StaffRequestController;
@@ -21,6 +22,10 @@ Route::prefix('api/v1')->group(function (): void {
     Route::post('auth/logout', [AuthController::class, 'logout'])->middleware('auth');
     Route::middleware(['auth', ActiveStaff::class])->group(function (): void {
         Route::get('auth/user', [AuthController::class, 'current']);
+        Route::middleware(['can:orders.view', 'throttle:60,1'])->group(function (): void {
+            Route::get('orders', [OrderController::class, 'index']);
+            Route::get('orders/{orderId}', [OrderController::class, 'show'])->whereNumber('orderId');
+        });
         Route::get('my-teams', [TeamController::class, 'mine']);
         Route::put('profile', [ProfileController::class, 'update'])->middleware('throttle:10,1');
         Route::post('profile/avatar', [AvatarController::class, 'store'])->middleware('throttle:10,1');

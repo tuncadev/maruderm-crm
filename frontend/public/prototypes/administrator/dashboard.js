@@ -14,11 +14,7 @@ const number = value => new Intl.NumberFormat(locale).format(value);
 const rows = [
  ['1048','Олена Коваль','Kyiv','processing',3,1840],['1047','Андрій Мельник','Lviv','shipped',2,1260],['1046','Марія Бондар','Odesa','pending',4,2480],['1045','Ірина Шевченко','Kyiv','processing',1,680],['1044','Денис Ткаченко','Dnipro','shipped',2,1420]
 ];
-function renderOrders() {
- const visible = rows.filter(row => $('#filter').value === 'all' || row[3] === $('#filter').value);
- $('#order-rows').innerHTML = visible.map(row => `<tr><td>#${row[0]}</td><td><span class="customer-name">${row[1]}</span><span class="customer-city">${row[2]}</span></td><td><span class="status ${row[3]}">${messages[row[3]]}</span></td><td>${row[4]}</td><td class="numeric">${currency(row[5])}</td></tr>`).join('');
- $('#order-count').textContent = messages.showing.replace('{count}',number(visible.length));
-}
+function renderOrders() { OrderData.overview(); }
 function renderPeriod() {
  const month = $('#period').value === 'month';
  const values = month ? [1248560,846,1476,218] : [284650,192,1483,47];
@@ -51,7 +47,7 @@ async function translate(code) {
   messages = data; locale = code; storage.set('crm.prototype.locale',code);
   document.documentElement.lang = code; document.title = `${messages.title} | CRM`;
   document.querySelectorAll('[data-t]').forEach(element => { element.textContent = messages[element.dataset.t]; });
-  $('#language').value = code; $('#navigation').innerHTML = ['overview','orders','customers','products','inventory','reports','team','settings'].map((key,i) => `${i === 6 ? '<div class="nav-break"></div>' : ''}<button class="nav-item ${i === 0 ? 'active' : ''}" data-nav="${key}" ${i === 0 ? 'aria-current="page"' : ''}>${icon(key)}<span>${messages[key]}</span>${key === 'orders' ? '<span class="nav-count">192</span>' : ''}</button>`).join('');
+  $('#language').value = code; $('#navigation').innerHTML = ['overview','orders','customers','products','inventory','reports','team','settings'].map((key,i) => `${i === 6 ? '<div class="nav-break"></div>' : ''}<button class="nav-item ${i === 0 ? 'active' : ''}" data-nav="${key}" ${i === 0 ? 'aria-current="page"' : ''}>${icon(key)}<span>${messages[key]}</span>${key === 'orders' ? '<span class="nav-count">…</span>' : ''}</button>`).join('');
   $('#date').textContent = new Intl.DateTimeFormat(code,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(2026,9,28));
   $('#attention-items').innerHTML = [['!','awaitingPayment','awaitingPaymentHint'],['↗','readyToShip','readyToShipHint'],['↓','lowStock','lowStockHint']].map(([symbol,title,hint]) => `<div class="attention-item"><span class="attention-icon" aria-hidden="true">${symbol}</span><div><strong>${messages[title]}</strong><p>${messages[hint]}</p></div></div>`).join('');
   $('#stock-items').innerHTML = ['serum','cleanser','toner'].map((key,i) => `<div class="stock-item"><div class="product-art" aria-hidden="true"><span class="bottle"></span></div><div><span class="stock-name">${messages[key]}</span><span class="sku">MRD-00${i+1} · ${[30,200,250][i]} ml</span></div><span class="stock-qty">${messages.remaining.replace('{count}',[4,7,3][i])}</span></div>`).join('');
@@ -80,4 +76,4 @@ document.addEventListener('click',event => {
 $('#close-dialog').addEventListener('click',() => $('#module-dialog').close());
 $('#dialog-done').addEventListener('click',() => $('#module-dialog').close());
 setTheme(storage.get('crm.appearance') === 'night' ? 'night' : 'day');
-translate(locale);
+window.addEventListener('DOMContentLoaded', () => translate(locale), {once:true});

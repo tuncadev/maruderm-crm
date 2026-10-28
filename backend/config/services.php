@@ -2,6 +2,12 @@
 
 return [
 
+    'woocommerce' => [
+        'url' => env('WOOCOMMERCE_URL'),
+        'key' => env('WOOCOMMERCE_CONSUMER_KEY'),
+        'secret' => env('WOOCOMMERCE_CONSUMER_SECRET'),
+    ],
+
     'wordpress' => [
         'branding_url' => env('WORDPRESS_BRANDING_URL'),
     ],

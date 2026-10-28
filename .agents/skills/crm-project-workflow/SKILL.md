@@ -71,3 +71,13 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 - **2026-10-28, CRM local hostname:** carried the earlier BabyKangaroo hostname into Maruderm work without flagging the mismatch. Owner corrected it to `crm.maruderm.local`. Keep nginx, certificate paths, hosts, Angular allowed hosts, Laravel APP_URL and preview links aligned; product/workspace identity mismatches should be surfaced before sharing links.
 
 - **2026-10-28, CRM login diagnostics:** a Node HTTPS probe omitted the documented system CA flag, and a model probe guessed `isRoot()` instead of the existing `isRootAccount()`. Neither changed credentials. Use Python’s trusted system HTTPS client or `node --use-system-ca`, inspect existing model methods before invoking them, and report only statuses/booleans from authentication probes. A hostname change does not reset passwords; distinguish hash mismatch from account status and session failures before proposing a reset.
+
+## Read-only WooCommerce order integration
+
+- Orders in the Administrator HTML reference and its recent-orders panel read the local store through Laravel `/api/v1/orders` and `/api/v1/orders/{id}`. Root/Administrator only initially; preserve active-session, orders.view and explicit role gates. Other commerce modules remain samples.
+- Use `WooCommerceOrders` for server-only GET requests. Base URL and Read API keys live in ignored backend/.env; live has separate credentials in private shared/.env after approval. Do not copy databases or local secrets to production. No order writes are authorized by this read integration.
+- Use the actual `/wp-json/wc/v3/orders` path: this installed WooCommerce checks REQUEST_URI for `wp-json/wc/` before consuming Basic credentials. An index.php?rest_route request reached the endpoint but returned WordPress invalid_username because WooCommerce authentication never ran. Never move keys into URL queries as a workaround. Local pretty REST route was verified.
+- Run the focused WooCommerceOrdersTest security cases, Pint for PHP and the frontend build. Static connector JavaScript is copied without compilation; `node --check` on edited scripts is useful. Keep errors generic and personal order data out of logs/browser storage.
+- During initial setup a patch and an Artisan test invocation used the wrong working-directory prefix. Use absolute paths for scripted edits and run backend Artisan commands in backend, separately from root-relative writes. No secret values were emitted or order records changed.
+
+- Static prototype initialization waits for DOMContentLoaded so all deferred modules are defined before fetched translations invoke their renderers; avoid timing-dependent startup between scripts and fetch responses.

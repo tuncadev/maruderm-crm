@@ -71,5 +71,6 @@
     "warehouse_operator": "Warehouse inventory and shipments.",
     "accountant": "Payments, expenses, refunds and financial reporting.",
     "viewer": "View own team and its members."
-  }
+  },
+  "ordersLink": "WooCommerce orders"
 }
