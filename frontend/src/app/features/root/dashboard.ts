@@ -1,7 +1,5 @@
-import { AvatarBackground } from '../../shared/avatar-background';
 import { UserLabel } from '../../shared/user-label';
 import { RoleBadge } from '../../shared/role-badge';
-import { NgStyle } from '@angular/common';
 import { Appearance } from '../../core/appearance';
 import { ThemeSwitch } from '../../shared/theme-switch';
 import { DOCUMENT } from '@angular/common';
@@ -16,7 +14,7 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
 // Staff data is protected by server-side team permissions; this shell is Root-only.
 @Component({
   selector: 'crm-root-dashboard',
-  imports: [AvatarBackground, UserLabel, RoleBadge, NgStyle, ThemeSwitch, Icon, RouterLink, RouterOutlet, RouterLinkActive],
+  imports: [UserLabel, RoleBadge, ThemeSwitch, Icon, RouterLink, RouterOutlet, RouterLinkActive],
   templateUrl: './dashboard.html',
   host: { class: 'block' },
 })
@@ -37,11 +35,11 @@ export class RootDashboard {
   protected readonly logoFailed = signal(false);
 
   constructor() {
-    this.collapsed.set(this.document.defaultView?.matchMedia('(max-width: 700px)').matches ?? false);
+    this.collapsed.set(this.document.defaultView?.matchMedia('(max-width: 767px)').matches ?? false);
   }
 
   protected closeMobileMenu(): void {
-    if (this.document.defaultView?.matchMedia('(max-width: 700px)').matches) {
+    if (this.document.defaultView?.matchMedia('(max-width: 767px)').matches) {
       this.collapsed.set(true);
     }
   }

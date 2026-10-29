@@ -1,5 +1,9 @@
 # Maruderm CRM
 
+## Current visual baseline (owner direction 2026-10-29)
+
+Use Tailwind's default theme, palette, spacing, typography, breakpoints and Preflight. The CRM currently uses a shared neutral slate light/dark theme with standard blue actions. This direction supersedes every earlier requirement for bespoke role palettes, colored usernames/dots, purple Prom surfaces, saved-key glows, fixed pixel metrics, custom fonts or sampled avatar gradients. Keep explicit role labels and accessible states; do not restore the old colors or add custom theme aliases. Use `dark:` utilities and the existing remembered day/night preference. Avatar images remain contain-fit with a standard `aspect-4/5` frame. Use standard utilities rather than arbitrary color/length values; runtime chart percentages may use `w-(--bar-size)`. Source selectors used for real navigation/table states are allowed. Only the owner performs visual acceptance; regular validation remains the build.
+
 ## Accessibility across the entire project (owner request 2026-10-29)
 
 - Apply WCAG 2.2 Level A/AA to every current and future screen, component, form, theme and interaction. Aim for applicable AAA criteria where practical. This includes Root, every staff role, standalone pages, and all supported languages in both day/night modes.
@@ -12,7 +16,7 @@
 
 - Every new feature uses a new branch. Fetch and compare with `origin/master` before starting and again before committing; determine whether a rebase is needed. Before any approved push, inspect open origin PRs and potential conflicts. Stop on conflicts for owner instructions.
 - Owner direction (2026-10-28): organize CRM users into teams with team-assigned roles inherited by members. The local CRM now persists teams, team roles and memberships; users inherit permissions through teams. Root has the team directory/settings/member pages, Non-Root roles have distinct themed workspaces showing only their own teams. Legacy user_roles rows are retained solely for explicit bootstrap; they no longer grant access.
-- Role dashboards must be visually distinct, including their theme colors, so the active workspace is immediately recognizable. Root uses a dark charcoal theme with blue accents; Administrator uses a pale green theme. The owner authorized local authentication and real teams on 2026-10-28.
+- Role dashboards share the standard Tailwind theme; the active role remains explicitly labeled.
 - This project overrides the global direct-master integration workflow: create a local `codex/<feature>` branch from updated `master`, work and validate locally, and commit task files locally.
 - Obtain the owner's approval before pushing a feature branch. Approval to create/configure this repository does not authorize merging a PR or deploying the application before its PR is merged.
 - After an approved push, open a PR to `master`. Do not merge it unless the owner explicitly requests that. Never push application changes directly to `master`.
@@ -25,11 +29,11 @@
 
 - Owner styling direction (2026-10-29): the entire CRM uses Tailwind CSS 4 only. Author utilities in templates/host classes or complete literal prototype class maps; do not reintroduce component CSS, inline stylesheets, Flowbite or another styling framework. `frontend/src/styles.css` contains Tailwind imports/source registration, theme aliases and local font resources only. Runtime palette/avatar/chart values use CSS variables consumed by utilities. `npm run build` compiles standalone CSS, the Administrator JavaScript bundle and the generated email view before Angular. `npm run dev` watches all of them. Read README's Tailwind section before extending the pipeline.
 
-- Owner identity-display rule (2026-10-28): rendered usernames/user names use shared/user-label.ts with a matching role-colored dot and text, using the same core/role-colors.ts palette as RoleBadge in day/night modes. Multiple roles use canonical STAFF_ROLES precedence, matching Auth.primaryRole. Team member and requester DTOs include canonical inherited role names for consistent identity colors; never infer a user’s primary role from the currently viewed team. Editable form values remain normal inputs.
+- Render identities through shared/user-label.ts using neutral Tailwind text. Keep canonical STAFF_ROLES precedence and the existing role DTOs; do not derive identity from the currently viewed team.
 
-- Owner role-display rule (2026-10-28): whenever a role is displayed in the CRM, use shared/role-badge.ts with its stable distinct color and localized label in both day/night modes. Reuse it in tables, team settings, profiles, headers and footers; never style roles as a generic pill or plain role label. The Teams directory shows all seven color/role definitions below its heading and description.
+- Render localized roles through shared/role-badge.ts with the standard neutral badge. The Teams directory still lists all seven roles.
 
-- Owner theme requirement (2026-10-28): every current and future role dashboard must support both day and night modes, with an obvious shared switch and a remembered browser preference. Keep each role’s distinct accent/palette in both modes. Night mode should use lighter charcoal surfaces rather than near-black. Apply the shared Appearance service and ThemeSwitch component to dashboard shells and profile pages; use inherited semantic tokens for cards, forms, tables, badges and row hover, never fixed dark-only colors.
+- Every current/future screen supports shared light/dark modes through Appearance.mode(), ThemeSwitch and Tailwind dark variants. The same remembered preference applies to every role; Appearance no longer supplies palette/style objects.
 
 - Owner password policy (2026-10-28): Root never supplies passwords for other users. Root-created/approved accounts remain invited with password_setup_required until a single-use email link is consumed within 24 hours. Root resends links; recovery is public and rate limited. Only SMTP with TLS delivers links, never log/array/fallback transports. Keep bearer links out of API responses, logs, browser storage and HTTP query strings. Existing CLI/bootstrap passwords remain unchanged. Configure mail only in ignored backend/.env; production setup is separate.
 
@@ -38,10 +42,10 @@
 - All staff can edit /profile and upload avatars. Identity/password changes require current password, rotate the current session and invalidate other sessions via auth_version. Avatar uploads accept JPEG/PNG/WebP up to 2 MB/2048px, re-encode privately to PNG up to 512px and are served only to self, Root or shared-team members. Never expose private storage directly.
 - Removal is reversible soft deletion; Activate restores an account. Do not hard-delete user records or erase avatar/audit/request history without a separately authorized data operation. Profile input cannot alter status, teams, auth_version or avatar_path.
 
-- Owner UI rule (2026-10-28): every CRM table must visibly change the full row background on hover to a contrasting theme-appropriate color. Reuse the global tbody row rule and inherited --table-row-hover token; maintain the equivalent focus-within state for keyboard navigation.
+- Tables must retain full-row hover and focus-within backgrounds using standard slate utilities.
 
 - Full discussed staff role list: Root, Administrator, Manager, Sales agent, Warehouse operator, Accountant and Viewer. Maintain one canonical team per role; do not silently reduce this list to Root/Administrator. Role-to-team mapping and permissions are centralized in RoleName and localized team data in config/staff-teams.php.
-- Non-Root dashboards share the staff shell with distinct per-role palettes and visible role labels. Operational/financial permission names define future module boundaries; they do not imply connected commerce modules. Specialist roles do not receive users.view/users.manage or root.access.
+- Non-Root dashboards share the staff shell with the shared Tailwind theme and visible role labels. Operational/financial permission names define future module boundaries; they do not imply connected commerce modules. Specialist roles do not receive users.view/users.manage or root.access.
 - Local population uses crm:provision-role-teams --dry-run, then the exact reviewed --confirm code. It preserves existing accounts and writes newly generated test credentials only to ignored .env.staff.local with mode 0600. Never print that file or reset existing passwords.
 
 - Independent Angular frontend (`frontend/`) and Laravel REST backend (`backend/`). This is a sibling of the Next.js storefront, not part of its deployment.
@@ -62,8 +66,8 @@
 
 - Owner account-control placement (2026-10-28): Send password reset link, Block, Disable and Remove belong inside User Edit, not the user-list row. Reset targets the saved account email; require saving email edits first. Keep status confirmations, Root/self protections and 24-hour single-use server expiry. Removed rows retain Activate for restoration because they are not editable.
 
-- Owner avatar styling (2026-10-28): use the shared styles.css avatar/table-avatar frame everywhere: 4:5 portrait width-to-height ratio (owner revised from 5:4), 8px corner radius, object-fit:contain to preserve the full image without cropping or distortion. Desktop topbars use 32×40px and user tables use 40×50px. Contexts set --avatar-width only; larger profile images and initials placeholders use the same shape. Topbars, user lists and team-member tables share it. Preserve private avatar storage and server-side image validation/re-encoding.
+- Avatars use standard width utilities, aspect-4/5, rounded-lg and object-contain. Keep the full image visible without distortion, and preserve private storage and server validation.
 
-- Owner avatar background enhancement (2026-10-28): uploaded avatar images use shared/avatar-background.ts (crmAvatarBackground) to fill contain-fit gaps with a subtle gradient from the image’s dominant color. Sample only same-origin loaded pixels using a small local canvas; ignore transparent pixels, retain theme fallback on failure and bound the in-memory cache. No remote analysis service, image upload, browser persistence or changes to private avatar storage. Apply the directive to avatar images in topbars, tables and profile previews; keep 4:5 proportions and 8px corners.
+- The sampled-avatar background directive has been removed under the default-theme direction. Do not restore custom color sampling/gradients.
 
 - WooCommerce orders (owner scope 2026-10-28): read-only list/details and recent orders use Laravel session-protected `/api/v1/orders`, initially Root/Administrator only. Do not grant specialist order fields without an explicit role decision. Credentials stay in ignored backend/.env, with separate local and production keys; never put them in URLs or frontend files. Keep the WooCommerce connection GET-only, TLS verified, redirect-disabled, DTO-allowlisted and private/no-store. Other prototype data remains sample. See README for connection and validation details.

@@ -1,4 +1,3 @@
-import { AvatarBackground } from '../../shared/avatar-background';
 import { UserLabel } from '../../shared/user-label';
 import { RoleBadge } from '../../shared/role-badge';
 import { Branding } from '../../core/branding';
@@ -16,9 +15,9 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
 
 @Component({
   selector: 'crm-users',
-  imports: [AvatarBackground, UserLabel, RoleBadge, FormsModule, RouterLink],
+  imports: [UserLabel, RoleBadge, FormsModule, RouterLink],
   templateUrl: './users.html',
-  host: { class: 'block [color:var(--form-ink,_var(--root-text,_#213d34))]' },
+  host: { class: 'block text-slate-900 dark:text-slate-100' },
 })
 export class Users {
   protected readonly auth = inject(Auth);

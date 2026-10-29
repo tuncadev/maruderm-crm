@@ -1,7 +1,5 @@
-import { AvatarBackground } from '../../shared/avatar-background';
 import { UserLabel } from '../../shared/user-label';
 import { RoleBadge } from '../../shared/role-badge';
-import { NgStyle } from '@angular/common';
 import { Appearance } from '../../core/appearance';
 import { ThemeSwitch } from '../../shared/theme-switch';
 import { DOCUMENT } from '@angular/common';
@@ -18,9 +16,9 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
 
 @Component({
   selector: 'crm-profile',
-  imports: [AvatarBackground, UserLabel, RoleBadge, NgStyle, ThemeSwitch, FormsModule, RouterLink],
+  imports: [UserLabel, RoleBadge, ThemeSwitch, FormsModule, RouterLink],
   templateUrl: './profile.html',
-  host: { class: 'block [color:var(--form-ink,_var(--root-text,_#213d34))]' },
+  host: { class: 'block text-slate-900 dark:text-slate-100' },
 })
 export class Profile {
   protected readonly appearance = inject(Appearance);

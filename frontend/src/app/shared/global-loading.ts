@@ -1,4 +1,3 @@
-import { NgStyle } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
 import { Appearance } from '../core/appearance';
 import { LocaleService } from '../core/locale';
@@ -7,10 +6,9 @@ import { TRANSLATIONS } from '../../i18n/catalog';
 
 @Component({
   selector: 'crm-global-loading',
-  imports: [NgStyle],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `<crm-request-loader [attr.active]="loading.active() ? '' : null"
-    [attr.label]="label()" [attr.mode]="appearance.mode()" [ngStyle]="appearance.styles()" />`,
+    [attr.label]="label()" [attr.mode]="appearance.mode()" />`,
 })
 export class GlobalLoading {
   protected readonly loading = inject(RequestLoading);

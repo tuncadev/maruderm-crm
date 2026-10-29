@@ -5,10 +5,16 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 # CRM project workflow
 
+## Default Tailwind theme supersedes earlier visual rules (2026-10-29)
+
+- Use only Tailwind's standard palette, spacing, typography, breakpoints and Preflight. Current baseline is neutral slate with blue actions, shared across roles. No custom theme color aliases, per-role palettes, username dots/colors, saved-key glows, Prom tint, custom font resources or sampled avatar backgrounds. This explicitly supersedes historical visual requirements below.
+- Appearance now controls only the remembered day/night preference and the document's `dark` class. Use `dark:` utilities; do not call the removed Appearance.styles(). Roles and identities remain localized neutral components, with the same permission and precedence logic.
+- Prefer standard utilities to arbitrary values. Keep runtime chart widths in `--bar-size` and consume them with `w-(--bar-size)`. Keep contain-fit avatars with standard size/ratio utilities. The normal build validates sources, email output and bundled assets; owner handles visual acceptance.
+
 ## Tailwind styling (owner direction 2026-10-29)
 
-- All CRM UI and the password email use Tailwind 4. Use templates/host utilities, existing runtime palette variables and the aliases in `frontend/src/styles.css`. Keep whole utility names literal; standalone prototype maps are scanned by both Tailwind builds. Do not add component CSS, embedded styles or Flowbite.
-- `npm run build` runs translation/style checks, compiles standalone Tailwind CSS, builds the email's inline output, bundles the Administrator scripts and builds Angular. Generated files are ignored; deployment packaging includes the built assets/view. `npm run dev` watches all sources. See README for source/output paths and the deliberate omission of Preflight.
+- All CRM UI and the password email use Tailwind 4. Use templates/host utilities and Tailwind default theme tokens. Keep whole utility names literal; standalone prototype maps are scanned by both Tailwind builds. Do not add component CSS, embedded styles or Flowbite.
+- `npm run build` runs translation/style checks, compiles standalone Tailwind CSS, builds the email's inline output, bundles the Administrator scripts and builds Angular. Generated files are ignored; deployment packaging includes the built assets/view. `npm run dev` watches all sources. See README for source/output paths and default Tailwind theme usage.
 - Preserve theme, role and identity colors, 4:5 contain-fit avatars, full-row hover/focus, local logo artwork, accessibility, four languages and existing API/state behavior. Dynamic presentation values belong in CSS variables, not generated utility fragments or direct style assignments.
 
 ## Resolve the correct application
@@ -20,13 +26,13 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 ## Change the requested layer
 
-- Owner identity-display rule (2026-10-28): rendered usernames/user names use shared/user-label.ts with a matching role-colored dot and text, using the same core/role-colors.ts palette as RoleBadge in day/night modes. Multiple roles use canonical STAFF_ROLES precedence, matching Auth.primaryRole. Team member and requester DTOs include canonical inherited role names for consistent identity colors; never infer a user’s primary role from the currently viewed team. Editable form values remain normal inputs.
+- Identities use shared/user-label.ts with neutral text; canonical STAFF_ROLES precedence and role DTOs remain authoritative.
 
-- Owner role-display rule (2026-10-28): whenever a role is displayed in the CRM, use shared/role-badge.ts with its stable distinct color and localized label in both day/night modes. Reuse it in tables, team settings, profiles, headers and footers; never style roles as a generic pill or plain role label. The Teams directory shows all seven color/role definitions below its heading and description.
+- Display localized roles through the shared neutral RoleBadge component; list all seven roles in Teams.
 
-- All current and future role dashboards require day/night modes (owner request 2026-10-28). Reuse core/appearance.ts and shared/theme-switch.ts; bind Appearance.styles() and data-theme on the shell, including profiles. The browser preference is shared across dashboards and survives refresh; storage failure keeps an in-memory switch. Root defaults to lighter charcoal night, other roles to day until a mode is chosen. Preserve role accents in both modes. Use semantic tokens for all child surfaces/text/statuses and contrasting table hover states; never add fixed dark-only card styles.
+- All screens use the shared remembered light/dark mode, Appearance.mode(), ThemeSwitch and Tailwind dark variants; no per-role palette/style objects remain.
 
-- Every table uses the shared full-row hover/focus-within background from frontend/src/styles.css. Set --table-row-hover on the containing dashboard theme; keep it visibly distinct from the normal table surface. Do not add tables without this row state.
+- Every table retains full-row hover/focus-within states using standard slate utilities.
 
 - UI: `frontend/src/app/`; shared language registry: `frontend/src/app/core/locales.ts`.
 - Translators: `frontend/src/i18n/locales/{en,uk,ru,tr}/{auth,common,root}.json`. Read `frontend/src/i18n/README.md`; preserve keys and `{site}` variables. English defines the schema, Ukrainian is the default. Add a namespace only with its real feature.
@@ -70,9 +76,9 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 - Owner account-control placement (2026-10-28): Send password reset link, Block, Disable and Remove belong inside User Edit, not the user-list row. Reset targets the saved account email; require saving email edits first. Keep status confirmations, Root/self protections and 24-hour single-use server expiry. Removed rows retain Activate for restoration because they are not editable.
 
-- Owner avatar styling (2026-10-28): use the shared styles.css avatar/table-avatar frame everywhere: 4:5 portrait width-to-height ratio (owner revised from 5:4), 8px corner radius, object-fit:contain to preserve the full image without cropping or distortion. Desktop topbars use 32×40px and user tables use 40×50px. Contexts set --avatar-width only; larger profile images and initials placeholders use the same shape. Topbars, user lists and team-member tables share it. Preserve private avatar storage and server-side image validation/re-encoding.
+- Avatars use standard Tailwind sizing, aspect-4/5, rounded-lg and object-contain; private avatar storage and validation remain unchanged.
 
-- Owner avatar background enhancement (2026-10-28): uploaded avatar images use shared/avatar-background.ts (crmAvatarBackground) to fill contain-fit gaps with a subtle gradient from the image’s dominant color. Sample only same-origin loaded pixels using a small local canvas; ignore transparent pixels, retain theme fallback on failure and bound the in-memory cache. No remote analysis service, image upload, browser persistence or changes to private avatar storage. Apply the directive to avatar images in topbars, tables and profile previews; keep 4:5 proportions and 8px corners.
+- Sampled avatar gradients were removed by the default-theme direction; do not restore the old directive.
 
 - **2026-10-28, CRM local hostname:** carried the earlier BabyKangaroo hostname into Maruderm work without flagging the mismatch. Owner corrected it to `crm.maruderm.local`. Keep nginx, certificate paths, hosts, Angular allowed hosts, Laravel APP_URL and preview links aligned; product/workspace identity mismatches should be surfaced before sharing links.
 
@@ -102,3 +108,5 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 - **2026-10-29, Tailwind migration lessons:** prototype tags can span template-literal interpolations and some identities/notes are created through DOM APIs; retain complete literal utility strings for those paths as well as static markup. Keep Root collapsed/menu variants at the original specificity so mobile layout overrides still apply. Component ancestry/theme states must survive conversion. The email compiler uses the installed `@tailwindcss/node` API with its required `onDependency` callback. Run commands relative to their explicit project/frontend/backend directory. Build success does not replace owner visual acceptance.
 
 - The tracked CRM skill sits under an ignored `.agents` parent. Stage its updates with `git add -u -- .agents/skills/crm-project-workflow/SKILL.md`; normal explicit-path staging can return an ignored-path error after staging other files. Inspect the index, and never force-add the whole directory.
+
+- **2026-10-29, default-theme cleanup lessons:** protect template interpolations when normalizing classes; punctuation such as a ternary colon is executable syntax. Close Angular control-flow blocks explicitly. Match prototype script tags by src even when extra attributes exist, and load only the bundled entrypoint; the style guard now enforces this. Merge duplicate class attributes from conversion. The email compiler resolves default Tailwind variables with nested fallbacks and converts them to email-compatible inline declarations. Replace existing files with update patches, not delete/add operations for the same path in a single patch.
