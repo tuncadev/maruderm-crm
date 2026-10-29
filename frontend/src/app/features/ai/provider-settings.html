@@ -21,8 +21,24 @@
         </div>
         <div class="field"><label for="ai-model">{{copy().defaultModel}}</label><select id="ai-model" name="model" [ngModel]="form.settings['model']" (ngModelChange)="setField('model',$event)" [disabled]="!models().length" [required]="form.enabled"><option value="">{{copy().selectModel}}</option>@if(form.settings['model'] && !models().includes(''+form.settings['model'])){<option [value]="form.settings['model']" disabled>{{form.settings['model']}} — {{copy().modelNotListed}}</option>}@for(model of models();track model){<option [value]="model">{{model}}</option>}</select><small>{{item.hasKey?copy().modelHelp:copy().saveKeyForModels}}</small>@if(item.hasKey && !busy() && !loading() && !models().length){<small>{{copy().noModels}}</small>}</div>
         <div class="field reasoning-control"><div class="reasoning-heading"><label for="ai-reasoning">{{copy().reasoning}}</label><output for="ai-reasoning">{{reasoningLabel(''+(form.settings['reasoning_effort']||''))}}</output></div><input id="ai-reasoning" name="reasoning" type="range" min="0" [max]="reasoningLevels().length || 1" step="1" [ngModel]="reasoningIndex()" (ngModelChange)="setReasoning(+$event)" [disabled]="!reasoningLevels().length" [attr.aria-valuetext]="reasoningLabel(''+(form.settings['reasoning_effort']||''))"><div class="reasoning-stops" aria-hidden="true"><span>{{copy().reasoningLabels.default}}</span>@for(level of reasoningLevels();track level){<span>{{reasoningLabel(level)}}</span>}</div><small>{{reasoningLevels().length?copy().reasoningHelp:copy().reasoningUnknown}}</small></div>
-        @for(field of item.fields;track field){<div class="field"><label [for]="'ai-'+field">{{fieldLabel(field)}} <span class="muted">{{copy().optional}}</span></label><input [id]="'ai-'+field" [name]="field" maxlength="128" [ngModel]="form.settings[field]" (ngModelChange)="setField(field,$event)" autocomplete="off" spellcheck="false"></div>}
-        <div class="field"><label for="ai-timeout">{{copy().timeout}}</label><input class="number-input" id="ai-timeout" name="timeout" type="number" min="5" max="60" required [(ngModel)]="form.settings['timeout']" (ngModelChange)="change()"><small>{{copy().timeoutHelp}}</small></div>
+        @for(field of item.fields;track field){
+          <div class="field">
+            @if(item.settings[field] && !editingFields().includes(field)){
+              <div class="saved-key-heading"><span [id]="'saved-'+field">{{fieldLabel(field)}}</span><span class="muted">{{copy().valueSaved}}</span></div>
+              <div class="saved-key-row"><code class="key-preview">{{maskedValue(item.settings[field])}}</code><button type="button" class="remove-key-link" (click)="editField(field)" [attr.aria-label]="copy().editValue+' '+fieldLabel(field)">{{copy().editValue}}</button></div>
+            }@else{
+              <label [for]="'ai-'+field">{{fieldLabel(field)}} <span class="muted">{{copy().optional}}</span></label><input [id]="'ai-'+field" [name]="field" maxlength="128" [ngModel]="form.settings[field]" (ngModelChange)="setField(field,$event)" autocomplete="off" spellcheck="false">
+            }
+          </div>
+        }
+        <div class="field">
+          @if(item.revision > 0 && !editingFields().includes('timeout')){
+            <div class="saved-key-heading"><span id="saved-timeout">{{copy().timeout}}</span><span class="muted">{{copy().valueSaved}}</span></div>
+            <div class="saved-key-row"><code class="key-preview">{{item.settings['timeout']}}</code><button type="button" class="remove-key-link" (click)="editField('timeout')" [attr.aria-label]="copy().editValue+' '+copy().timeout">{{copy().editValue}}</button></div>
+          }@else{
+            <label for="ai-timeout">{{copy().timeout}}</label><input class="number-input" id="ai-timeout" name="timeout" type="number" min="5" max="60" required [(ngModel)]="form.settings['timeout']" (ngModelChange)="change()"><small>{{copy().timeoutHelp}}</small>
+          }
+        </div>
         <div class="actions"><button class="primary" type="submit" [disabled]="!dirty()">{{busy()?copy().working:copy().save}}</button><button type="button" class="secondary" [disabled]="!dirty()" (click)="load()">{{copy().discard}}</button>@if(dirty()){<span class="muted">{{copy().unsaved}}</span>}</div>
       </fieldset>
     </form>

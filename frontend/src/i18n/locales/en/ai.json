@@ -82,5 +82,7 @@
     "high": "High",
     "xhigh": "Extra high",
     "max": "Maximum"
-  }
+  },
+  "editValue": "Edit",
+  "valueSaved": "Saved"
 }

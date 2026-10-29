@@ -82,5 +82,7 @@
     "high": "Yüksek",
     "xhigh": "Çok yüksek",
     "max": "Azami"
-  }
+  },
+  "editValue": "Düzenle",
+  "valueSaved": "Kaydedildi"
 }

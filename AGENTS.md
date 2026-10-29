@@ -1,5 +1,13 @@
 # Maruderm CRM
 
+## Accessibility across the entire project (owner request 2026-10-29)
+
+- Apply WCAG 2.2 Level A/AA to every current and future screen, component, form, theme and interaction. Aim for applicable AAA criteria where practical. This includes Root, every staff role, standalone pages, and all supported languages in both day/night modes.
+- Choose theme, text, placeholder, hover and focus colors for at least 4.5:1 contrast for ordinary text, 3:1 for qualifying large text, and 3:1 for essential UI boundaries and indicators. Color and glow must never be the only way to communicate state.
+- Use readable, scalable typography; preserve text resizing to 200%, text spacing, and reflow at 320 CSS pixels. WCAG specifies no universal minimum font size: do not mistake tiny text with passing contrast for a readable interface. Keep action labels clearly legible, keyboard operable and visibly focused, with accessible names and at least 24×24 CSS-pixel targets or an applicable WCAG exception.
+- Follow applicable WCAG 3 draft guidance when practical, without weakening WCAG 2.2 requirements or claiming WCAG 3 conformance while it remains a working draft. References: https://www.w3.org/TR/WCAG22/ and https://www.w3.org/WAI/standards-guidelines/wcag/wcag3-intro/.
+- Preserve the owner's build-only validation/visual-acceptance policy. Run additional focused accessibility validation when explicitly requested or materially necessary; do not claim project-wide conformance from a build or isolated checks.
+
 ## Git and deployment workflow (owner request 2026-10-28)
 
 - Every new feature uses a new branch. Fetch and compare with `origin/master` before starting and again before committing; determine whether a rebase is needed. Before any approved push, inspect open origin PRs and potential conflicts. Stop on conflicts for owner instructions.

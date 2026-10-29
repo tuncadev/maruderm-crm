@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, inject, input, signal, OnInit, OnDestroy } from '@angular/core';
+import { afterNextRender, Component, computed, effect, inject, Injector, input, signal, OnInit, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -13,6 +13,8 @@ export class AiProviderSettings implements OnInit, OnDestroy {
   readonly provider = input.required<AiProvider>();
   private readonly api = inject(AiIntegrationsApi);
   private readonly locale = inject(LocaleService);
+  private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].ai);
   protected readonly integration = signal<AiIntegration | null>(null);
   protected readonly loading = signal(true);
@@ -22,6 +24,7 @@ export class AiProviderSettings implements OnInit, OnDestroy {
   protected readonly notice = signal('');
   protected readonly models = signal<string[]>([]);
   private readonly modelReasoning = signal<Record<string, string[]>>({});
+  protected readonly editingFields = signal<string[]>([]);
   protected form: AiSettingsInput = { enabled: false, api_key: '', settings: {}, revision: 0 };
   constructor() {
     const document = inject(DOCUMENT);
@@ -42,9 +45,21 @@ export class AiProviderSettings implements OnInit, OnDestroy {
     this.integration.set(item);
     this.form = { enabled: item.enabled, settings: { ...item.settings }, api_key: '', revision: item.revision };
     this.dirty.set(false);
+    this.editingFields.set([]);
   }
   protected change(): void { this.dirty.set(true); this.notice.set(''); }
   protected fieldLabel(field: string): string { return this.copy().fields[field as 'organization' | 'project' | 'workspace']; }
+  protected editField(field: string): void {
+    this.editingFields.update(fields => [...fields, field]);
+    this.focusField(field);
+  }
+  private focusField(field: string): void {
+    afterNextRender(() => this.document.getElementById('ai-' + field)?.focus(), { injector: this.injector });
+  }
+  protected maskedValue(value: string | number): string {
+    const text = String(value);
+    return text.length > 6 ? text.slice(0, 3) + '••••••••' + text.slice(-3) : '••••••••';
+  }
   protected setField(field: string, value: string): void {
     if (field === 'model' && this.form.settings['model'] !== value) this.form.settings['reasoning_effort'] = '';
     this.form.settings[field] = value; this.change();
@@ -81,7 +96,7 @@ export class AiProviderSettings implements OnInit, OnDestroy {
   protected async removeKey(): Promise<void> {
     const item = this.integration(); if(!item) return;
     this.busy.set(true); this.error.set(''); this.notice.set('');
-    try { this.accept(await firstValueFrom(this.api.removeKey(item))); this.models.set([]); this.modelReasoning.set({}); this.notice.set(this.copy().removed); }
+    try { this.accept(await firstValueFrom(this.api.removeKey(item))); this.models.set([]); this.modelReasoning.set({}); this.notice.set(this.copy().removed); this.focusField('key'); }
     catch (error) { this.fail(error); }
     finally { this.busy.set(false); }
   }
