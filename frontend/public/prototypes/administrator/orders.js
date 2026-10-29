@@ -139,7 +139,17 @@ const OrderData = (() => {
    if(!user){document.querySelectorAll('.user').forEach(node=>node.textContent=copy('notSignedIn'));return;}
    const role=['root','administrator','manager','sales_agent','warehouse_operator','accountant','viewer'].find(role=>user.roles.includes(role));
 
-   document.querySelectorAll('.user').forEach(node=>{node.textContent=user.username;});
+   document.querySelectorAll('.user').forEach(node=>{
+    const dot=document.createElement('span');
+    dot.className='me-1 h-1.5 w-1.5 shrink-0 rounded-full bg-current';
+    dot.setAttribute('aria-hidden','true');
+    const label=document.createElement('span');
+    label.className='min-w-0 wrap-anywhere';
+    label.textContent=user.username;
+    const classes=node.className.split(' ').filter(value=>! /^(?:dark:)?text-(?:slate|red|blue|emerald|cyan|amber|rose)-\d+$/.test(value));
+    node.className=classes.join(' ')+' inline-flex min-w-0 max-w-full items-center font-medium '+roleTextClasses(role);
+    node.replaceChildren(dot,label);
+   });
    const badge=$('.profile .role');badge.textContent=role==='root'?copy('root'):messages.pages[role];badge.className='role '+roleBadgeClasses(role);
    document.querySelectorAll('.avatar').forEach(node=>{if(node.closest('.profile')||node.closest('.header-actions'))node.textContent=user.username.slice(0,2).toUpperCase();});
   }catch{ /* Orders independently report authentication and availability errors. */ }

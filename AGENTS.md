@@ -2,7 +2,9 @@
 
 ## Current visual baseline (owner direction 2026-10-29)
 
-- Role badge refinement (2026-10-29): use the owner-supplied Flowbite rounded pill structure with standard Tailwind colors. Shared `frontend/src/app/shared/role-badge-styles.json` defines base utilities and all seven role variants for Angular and the standalone Administrator pages. Root red, Administrator blue, Manager emerald, Sales cyan, Warehouse amber, Accountant rose, Viewer slate; unknown roles use the Viewer styling. Include dark variants and localized text. This is a narrow exception to neutral role badges, not permission to restore colored usernames or per-role page palettes.
+- Username refinement (2026-10-29): displayed usernames use their own canonical role badge foreground color in day/night modes, with an aria-hidden `me-1 h-1.5 w-1.5 rounded-full bg-current` dot before the text. Derive text utilities from the shared badge variants through roleTextClasses; no duplicate color palette. Apply through shared UserLabel and the standalone identity renderer. Page themes remain neutral; editable field values stay ordinary inputs.
+
+- Role badge refinement (2026-10-29): use the owner-supplied Flowbite rounded pill structure with standard Tailwind colors. Shared `frontend/src/app/shared/role-badge-styles.json` defines base utilities and all seven role variants for Angular and the standalone Administrator pages. Root red, Administrator blue, Manager emerald, Sales cyan, Warehouse amber, Accountant rose, Viewer slate; unknown roles use the Viewer styling. Include dark variants and localized text. This is a narrow exception to neutral role badges, not permission to restore per-role page palettes.
 
 Use Tailwind's default theme, palette, spacing, typography, breakpoints and Preflight. The CRM currently uses a shared neutral slate light/dark theme with standard blue actions. This direction supersedes every earlier requirement for bespoke role palettes, colored usernames/dots, purple Prom surfaces, saved-key glows, fixed pixel metrics, custom fonts or sampled avatar gradients. Keep explicit role labels and accessible states; do not restore the old colors or add custom theme aliases. Use `dark:` utilities and the existing remembered day/night preference. Avatar images remain contain-fit with a standard `aspect-4/5` frame. Use standard utilities rather than arbitrary color/length values; runtime chart percentages may use `w-(--bar-size)`. Source selectors used for real navigation/table states are allowed. Only the owner performs visual acceptance; regular validation remains the build.
 
@@ -31,7 +33,7 @@ Use Tailwind's default theme, palette, spacing, typography, breakpoints and Pref
 
 - Owner styling direction (2026-10-29): the entire CRM uses Tailwind CSS 4 only. Author utilities in templates/host classes or complete literal prototype class maps; do not reintroduce component CSS, inline stylesheets, Flowbite or another styling framework. `frontend/src/styles.css` contains Tailwind imports/source registration, theme aliases and local font resources only. Runtime palette/avatar/chart values use CSS variables consumed by utilities. `npm run build` compiles standalone CSS, the Administrator JavaScript bundle and the generated email view before Angular. `npm run dev` watches all of them. Read README's Tailwind section before extending the pipeline.
 
-- Render identities through shared/user-label.ts using neutral Tailwind text. Keep canonical STAFF_ROLES precedence and the existing role DTOs; do not derive identity from the currently viewed team.
+- Render identities through shared/user-label.ts using their own role badge foreground color and leading dot. Keep canonical STAFF_ROLES precedence and the existing role DTOs; do not derive identity from the currently viewed team.
 
 - Render localized roles through shared/role-badge.ts with the shared Flowbite-style role badge. The Teams directory still lists all seven roles.
 

@@ -13,8 +13,12 @@ async function build() {
   const scripts = await Promise.all(sources.map(name => readFile(new URL(name, directory), 'utf8')));
   const badges = JSON.parse(await readFile(badgeStyles, 'utf8'));
   const sharedBadges = `const roleBadgeStyles = ${JSON.stringify(badges)};
+    const roleVariant = role =>
+      roleBadgeStyles.roles[Object.hasOwn(roleBadgeStyles.roles, role) ? role : 'viewer'];
     const roleBadgeClasses = role => roleBadgeStyles.base + ' ' +
-      roleBadgeStyles.roles[Object.hasOwn(roleBadgeStyles.roles, role) ? role : 'viewer'];`;
+      roleVariant(role);
+    const roleTextClasses = role => roleVariant(role).split(' ')
+      .filter(value => value.startsWith('text-') || value.startsWith('dark:text-')).join(' ');`;
   // These scripts intentionally share lexical state. Concatenate before bundling
   // so the prototype keeps the same initialization and authenticated API behavior.
   const result = await transform(`'use strict';\n${sharedBadges}\n${scripts.join('\n;\n')}`, {

@@ -7,10 +7,12 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 ## Default Tailwind theme supersedes earlier visual rules (2026-10-29)
 
-- Owner refinement: role badges now use Flowbite-style rounded pills with default Tailwind colors. The single source is `frontend/src/app/shared/role-badge-styles.json`, consumed by the Angular RoleBadge helper and injected into the Administrator bundle. Root red / Administrator blue / Manager emerald / Sales cyan / Warehouse amber / Accountant rose / Viewer slate, including dark variants and a neutral fallback. Keep usernames and page themes neutral. The prototype build watches the shared badge file.
+- Latest username refinement: shared UserLabel and standalone usernames inherit their own primary-role badge foreground utilities, including dark variants, with an aria-hidden `me-1 h-1.5 w-1.5 rounded-full bg-current` dot. Use roleTextClasses derived from the existing badge variant strings; no new palette or username-specific color map. Keep canonical role precedence and ordinary editable inputs.
+
+- Owner refinement: role badges now use Flowbite-style rounded pills with default Tailwind colors. The single source is `frontend/src/app/shared/role-badge-styles.json`, consumed by the Angular RoleBadge helper and injected into the Administrator bundle. Root red / Administrator blue / Manager emerald / Sales cyan / Warehouse amber / Accountant rose / Viewer slate, including dark variants and a neutral fallback. Keep page themes neutral; usernames follow the latest refinement below. The prototype build watches the shared badge file.
 
 - Use only Tailwind's standard palette, spacing, typography, breakpoints and Preflight. Current baseline is neutral slate with blue actions, shared across roles. No custom theme color aliases, per-role palettes, username dots/colors, saved-key glows, Prom tint, custom font resources or sampled avatar backgrounds. This explicitly supersedes historical visual requirements below.
-- Appearance now controls only the remembered day/night preference and the document's `dark` class. Use `dark:` utilities; do not call the removed Appearance.styles(). Roles remain localized badge components and identities remain neutral, with the same permission and precedence logic.
+- Appearance now controls only the remembered day/night preference and the document's `dark` class. Use `dark:` utilities; do not call the removed Appearance.styles(). Roles remain localized badge components and identities use the matching badge foreground, with the same permission and precedence logic.
 - Prefer standard utilities to arbitrary values. Keep runtime chart widths in `--bar-size` and consume them with `w-(--bar-size)`. Keep contain-fit avatars with standard size/ratio utilities. The normal build validates sources, email output and bundled assets; owner handles visual acceptance.
 
 ## Tailwind styling (owner direction 2026-10-29)
@@ -28,7 +30,7 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 ## Change the requested layer
 
-- Identities use shared/user-label.ts with neutral text; canonical STAFF_ROLES precedence and role DTOs remain authoritative.
+- Identities use shared/user-label.ts with the matching role foreground and a leading dot; canonical STAFF_ROLES precedence and role DTOs remain authoritative.
 
 - Display localized roles through the shared colored RoleBadge component; list all seven roles in Teams.
 
