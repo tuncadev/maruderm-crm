@@ -1,0 +1,31 @@
+<a class="back-link" routerLink="/root/ai-integrations">← {{copy().back}}</a>
+@if(loading()){<p role="status">{{copy().loading}}</p>}
+@if(error()){<p class="feedback error" role="alert">{{error()}}</p>}
+@if(notice()){<p class="feedback" role="status">{{notice()}}</p>}
+@if(!loading() && !integration()){<button class="secondary" (click)="load()">{{copy().retry}}</button>}
+@if(integration(); as item){
+  <div class="page-heading"><div><span class="eyebrow">{{copy().rootOnly}}</span><h1>{{item.name}}</h1><p>{{copy().descriptions[item.provider]}}</p></div><span class="state" [class.enabled]="item.enabled">{{item.enabled?copy().enabled:copy().disabled}}</span></div>
+  <div class="settings-layout">
+    <form class="settings-panel" (ngSubmit)="save()" autocomplete="off">
+      <fieldset [disabled]="busy() || loading()">
+        <div class="section-heading"><h2>{{copy().connectionSettings}}</h2><p>{{copy().keyHelp}}</p></div>
+        <label class="toggle-row"><input type="checkbox" name="enabled" [(ngModel)]="form.enabled" (ngModelChange)="change()"><span>{{copy().enable}}</span></label>
+        <div class="field"><label for="ai-key">{{copy().apiKey}} <span class="muted">{{item.hasKey?copy().keySaved:copy().keyMissing}}</span></label><input id="ai-key" name="api-key" type="password" maxlength="4096" autocomplete="new-password" autocapitalize="off" spellcheck="false" [(ngModel)]="form.api_key" (ngModelChange)="change()" [placeholder]="item.hasKey?copy().replaceKey:copy().enterKey"><small>{{copy().keyStorage}}</small></div>
+        <div class="field"><label for="ai-model">{{copy().defaultModel}}</label><input id="ai-model" name="model" maxlength="200" list="ai-model-options" [ngModel]="form.settings['model']" (ngModelChange)="setField('model',$event)" autocomplete="off" spellcheck="false"><datalist id="ai-model-options">@for(model of models();track model){<option [value]="model"></option>}</datalist><small>{{copy().modelHelp}}</small></div>
+        @for(field of item.fields;track field){<div class="field"><label [for]="'ai-'+field">{{fieldLabel(field)}} <span class="muted">{{copy().optional}}</span></label><input [id]="'ai-'+field" [name]="field" maxlength="128" [ngModel]="form.settings[field]" (ngModelChange)="setField(field,$event)" autocomplete="off" spellcheck="false"></div>}
+        <div class="field"><label for="ai-timeout">{{copy().timeout}}</label><input class="number-input" id="ai-timeout" name="timeout" type="number" min="5" max="60" required [(ngModel)]="form.settings['timeout']" (ngModelChange)="change()"><small>{{copy().timeoutHelp}}</small></div>
+        <div class="actions"><button class="primary" type="submit" [disabled]="!dirty()">{{busy()?copy().working:copy().save}}</button><button type="button" class="secondary" [disabled]="!dirty()" (click)="load()">{{copy().discard}}</button>@if(dirty()){<span class="muted">{{copy().unsaved}}</span>}</div>
+      </fieldset>
+    </form>
+    <aside class="connection-panel">
+      <h2>{{copy().verification}}</h2><p class="test-state" [class.verified]="item.testStatus==='verified'">{{copy().testStates[item.testStatus]}}</p>
+      @if(item.lastTestedAt){<p class="muted">{{testedAt(item.lastTestedAt)}}</p>}
+      <p>{{copy().testHelp}}</p><button type="button" class="secondary" [disabled]="busy() || dirty() || !item.hasKey" (click)="test()">{{busy()?copy().working:copy().test}}</button>
+      @if(dirty()){<p class="muted">{{copy().saveBeforeTest}}</p>}
+      @if(models().length){<p class="model-summary">{{copy().modelsFound}}: {{models().length}}</p>@if(modelsLimited()){<p class="muted">{{copy().modelsLimited}}</p>}}
+      <div class="provider-links"><a [href]="item.keyUrl" target="_blank" rel="noopener noreferrer">{{copy().manageKeys}} ↗</a><a [href]="item.docsUrl" target="_blank" rel="noopener noreferrer">{{copy().documentation}} ↗</a></div>
+      <p class="endpoint"><span>{{copy().endpoint}}</span>{{item.endpoint}}</p>
+      @if(item.hasKey){<div class="key-removal">@if(confirmRemoval()){<p>{{copy().removeConfirm}}</p><div class="actions"><button type="button" class="danger" [disabled]="busy()" (click)="removeKey()">{{copy().confirmRemove}}</button><button type="button" class="secondary" [disabled]="busy()" (click)="confirmRemoval.set(false)">{{copy().cancel}}</button></div>}@else{<button type="button" class="danger" [disabled]="busy() || dirty()" (click)="confirmRemoval.set(true)">{{copy().removeKey}}</button>}</div>}
+    </aside>
+  </div>
+}

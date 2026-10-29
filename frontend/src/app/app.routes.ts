@@ -7,6 +7,10 @@ export const routes: Routes = [
     canActivate: [staffGuard('root')],
     loadComponent: () => import('./features/root/dashboard').then((m) => m.RootDashboard),
     children: [
+      { path: 'ai-integrations', loadComponent: () => import('./features/ai/integrations').then(m => m.AiIntegrations) },
+      { path: 'ai-integrations/openai', loadComponent: () => import('./features/ai/provider-pages').then(m => m.OpenAiSettings) },
+      { path: 'ai-integrations/anthropic', loadComponent: () => import('./features/ai/provider-pages').then(m => m.AnthropicSettings) },
+      { path: 'ai-integrations/gemini', loadComponent: () => import('./features/ai/provider-pages').then(m => m.GeminiSettings) },
       { path: '', pathMatch: 'full', redirectTo: 'teams' },
       { path: 'teams', loadComponent: () => import('./features/root/teams').then(m => m.Teams) },
       { path: 'users', loadComponent: () => import('./features/people/users').then(m => m.Users) },

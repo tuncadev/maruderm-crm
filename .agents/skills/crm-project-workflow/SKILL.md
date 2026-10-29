@@ -83,3 +83,5 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 - Static prototype initialization waits for DOMContentLoaded so all deferred modules are defined before fetched translations invoke their renderers; avoid timing-dependent startup between scripts and fetch responses.
 
 - **2026-10-29, command locations:** the parent Maruderm workspace is not a Git repository, and the CRM root is not the Composer project. Git runs from `maruderm.crm`; Composer/Artisan run from `maruderm.crm/backend`. Discovery commands at the wrong roots failed without changing files; always set the matching working directory.
+
+- **2026-10-29, AI settings test creation:** repeated a backend-prefixed write target while the shell already ran inside backend; the write failed, and the following commands checked only the generated scaffold. Recreated the test file from the repository root and ran the real suite successfully. Use absolute paths for heredoc targets and run validation in a separate tool call after a successful write.

@@ -1,5 +1,7 @@
 <?php
 
+use App\AiProviders;
+use App\Http\Controllers\AiIntegrationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\OrderController;
@@ -36,6 +38,10 @@ Route::prefix('api/v1')->group(function (): void {
         Route::get('request-teams', [StaffRequestController::class, 'teams']);
         Route::post('staff-requests', [StaffRequestController::class, 'store'])->middleware('throttle:10,1');
         Route::middleware('can:root.access')->group(function (): void {
+            Route::get('ai-integrations', [AiIntegrationController::class, 'index']);
+            Route::get('ai-integrations/{provider}', [AiIntegrationController::class, 'show'])->whereIn('provider', AiProviders::IDS);
+            Route::put('ai-integrations/{provider}', [AiIntegrationController::class, 'update'])->whereIn('provider', AiProviders::IDS)->middleware('throttle:20,1');
+            Route::post('ai-integrations/{provider}/test', [AiIntegrationController::class, 'test'])->whereIn('provider', AiProviders::IDS)->middleware('throttle:5,1');
             Route::get('teams', [TeamController::class, 'index']);
             Route::get('teams/{team:slug}', [TeamController::class, 'show']);
             Route::get('users', [UserManagementController::class, 'index']);

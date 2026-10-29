@@ -1,3 +1,7 @@
+import enAi from './locales/en/ai.json';
+import ukAi from './locales/uk/ai.json';
+import ruAi from './locales/ru/ai.json';
+import trAi from './locales/tr/ai.json';
 import trPassword from './locales/tr/password.json';
 import ruPassword from './locales/ru/password.json';
 import ukPassword from './locales/uk/password.json';
@@ -23,6 +27,7 @@ import trRoot from './locales/tr/root.json';
 
 // English defines the key structure; Ukrainian remains the default UI language.
 export type Messages = {
+  ai: typeof enAi;
   password: typeof enPassword;
   users: typeof enUsers;
   root: typeof enRoot;
@@ -31,8 +36,8 @@ export type Messages = {
 };
 
 export const TRANSLATIONS = {
-  uk: { password: ukPassword, users: ukUsers, root: ukRoot, auth: ukAuth, common: ukCommon },
-  ru: { password: ruPassword, users: ruUsers, root: ruRoot, auth: ruAuth, common: ruCommon },
-  en: { password: enPassword, users: enUsers, root: enRoot, auth: enAuth, common: enCommon },
-  tr: { password: trPassword, users: trUsers, root: trRoot, auth: trAuth, common: trCommon },
+  uk: { ai: ukAi, password: ukPassword, users: ukUsers, root: ukRoot, auth: ukAuth, common: ukCommon },
+  ru: { ai: ruAi, password: ruPassword, users: ruUsers, root: ruRoot, auth: ruAuth, common: ruCommon },
+  en: { ai: enAi, password: enPassword, users: enUsers, root: enRoot, auth: enAuth, common: enCommon },
+  tr: { ai: trAi, password: trPassword, users: trUsers, root: trRoot, auth: trAuth, common: trCommon },
 } satisfies Record<Locale, Messages>;

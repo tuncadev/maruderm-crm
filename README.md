@@ -157,6 +157,18 @@ The Orders table adds payment/delivery methods, recorded payment state, source a
 
 Payment state is refunded, paid (recorded payment timestamp or explicit paid stage), or payment not recorded; fulfillment never implies payment. Source defaults to the WooCommerce store and recognizes explicit `created_via` marketplace values or allowlisted `_order_source`, `order_source`, `_marketplace`, `marketplace` metadata values for WooCommerce, Rozetka, Prom and Epicentr. Marketing attribution does not establish the sales channel. Marketplace APIs remain unconnected; arbitrary metadata is never returned to the browser.
 
+## Root AI integrations
+
+Root → AI Integrations (`/root/ai-integrations`) has separate OpenAI, Anthropic/Claude and Google Gemini settings pages. These store a default model, a 5–60 second timeout and provider-specific identifiers: OpenAI organization/project or Anthropic workspace. Gemini uses the Developer API, not Vertex AI. All providers start disabled. Enabling requires a saved key and model; it prepares configuration for future AI features and does not start automatic processing.
+
+`ai_integrations.api_key` uses Laravel's encrypted cast and is hidden from model serialization and every API DTO. Only Root can list, save or test settings. Blank key input preserves the existing credential; replacement resets its authentication result. Removing a saved key disables the provider but does not revoke the key at its issuer. Save audits contain provider/enable/key-change flags only. Keys are never saved in browser storage or returned by the API. Preserve the private backend `APP_KEY`: rotating it without re-encrypting these records makes existing keys unreadable. Local and production keys remain separate.
+
+The explicit Test authentication action performs a server-side GET of the provider's model directory with credentials in headers, TLS verification and redirects disabled. It sends no order data or prompts and performs no generation. The result checks credential access to the directory, not billing, generation permissions or availability of the configured model. Up to 200 model suggestions are returned; a partial directory is marked accordingly. Errors return fixed status codes without provider bodies or exception messages. Configuration revisions reject stale saves and prevent an in-flight test from verifying a replacement key. Provider URLs are fixed and cannot be supplied by the browser.
+
+Apply `2026_10_29_061250_create_ai_integrations_table.php` to the local CRM database before use. Production schema changes and publication require separate authorization; deployment does not run migrations. Focused tests: `php artisan test --compact tests/Feature/AiIntegrationsTest.php tests/Feature/TeamAuthenticationTest.php`.
+
+Provider references: [OpenAI authentication](https://developers.openai.com/api/reference/overview), [Claude model directory](https://platform.claude.com/docs/en/api/models/list), [Gemini API keys](https://ai.google.dev/gemini-api/docs/api-key).
+
 ## Global request loading
 
 `frontend/public/assets/ui/request-loader.js` defines the shared `crm-request-loader` circle used by Angular and the standalone Administrator pages. It appears as a non-blocking status indicator, respects reduced motion and takes its surface/text/accent from the active day/night and role theme.
