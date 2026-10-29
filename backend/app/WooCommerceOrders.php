@@ -87,6 +87,57 @@ class WooCommerceOrders
         ];
     }
 
+    /** Complete bounded collection for cross-page table filters and ordering. */
+    public function tableRows(string $search): array
+    {
+        $rows = [];
+        $deadline = microtime(true) + 20;
+        for ($page = 1; $page <= 20; $page++) {
+            if (microtime(true) > $deadline) {
+                throw new RuntimeException('Order table deadline exceeded.');
+            }
+            $response = $this->request('', [
+                'page' => $page, 'per_page' => 100, 'search' => $search,
+                'orderby' => 'date', 'order' => 'desc',
+                '_fields' => 'id,number,status,currency,total,date_created_gmt,date_paid_gmt,billing,line_items,payment_method_title,shipping_lines,created_via,meta_data',
+            ]);
+            $data = $response->json();
+            if (! is_array($data) || ! array_is_list($data)) {
+                throw new RuntimeException('Invalid order collection.');
+            }
+            foreach ($data as $order) {
+                $stage = OrderStatuses::describe((string) ($order['status'] ?? ''))['key'];
+                $source = 'woocommerce';
+                // Only explicit sales-channel metadata is interpreted; attribution/referrers are not sales channels.
+                foreach ($order['meta_data'] ?? [] as $meta) {
+                    if (in_array($meta['key'] ?? '', ['_order_source', 'order_source', '_marketplace', 'marketplace'], true)
+                        && is_string($meta['value'] ?? null)
+                        && preg_match('/^(woocommerce|rozetka|prom|epicentr)$/i', $meta['value'])) {
+                        $source = strtolower($meta['value']);
+                        break;
+                    }
+                }
+                if (in_array(strtolower((string) ($order['created_via'] ?? '')), ['rozetka', 'prom', 'epicentr'], true)) {
+                    $source = strtolower($order['created_via']);
+                }
+                $rows[] = [...$this->summary($order),
+                    'paymentMethod' => (string) ($order['payment_method_title'] ?? ''),
+                    'shippingMethods' => array_values(array_map(fn ($line) => (string) ($line['method_title'] ?? ''), $order['shipping_lines'] ?? [])),
+                    'paymentStatus' => $stage === 'refunded' ? 'refunded' : (! empty($order['date_paid_gmt']) || $stage === 'paid' ? 'paid' : 'unrecorded'),
+                    'source' => $source,
+                    'products' => array_values(array_map(fn ($line) => [
+                        'name' => (string) ($line['name'] ?? ''), 'sku' => (string) ($line['sku'] ?? ''),
+                        'quantity' => (int) ($line['quantity'] ?? 0),
+                    ], $order['line_items'] ?? [])),
+                ];
+            }
+            if ($page >= max(1, (int) $response->header('X-WP-TotalPages'))) {
+                return $rows;
+            }
+        }
+        throw new RuntimeException('Order table exceeds the safe collection limit.');
+    }
+
     private function request(string $suffix, array $query, bool $allowMissing = false): Response
     {
         $base = config('services.woocommerce.url');

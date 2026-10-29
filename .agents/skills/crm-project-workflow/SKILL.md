@@ -81,3 +81,5 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 - During initial setup a patch and an Artisan test invocation used the wrong working-directory prefix. Use absolute paths for scripted edits and run backend Artisan commands in backend, separately from root-relative writes. No secret values were emitted or order records changed.
 
 - Static prototype initialization waits for DOMContentLoaded so all deferred modules are defined before fetched translations invoke their renderers; avoid timing-dependent startup between scripts and fetch responses.
+
+- **2026-10-29, command locations:** the parent Maruderm workspace is not a Git repository, and the CRM root is not the Composer project. Git runs from `maruderm.crm`; Composer/Artisan run from `maruderm.crm/backend`. Discovery commands at the wrong roots failed without changing files; always set the matching working directory.

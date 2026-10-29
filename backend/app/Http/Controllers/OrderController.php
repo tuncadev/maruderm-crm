@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\OrderOverview;
+use App\OrderTable;
 use App\RoleName;
 use App\WooCommerceOrders;
 use Carbon\CarbonImmutable;
@@ -23,9 +24,16 @@ class OrderController extends Controller
             'before' => ['required_with:after', 'string', 'max:40', 'date', 'after_or_equal:after'],
             'search' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', 'string', 'max:40', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
+            'table' => ['sometimes', 'boolean'],
+            'statuses' => ['sometimes', 'array', 'max:40'],
+            'statuses.*' => ['string', 'max:40', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
+            'sort' => ['sometimes', Rule::in(OrderTable::COLUMNS)],
+            'direction' => ['sometimes', Rule::in(['asc', 'desc'])],
+            'columns' => ['sometimes', 'array:'.implode(',', OrderTable::COLUMNS)],
+            'columns.*' => ['nullable', 'string', 'max:100'],
         ]);
         try {
-            return response()->json($orders->listing($filters));
+            return response()->json(($filters['table'] ?? false) ? app(OrderTable::class)->listing($filters) : $orders->listing($filters));
         } catch (Throwable) {
             return response()->json(['code' => 'orders_unavailable'], 503);
         }

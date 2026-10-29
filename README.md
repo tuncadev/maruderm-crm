@@ -153,6 +153,10 @@ Local and production environments require separate keys and URLs. A code deploym
 
 Focused security checks for this integration: `php artisan test --compact tests/Feature/WooCommerceOrdersTest.php` from `backend/`, plus Pint after PHP changes and the standard frontend build. The prototype's plain JavaScript is copied as an asset, so syntax-check its changed scripts explicitly when editing the connector.
 
+The Orders table adds payment/delivery methods, recorded payment state, source and horizontal product summaries. Clicking an order number expands its private details inline. Status badges support multiple original WooCommerce/KeyCRM slugs; All clears status selections. Each column menu supports filtering and ascending/descending ordering. Text filters apply with the Apply button; categorical filters apply on selection. These operations run before pagination through `GET /api/v1/orders?table=1`, using a complete collection bounded to 20 pages of 100 orders and a time budget; exceeding either limit returns an error rather than partial totals. Overview retains its existing lightweight list API.
+
+Payment state is refunded, paid (recorded payment timestamp or explicit paid stage), or payment not recorded; fulfillment never implies payment. Source defaults to the WooCommerce store and recognizes explicit `created_via` marketplace values or allowlisted `_order_source`, `order_source`, `_marketplace`, `marketplace` metadata values for WooCommerce, Rozetka, Prom and Epicentr. Marketing attribution does not establish the sales channel. Marketplace APIs remain unconnected; arbitrary metadata is never returned to the browser.
+
 ## Global request loading
 
 `frontend/public/assets/ui/request-loader.js` defines the shared `crm-request-loader` circle used by Angular and the standalone Administrator pages. It appears as a non-blocking status indicator, respects reduced motion and takes its surface/text/accent from the active day/night and role theme.

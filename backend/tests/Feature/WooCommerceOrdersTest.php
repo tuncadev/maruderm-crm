@@ -46,6 +46,80 @@ class WooCommerceOrdersTest extends TestCase
         ];
     }
 
+    public function test_table_combines_statuses_and_sorts_before_pagination_across_store_pages(): void
+    {
+        $this->reader();
+        $first = [...$this->order(), 'id' => 41, 'number' => '41', 'total' => '90.00'];
+        $second = [...$this->order(), 'id' => 43, 'number' => '43', 'status' => 'keycrm-20', 'total' => '12.00'];
+        $excluded = [...$this->order(), 'id' => 44, 'status' => 'cancelled'];
+        Http::fakeSequence()->push([$first], 200, ['X-WP-TotalPages' => 2])
+            ->push([$second, $excluded], 200, ['X-WP-TotalPages' => 2]);
+        $this->getJson('/api/v1/orders?table=1&statuses[]=processing&statuses[]=keycrm-20&sort=total&direction=asc')
+            ->assertOk()->assertJsonPath('total', 2)->assertJsonPath('orders.0.id', 43)->assertJsonPath('orders.1.id', 41);
+        Http::assertSentCount(2);
+    }
+
+    public function test_table_exposes_only_safe_commerce_fields_and_explicit_channel(): void
+    {
+        $this->reader();
+        $order = [...$this->order(), 'status' => 'completed', 'meta_data' => [
+            ['key' => '_order_source', 'value' => 'rozetka'],
+            ['key' => 'private_token', 'value' => 'private-metadata'],
+        ]];
+        Http::fake(['store.example.test/*' => Http::response([$order])]);
+        $this->getJson('/api/v1/orders?table=1')->assertOk()
+            ->assertJsonPath('orders.0.paymentMethod', 'Card')->assertJsonPath('orders.0.shippingMethods.0', 'Carrier')
+            ->assertJsonPath('orders.0.paymentStatus', 'unrecorded')->assertJsonPath('orders.0.source', 'rozetka')
+            ->assertJsonPath('orders.0.products.0.quantity', 2)->assertJsonPath('orders.0.products.0.sku', 'ABC')
+            ->assertJsonMissingPath('orders.0.billing')->assertJsonMissingPath('orders.0.meta_data')
+            ->assertDontSee('private-metadata')->assertDontSee('private-order-key')->assertDontSee('private-ip');
+    }
+
+    public function test_table_column_filters_and_page_boundaries_apply_to_the_complete_collection(): void
+    {
+        $this->reader();
+        $rows = array_map(fn ($id) => [...$this->order(), 'id' => $id, 'number' => (string) $id], range(1, 23));
+        $rows[] = [...$this->order(), 'id' => 24, 'payment_method_title' => 'Cash'];
+        Http::fake(['store.example.test/*' => Http::response($rows)]);
+        $this->getJson('/api/v1/orders?table=1&per_page=10&page=3&sort=number&direction=asc&columns[paymentMethod]=card')
+            ->assertOk()->assertJsonPath('total', 23)->assertJsonPath('lastPage', 3)->assertJsonCount(3, 'orders')
+            ->assertJsonPath('orders.0.number', '21');
+    }
+
+    public function test_table_does_not_treat_fulfillment_or_referrer_as_payment_or_marketplace(): void
+    {
+        $this->reader();
+        $rows = [
+            [...$this->order(), 'status' => 'completed', 'meta_data' => [['key' => '_wc_order_attribution_utm_source', 'value' => 'rozetka']]],
+            [...$this->order(), 'status' => 'keycrm-20'],
+            [...$this->order(), 'status' => 'refunded', 'date_paid_gmt' => '2026-10-28T11:00:00'],
+        ];
+        Http::fake(['store.example.test/*' => Http::response($rows)]);
+        $this->getJson('/api/v1/orders?table=1')->assertOk()
+            ->assertJsonPath('orders.0.source', 'woocommerce')->assertJsonPath('orders.0.paymentStatus', 'unrecorded')
+            ->assertJsonPath('orders.2.paymentStatus', 'refunded');
+        $this->getJson('/api/v1/orders?table=1&columns[paymentStatus]=paid')
+            ->assertOk()->assertJsonCount(1, 'orders')->assertJsonPath('orders.0.status', 'keycrm-20');
+    }
+
+    public function test_table_fails_instead_of_returning_partial_results_at_collection_limit(): void
+    {
+        $this->reader();
+        Http::fake(['store.example.test/*' => Http::response([$this->order()], 200, ['X-WP-TotalPages' => 21])]);
+        $this->getJson('/api/v1/orders?table=1')->assertStatus(503)
+            ->assertJsonPath('code', 'orders_unavailable')->assertJsonMissingPath('orders');
+        Http::assertSentCount(20);
+    }
+
+    public function test_table_rejects_unknown_columns_and_invalid_sorting_before_store_access(): void
+    {
+        $this->reader();
+        $this->getJson('/api/v1/orders?table=1&sort=meta_data')->assertUnprocessable();
+        $this->getJson('/api/v1/orders?table=1&columns[order_key]=secret')->assertUnprocessable();
+        $this->getJson('/api/v1/orders?table=1&statuses[]=bad%20status')->assertUnprocessable();
+        Http::assertNothingSent();
+    }
+
     public function test_guests_cannot_read_orders_or_trigger_store_requests(): void
     {
         $this->getJson('/api/v1/orders')->assertUnauthorized()->assertHeader('Cache-Control', 'no-store, private');
