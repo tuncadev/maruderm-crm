@@ -13,7 +13,7 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
   selector: 'crm-password',
   imports: [FormsModule, RouterLink],
   templateUrl: './password.html',
-  host: { class: 'block min-h-svh text-zinc-900 dark:text-zinc-50 bg-white dark:bg-zinc-700' },
+  host: { class: 'block min-h-svh text-zinc-900 dark:text-zinc-100 bg-white dark:bg-zinc-900' },
 })
 export class PasswordPage {
   protected readonly locale = inject(LocaleService);

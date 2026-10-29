@@ -5,7 +5,9 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 # CRM project workflow
 
-Latest dashboard refinement (owner request 2026-10-29): use the stock Tailwind zinc palette with brighter graphite dark surfaces, zinc-50 primary and zinc-200 secondary dark text, blue actions/selected navigation, and clear input boundaries. Tables share `shared/table-styles.json` through CrmTable and the Administrator bundle: alternating complete records, distinct headers and full-record hover/focus. Orders keep summary/product lines in one band. Preserve the remembered theme, role badge colors, compact Orders type and owner-led visual acceptance. This supersedes the earlier slate surface palette; continue using standard Tailwind utilities.
+Atelier design port (owner approval 2026-10-29): every role uses the shared AppShell (`frontend/src/app/shared/app-shell.*`) from `ui-concepts/concept-1-atelier.html`; Root follows `concept-6-root.html`. Dark mode uses zinc-950 pages, zinc-900 cards and zinc-800 borders, superseding the brighter graphite surfaces. Shared class strings live in `shared/ui.ts`; copy lives in the `atelier` namespace. Screens without a connected module (customers, products, audit log, store overview figures) are static design samples and must stay labelled as sample data. Inputs keep zinc-500 borders for 3:1 contrast.
+
+Earlier dashboard refinement (owner request 2026-10-29): use the stock Tailwind zinc palette with brighter graphite dark surfaces, zinc-50 primary and zinc-200 secondary dark text, blue actions/selected navigation, and clear input boundaries. Tables share `shared/table-styles.json` through CrmTable and the Administrator bundle: alternating complete records, distinct headers and full-record hover/focus. Orders keep summary/product lines in one band. Preserve the remembered theme, role badge colors, compact Orders type and owner-led visual acceptance. This supersedes the earlier slate surface palette; continue using standard Tailwind utilities.
 
 ## Default Tailwind theme supersedes earlier visual rules (2026-10-29)
 

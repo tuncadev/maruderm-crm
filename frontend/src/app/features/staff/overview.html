@@ -1,0 +1,58 @@
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div><p [class]="ui.muted">{{ today() }}</p><h1 [class]="ui.h1Large">{{ hello() }}</h1></div>
+  <div [class]="ui.segmented" role="group" [attr.aria-label]="copy().overview.period">
+    @for (value of periods; track value) { <button type="button" [class]="ui.segment" [attr.aria-pressed]="period() === value" (click)="period.set(value)">{{ copy().overview.periods[value] }}</button> }
+  </div>
+</div>
+<p class="mt-4 flex flex-wrap items-center gap-2 text-sm text-amber-900 dark:text-amber-200"><span [class]="ui.sampleBadge">{{ copy().sample.badge }}</span>{{ copy().sample.note }}</p>
+
+<div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  @for (kpi of kpis; track kpi.key) {
+    <div [class]="ui.card + ' p-5'">
+      <div class="flex items-center justify-between"><p class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{{ copy().overview.kpis[kpi.key] }}</p><span [class]="ui.iconTile"><crm-icon [name]="kpi.icon" /></span></div>
+      <p class="mt-2 text-3xl font-semibold tracking-tight">{{ format(kpi.value, kpi.money) }}</p>
+      <p class="mt-1 flex flex-wrap items-center gap-1 text-sm"><span class="inline-flex items-center gap-0.5 font-medium" [class]="kpi.up ? 'text-green-800 dark:text-green-400' : 'text-red-700 dark:text-red-400'"><crm-icon [name]="kpi.up ? 'arrowUp' : 'arrowDown'" class="size-3.5" /><span class="sr-only">{{ kpi.up ? copy().overview.up : copy().overview.down }}</span>{{ kpi.change }}</span><span class="text-zinc-600 dark:text-zinc-400">{{ copy().overview.vsPrevious }}</span></p>
+    </div>
+  }
+</div>
+
+<div class="mt-4 grid gap-4 xl:grid-cols-3">
+  <section [class]="ui.card + ' p-5 xl:col-span-2'" aria-labelledby="sales-heading">
+    <h2 id="sales-heading" [class]="ui.h2">{{ copy().overview.salesTitle }}</h2><p [class]="ui.muted">{{ copy().overview.salesHint }}</p>
+    <crm-sales-chart class="mt-4" [days]="sales.days" [current]="sales.current" [previous]="sales.previous" [label]="copy().overview.salesChartLabel" [currentLabel]="copy().overview.thisPeriod" [previousLabel]="copy().overview.previousPeriod" />
+  </section>
+  <section [class]="ui.card + ' p-5'" aria-labelledby="attention-heading">
+    <h2 id="attention-heading" [class]="ui.h2">{{ copy().overview.attention }}</h2><p [class]="ui.muted">{{ copy().overview.attentionHint }}</p>
+    <ul class="mt-4 space-y-3">
+      @for (item of attention; track item.key) {
+        <li><a [routerLink]="item.route" class="flex items-center gap-3 rounded-lg border border-zinc-200 p-3 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-zinc-800 dark:hover:bg-zinc-800 dark:focus-visible:outline-blue-400">
+          <span class="inline-flex size-10 items-center justify-center rounded-lg" [class]="tones[item.tone]"><crm-icon [name]="item.icon" /></span>
+          <span class="flex-1"><span class="block text-sm font-semibold">{{ copy().overview.attentionItems[item.key].replace('{count}', '' + item.count) }}</span><span class="block text-xs text-zinc-600 dark:text-zinc-400">{{ copy().overview.attentionHints[item.key] }}</span></span>
+          <crm-icon name="chevron" class="size-4 text-zinc-500" />
+        </a></li>
+      }
+    </ul>
+  </section>
+</div>
+
+<div class="mt-4 grid gap-4 xl:grid-cols-3">
+  <section [class]="ui.card + ' overflow-hidden xl:col-span-2'" aria-labelledby="recent-heading">
+    <div class="flex items-center justify-between gap-3 p-5 pb-3"><div><h2 id="recent-heading" [class]="ui.h2">{{ copy().overview.recentOrders }}</h2><p [class]="ui.muted">{{ copy().overview.recentOrdersHint }}</p></div></div>
+    <div [class]="ui.tableWrap"><table crmTable [class]="ui.table">
+      <thead><tr><th scope="col" [class]="ui.th">{{ copy().orders.order }}</th><th scope="col" [class]="ui.th">{{ copy().orders.customer }}</th><th scope="col" [class]="ui.th">{{ copy().orders.status }}</th><th scope="col" [class]="ui.thEnd">{{ copy().orders.total }}</th></tr></thead>
+      <tbody>
+        @for (order of orders; track order.id) {
+          <tr><td [class]="ui.td"><span class="font-medium">#{{ order.id }}</span><span class="block text-xs text-zinc-600 dark:text-zinc-400">{{ order.date }}</span></td><td [class]="ui.td">{{ order.customer }}<span class="block text-xs text-zinc-600 dark:text-zinc-400">{{ order.city }}</span></td><td [class]="ui.td"><crm-tone-badge [label]="copy().statuses[order.status]" [tone]="statusTones[order.status]" /></td><td [class]="ui.tdEnd + ' font-medium'">{{ format(order.total, true) }}</td></tr>
+        }
+      </tbody>
+    </table></div>
+  </section>
+  <section [class]="ui.card + ' p-5'" aria-labelledby="breakdown-heading">
+    <h2 id="breakdown-heading" [class]="ui.h2">{{ copy().overview.breakdown }}</h2><p [class]="ui.muted">{{ copy().overview.breakdownHint.replace('{count}', '12') }}</p>
+    <ul class="mt-4 space-y-3">
+      @for (row of breakdown; track row.status) {
+        <li><div class="mb-1 flex justify-between text-sm"><span>{{ copy().statuses[row.status] }}</span><span class="font-medium tabular-nums">{{ row.count }}</span></div><div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-700"><div class="h-2 w-(--bar-size) rounded-full" [class]="dots[statusTones[row.status]]" [style.--bar-size]="share(row.count)"></div></div></li>
+      }
+    </ul>
+  </section>
+</div>

@@ -1,33 +1,46 @@
-<a class="back-link box-border text-blue-700 dark:text-blue-300 no-underline inline-flex items-center text-xs mt-0 mb-6 mx-0 gap-2 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2" routerLink="/root"><crm-icon name="arrow" class="box-border w-4 h-4 rotate-180" />{{ copy().backToTeams }}</a>
-@if (loading()) { <p role="status" class="box-border">{{ copy().loading }}</p> }
-@else if (failed()) { <p role="alert" class="box-border">{{ copy().loadError }}</p> }
+<a [class]="ui.link + ' inline-flex items-center gap-2'" routerLink="/root/teams"><crm-icon name="arrow" class="size-4 rotate-180" />{{ copy().backToTeams }}</a>
+@if (loading()) { <p role="status" [class]="ui.muted + ' mt-6'">{{ copy().loading }}</p> }
+@else if (failed()) { <p role="alert" [class]="ui.error">{{ copy().loadError }}</p> }
 @else if (team(); as selected) {
-  @if(!selected.roles.includes('root')){<a class="back-link box-border text-blue-700 dark:text-blue-300 no-underline inline-flex items-center text-xs mt-0 mb-6 mx-0 gap-2 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2" routerLink="/root/users" [queryParams]="{create:1,team:selected.id}">{{userCopy().addUser}}</a>}<div class="page-heading box-border flex justify-between items-center mt-2 mb-10 mx-0 gap-6 max-md:items-start max-md:flex-col max-md:mt-2 max-md:mb-6 max-md:mx-0 max-md:gap-4"><div class="box-border"><h1 class="box-border text-2xl tracking-tight font-medium mt-0 mb-2.5 mx-0 max-md:text-2xl">{{ api.text(selected.name) }}</h1><p class="box-border text-zinc-600 dark:text-zinc-200 text-sm leading-relaxed m-0 max-md:text-xs">{{ api.text(selected.description) }}</p></div></div>
-  <section class="users-panel settings-panel box-border bg-white dark:bg-zinc-700 rounded-lg overflow-hidden mb-6 border border-solid border-zinc-200 dark:border-zinc-400" aria-labelledby="settings-heading">
-    <div class="panel-heading box-border flex items-center justify-between py-6 px-6 gap-5 max-md:py-4 max-md:px-4"><div class="panel-title box-border flex items-center gap-3"><span class="users-icon box-border grid place-items-center w-10 h-10 rounded-lg bg-zinc-100 dark:bg-zinc-600 text-blue-700 dark:text-blue-300 shrink-0 border border-solid border-zinc-200 dark:border-zinc-400 max-md:hidden"><crm-icon name="shield" class="box-border" /></span><div class="box-border"><h2 id="settings-heading" class="box-border mt-0 mb-1.5 text-base font-medium mx-0 max-md:text-sm">{{ copy().teamSettings }}</h2><p class="box-border text-zinc-600 dark:text-zinc-200 text-xs leading-normal m-0 max-md:text-xs">{{ copy().settingsIntro }}</p></div></div></div>
-    <dl class="settings-grid box-border grid grid-cols-2 gap-y-6 gap-x-10 pt-0 pb-6 px-6 m-0 max-md:grid-cols-1 max-md:pt-0 max-md:pb-6 max-md:px-4 max-md:gap-5">
-      <div class="box-border"><dt class="box-border text-zinc-600 dark:text-zinc-200 text-xs mb-2.5">{{ copy().teamName }}</dt><dd class="box-border text-zinc-900 dark:text-zinc-50 text-sm leading-relaxed m-0">{{ api.text(selected.name) }}</dd></div>
-      <div class="box-border"><dt class="box-border text-zinc-600 dark:text-zinc-200 text-xs mb-2.5">{{ copy().assignedRole }}</dt><dd class="box-border text-zinc-900 dark:text-zinc-50 text-sm leading-relaxed m-0">@for (role of selected.roles; track role) { <crm-role-badge [role]="role" class="box-border" /> }</dd></div>
-      <div class="box-border"><dt class="box-border text-zinc-600 dark:text-zinc-200 text-xs mb-2.5">{{ copy().access }}</dt><dd class="box-border text-zinc-900 dark:text-zinc-50 text-sm leading-relaxed m-0">{{ selected.roles.includes('root') ? copy().fullAccess : copy().clientAccess }}</dd></div>
-      <div class="box-border"><dt class="box-border text-zinc-600 dark:text-zinc-200 text-xs mb-2.5">{{ copy().roleAssignment }}</dt><dd class="box-border text-zinc-900 dark:text-zinc-50 text-sm leading-relaxed m-0">{{ copy().inheritedFromTeam }}</dd></div>
+  <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+    <div><h1 [class]="ui.h1">{{ api.text(selected.name) }}</h1><p [class]="ui.muted">{{ api.text(selected.description) }}</p></div>
+    @if (!selected.roles.includes('root')) { <a routerLink="/root/users" [queryParams]="{ create: 1, team: selected.id }" [class]="ui.primary"><crm-icon name="plus" class="size-4" />{{ userCopy().addUser }}</a> }
+  </div>
+
+  <section [class]="ui.card + ' mt-6 p-5'" aria-labelledby="settings-heading">
+    <h2 id="settings-heading" [class]="ui.h2">{{ copy().teamSettings }}</h2>
+    <p [class]="ui.muted">{{ copy().settingsIntro }}</p>
+    <dl class="mt-5 grid gap-5 sm:grid-cols-2">
+      <div><dt [class]="ui.faint">{{ copy().teamName }}</dt><dd class="mt-1 text-sm">{{ api.text(selected.name) }}</dd></div>
+      <div><dt [class]="ui.faint">{{ copy().assignedRole }}</dt><dd class="mt-1 flex flex-wrap gap-1">@for (role of selected.roles; track role) { <crm-role-badge [role]="role" /> }</dd></div>
+      <div><dt [class]="ui.faint">{{ copy().access }}</dt><dd class="mt-1 text-sm">{{ selected.roles.includes('root') ? copy().fullAccess : copy().clientAccess }}</dd></div>
+      <div><dt [class]="ui.faint">{{ copy().roleAssignment }}</dt><dd class="mt-1 text-sm">{{ copy().inheritedFromTeam }}</dd></div>
     </dl>
-    <div class="panel-note box-border flex items-center border-t border-t-zinc-200 dark:border-t-zinc-400 text-zinc-600 dark:text-zinc-200 text-xs leading-relaxed py-4 px-6 gap-2 max-md:items-start max-md:py-3 max-md:px-4"><crm-icon name="info" class="box-border" /><span class="box-border">{{ copy().inheritanceNote }}</span></div>
+    <p [class]="ui.info + ' mt-5'"><crm-icon name="info" class="size-4" />{{ copy().inheritanceNote }}</p>
   </section>
-  <section class="users-panel box-border bg-white dark:bg-zinc-700 rounded-lg overflow-hidden border border-solid border-zinc-200 dark:border-zinc-400" aria-labelledby="members-heading">
-    <div class="panel-heading box-border flex items-center justify-between py-6 px-6 gap-5 max-md:py-4 max-md:px-4"><div class="panel-title box-border flex items-center gap-3"><span class="users-icon box-border grid place-items-center w-10 h-10 rounded-lg bg-zinc-100 dark:bg-zinc-600 text-blue-700 dark:text-blue-300 shrink-0 border border-solid border-zinc-200 dark:border-zinc-400 max-md:hidden"><crm-icon name="people" class="box-border" /></span><div class="box-border"><h2 id="members-heading" class="box-border mt-0 mb-1.5 text-base font-medium mx-0 max-md:text-sm">{{ copy().teamMembers }} <span class="member-count box-border ml-1.5 rounded-md text-xs bg-zinc-100 dark:bg-zinc-600 text-blue-700 dark:text-blue-300 py-0.5 px-1.5">{{ selected.membersCount }}</span></h2><p class="box-border text-zinc-600 dark:text-zinc-200 text-xs leading-normal m-0 max-md:text-xs">{{ copy().membersIntro }}</p></div></div></div>
-    <div class="table-scroll box-border overflow-x-auto"><table crmTable class="box-border w-full border-collapse text-left whitespace-nowrap max-lg:whitespace-normal max-md:table-fixed">
-      <thead class="box-border"><tr class="box-border"><th scope="col" class="box-border bg-white dark:bg-zinc-700 text-zinc-600 dark:text-zinc-200 text-xs font-normal border-t border-b border-b-zinc-200 dark:border-b-zinc-400 py-3 px-6 max-lg:px-4 max-md:[&:nth-child(n+3)]:hidden max-md:py-4 max-md:px-3">{{ copy().user }}</th><th scope="col" class="box-border bg-white dark:bg-zinc-700 text-zinc-600 dark:text-zinc-200 text-xs font-normal border-t border-b border-b-zinc-200 dark:border-b-zinc-400 py-3 px-6 max-lg:px-4 max-md:[&:nth-child(n+3)]:hidden max-md:py-4 max-md:px-3">{{ copy().inheritedRole }}</th><th scope="col" class="box-border bg-white dark:bg-zinc-700 text-zinc-600 dark:text-zinc-200 text-xs font-normal border-t border-b border-b-zinc-200 dark:border-b-zinc-400 py-3 px-6 max-lg:px-4 max-md:[&:nth-child(n+3)]:hidden max-md:py-4 max-md:px-3">{{ copy().status }}</th></tr></thead>
-      <tbody class="box-border">
+
+  <section [class]="ui.card + ' mt-4 overflow-hidden'" aria-labelledby="members-heading">
+    <div class="p-5 pb-3"><h2 id="members-heading" [class]="ui.h2">{{ copy().teamMembers }} <span [class]="ui.count">{{ selected.membersCount }}</span></h2><p [class]="ui.muted">{{ copy().membersIntro }}</p></div>
+    <div [class]="ui.tableWrap"><table crmTable [class]="ui.table">
+      <thead><tr><th scope="col" [class]="ui.th">{{ copy().user }}</th><th scope="col" [class]="ui.th">{{ copy().inheritedRole }}</th><th scope="col" [class]="ui.th">{{ copy().status }}</th></tr></thead>
+      <tbody>
         @for (member of selected.members; track member.id) {
-          <tr class="box-border">
-            <td class="box-border text-xs text-zinc-900 dark:text-zinc-50 py-6 px-6 [tr_+_tr_&]:border-t [tr_+_tr_&]:border-t-zinc-200 [tr_+_tr_&]:dark:border-t-zinc-400 max-lg:px-4 max-md:[&:nth-child(n+3)]:hidden max-md:py-4 max-md:px-3"><div class="user-cell box-border flex items-center gap-3">@if (member.avatarUrl) { <img class="table-avatar box-border rounded-lg object-contain object-center overflow-hidden shrink-0 bg-zinc-100 dark:bg-zinc-600 text-blue-700 dark:text-blue-300 grid place-items-center text-xs max-md:hidden w-10 aspect-4/5 h-auto" [src]="member.avatarUrl" alt=""> } @else { <span class="table-avatar box-border rounded-lg object-contain object-center overflow-hidden shrink-0 bg-zinc-100 dark:bg-zinc-600 text-blue-700 dark:text-blue-300 grid place-items-center text-xs max-md:hidden w-10 aspect-4/5 h-auto" aria-hidden="true">{{ member.username.slice(0, 2).toUpperCase() }}</span> }<span class="box-border"><a [routerLink]="member.id===auth.user()?.id ? '/profile' : '/root/users'" [queryParams]="member.id===auth.user()?.id ? {} : {edit:member.id}" class="box-border text-inherit no-underline focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2"><strong class="box-border block text-zinc-900 dark:text-zinc-50 font-normal text-sm max-md:wrap-anywhere"><crm-user-label [text]="member.username" [roles]="member.roles" class="box-border" /></strong></a>@if (member.name.trim().toLowerCase() !== member.username.trim().toLowerCase()) { <small class="box-border block text-zinc-600 dark:text-zinc-200 text-xs mt-1 max-md:wrap-anywhere">{{ member.name }}</small> }<small class="box-border block text-zinc-600 dark:text-zinc-200 text-xs mt-1 max-md:wrap-anywhere">{{ member.email }}</small></span></div></td>
-            <td class="box-border text-xs text-zinc-900 dark:text-zinc-50 py-6 px-6 [tr_+_tr_&]:border-t [tr_+_tr_&]:border-t-zinc-200 [tr_+_tr_&]:dark:border-t-zinc-400 max-lg:px-4 max-md:[&:nth-child(n+3)]:hidden max-md:py-4 max-md:px-3">@for (role of selected.roles; track role) { <crm-role-badge [role]="role" class="box-border" /> }</td>
-            <td class="box-border text-xs text-zinc-900 dark:text-zinc-50 py-6 px-6 [tr_+_tr_&]:border-t [tr_+_tr_&]:border-t-zinc-200 [tr_+_tr_&]:dark:border-t-zinc-400 max-lg:px-4 max-md:[&:nth-child(n+3)]:hidden max-md:py-4 max-md:px-3">{{ copy()[member.status] }}</td>
+          <tr>
+            <td [class]="ui.td"><div class="flex items-center gap-3">
+              @if (member.avatarUrl) { <img [class]="ui.avatarFrame + ' w-9'" [src]="member.avatarUrl" alt=""> } @else { <span [class]="ui.avatarFrame + ' w-9'" aria-hidden="true">{{ member.username.slice(0, 2).toUpperCase() }}</span> }
+              <div class="min-w-0">
+                <a [routerLink]="member.id === auth.user()?.id ? '/profile' : '/root/users'" [queryParams]="member.id === auth.user()?.id ? {} : { edit: member.id }" class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400"><crm-user-label [text]="member.username" [roles]="member.roles" /></a>
+                @if (member.name.trim().toLowerCase() !== member.username.trim().toLowerCase()) { <p class="text-xs text-zinc-600 dark:text-zinc-400">{{ member.name }}</p> }
+                <p class="truncate text-xs text-zinc-600 dark:text-zinc-400">{{ member.email }}</p>
+              </div>
+            </div></td>
+            <td [class]="ui.td">@for (role of selected.roles; track role) { <crm-role-badge [role]="role" /> }</td>
+            <td [class]="ui.td"><crm-tone-badge [label]="copy()[member.status]" [tone]="accountTones[member.status]" /></td>
           </tr>
-        } @empty { <tr class="box-border"><td colspan="3" class="box-border text-xs text-zinc-900 dark:text-zinc-50 py-6 px-6 [tr_+_tr_&]:border-t [tr_+_tr_&]:border-t-zinc-200 [tr_+_tr_&]:dark:border-t-zinc-400 max-lg:px-4 max-md:[&:nth-child(n+3)]:hidden max-md:py-4 max-md:px-3">{{ copy().noMembers }}</td></tr> }
+        } @empty { <tr><td colspan="3" [class]="ui.td + ' py-10 text-center text-zinc-600 dark:text-zinc-400'">{{ copy().noMembers }}</td></tr> }
       </tbody>
     </table></div>
   </section>
 } @else if (missing()) {
-  <div class="page-heading box-border flex justify-between items-center mt-2 mb-10 mx-0 gap-6 max-md:items-start max-md:flex-col max-md:mt-2 max-md:mb-6 max-md:mx-0 max-md:gap-4"><div class="box-border"><h1 class="box-border text-2xl tracking-tight font-medium mt-0 mb-2.5 mx-0 max-md:text-2xl">{{ copy().teamNotFound }}</h1><p class="box-border text-zinc-600 dark:text-zinc-200 text-sm leading-relaxed m-0 max-md:text-xs">{{ copy().teamNotFoundIntro }}</p></div></div>
+  <h1 [class]="ui.h1 + ' mt-4'">{{ copy().teamNotFound }}</h1><p [class]="ui.muted">{{ copy().teamNotFoundIntro }}</p>
 }

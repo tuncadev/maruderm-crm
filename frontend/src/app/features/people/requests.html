@@ -1,118 +1,65 @@
-<div class="toolbar box-border flex items-center flex-wrap justify-between mb-6 gap-2.5 max-md:items-start">
-  <div class="box-border">
-    <h1 class="box-border text-2xl font-medium mt-0 mb-3 mx-0 max-md:text-2xl">{{ copy().requests }}</h1>
-    <p class="muted box-border leading-relaxed text-zinc-600 dark:text-zinc-200 text-xs">{{ copy().requestsIntro }}</p>
-  </div>
-  <label class="field box-border flex flex-col text-xs min-w-0 gap-2 [&.wide]:col-span-full"
-    >{{ copy().status
-    }}<select [(ngModel)]="status" (ngModelChange)="load()" class="box-border w-full rounded-md bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 text-sm min-w-0 py-2.5 px-3 border border-solid border-zinc-500 dark:border-zinc-400 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2">
-      <option value="pending" class="box-border">{{ copy().requestStatuses.pending }}</option>
-      <option value="approved" class="box-border">{{ copy().requestStatuses.approved }}</option>
-      <option value="rejected" class="box-border">{{ copy().requestStatuses.rejected }}</option>
-    </select></label
-  >
+<nav [class]="ui.crumb" [attr.aria-label]="atelier().breadcrumb">{{ atelier().navGroups.administration }} / {{ copy().requests }}</nav>
+<h1 [class]="ui.h1">{{ copy().requests }}</h1>
+<p [class]="ui.muted">{{ copy().requestsIntro }}</p>
+@if (error()) { <p [class]="ui.error" role="alert">{{ error() }}</p> }
+@if (message()) { <p [class]="ui.notice" role="status">{{ message() }}</p> }
+
+<div class="mt-6 flex flex-wrap gap-2" role="group" [attr.aria-label]="copy().status">
+  @for (value of statuses; track value) {
+    <button type="button" [class]="ui.chip" [attr.aria-pressed]="status === value" (click)="status = value; load()">{{ copy().requestStatuses[value] }}</button>
+  }
 </div>
-@if (error()) {
-  <p class="notice error box-border leading-relaxed text-red-700 dark:text-red-300 rounded-md py-3 px-4 my-4 mx-0 border border-solid border-zinc-200 dark:border-zinc-400" role="alert">{{ error() }}</p>
-}
-@if (message()) {
-  <p class="notice box-border leading-relaxed rounded-md py-3 px-4 my-4 mx-0 border border-solid border-zinc-200 dark:border-zinc-400" role="status">{{ message() }}</p>
-}
-@if (selected; as ticket) {
-  <section class="panel box-border bg-white dark:bg-zinc-700 rounded-lg min-w-0 p-6 my-5 mx-0 border border-solid border-zinc-200 dark:border-zinc-400 max-md:py-4 max-md:px-3">
-    <h2 class="box-border text-lg font-medium mt-0 mb-4 mx-0">
-      {{ decision === 'approve' ? copy().approve : copy().reject }}: {{ copy().kinds[ticket.kind] }}
-    </h2>
-    <p class="box-border leading-relaxed"><crm-user-label [text]="ticket.requester?.username" [roles]="ticket.requester?.roles" class="box-border" /></p>
-    <p class="reason box-border leading-relaxed whitespace-pre-wrap wrap-anywhere max-w-md">{{ ticket.reason }}</p>
-    @if (ticket.payload) {
-      <div class="request-details box-border rounded-md p-4 my-4 mx-0 border border-solid border-zinc-200 dark:border-zinc-400">
-        <strong class="box-border"><crm-user-label [text]="ticket.payload.username" [roles]="ticket.requestedRoles" class="box-border" /></strong>
-        @if (ticket.payload.name.trim().toLowerCase() !== ticket.payload.username.trim().toLowerCase()) { <p class="box-border leading-relaxed">{{ ticket.payload.name }}</p> }
-        <p class="box-border leading-relaxed">{{ ticket.payload.email }}</p>
-      </div>
-    }
-    <form #reviewForm="ngForm" (ngSubmit)="submit()" class="box-border">
-      @if (decision === 'approve' && ticket.kind === 'create_user') {
-        <p class="muted box-border leading-relaxed text-zinc-600 dark:text-zinc-200 text-xs">{{ copy().passwordEmailInfo }}</p>
-      }
-      @if (ticket.kind === 'removal' && decision === 'approve') {
-        <p class="muted box-border leading-relaxed text-zinc-600 dark:text-zinc-200 text-xs">{{ copy().removeInfo }}</p>
-      }
-      <label class="field box-border flex flex-col text-xs min-w-0 gap-2 [&.wide]:col-span-full"
-        >{{ copy().reviewNote
-        }}<textarea name="note" [(ngModel)]="note" maxlength="2000" class="box-border w-full rounded-md bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 text-sm min-w-0 min-h-24 resize-y py-2.5 px-3 border border-solid border-zinc-500 dark:border-zinc-400 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2"></textarea>
-      </label>
-      <div class="actions box-border flex items-center flex-wrap mt-5 gap-2.5">
-        <button class="primary box-border inline-flex items-center justify-center rounded-md text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default bg-blue-600 text-white border-transparent hover:bg-blue-700" type="submit" [disabled]="busy() || reviewForm.invalid">
-          {{ copy().confirm }}</button
-        ><button type="button" [disabled]="busy()" (click)="selected = null" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default [.row-actions_&]:py-1.5 [.row-actions_&]:px-2">
-          {{ copy().cancel }}
-        </button>
-      </div>
-    </form>
-  </section>
-}
-@if (loading()) {
-  <p role="status" class="box-border leading-relaxed">{{ copy().loading }}</p>
-}
-<section class="panel box-border bg-white dark:bg-zinc-700 rounded-lg min-w-0 p-6 my-5 mx-0 border border-solid border-zinc-200 dark:border-zinc-400 max-md:py-4 max-md:px-3">
-  <div class="table-scroll box-border overflow-x-auto">
-    <table crmTable class="box-border w-full border-collapse text-left text-xs">
-      <thead class="box-border">
-        <tr class="box-border">
-          <th scope="col" class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top font-normal text-zinc-600 dark:text-zinc-200 py-4 px-3 max-md:p-3">{{ copy().requester }}</th>
-          <th scope="col" class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top font-normal text-zinc-600 dark:text-zinc-200 py-4 px-3 max-md:p-3">{{ copy().requestType }}</th>
-          <th scope="col" class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top font-normal text-zinc-600 dark:text-zinc-200 py-4 px-3 max-md:p-3">{{ copy().reason }}</th>
-          <th scope="col" class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top font-normal text-zinc-600 dark:text-zinc-200 py-4 px-3 max-md:p-3">{{ copy().actions }}</th>
-        </tr>
-      </thead>
-      <tbody class="box-border">
-        @for (ticket of requests(); track ticket.id) {
-          <tr class="box-border">
-            <td class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top py-4 px-3 max-md:p-3">
-              <strong class="box-border block"><crm-user-label [text]="ticket.requester?.username" [roles]="ticket.requester?.roles" class="box-border" /></strong>
-            </td>
-            <td class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top py-4 px-3 max-md:p-3">
-              {{ copy().kinds[ticket.kind] }}
-              @if (ticket.payload) {
-                <small class="box-border text-zinc-600 dark:text-zinc-200 text-xs block mt-1"><crm-user-label [text]="ticket.payload.username" [roles]="ticket.requestedRoles" class="box-border" /> / {{ ticket.payload.email }}</small>
-              }
-            </td>
-            <td class="reason box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top whitespace-pre-wrap wrap-anywhere max-w-md py-4 px-3 max-md:p-3">
-              {{ ticket.reason }}
-              @if (ticket.review_note) {
-                <small class="box-border text-zinc-600 dark:text-zinc-200 text-xs block mt-1">{{ ticket.review_note }}</small>
-              }
-            </td>
-            <td class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top py-4 px-3 max-md:p-3">
-              @if (ticket.status === 'pending') {
-                <div class="row-actions box-border flex flex-wrap min-w-40 gap-1.5 max-md:min-w-32">
-                  <button type="button" (click)="open(ticket, 'approve')" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-1.5 px-2 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default">
-                    {{ copy().approve }}</button
-                  ><button type="button" (click)="open(ticket, 'reject')" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default [.row-actions_&]:py-1.5 [.row-actions_&]:px-2">
-                    {{ copy().reject }}
-                  </button>
-                </div>
+
+<div class="mt-4 grid gap-6 lg:grid-cols-3">
+  <ul class="space-y-4 lg:col-span-2" [attr.aria-busy]="loading()">
+    @for (ticket of requests(); track ticket.id) {
+      <li [class]="ui.card + ' p-5'">
+        <div class="flex flex-wrap items-start gap-4">
+          <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full" [class]="ticket.kind === 'removal' ? tones.orange : tones.blue" aria-hidden="true"><crm-icon [name]="ticket.kind === 'removal' ? 'logout' : 'plus'" /></span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2"><h2 class="font-semibold">{{ copy().kinds[ticket.kind] }}@if (ticket.payload) { · {{ ticket.payload.name }} }</h2><crm-tone-badge [label]="copy().requestStatuses[ticket.status]" [tone]="requestTones[ticket.status]" [dot]="false" /></div>
+            @if (ticket.payload) { <p class="mt-1 text-sm"><crm-user-label [text]="ticket.payload.username" [roles]="ticket.requestedRoles" /> <span class="text-zinc-600 dark:text-zinc-400">· {{ ticket.payload.email }}</span></p> }
+            <p class="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-zinc-700 dark:text-zinc-300">{{ ticket.reason }}</p>
+            <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">{{ copy().requester }}: <crm-user-label [text]="ticket.requester?.username" [roles]="ticket.requester?.roles" /></p>
+            @if (ticket.review_note) { <p class="mt-2 rounded-lg bg-zinc-50 p-3 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{{ copy().reviewNote }}: {{ ticket.review_note }}</p> }
+            @if (ticket.status === 'pending') {
+              @if (selected?.id === ticket.id) {
+                <form #reviewForm="ngForm" (ngSubmit)="submit()" class="mt-3 space-y-3">
+                  @if (decision === 'approve' && ticket.kind === 'create_user') { <p [class]="ui.info"><crm-icon name="shield" class="size-4" />{{ copy().passwordEmailInfo }}</p> }
+                  @if (decision === 'approve' && ticket.kind === 'removal') { <p [class]="ui.info"><crm-icon name="info" class="size-4" />{{ copy().removeInfo }}</p> }
+                  <div><label [for]="'note-' + ticket.id" [class]="ui.label">{{ copy().reviewNote }}</label><textarea [id]="'note-' + ticket.id" name="note" [(ngModel)]="note" maxlength="2000" rows="2" [class]="ui.field"></textarea></div>
+                  <div class="flex gap-2">
+                    <button type="submit" [class]="decision === 'approve' ? ui.approve : ui.danger" [disabled]="busy() || reviewForm.invalid">{{ copy().confirm }}: {{ decision === 'approve' ? copy().approve : copy().reject }}</button>
+                    <button type="button" [class]="ui.small" [disabled]="busy()" (click)="selected = null">{{ copy().cancel }}</button>
+                  </div>
+                </form>
               } @else {
-                {{ copy().requestStatuses[ticket.status] }}
+                <div class="mt-3 flex gap-2">
+                  <button type="button" [class]="ui.approve" (click)="open(ticket, 'approve')"><crm-icon name="check" class="size-4" />{{ copy().approve }}</button>
+                  <button type="button" [class]="ui.small" (click)="open(ticket, 'reject')"><crm-icon name="x" class="size-4" />{{ copy().reject }}</button>
+                </div>
               }
-            </td>
-          </tr>
-        } @empty {
-          <tr class="box-border">
-            <td colspan="4" class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top py-4 px-3 max-md:p-3">{{ copy().noRequests }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-  <div class="pagination box-border flex items-center flex-wrap mt-4 justify-end gap-2.5">
-    <button type="button" [disabled]="page <= 1 || loading()" (click)="load(page - 1)" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default">
-      {{ copy().previous }}</button
-    ><span class="box-border">{{ page }} / {{ lastPage }}</span
-    ><button type="button" [disabled]="page >= lastPage || loading()" (click)="load(page + 1)" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default [.row-actions_&]:py-1.5 [.row-actions_&]:px-2">
-      {{ copy().next }}
-    </button>
-  </div>
-</section>
+            }
+          </div>
+        </div>
+      </li>
+    } @empty {
+      <li [class]="ui.card + ' p-10 text-center text-sm text-zinc-600 dark:text-zinc-400'">{{ loading() ? copy().loading : copy().noRequests }}</li>
+    }
+    @if (lastPage > 1) {
+      <li class="flex items-center justify-end gap-2 text-sm">
+        <button type="button" [class]="ui.small" [disabled]="page <= 1 || loading()" (click)="load(page - 1)">{{ copy().previous }}</button>
+        <span class="tabular-nums">{{ page }} / {{ lastPage }}</span>
+        <button type="button" [class]="ui.small" [disabled]="page >= lastPage || loading()" (click)="load(page + 1)">{{ copy().next }}</button>
+      </li>
+    }
+  </ul>
+  <aside [class]="ui.card + ' h-fit p-5 text-sm'" aria-labelledby="approval-steps">
+    <h2 id="approval-steps" [class]="ui.h2">{{ atelier().requests.howTitle }}</h2>
+    <ol class="mt-4 space-y-4">
+      @for (step of [atelier().requests.step1, atelier().requests.step2, atelier().requests.step3]; track $index) {
+        <li class="flex gap-3"><span class="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-semibold text-blue-800 dark:bg-blue-900 dark:text-blue-200">{{ $index + 1 }}</span>{{ step }}</li>
+      }
+    </ol>
+  </aside>
+</div>

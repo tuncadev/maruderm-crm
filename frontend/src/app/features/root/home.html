@@ -1,0 +1,123 @@
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p [class]="ui.muted">{{ today() }}</p>
+    <h1 [class]="ui.h1Large">{{ hello() }}</h1>
+    <p [class]="ui.muted + ' mt-1'">{{ copy().root.intro }}</p>
+  </div>
+  <a routerLink="/root/users" [queryParams]="{ create: 1 }" [class]="ui.primary"><crm-icon name="plus" class="size-4" />{{ users().addUser }}</a>
+</div>
+
+@if (error()) { <p role="alert" [class]="ui.error">{{ error() }}</p> }
+@if (message()) { <p role="status" [class]="ui.notice">{{ message() }}</p> }
+
+<div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  <a routerLink="/root/users" [class]="ui.cardLink">
+    <div class="flex items-center justify-between"><p class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{{ copy().root.kpiUsers }}</p><span [class]="ui.iconTile"><crm-icon name="users" /></span></div>
+    <p class="mt-2 text-3xl font-semibold tracking-tight">{{ userTotal() ?? '—' }}</p>
+    <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ copy().root.kpiUsersHint }}</p>
+  </a>
+  <a routerLink="/root/requests" [class]="ui.cardLink">
+    <div class="flex items-center justify-between"><p class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{{ copy().root.kpiRequests }}</p><span [class]="pendingTotal() ? 'inline-flex size-9 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300' : ui.iconTile"><crm-icon name="inbox" /></span></div>
+    <p class="mt-2 text-3xl font-semibold tracking-tight">{{ pendingTotal() }}</p>
+    <p class="mt-1 text-sm" [class]="pendingTotal() ? 'text-amber-800 dark:text-amber-300' : 'text-zinc-600 dark:text-zinc-400'">{{ pendingTotal() ? copy().root.waitingApproval : copy().root.allCaughtUp }}</p>
+  </a>
+  <a routerLink="/root/teams" [class]="ui.cardLink">
+    <div class="flex items-center justify-between"><p class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{{ copy().root.kpiTeams }}</p><span [class]="ui.iconTile"><crm-icon name="team" /></span></div>
+    <p class="mt-2 text-3xl font-semibold tracking-tight">{{ teamCount() ?? '—' }}</p>
+    <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ copy().root.kpiTeamsHint }}</p>
+  </a>
+  <a routerLink="/root/integrations" [class]="ui.cardLink">
+    <div class="flex items-center justify-between"><p class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{{ copy().root.kpiConnections }}</p><span [class]="ui.iconTile"><crm-icon name="plug" /></span></div>
+    <p class="mt-2 text-3xl font-semibold tracking-tight">{{ connected() }} / {{ connections.items().length || '—' }}</p>
+    <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ copy().root.kpiConnectionsHint }}</p>
+  </a>
+</div>
+
+<div class="mt-4 grid gap-4 xl:grid-cols-3">
+  <section [class]="ui.card + ' p-5 xl:col-span-2'" aria-labelledby="sales-heading">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div><h2 id="sales-heading" [class]="ui.h2">{{ copy().overview.salesTitle }}</h2><p [class]="ui.muted">{{ copy().overview.salesHint }}</p></div>
+      <span [class]="ui.sampleBadge">{{ copy().sample.badge }}</span>
+    </div>
+    <crm-sales-chart class="mt-4" [days]="sales.days" [current]="sales.current" [previous]="sales.previous" [label]="copy().overview.salesChartLabel" [currentLabel]="copy().overview.thisPeriod" [previousLabel]="copy().overview.previousPeriod" />
+  </section>
+
+  <section [class]="ui.card + ' flex flex-col p-5'" aria-labelledby="approval-heading">
+    <div class="flex items-center justify-between"><h2 id="approval-heading" [class]="ui.h2">{{ copy().root.needsApproval }}</h2>@if (pendingTotal()) {<span [class]="ui.alertCount">{{ pendingTotal() }}</span>}</div>
+    <p [class]="ui.muted">{{ copy().root.needsApprovalHint }}</p>
+    <ul class="mt-4 flex-1 space-y-3">
+      @for (request of requests(); track request.id) {
+        <li class="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+          <div class="flex items-start gap-3">
+            <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full" [class]="request.kind === 'removal' ? tones.orange : tones.blue"><crm-icon [name]="request.kind === 'removal' ? 'logout' : 'plus'" class="size-4" /></span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium">{{ users().kinds[request.kind] }}@if (request.payload) { · {{ request.payload.name }} }</p>
+              <p class="line-clamp-2 text-xs text-zinc-600 dark:text-zinc-400">{{ request.reason }}</p>
+              <p class="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400"><crm-user-label [text]="request.requester?.username" [roles]="request.requester?.roles" /></p>
+              <div class="mt-2 flex gap-2">
+                <button type="button" [class]="ui.approve" [disabled]="busy() !== null" (click)="review(request, 'approve')">{{ users().approve }}</button>
+                <button type="button" [class]="ui.small" [disabled]="busy() !== null" (click)="review(request, 'reject')">{{ users().reject }}</button>
+              </div>
+            </div>
+          </div>
+        </li>
+      } @empty {
+        <li class="flex flex-col items-center justify-center rounded-lg border border-dashed border-zinc-300 py-8 text-center text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"><crm-icon name="checkCircle" class="size-8 text-green-600 dark:text-green-400" /><span class="mt-2">{{ copy().root.allCaughtUp }}</span></li>
+      }
+    </ul>
+    <a routerLink="/root/requests" [class]="ui.link + ' mt-4 self-start'">{{ copy().root.allRequests }}</a>
+  </section>
+</div>
+
+<div class="mt-4 grid gap-4 xl:grid-cols-3">
+  <section [class]="ui.card + ' p-5 xl:col-span-2'" aria-labelledby="connections-heading">
+    <div class="flex items-center justify-between"><div><h2 id="connections-heading" [class]="ui.h2">{{ copy().shell.connections }}</h2><p [class]="ui.muted">{{ copy().root.connectionsHint }}</p></div><a routerLink="/root/integrations" [class]="ui.link">{{ copy().shell.manage }}</a></div>
+    <ul class="mt-3 divide-y divide-zinc-100 dark:divide-zinc-800">
+      @for (item of connections.items(); track item.key) {
+        <li class="flex flex-wrap items-center gap-3 py-3">
+          <span class="inline-flex size-9 items-center justify-center rounded-lg text-xs font-bold" [class]="tones[connectionTones[item.state]]" aria-hidden="true">{{ item.name.slice(0, 2) }}</span>
+          <div class="min-w-0 flex-1"><p class="text-sm font-medium">{{ item.name }} <span class="text-xs font-normal text-zinc-600 dark:text-zinc-400">· {{ copy().kinds[item.kind] }}</span></p></div>
+          <crm-tone-badge [label]="copy().states[item.state]" [tone]="connectionTones[item.state]" />
+          <a [routerLink]="item.route" [class]="ui.close" [attr.aria-label]="copy().root.configure.replace('{name}', item.name)"><crm-icon name="chevron" class="size-4" /></a>
+        </li>
+      } @empty { <li class="py-3 text-sm text-zinc-600 dark:text-zinc-400">{{ connections.failed() ? copy().shell.connectionsFailed : users().loading }}</li> }
+    </ul>
+  </section>
+
+  <section [class]="ui.card + ' p-5'" aria-labelledby="roles-heading">
+    <div class="flex items-center justify-between"><h2 id="roles-heading" [class]="ui.h2">{{ copy().root.membersByRole }}</h2><a routerLink="/root/teams" [class]="ui.link">{{ copy().nav.teams }}</a></div>
+    <p class="mt-3 text-3xl font-semibold tracking-tight">{{ memberTotal() }} <span class="text-sm font-normal text-zinc-600 dark:text-zinc-400">{{ copy().root.members }}</span></p>
+    <ul class="mt-4 space-y-2">
+      @for (role of roles; track role) {
+        <li class="flex items-center justify-between gap-2"><crm-role-badge [role]="role" /><span class="text-sm font-medium tabular-nums">{{ membersByRole()[role] || 0 }}</span></li>
+      }
+    </ul>
+  </section>
+</div>
+
+<div class="mt-4 grid gap-4 xl:grid-cols-3">
+  <section [class]="ui.card + ' overflow-hidden xl:col-span-2'" aria-labelledby="recent-heading">
+    <div class="flex flex-wrap items-center justify-between gap-3 p-5 pb-3">
+      <div><h2 id="recent-heading" [class]="ui.h2">{{ copy().overview.recentOrders }}</h2><p [class]="ui.muted">{{ copy().overview.recentOrdersHint }}</p></div>
+      <div class="flex items-center gap-3"><span [class]="ui.sampleBadge">{{ copy().sample.badge }}</span><a href="/prototypes/administrator/index.html#orders" [class]="ui.link">{{ copy().overview.viewAll }}</a></div>
+    </div>
+    <div [class]="ui.tableWrap"><table crmTable [class]="ui.table">
+      <thead><tr><th scope="col" [class]="ui.th">{{ copy().orders.order }}</th><th scope="col" [class]="ui.th">{{ copy().orders.customer }}</th><th scope="col" [class]="ui.th">{{ copy().orders.status }}</th><th scope="col" [class]="ui.thEnd">{{ copy().orders.total }}</th></tr></thead>
+      <tbody>
+        @for (order of orders; track order.id) {
+          <tr><td [class]="ui.td"><span class="font-medium">#{{ order.id }}</span><span class="block text-xs text-zinc-600 dark:text-zinc-400">{{ order.date }}</span></td><td [class]="ui.td">{{ order.customer }}<span class="block text-xs text-zinc-600 dark:text-zinc-400">{{ order.city }} · {{ order.channel }}</span></td><td [class]="ui.td"><crm-tone-badge [label]="copy().statuses[order.status]" [tone]="statusTones[order.status]" /></td><td [class]="ui.tdEnd + ' font-medium'">{{ price(order.total) }}</td></tr>
+        }
+      </tbody>
+    </table></div>
+  </section>
+
+  <section [class]="ui.card + ' p-5'" aria-labelledby="audit-heading">
+    <div class="flex items-center justify-between gap-2"><h2 id="audit-heading" [class]="ui.h2">{{ copy().audit.recent }}</h2><span [class]="ui.sampleBadge">{{ copy().sample.badge }}</span></div>
+    <ol class="relative ms-3 mt-4 border-s border-zinc-200 dark:border-zinc-700">
+      @for (entry of audit; track $index) {
+        <li class="mb-4 ms-6 last:mb-0"><span class="absolute -start-3 flex size-6 items-center justify-center rounded-full ring-4 ring-white dark:ring-zinc-900" [class]="tones[entry.tone]" aria-hidden="true"><span class="size-1.5 rounded-full bg-current"></span></span><p class="text-sm"><crm-user-label [text]="entry.actor" [roles]="[entry.role]" /> <span class="text-zinc-700 dark:text-zinc-300">{{ copy().audit.events[entry.event] }}</span> <b class="font-medium">{{ entry.target }}</b></p><p class="text-xs text-zinc-600 dark:text-zinc-400">{{ entry.when }}</p></li>
+      }
+    </ol>
+    <a routerLink="/root/audit" [class]="ui.link + ' mt-4 inline-block'">{{ copy().audit.fullLog }}</a>
+  </section>
+</div>

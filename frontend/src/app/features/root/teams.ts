@@ -1,4 +1,4 @@
-import { CrmTable } from '../../shared/table';
+import { UI } from '../../shared/ui';
 import { STAFF_ROLES } from '../../core/roles';
 import { RoleBadge } from '../../shared/role-badge';
 import { DOCUMENT } from '@angular/common';
@@ -10,13 +10,17 @@ import { TeamApi, type CrmTeam } from '../../core/teams';
 import { Icon } from '../../shared/icon';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 
-@Component({ selector: 'crm-teams', imports: [CrmTable, RoleBadge, Icon, RouterLink], templateUrl: './teams.html', host: { class: 'block' } })
+@Component({ selector: 'crm-teams', imports: [RoleBadge, Icon, RouterLink], templateUrl: './teams.html', host: { class: 'mx-auto block max-w-7xl' } })
 export class Teams {
   protected readonly roles = STAFF_ROLES;
   private readonly locale = inject(LocaleService);
   protected readonly api = inject(TeamApi);
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].root);
+  protected readonly ui = UI;
+  protected readonly atelier = computed(() => TRANSLATIONS[this.locale.language()].atelier);
   protected readonly teams = signal<CrmTeam[]>([]);
+  protected readonly rootTeams = computed(() => this.teams().filter(team => team.roles.includes('root')));
+  protected readonly otherTeams = computed(() => this.teams().filter(team => !team.roles.includes('root')));
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
 
