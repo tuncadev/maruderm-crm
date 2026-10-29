@@ -140,7 +140,7 @@ const OrderData = (() => {
    const role=['root','administrator','manager','sales_agent','warehouse_operator','accountant','viewer'].find(role=>user.roles.includes(role));
 
    document.querySelectorAll('.user').forEach(node=>{node.textContent=user.username;});
-   const badge=$('.profile .role');badge.textContent=role==='root'?copy('root'):messages.pages[role];
+   const badge=$('.profile .role');badge.textContent=role==='root'?copy('root'):messages.pages[role];badge.className='role '+roleBadgeClasses(role);
    document.querySelectorAll('.avatar').forEach(node=>{if(node.closest('.profile')||node.closest('.header-actions'))node.textContent=user.username.slice(0,2).toUpperCase();});
   }catch{ /* Orders independently report authentication and availability errors. */ }
  }

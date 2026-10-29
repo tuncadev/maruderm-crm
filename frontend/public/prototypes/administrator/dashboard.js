@@ -8,6 +8,7 @@ const dashboardUi = Object.freeze({
 });
 
 const $ = selector => document.querySelector(selector);
+document.querySelectorAll('[data-role-badge]').forEach(badge => { badge.className='role '+roleBadgeClasses(badge.dataset.roleBadge); });
 const icons = {
  overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  orders:'M6 3h12l2 4v14H4V7z M4 7h16 M9 11h6', customers:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 3a4 4 0 1 0 0 8a4 4 0 0 0 0-8 M17 4a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-4',

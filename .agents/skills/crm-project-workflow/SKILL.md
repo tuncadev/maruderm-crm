@@ -7,13 +7,15 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 ## Default Tailwind theme supersedes earlier visual rules (2026-10-29)
 
+- Owner refinement: role badges now use Flowbite-style rounded pills with default Tailwind colors. The single source is `frontend/src/app/shared/role-badge-styles.json`, consumed by the Angular RoleBadge helper and injected into the Administrator bundle. Root violet / Administrator blue / Manager emerald / Sales cyan / Warehouse amber / Accountant rose / Viewer slate, including dark variants and a neutral fallback. Keep usernames and page themes neutral. The prototype build watches the shared badge file.
+
 - Use only Tailwind's standard palette, spacing, typography, breakpoints and Preflight. Current baseline is neutral slate with blue actions, shared across roles. No custom theme color aliases, per-role palettes, username dots/colors, saved-key glows, Prom tint, custom font resources or sampled avatar backgrounds. This explicitly supersedes historical visual requirements below.
-- Appearance now controls only the remembered day/night preference and the document's `dark` class. Use `dark:` utilities; do not call the removed Appearance.styles(). Roles and identities remain localized neutral components, with the same permission and precedence logic.
+- Appearance now controls only the remembered day/night preference and the document's `dark` class. Use `dark:` utilities; do not call the removed Appearance.styles(). Roles remain localized badge components and identities remain neutral, with the same permission and precedence logic.
 - Prefer standard utilities to arbitrary values. Keep runtime chart widths in `--bar-size` and consume them with `w-(--bar-size)`. Keep contain-fit avatars with standard size/ratio utilities. The normal build validates sources, email output and bundled assets; owner handles visual acceptance.
 
 ## Tailwind styling (owner direction 2026-10-29)
 
-- All CRM UI and the password email use Tailwind 4. Use templates/host utilities and Tailwind default theme tokens. Keep whole utility names literal; standalone prototype maps are scanned by both Tailwind builds. Do not add component CSS, embedded styles or Flowbite.
+- All CRM UI and the password email use Tailwind 4. Use templates/host utilities and Tailwind default theme tokens. Keep whole utility names literal; standalone prototype maps are scanned by both Tailwind builds. Do not add component CSS or embedded styles. Static Flowbite-style badges use standard Tailwind utilities; no extra theme aliases or runtime dependency is needed.
 - `npm run build` runs translation/style checks, compiles standalone Tailwind CSS, builds the email's inline output, bundles the Administrator scripts and builds Angular. Generated files are ignored; deployment packaging includes the built assets/view. `npm run dev` watches all sources. See README for source/output paths and default Tailwind theme usage.
 - Preserve theme, role and identity colors, 4:5 contain-fit avatars, full-row hover/focus, local logo artwork, accessibility, four languages and existing API/state behavior. Dynamic presentation values belong in CSS variables, not generated utility fragments or direct style assignments.
 
@@ -28,7 +30,7 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 - Identities use shared/user-label.ts with neutral text; canonical STAFF_ROLES precedence and role DTOs remain authoritative.
 
-- Display localized roles through the shared neutral RoleBadge component; list all seven roles in Teams.
+- Display localized roles through the shared colored RoleBadge component; list all seven roles in Teams.
 
 - All screens use the shared remembered light/dark mode, Appearance.mode(), ThemeSwitch and Tailwind dark variants; no per-role palette/style objects remain.
 

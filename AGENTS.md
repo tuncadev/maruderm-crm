@@ -2,6 +2,8 @@
 
 ## Current visual baseline (owner direction 2026-10-29)
 
+- Role badge refinement (2026-10-29): use the owner-supplied Flowbite rounded pill structure with standard Tailwind colors. Shared `frontend/src/app/shared/role-badge-styles.json` defines base utilities and all seven role variants for Angular and the standalone Administrator pages. Root violet, Administrator blue, Manager emerald, Sales cyan, Warehouse amber, Accountant rose, Viewer slate; unknown roles use the Viewer styling. Include dark variants and localized text. This is a narrow exception to neutral role badges, not permission to restore colored usernames or per-role page palettes.
+
 Use Tailwind's default theme, palette, spacing, typography, breakpoints and Preflight. The CRM currently uses a shared neutral slate light/dark theme with standard blue actions. This direction supersedes every earlier requirement for bespoke role palettes, colored usernames/dots, purple Prom surfaces, saved-key glows, fixed pixel metrics, custom fonts or sampled avatar gradients. Keep explicit role labels and accessible states; do not restore the old colors or add custom theme aliases. Use `dark:` utilities and the existing remembered day/night preference. Avatar images remain contain-fit with a standard `aspect-4/5` frame. Use standard utilities rather than arbitrary color/length values; runtime chart percentages may use `w-(--bar-size)`. Source selectors used for real navigation/table states are allowed. Only the owner performs visual acceptance; regular validation remains the build.
 
 ## Accessibility across the entire project (owner request 2026-10-29)
@@ -31,7 +33,7 @@ Use Tailwind's default theme, palette, spacing, typography, breakpoints and Pref
 
 - Render identities through shared/user-label.ts using neutral Tailwind text. Keep canonical STAFF_ROLES precedence and the existing role DTOs; do not derive identity from the currently viewed team.
 
-- Render localized roles through shared/role-badge.ts with the standard neutral badge. The Teams directory still lists all seven roles.
+- Render localized roles through shared/role-badge.ts with the shared Flowbite-style role badge. The Teams directory still lists all seven roles.
 
 - Every current/future screen supports shared light/dark modes through Appearance.mode(), ThemeSwitch and Tailwind dark variants. The same remembered preference applies to every role; Appearance no longer supplies palette/style objects.
 
