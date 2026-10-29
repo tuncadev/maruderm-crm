@@ -220,6 +220,18 @@ class AiIntegrationsTest extends TestCase
         $this->assertSame([], AiReasoning::levels('openai', 'gpt-5.4-chat-latest'));
     }
 
+    public function test_anthropic_unscoped_key_reports_workspace_requirement_without_exposing_response(): void
+    {
+        $this->reader();
+        $this->putJson('/api/v1/ai-integrations/anthropic', $this->input())->assertOk();
+        Http::fake(['api.anthropic.com/*' => Http::response(['error' => [
+            'message' => 'Set anthropic-workspace-id for this key. fixture-private-key',
+        ]], 400)]);
+        $this->postJson('/api/v1/ai-integrations/anthropic/test')->assertOk()
+            ->assertJsonPath('status', 'workspace_required')->assertJsonPath('integration.testStatus', 'workspace_required')
+            ->assertDontSee('fixture-private-key')->assertJsonCount(0, 'models');
+    }
+
     public function test_errors_and_network_exceptions_never_expose_or_log_credentials(): void
     {
         $this->reader();

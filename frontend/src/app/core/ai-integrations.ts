@@ -5,7 +5,7 @@ import { catchError, throwError } from 'rxjs';
 import { Auth } from './auth';
 
 export type AiProvider = 'openai' | 'anthropic' | 'gemini';
-export type AiTestStatus = 'untested' | 'verified' | 'rejected' | 'rate_limited' | 'unavailable' | 'invalid_response';
+export type AiTestStatus = 'untested' | 'verified' | 'rejected' | 'rate_limited' | 'unavailable' | 'invalid_response' | 'workspace_required';
 export interface AiIntegration {
   provider: AiProvider;
   name: string;

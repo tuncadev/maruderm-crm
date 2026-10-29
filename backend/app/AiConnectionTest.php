@@ -46,6 +46,11 @@ class AiConnectionTest
                 }
                 $response = $request->timeout($remaining)->get(AiProviders::definition($provider)['endpoint'], $query);
                 if (! $response->successful()) {
+                    if ($provider === 'anthropic' && $response->status() === 400 && empty($settings['workspace'])
+                        && str_contains(strtolower((string) $response->json('error.message')), 'anthropic-workspace-id')) {
+                        return $this->result('workspace_required');
+                    }
+
                     return $this->result(match ($response->status()) {
                         401, 403 => 'rejected', 429 => 'rate_limited', default => 'unavailable',
                     });

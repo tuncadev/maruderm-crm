@@ -22,7 +22,8 @@
     "rejected": "Anahtar veya erişim reddedildi",
     "rate_limited": "Sağlayıcının istek sınırına ulaşıldı",
     "unavailable": "Sağlayıcıya ulaşılamıyor",
-    "invalid_response": "Beklenmeyen sağlayıcı yanıtı"
+    "invalid_response": "Beklenmeyen sağlayıcı yanıtı",
+    "workspace_required": "Bu Anthropic anahtarı bir çalışma alanı kimliği gerektirir. Bağlantı ayarlarına girin, kaydedin ve modelleri yenileyin."
   },
   "configure": "Sağlayıcıyı yapılandır",
   "scope": "Bu ayarlar, gelecekteki yapay zekâ özellikleri için bağlantıları hazırlar. Sağlayıcıyı etkinleştirmek otomatik işlem başlatmaz.",
@@ -84,5 +85,6 @@
     "max": "Azami"
   },
   "editValue": "Düzenle",
-  "valueSaved": "Kaydedildi"
+  "valueSaved": "Kaydedildi",
+  "requiredForKey": "Bu anahtar için gerekli"
 }

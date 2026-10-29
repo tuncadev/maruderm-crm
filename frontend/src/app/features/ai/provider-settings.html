@@ -27,7 +27,7 @@
               <div class="saved-key-heading"><span [id]="'saved-'+field">{{fieldLabel(field)}}</span><span class="muted">{{copy().valueSaved}}</span></div>
               <div class="saved-key-row"><code class="key-preview">{{maskedValue(item.settings[field])}}</code><button type="button" class="remove-key-link" (click)="editField(field)" [attr.aria-label]="copy().editValue+' '+fieldLabel(field)">{{copy().editValue}}</button></div>
             }@else{
-              <label [for]="'ai-'+field">{{fieldLabel(field)}} <span class="muted">{{copy().optional}}</span></label><input [id]="'ai-'+field" [name]="field" maxlength="128" [ngModel]="form.settings[field]" (ngModelChange)="setField(field,$event)" autocomplete="off" spellcheck="false">
+              <label [for]="'ai-'+field">{{fieldLabel(field)}} <span class="muted">{{field==='workspace' && item.testStatus==='workspace_required'?copy().requiredForKey:copy().optional}}</span></label><input [required]="field==='workspace' && item.testStatus==='workspace_required'" [id]="'ai-'+field" [name]="field" maxlength="128" [ngModel]="form.settings[field]" (ngModelChange)="setField(field,$event)" autocomplete="off" spellcheck="false">
             }
           </div>
         }
