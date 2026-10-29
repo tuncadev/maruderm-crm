@@ -7,14 +7,11 @@ const initial = spawnSync(process.execPath, tailwind, { cwd: frontend, stdio: 'i
 if (initial.status !== 0) process.exit(initial.status || 1);
 const mail = spawnSync(process.execPath, ['../scripts/build-mail.mjs'], { cwd: frontend, stdio: 'inherit' });
 if (mail.status !== 0) process.exit(mail.status || 1);
-const prototype = spawnSync(process.execPath, ['../scripts/build-prototype.mjs'], { cwd: frontend, stdio: 'inherit' });
-if (prototype.status !== 0) process.exit(prototype.status || 1);
 
 const children = [
   spawn(process.execPath, [...tailwind, '--watch=always'], { cwd: frontend, stdio: 'inherit' }),
   spawn(process.execPath, ['node_modules/@angular/cli/bin/ng.js', 'serve', ...process.argv.slice(2)], { cwd: frontend, stdio: 'inherit' }),
   spawn(process.execPath, ['../scripts/build-mail.mjs', '--watch-only'], { cwd: frontend, stdio: 'inherit' }),
-  spawn(process.execPath, ['../scripts/build-prototype.mjs', '--watch-only'], { cwd: frontend, stdio: 'inherit' }),
 ];
 let stopping = false;
 function stop(code) {

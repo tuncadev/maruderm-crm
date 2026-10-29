@@ -45,4 +45,3 @@ Thumbs.db
 
 # Built by Tailwind for standalone CRM pages; Angular compiles the same source.
 /public/assets/ui/tailwind.css
-/public/assets/ui/administrator.js

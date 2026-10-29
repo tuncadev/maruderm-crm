@@ -6,11 +6,10 @@
     "ng": "ng",
     "start": "node ../scripts/frontend-dev.mjs",
     "build": "ng build",
-    "prebuild": "node ../scripts/check-i18n.mjs && npm run check:styles && npm run build:styles && npm run build:prototype",
+    "prebuild": "node ../scripts/check-i18n.mjs && npm run check:styles && npm run build:styles",
     "watch": "npm run prebuild && ng build --watch --configuration development",
     "build:styles": "tailwindcss -i src/styles.css -o public/assets/ui/tailwind.css --minify && node ../scripts/build-mail.mjs",
-    "check:styles": "node ../scripts/check-styles.mjs",
-    "build:prototype": "node ../scripts/build-prototype.mjs"
+    "check:styles": "node ../scripts/check-styles.mjs"
   },
   "private": true,
   "packageManager": "npm@12.0.2",

@@ -12,14 +12,10 @@ async function inspect(directory) {
     if (entry.isDirectory()) { await inspect(path); continue; }
     const name = relative(frontend, path);
     if (/\.(css|scss|sass|less)$/.test(name) && !allowed.has(name)) problems.push(`${name}: use Tailwind utilities`);
-    if (name === 'public/assets/ui/administrator.js') continue;
     if (!/\.(ts|js|html)$/.test(name)) continue;
     const source = await readFile(path, 'utf8');
     if (/\[[^\]\n]*(?:#[\da-f]{3,8}|\d(?:px|rem|em))[^\]\n]*\]/i.test(source)) {
       problems.push(`${name}: use Tailwind's standard colors, spacing and breakpoints`);
-    }
-    if (name === 'public/prototypes/administrator/index.html' && /src="(?:dashboard|orders|overview|pages)\.js"/.test(source)) {
-      problems.push(`${name}: load the compiled Administrator bundle once`);
     }
     if (name.startsWith('public/') && name.endsWith('.js')) {
       try { new Script(source, { filename: name }); }
