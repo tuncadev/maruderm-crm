@@ -3,7 +3,6 @@
 namespace App;
 
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 class WooCommerceOrders
@@ -140,26 +139,7 @@ class WooCommerceOrders
 
     private function request(string $suffix, array $query, bool $allowMissing = false): Response
     {
-        $base = config('services.woocommerce.url');
-        $key = config('services.woocommerce.key');
-        $secret = config('services.woocommerce.secret');
-        $parts = is_string($base) ? parse_url($base) : false;
-        if (! $parts || ($parts['scheme'] ?? '') !== 'https' || empty($parts['host'])
-            || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])
-            || ! is_string($key) || ! str_starts_with($key, 'ck_')
-            || ! is_string($secret) || ! str_starts_with($secret, 'cs_')) {
-            throw new RuntimeException('Order connection is not configured.');
-        }
-        // Never follow a redirect carrying the store's Basic authentication credentials.
-        $response = Http::acceptJson()->withBasicAuth($key, $secret)
-            ->connectTimeout(3)->timeout(15)->withOptions(['allow_redirects' => false])
-            ->get(rtrim($base, '/').'/wp-json/wc/v3/orders'.$suffix, $query);
-        if (! $response->successful() && ! ($allowMissing && $response->status() === 404)) {
-            // Do not throw the upstream response: its body/URL can contain private data.
-            throw new RuntimeException('Order connection failed.');
-        }
-
-        return $response;
+        return app(WooCommerceClient::class)->get('orders'.$suffix, $query, $allowMissing);
     }
 
     private function summary(array $order): array

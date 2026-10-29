@@ -6,6 +6,7 @@ import { Auth } from './core/auth';
 const shell = () => import('./shared/app-shell').then((m) => m.AppShell);
 const samples = () => import('./features/store/sample-pages');
 const orders = () => import('./features/store/orders').then(m => m.Orders);
+const products = () => import('./features/store/products').then(m => m.Products);
 // Store pages are Administrator-only in the staff workspace; the API also enforces this.
 const administrator = () => inject(Auth).primaryRole() === 'administrator';
 
@@ -18,9 +19,10 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', loadComponent: () => import('./features/root/home').then(m => m.RootHome) },
       { path: 'orders', loadComponent: orders },
       { path: 'customers', loadComponent: () => samples().then(m => m.SampleCustomers) },
-      { path: 'products', loadComponent: () => samples().then(m => m.SampleProducts) },
+      { path: 'products', loadComponent: products },
       { path: 'audit', loadComponent: () => samples().then(m => m.SampleAudit) },
       { path: 'integrations', loadComponent: () => import('./features/root/integrations-hub').then(m => m.IntegrationsHub) },
+      { path: 'integrations/woocommerce', loadComponent: () => import('./features/root/woocommerce').then(m => m.WooCommerceSettings) },
       { path: 'marketplace-integrations', loadComponent: () => import('./features/marketplaces/marketplaces').then(m => m.Marketplaces) },
       { path: 'marketplace-integrations/prom', loadComponent: () => import('./features/marketplaces/prom').then(m => m.PromSettings) },
       { path: 'ai-integrations', loadComponent: () => import('./features/ai/integrations').then(m => m.AiIntegrations) },
@@ -49,7 +51,7 @@ export const routes: Routes = [
       { path: 'team', loadComponent: () => import('./features/staff/team').then(m => m.StaffTeam) },
       { path: 'orders', canMatch: [administrator], loadComponent: orders },
       { path: 'customers', canMatch: [administrator], loadComponent: () => samples().then(m => m.SampleCustomers) },
-      { path: 'products', canMatch: [administrator], loadComponent: () => samples().then(m => m.SampleProducts) },
+      { path: 'products', canMatch: [administrator], loadComponent: products },
       { path: 'reports', canMatch: [administrator], loadComponent: () => samples().then(m => m.SampleReports) },
       { path: '**', redirectTo: '' },
     ],

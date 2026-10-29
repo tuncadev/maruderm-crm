@@ -1,0 +1,155 @@
+<nav [class]="ui.crumb" [attr.aria-label]="atelier().breadcrumb"><a routerLink="/root/integrations" [class]="ui.link">{{ atelier().nav.integrations }}</a> / {{ copy().title }}</nav>
+<h1 [class]="ui.h1">{{ copy().title }}</h1>
+<p [class]="ui.muted">{{ copy().intro }}</p>
+@if (error()) { <p role="alert" [class]="ui.error">{{ error() }}</p> }
+<p role="status" aria-live="polite" [class]="notice() ? ui.notice : 'sr-only'">{{ notice() }}</p>
+
+@if (loading()) {
+  <p [class]="ui.muted + ' mt-6'">{{ atelier().loading }}</p>
+} @else if (data(); as item) {
+  @if (form; as f) {
+    <form class="mt-6 space-y-6" (ngSubmit)="save()">
+      <section [class]="ui.card" aria-labelledby="woo-connection">
+        <div class="flex flex-wrap items-center gap-3 border-b border-zinc-200 p-5 dark:border-zinc-800">
+          <h2 id="woo-connection" [class]="ui.h2 + ' flex-1'">{{ copy().connection }}</h2>
+          <crm-tone-badge [label]="status(item.status)" [tone]="tone(item.status)" />
+        </div>
+        <div class="grid gap-5 p-5 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label for="woo-url" [class]="ui.label">{{ copy().storeUrl }}</label>
+            <input id="woo-url" name="store_url" type="url" inputmode="url" autocomplete="url" [class]="ui.field" [(ngModel)]="f.store_url" (ngModelChange)="changed()" aria-describedby="woo-url-hint" placeholder="https://" />
+            <p id="woo-url-hint" [class]="ui.faint + ' mt-1'">{{ copy().storeUrlHint }}</p>
+          </div>
+          <div>
+            <label for="woo-key" [class]="ui.label">{{ copy().consumerKey }}</label>
+            @if (editing('key', item.hasKey)) {
+              <input id="woo-key" name="consumer_key" type="password" autocomplete="off" spellcheck="false" [class]="ui.field" [(ngModel)]="f.consumer_key" (ngModelChange)="changed()" aria-describedby="woo-key-hint" placeholder="ck_…" />
+            } @else {
+              <p class="flex min-h-10 flex-wrap items-center gap-2 text-sm"><span class="font-mono">{{ copy().savedKey.replace('{preview}', item.keyPreview || '') }}</span><button type="button" [class]="ui.small" (click)="replace('key')">{{ copy().replace }}</button></p>
+            }
+          </div>
+          <div>
+            <label for="woo-secret" [class]="ui.label">{{ copy().consumerSecret }}</label>
+            @if (editing('secret', item.hasSecret)) {
+              <input id="woo-secret" name="consumer_secret" type="password" autocomplete="off" spellcheck="false" [class]="ui.field" [(ngModel)]="f.consumer_secret" (ngModelChange)="changed()" aria-describedby="woo-key-hint" placeholder="cs_…" />
+            } @else {
+              <p class="flex min-h-10 flex-wrap items-center gap-2 text-sm"><span>{{ copy().savedSecret }}</span><button type="button" [class]="ui.small" (click)="replace('secret')">{{ copy().replace }}</button></p>
+            }
+          </div>
+          <p id="woo-key-hint" [class]="ui.faint + ' sm:col-span-2'">{{ copy().keyHint }}</p>
+          <p [class]="ui.info + ' sm:col-span-2'"><crm-icon name="lock" class="size-4" />{{ copy().source[item.source] }} · {{ atelier().integrations.keySecurity }}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 border-t border-zinc-200 p-5 dark:border-zinc-800">
+          <button type="button" [class]="ui.secondary" [disabled]="busy() || dirty()" (click)="test()"><crm-icon name="refresh" class="size-4" />{{ copy().test }}</button>
+          @if (item.hasKey || item.hasSecret) { <button type="button" [class]="ui.danger" [disabled]="busy()" (click)="removeCredentials()">{{ copy().removeCredentials }}</button> }
+          @if (item.checkedAt) { <span [class]="ui.faint">{{ copy().lastChecked.replace('{date}', date(item.checkedAt)) }}</span> }
+        </div>
+        @if (checkEntries(item).length) {
+          <ul class="grid gap-2 border-t border-zinc-200 p-5 text-sm sm:grid-cols-2 dark:border-zinc-800" [attr.aria-label]="copy().test">
+            @for (entry of checkEntries(item); track entry[0]) {
+              <li class="flex items-center justify-between gap-2"><span>{{ checkLabel(entry[0]) }}</span><crm-tone-badge [label]="check(entry[1])" [tone]="entry[1] === 'available' ? 'green' : 'red'" /></li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section [class]="ui.card + ' p-5'" aria-labelledby="woo-general">
+        <h2 id="woo-general" [class]="ui.h2">{{ copy().general }}</h2>
+        <div class="mt-4 grid gap-5 sm:grid-cols-2">
+          <div><label for="woo-source" [class]="ui.label">{{ copy().orderSource }}</label><input id="woo-source" name="order_source" maxlength="60" [class]="ui.field" [(ngModel)]="f.settings.order_source" (ngModelChange)="changed()" /></div>
+          <div><label for="woo-version" [class]="ui.label">{{ copy().apiVersion }}</label><select id="woo-version" name="api_version" [class]="ui.field" [(ngModel)]="f.settings.api_version" (ngModelChange)="changed()"><option value="wc/v3">wc/v3</option></select></div>
+        </div>
+      </section>
+
+      <section [class]="ui.card + ' p-5'" aria-labelledby="woo-sync">
+        <h2 id="woo-sync" [class]="ui.h2">{{ copy().sync }}</h2>
+        <p [class]="ui.muted">{{ copy().syncHint }}</p>
+        <div class="mt-4 grid gap-3 sm:grid-cols-3">
+          @for (key of syncItems; track key) {
+            <label class="flex min-h-10 items-center gap-3 rounded-lg border border-zinc-200 px-3 text-sm dark:border-zinc-800"><input type="checkbox" [class]="ui.checkbox" [name]="'sync-' + key" [(ngModel)]="f.settings.sync[key]" (ngModelChange)="changed()" />{{ copy().syncItems[key] }}</label>
+          }
+        </div>
+      </section>
+
+      <section [class]="ui.card + ' p-5'" aria-labelledby="woo-payments">
+        <div class="flex flex-wrap items-start gap-3"><div class="flex-1"><h2 id="woo-payments" [class]="ui.h2">{{ copy().payments }}</h2><p [class]="ui.muted">{{ copy().paymentsHint }}</p></div>
+          <button type="button" [class]="ui.small" [disabled]="busy()" (click)="loadOptions()"><crm-icon name="refresh" class="size-4" />{{ copy().loadOptions }}</button></div>
+        @if (optionsError()) { <p [class]="ui.info + ' mt-4'"><crm-icon name="info" class="size-4" />{{ copy().optionsUnavailable }}</p> }
+        <div [class]="ui.tableWrap + ' mt-4'"><table [class]="ui.table">
+          <thead class="border-b border-zinc-200 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400"><tr><th scope="col" [class]="ui.th">{{ copy().method }}</th><th scope="col" [class]="ui.th">{{ copy().crmType }}</th></tr></thead>
+          <tbody>
+            @for (method of paymentRows(); track method.id) {
+              <tr class="border-b border-zinc-100 last:border-0 dark:border-zinc-800">
+                <th scope="row" [class]="ui.td + ' text-start font-normal'"><span class="block font-medium" [id]="'pay-' + method.id">{{ method.title }}</span><span [class]="ui.faint">{{ method.id }} · {{ method.enabled ? copy().enabled : copy().disabled }}</span></th>
+                <td [class]="ui.td"><select [class]="ui.field + ' min-w-44'" [name]="'pay-map-' + method.id" [attr.aria-labelledby]="'pay-' + method.id" [ngModel]="mapping('payment_methods', method.id)" (ngModelChange)="setMapping('payment_methods', method.id, $event)">
+                  <option value="">{{ copy().notMapped }}</option>
+                  @for (type of paymentTypes; track type) { <option [value]="type">{{ copy().paymentTypes[type] }}</option> }
+                </select></td>
+              </tr>
+            }
+          </tbody>
+        </table></div>
+      </section>
+
+      <section [class]="ui.card + ' p-5'" aria-labelledby="woo-delivery">
+        <h2 id="woo-delivery" [class]="ui.h2">{{ copy().delivery }}</h2>
+        <p [class]="ui.muted">{{ copy().deliveryHint }}</p>
+        <div [class]="ui.tableWrap + ' mt-4'"><table [class]="ui.table">
+          <thead class="border-b border-zinc-200 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400"><tr><th scope="col" [class]="ui.th">{{ copy().method }}</th><th scope="col" [class]="ui.th">{{ copy().crmType }}</th></tr></thead>
+          <tbody>
+            @for (method of deliveryRows(); track method.id) {
+              <tr class="border-b border-zinc-100 last:border-0 dark:border-zinc-800">
+                <th scope="row" [class]="ui.td + ' text-start font-normal'"><span class="block font-medium" [id]="'ship-' + method.id">{{ method.title }}</span><span [class]="ui.faint">@if (method.zone) { {{ copy().zone }}: {{ method.zone }} · }{{ method.enabled ? copy().enabled : copy().disabled }}</span></th>
+                <td [class]="ui.td"><select [class]="ui.field + ' min-w-44'" [name]="'ship-map-' + method.id" [attr.aria-labelledby]="'ship-' + method.id" [ngModel]="mapping('delivery_methods', method.id)" (ngModelChange)="setMapping('delivery_methods', method.id, $event)">
+                  <option value="">{{ copy().notMapped }}</option>
+                  @for (type of deliveryTypes; track type) { <option [value]="type">{{ copy().deliveryTypes[type] }}</option> }
+                </select></td>
+              </tr>
+            }
+          </tbody>
+        </table></div>
+      </section>
+
+      <section [class]="ui.card + ' p-5'" aria-labelledby="woo-bank">
+        <div class="flex flex-wrap items-start gap-3"><div class="flex-1"><h2 id="woo-bank" [class]="ui.h2">{{ copy().bank }}</h2><p [class]="ui.muted">{{ copy().bankHint }}</p></div>
+          <button type="button" [class]="ui.small" [disabled]="f.bank_accounts.length >= 10" (click)="addAccount()">{{ copy().addAccount }}</button></div>
+        @for (account of f.bank_accounts; track $index; let i = $index) {
+          <fieldset class="mt-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+            <legend class="px-1 text-sm font-medium">{{ accountLabel(i) }}</legend>
+            <div class="grid gap-4 sm:grid-cols-2">
+              @for (field of bankFields; track field) {
+                <div><label [for]="'bank-' + i + '-' + field" [class]="ui.label">{{ copy().bankFields[field] }}</label>
+                  <input [id]="'bank-' + i + '-' + field" [name]="'bank-' + i + '-' + field" [class]="ui.field" [maxlength]="field === 'country_code' ? 2 : field === 'iban' ? 42 : 160" [attr.autocomplete]="'off'" [attr.spellcheck]="field === 'account_name' || field === 'bank_name'" [(ngModel)]="account[field]" (ngModelChange)="changed()" [required]="field === 'account_name'" /></div>
+              }
+            </div>
+            <button type="button" [class]="ui.danger + ' mt-4'" (click)="removeAccount(i)">{{ copy().removeAccount }}</button>
+          </fieldset>
+        }
+      </section>
+
+      <section [class]="ui.card + ' p-5'" aria-labelledby="woo-webhooks">
+        <h2 id="woo-webhooks" [class]="ui.h2">{{ copy().webhooks }}</h2>
+        <p [class]="ui.muted">{{ copy().webhooksHint }}</p>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+          @for (key of webhookItems; track key) {
+            <label class="flex min-h-10 items-center gap-3 rounded-lg border border-zinc-200 px-3 text-sm dark:border-zinc-800"><input type="checkbox" [class]="ui.checkbox" [name]="'hook-' + key" [(ngModel)]="f.settings.webhooks[key]" (ngModelChange)="changed()" />{{ copy().webhookItems[key] }}</label>
+          }
+        </div>
+        <div class="mt-4">
+          <label for="woo-hook-secret" [class]="ui.label">{{ copy().webhookSecret }}</label>
+          @if (editing('webhook', item.hasWebhookSecret)) {
+            <input id="woo-hook-secret" name="webhook_secret" type="password" autocomplete="off" minlength="16" [class]="ui.field" [(ngModel)]="f.webhook_secret" (ngModelChange)="changed()" aria-describedby="woo-hook-hint" />
+          } @else {
+            <p class="flex min-h-10 flex-wrap items-center gap-2 text-sm"><span>{{ copy().savedWebhookSecret }}</span><button type="button" [class]="ui.small" (click)="replace('webhook')">{{ copy().replace }}</button></p>
+          }
+          <p id="woo-hook-hint" [class]="ui.faint + ' mt-1'">{{ copy().webhookSecretHint }}</p>
+        </div>
+      </section>
+
+      <div class="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t border-zinc-200 bg-white/95 py-4 dark:border-zinc-800 dark:bg-zinc-950/95">
+        @if (dirty()) { <span [class]="ui.muted + ' me-auto'">{{ copy().unsaved }}</span> }
+        <button type="submit" [class]="ui.primary" [disabled]="busy() || !dirty()">{{ copy().save }}</button>
+      </div>
+    </form>
+  }
+}

@@ -43,7 +43,7 @@ import { DOTS, TONES, UI } from '../../shared/ui';
               }
             </ul>
             <p [class]="ui.info"><crm-icon name="lock" class="size-4" />{{ item.kind === 'store' ? copy().integrations.storeSecurity : copy().integrations.keySecurity }}</p>
-            @if (item.kind !== 'store') {
+            @if (item.route) {
               <div class="flex justify-end border-t border-zinc-200 pt-5 dark:border-zinc-800"><a [routerLink]="item.route" [class]="ui.primary"><crm-icon name="settings" class="size-4" />{{ copy().integrations.configure }}</a></div>
             }
           </div>

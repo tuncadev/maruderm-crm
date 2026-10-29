@@ -22,6 +22,10 @@ import enUsers from './locales/en/users.json';
 import ukUsers from './locales/uk/users.json';
 import ruUsers from './locales/ru/users.json';
 import trUsers from './locales/tr/users.json';
+import enStore from './locales/en/store.json';
+import ukStore from './locales/uk/store.json';
+import ruStore from './locales/ru/store.json';
+import trStore from './locales/tr/store.json';
 import type { Locale } from '../app/core/locales';
 import enAuth from './locales/en/auth.json';
 import enCommon from './locales/en/common.json';
@@ -48,11 +52,12 @@ export type Messages = {
   root: typeof enRoot;
   auth: typeof enAuth;
   common: typeof enCommon;
+  store: typeof enStore;
 };
 
 export const TRANSLATIONS = {
-  uk: { administrator: ukAdministrator, atelier: ukAtelier, marketplace: ukMarketplace, ai: ukAi, password: ukPassword, users: ukUsers, root: ukRoot, auth: ukAuth, common: ukCommon },
-  ru: { administrator: ruAdministrator, atelier: ruAtelier, marketplace: ruMarketplace, ai: ruAi, password: ruPassword, users: ruUsers, root: ruRoot, auth: ruAuth, common: ruCommon },
-  en: { administrator: enAdministrator, atelier: enAtelier, marketplace: enMarketplace, ai: enAi, password: enPassword, users: enUsers, root: enRoot, auth: enAuth, common: enCommon },
-  tr: { administrator: trAdministrator, atelier: trAtelier, marketplace: trMarketplace, ai: trAi, password: trPassword, users: trUsers, root: trRoot, auth: trAuth, common: trCommon },
+  uk: { administrator: ukAdministrator, atelier: ukAtelier, marketplace: ukMarketplace, ai: ukAi, password: ukPassword, users: ukUsers, root: ukRoot, auth: ukAuth, common: ukCommon, store: ukStore },
+  ru: { administrator: ruAdministrator, atelier: ruAtelier, marketplace: ruMarketplace, ai: ruAi, password: ruPassword, users: ruUsers, root: ruRoot, auth: ruAuth, common: ruCommon, store: ruStore },
+  en: { administrator: enAdministrator, atelier: enAtelier, marketplace: enMarketplace, ai: enAi, password: enPassword, users: enUsers, root: enRoot, auth: enAuth, common: enCommon, store: enStore },
+  tr: { administrator: trAdministrator, atelier: trAtelier, marketplace: trMarketplace, ai: trAi, password: trPassword, users: trUsers, root: trRoot, auth: trAuth, common: trCommon, store: trStore },
 } satisfies Record<Locale, Messages>;

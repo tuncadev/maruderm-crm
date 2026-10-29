@@ -186,7 +186,7 @@
   "integrations": {
     "intro": "Store, marketplace and AI connections. Keys are encrypted on the server and never shown again.",
     "descriptions": {
-      "woocommerce": "Orders from the store, read only",
+      "woocommerce": "Orders, products, stock and payment settings, read only",
       "prom": "Client accounts, access checks and import references",
       "openai": "API credentials, organization, project and default model",
       "anthropic": "Claude API credentials, workspace and default model",
@@ -194,9 +194,9 @@
     },
     "points": {
       "store": {
-        "one": "Orders are read with GET requests only.",
+        "one": "Store data is read with GET requests only.",
         "two": "TLS is verified and redirects are refused.",
-        "three": "Only allow-listed order fields reach the CRM."
+        "three": "Only allow-listed order and product fields reach the CRM."
       },
       "marketplace": {
         "one": "Each client account keeps its own API token.",
@@ -209,7 +209,7 @@
         "three": "Run a connection test whenever settings change."
       }
     },
-    "storeSecurity": "The store key lives in the server environment, not in this interface.",
+    "storeSecurity": "The store keys are encrypted on the server. The CRM only sends read requests to the store.",
     "keySecurity": "Keys are encrypted on the server. They are never shown again after saving.",
     "configure": "Configure",
     "rootManages": "Root manages connection settings"

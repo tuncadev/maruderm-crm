@@ -61,59 +61,6 @@ export class SampleCustomers extends SamplePage {
 }
 
 @Component({
-  selector: 'crm-sample-products', imports: [CrmTable, ToneBadge, Icon], host: { class: 'mx-auto block max-w-7xl' },
-  template: `
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div><h1 [class]="ui.h1">{{ copy().nav.products }}</h1><p [class]="ui.muted">{{ copy().products.intro }}</p></div>
-      <div [class]="ui.segmented" role="group" [attr.aria-label]="copy().products.layout">
-        <button type="button" [class]="ui.segment + ' inline-flex items-center gap-1.5'" [attr.aria-pressed]="!asList()" (click)="asList.set(false)"><crm-icon name="grid" class="size-4" />{{ copy().products.grid }}</button>
-        <button type="button" [class]="ui.segment + ' inline-flex items-center gap-1.5'" [attr.aria-pressed]="asList()" (click)="asList.set(true)"><crm-icon name="menu" class="size-4" />{{ copy().products.list }}</button>
-      </div>
-    </div>${SAMPLE_NOTE}
-    <div class="mt-6 grid gap-4 sm:grid-cols-3">
-      <div [class]="ui.card + ' flex items-center gap-4 p-5'"><span class="inline-flex size-11 items-center justify-center rounded-lg" [class]="tones.blue"><crm-icon name="box" /></span><div><p [class]="ui.muted">{{ copy().products.available }}</p><p class="text-xl font-semibold">157</p></div></div>
-      <div [class]="ui.card + ' flex items-center gap-4 p-5'"><span class="inline-flex size-11 items-center justify-center rounded-lg" [class]="tones.amber"><crm-icon name="alert" /></span><div><p [class]="ui.muted">{{ copy().products.belowReorder }}</p><p class="text-xl font-semibold">4</p></div></div>
-      <div [class]="ui.card + ' flex items-center gap-4 p-5'"><span class="inline-flex size-11 items-center justify-center rounded-lg" [class]="tones.emerald"><crm-icon name="truck" /></span><div><p [class]="ui.muted">{{ copy().products.incoming }}</p><p class="text-xl font-semibold">60 · 30.10</p></div></div>
-    </div>
-    @if (asList()) {
-      <section [class]="ui.card + ' mt-4 overflow-hidden'"><div [class]="ui.tableWrap"><table crmTable [class]="ui.table">
-        <thead><tr><th scope="col" [class]="ui.th">{{ copy().products.product }}</th><th scope="col" [class]="ui.th">{{ copy().products.category }}</th><th scope="col" [class]="ui.thEnd">{{ copy().products.price }}</th><th scope="col" [class]="ui.th + ' min-w-48'">{{ copy().products.stock }}</th><th scope="col" [class]="ui.thEnd">{{ copy().products.availableShort }}</th><th scope="col" [class]="ui.thEnd">{{ copy().products.reserved }}</th></tr></thead>
-        <tbody>
-          @for (product of products; track product.sku) {
-            <tr><td [class]="ui.td"><span class="block font-medium">{{ product.name }}</span><span class="block text-xs text-zinc-600 dark:text-zinc-400">{{ product.sku }}</span></td><td [class]="ui.td">{{ product.category }}</td><td [class]="ui.tdEnd">{{ price(product.price) }}</td>
-              <td [class]="ui.td"><div class="h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-700"><div class="h-1.5 w-(--bar-size) rounded-full" [class]="bars[state(product)]" [style.--bar-size]="percent(product)"></div></div><div class="mt-1.5"><crm-tone-badge [label]="copy().stock[state(product)]" [tone]="stockTones[state(product)]" /></div></td>
-              <td [class]="ui.tdEnd + ' font-semibold'">{{ product.stock - product.reserved }}</td><td [class]="ui.tdEnd + ' text-zinc-600 dark:text-zinc-400'">{{ product.reserved }}</td></tr>
-          }
-        </tbody>
-      </table></div></section>
-    } @else {
-      <ul class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        @for (product of products; track product.sku) {
-          <li [class]="ui.card + ' flex flex-col overflow-hidden'">
-            <div class="flex h-36 items-center justify-center bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400" aria-hidden="true"><crm-icon name="flask" class="size-14" /></div>
-            <div class="flex flex-1 flex-col p-4">
-              <div class="flex items-start justify-between gap-2"><div><h2 class="font-semibold leading-snug">{{ product.name }}</h2><p class="text-xs text-zinc-600 dark:text-zinc-400">{{ product.sku }} · {{ product.category }}</p></div><p class="font-semibold tabular-nums">{{ price(product.price) }}</p></div>
-              <div class="mt-4"><div class="mb-1 flex flex-wrap justify-between gap-1 text-xs"><crm-tone-badge [label]="copy().stock[state(product)]" [tone]="stockTones[state(product)]" /><span class="text-zinc-600 dark:text-zinc-400">{{ copy().products.availableReserved.replace('{available}', '' + (product.stock - product.reserved)).replace('{reserved}', '' + product.reserved) }}</span></div>
-                <div class="h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-700"><div class="h-1.5 w-(--bar-size) rounded-full" [class]="bars[state(product)]" [style.--bar-size]="percent(product)"></div></div></div>
-              <p class="mt-3 text-xs text-zinc-600 dark:text-zinc-400">{{ copy().products.sold.replace('{count}', '' + product.sold) }}</p>
-            </div>
-          </li>
-        }
-      </ul>
-    }`,
-})
-export class SampleProducts extends SamplePage {
-  protected readonly products = SAMPLE_PRODUCTS;
-  protected readonly tones = TONES;
-  protected readonly bars = STOCK_BARS;
-  protected readonly stockTones = STOCK_TONES;
-  protected readonly asList = signal(false);
-  protected readonly state = stockState;
-  protected readonly percent = stockPercent;
-  constructor() { super(); this.title('products'); }
-}
-
-@Component({
   selector: 'crm-sample-audit', imports: [CrmTable, Icon, UserLabel], host: { class: 'mx-auto block max-w-7xl' },
   template: `
     <nav [class]="ui.crumb" [attr.aria-label]="copy().breadcrumb">{{ copy().navGroups.administration }} / {{ copy().nav.audit }}</nav>

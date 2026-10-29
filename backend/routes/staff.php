@@ -9,8 +9,10 @@ use App\Http\Controllers\MarketplaceController;
 use App\Http\Controllers\MarketplaceResourceController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PasswordLinkController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StaffRequestController;
+use App\Http\Controllers\StoreIntegrationController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserManagementController;
 use App\Http\Middleware\ActiveStaff;
@@ -31,6 +33,10 @@ Route::prefix('api/v1')->group(function (): void {
             Route::get('orders', [OrderController::class, 'index']);
             Route::get('orders/overview', [OrderController::class, 'overview']);
             Route::get('orders/{orderId}', [OrderController::class, 'show'])->whereNumber('orderId');
+        });
+        Route::middleware(['can:catalog.view', 'throttle:60,1'])->group(function (): void {
+            Route::get('products', [ProductController::class, 'index']);
+            Route::get('products/{productId}', [ProductController::class, 'show'])->whereNumber('productId');
         });
         Route::get('my-teams', [TeamController::class, 'mine']);
         Route::put('profile', [ProfileController::class, 'update'])->middleware('throttle:10,1');
@@ -53,6 +59,12 @@ Route::prefix('api/v1')->group(function (): void {
                 Route::post('resources/{resourceId}/approve', [MarketplaceResourceController::class, 'approve'])->whereNumber('resourceId')->middleware('throttle:20,1');
                 Route::post('resources/{resourceId}/archive', [MarketplaceResourceController::class, 'archive'])->whereNumber('resourceId')->middleware('throttle:20,1');
                 Route::get('resources/{resourceId}/download', [MarketplaceResourceController::class, 'download'])->whereNumber('resourceId');
+            });
+            Route::prefix('store-integrations/woocommerce')->group(function (): void {
+                Route::get('/', [StoreIntegrationController::class, 'show']);
+                Route::put('/', [StoreIntegrationController::class, 'save'])->middleware('throttle:20,1');
+                Route::post('test', [StoreIntegrationController::class, 'test'])->middleware('throttle:5,1');
+                Route::get('options', [StoreIntegrationController::class, 'options'])->middleware('throttle:20,1');
             });
             Route::get('ai-integrations', [AiIntegrationController::class, 'index']);
             Route::get('ai-integrations/{provider}', [AiIntegrationController::class, 'show'])->whereIn('provider', AiProviders::IDS);
