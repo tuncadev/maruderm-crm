@@ -16,8 +16,9 @@ async function build() {
     const roleVariant = role =>
       roleBadgeStyles.roles[Object.hasOwn(roleBadgeStyles.roles, role) ? role : 'viewer'];
     const roleBadgeClasses = role => roleBadgeStyles.base + ' ' +
-      roleVariant(role).badge;
-    const roleTextClasses = role => roleVariant(role).username;`;
+      roleVariant(role);
+    const roleTextClasses = role => roleVariant(role).split(' ')
+      .filter(value => value.startsWith('text-') || value.startsWith('dark:text-')).join(' ');`;
   // These scripts intentionally share lexical state. Concatenate before bundling
   // so the prototype keeps the same initialization and authenticated API behavior.
   const result = await transform(`'use strict';\n${sharedBadges}\n${scripts.join('\n;\n')}`, {
