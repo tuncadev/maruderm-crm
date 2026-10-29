@@ -1,9 +1,9 @@
-import { AvatarBackground } from '../../shared/avatar-background';
+import { CrmTable } from '../../shared/table';
 import { UserLabel } from '../../shared/user-label';
 import { RoleBadge } from '../../shared/role-badge';
 import { Branding } from '../../core/branding';
 import { DOCUMENT } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -13,12 +13,15 @@ import { LocaleService } from '../../core/locale';
 import { PeopleApi, type AccountAction } from '../../core/people';
 import { TeamApi, type CrmTeam } from '../../core/teams';
 import { TRANSLATIONS } from '../../../i18n/catalog';
+import { Icon } from '../../shared/icon';
+import { ACCOUNT_TONES, ToneBadge } from '../../shared/tone-badge';
+import { UI } from '../../shared/ui';
 
 @Component({
   selector: 'crm-users',
-  imports: [AvatarBackground, UserLabel, RoleBadge, FormsModule, RouterLink],
+  imports: [CrmTable, UserLabel, RoleBadge, FormsModule, RouterLink, Icon, ToneBadge],
   templateUrl: './users.html',
-  styleUrl: './people.css',
+  host: { class: 'block text-zinc-900 dark:text-zinc-100' },
 })
 export class Users {
   protected readonly auth = inject(Auth);
@@ -26,6 +29,11 @@ export class Users {
   protected readonly api = inject(PeopleApi);
   protected readonly teamsApi = inject(TeamApi);
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].users);
+  protected readonly ui = UI;
+  protected readonly accountTones = ACCOUNT_TONES;
+  protected readonly atelier = computed(() => TRANSLATIONS[this.locale.language()].atelier);
+  private readonly drawerClose = viewChild<ElementRef<HTMLButtonElement>>('drawerClose');
+  private readonly confirmCancel = viewChild<ElementRef<HTMLButtonElement>>('confirmCancel');
   protected readonly users = signal<StaffUser[]>([]);
   protected readonly teams = signal<CrmTeam[]>([]);
   protected readonly busy = signal(false);
@@ -49,6 +57,9 @@ export class Users {
       document.title = `${this.copy().users} | ${branding.name()} CRM`;
     });
 
+    // Move focus into the drawer and the confirmation dialog when they open.
+    effect(() => this.drawerClose()?.nativeElement.focus());
+    effect(() => this.confirmCancel()?.nativeElement.focus());
     void this.load();
     void firstValueFrom(this.teamsApi.list())
       .then((teams) => this.teams.set(teams.filter((t) => !t.roles.includes('root'))))
@@ -90,6 +101,15 @@ export class Users {
     this.editingId = user?.id;
     this.draft = this.api.draft(user);
     this.editor.set(true);
+  }
+  protected closeEditor() {
+    if (this.busy()) return;
+    this.editor.set(false);
+    this.error.set('');
+  }
+  protected actionHint(action: AccountAction): string {
+    const copy = this.atelier().users;
+    return { activate: copy.activateHint, disable: copy.disableHint, block: copy.blockHint, remove: copy.removeHint }[action];
   }
   private async openById(id: number) {
     if (!Number.isInteger(id) || id < 1) return;

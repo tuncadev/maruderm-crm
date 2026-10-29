@@ -42,3 +42,6 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Built by Tailwind for standalone CRM pages; Angular compiles the same source.
+/public/assets/ui/tailwind.css

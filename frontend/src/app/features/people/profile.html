@@ -1,260 +1,106 @@
-<div class="profile-shell" [ngStyle]="appearance.styles()" [attr.data-theme]="appearance.mode()">
-  <div class="profile-inner">
-    <header class="profile-header">
-      <div>
-        <h1>{{ copy().profile }}</h1>
-        <p><crm-user-label [text]="auth.user()?.username" [roles]="auth.user()?.roles" /></p>
-        <span class="profile-role"
-          >{{ branding.name() }} / <crm-role-badge [role]="auth.primaryRole()" /></span
-        >
-      </div>
-      <div class="actions"><crm-theme-switch /><a class="button" [routerLink]="auth.home()">{{ copy().backDashboard }}</a></div>
-    </header>
-    @if (error()) {
-      <p class="notice error" role="alert">{{ error() }}</p>
+<h1 [class]="ui.h1">{{ atelier().nav.settings }}</h1>
+<p [class]="ui.muted">{{ branding.name() }} · <crm-role-badge [role]="auth.primaryRole()" /></p>
+<div class="mt-6 grid gap-6 md:grid-cols-4">
+  <nav [attr.aria-label]="atelier().settings.sections" class="md:col-span-1">
+    <ul class="flex gap-1 overflow-x-auto text-sm font-medium md:flex-col">
+      <li><a href="#profile-information" (click)="jump($event, 'profile-information')" [class]="sectionLink">{{ copy().information }}</a></li>
+      <li><a href="#profile-avatar" (click)="jump($event, 'profile-avatar')" [class]="sectionLink">{{ copy().avatar }}</a></li>
+      @if (canRequestUser()) { <li><a href="#profile-creation" (click)="jump($event, 'profile-creation')" [class]="sectionLink">{{ copy().requestCreation }}</a></li> }
+      @if (!auth.isRoot()) { <li><a href="#profile-removal" (click)="jump($event, 'profile-removal')" [class]="sectionLink">{{ copy().requestRemoval }}</a></li> }
+      <li><a href="#profile-requests" (click)="jump($event, 'profile-requests')" [class]="sectionLink">{{ copy().myRequests }}</a></li>
+    </ul>
+  </nav>
+  <div class="min-w-0 space-y-6 md:col-span-3">
+    @if (error()) { <p [class]="ui.error + ' my-0'" role="alert">{{ error() }}</p> }
+    @if (message()) { <p [class]="ui.notice + ' my-0'" role="status">{{ message() }}</p> }
+    @if (auth.isRoot()) {
+      <p class="flex gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"><crm-icon name="shield" class="size-5" />{{ copy().rootProtectedInfo }}</p>
     }
-    @if (message()) {
-      <p class="notice" role="status">{{ message() }}</p>
-    }
-    <section class="panel">
-      <h2>{{ copy().avatar }}</h2>
-      <div class="avatar-tools">
-        @if (auth.user()?.avatarUrl) {
-          <img crmAvatarBackground
-            class="avatar profile-avatar"
-            [src]="auth.user()!.avatarUrl!"
-            [alt]="auth.user()!.name"
-          />
-        } @else {
-          <span class="avatar profile-avatar" aria-hidden="true">{{ auth.initials() }}</span>
-        }
-        <div>
-          <label class="field"
-            >{{ copy().uploadAvatar
-            }}<input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              [disabled]="busy()"
-              (change)="upload($event)" /></label
-          ><small>{{ copy().avatarHint }}</small>
-          @if (auth.user()?.avatarUrl) {
-            <div class="actions">
-              <button type="button" [disabled]="busy()" (click)="removeAvatar()">
-                {{ copy().removeAvatar }}
-              </button>
-            </div>
-          }
+
+    <section id="profile-information" tabindex="-1" [class]="ui.card + ' scroll-mt-24 p-6'" aria-labelledby="information-heading">
+      <h2 id="information-heading" [class]="ui.h2">{{ copy().information }}</h2>
+      <form #profileForm="ngForm" (ngSubmit)="save()" class="mt-5">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div><label for="p-name" [class]="ui.label">{{ copy().name }}</label><input id="p-name" name="name" [(ngModel)]="draft.name" required maxlength="255" autocomplete="name" [class]="ui.field"></div>
+          <div><label for="p-username" [class]="ui.label">{{ copy().username }}</label><input id="p-username" name="username" [(ngModel)]="draft.username" required minlength="3" maxlength="50" autocomplete="username" [class]="ui.field"></div>
+          <div><label for="p-email" [class]="ui.label">{{ copy().email }}</label><input id="p-email" name="email" type="email" [(ngModel)]="draft.email" required email maxlength="255" autocomplete="email" [class]="ui.field"></div>
+          <div><label for="p-phone" [class]="ui.label">{{ copy().phone }}</label><input id="p-phone" name="phone" [(ngModel)]="draft.phone" maxlength="32" autocomplete="tel" [class]="ui.field"></div>
+          <div><label for="p-locale" [class]="ui.label">{{ copy().language }}</label><select id="p-locale" name="locale" [(ngModel)]="draft.locale" [class]="ui.field">@for (lang of locale.locales; track lang.code) { <option [value]="lang.code">{{ lang.name }}</option> }</select></div>
+          <div><label for="p-timezone" [class]="ui.label">{{ copy().timezone }}</label><input id="p-timezone" name="timezone" [(ngModel)]="draft.timezone" required maxlength="64" placeholder="Europe/Kyiv" [class]="ui.field"></div>
+          <div><label for="p-password" [class]="ui.label">{{ copy().newPassword }}</label><input id="p-password" name="password" type="password" [(ngModel)]="draft.password" autocomplete="new-password" minlength="8" aria-describedby="p-password-hint" [class]="ui.field"><p id="p-password-hint" [class]="ui.faint + ' mt-1.5'">{{ copy().passwordOptional }}</p></div>
+          <div><label for="p-password-confirm" [class]="ui.label">{{ copy().confirmPassword }}</label><input id="p-password-confirm" name="password_confirmation" type="password" [(ngModel)]="draft.password_confirmation" autocomplete="new-password" [class]="ui.field"></div>
+          <div class="sm:col-span-2"><label for="p-current" [class]="ui.label">{{ copy().currentPassword }}</label><input id="p-current" name="current_password" type="password" [(ngModel)]="draft.current_password" autocomplete="current-password" aria-describedby="p-current-hint" [class]="ui.field"><p id="p-current-hint" [class]="ui.faint + ' mt-1.5'">{{ copy().currentPasswordHint }}</p></div>
         </div>
-      </div>
-    </section>
-    <section class="panel">
-      <h2>{{ copy().information }}</h2>
-      <form #profileForm="ngForm" (ngSubmit)="save()">
-        <div class="grid">
-          <label class="field"
-            >{{ copy().name
-            }}<input
-              name="name"
-              [(ngModel)]="draft.name"
-              required
-              maxlength="255"
-              autocomplete="name"
-          /></label>
-          <label class="field"
-            >{{ copy().username
-            }}<input
-              name="username"
-              [(ngModel)]="draft.username"
-              required
-              minlength="3"
-              maxlength="50"
-              autocomplete="username"
-          /></label>
-          <label class="field"
-            >{{ copy().email
-            }}<input
-              name="email"
-              [(ngModel)]="draft.email"
-              type="email"
-              required
-              email
-              maxlength="255"
-              autocomplete="email"
-          /></label>
-          <label class="field"
-            >{{ copy().phone
-            }}<input name="phone" [(ngModel)]="draft.phone" maxlength="32" autocomplete="tel"
-          /></label>
-          <label class="field"
-            >{{ copy().language
-            }}<select name="locale" [(ngModel)]="draft.locale">
-              @for (lang of locale.locales; track lang.code) {
-                <option [value]="lang.code">{{ lang.name }}</option>
-              }
-            </select></label
-          >
-          <label class="field"
-            >{{ copy().timezone
-            }}<input
-              name="timezone"
-              [(ngModel)]="draft.timezone"
-              required
-              maxlength="64"
-              placeholder="Europe/Kyiv"
-          /></label>
-          <label class="field"
-            >{{ copy().newPassword
-            }}<input
-              name="password"
-              [(ngModel)]="draft.password"
-              type="password"
-              autocomplete="new-password"
-              minlength="8"
-            /><small>{{ copy().passwordOptional }}</small></label
-          >
-          <label class="field"
-            >{{ copy().confirmPassword
-            }}<input
-              name="password_confirmation"
-              [(ngModel)]="draft.password_confirmation"
-              type="password"
-              autocomplete="new-password"
-          /></label>
-          <label class="field wide"
-            >{{ copy().currentPassword
-            }}<input
-              name="current_password"
-              [(ngModel)]="draft.current_password"
-              type="password"
-              autocomplete="current-password"
-            /><small>{{ copy().currentPasswordHint }}</small></label
-          >
-        </div>
-        <p class="muted">{{ copy().passwordHint }}</p>
-        <div class="actions">
-          <button class="primary" type="submit" [disabled]="busy() || profileForm.invalid">
-            {{ busy() ? copy().saving : copy().save }}
-          </button>
+        <p [class]="ui.faint + ' mt-4'">{{ copy().passwordHint }}</p>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p class="flex flex-wrap items-center gap-1 text-xs text-zinc-600 dark:text-zinc-400">{{ copy().yourTeams }}: @for (team of auth.user()?.teams; track team.id) { <span [class]="ui.count">{{ teamsApi.text(team.name) }}</span> }</p>
+          <button type="submit" [class]="ui.primary" [disabled]="busy() || profileForm.invalid">{{ busy() ? copy().saving : copy().save }}</button>
         </div>
       </form>
-      <p class="muted">
-        {{ copy().yourTeams }}:
-        @for (team of auth.user()?.teams; track team.id) {
-          <span class="pill">{{ teamsApi.text(team.name) }}</span>
-        }
-      </p>
     </section>
-    @if (auth.isRoot()) {
-      <p class="root-note">{{ copy().rootProtectedInfo }}</p>
-    } @else {
-      <section class="panel">
-        <h2>{{ copy().requestRemoval }}</h2>
-        <p class="muted">{{ copy().removalInfo }}</p>
-        @if (pendingRemoval()) {
-          <p role="status">{{ copy().pendingRemoval }}</p>
-        } @else {
-          <form #removalForm="ngForm" (ngSubmit)="requestRemoval()">
-            <label class="field"
-              >{{ copy().reason
-              }}<textarea
-                name="reason"
-                [(ngModel)]="removalReason"
-                required
-                maxlength="2000"
-              ></textarea>
-            </label>
-            <div class="actions">
-              <button type="submit" [disabled]="busy() || removalForm.invalid">
-                {{ copy().sendRequest }}
-              </button>
+
+    <section id="profile-avatar" tabindex="-1" [class]="ui.card + ' scroll-mt-24 p-6'" aria-labelledby="avatar-heading">
+      <h2 id="avatar-heading" [class]="ui.h2">{{ copy().avatar }}</h2>
+      <div class="mt-5 flex flex-wrap items-center gap-4">
+        @if (auth.user()?.avatarUrl) { <img [class]="ui.avatarFrame + ' w-16'" [src]="auth.user()!.avatarUrl!" [alt]="auth.user()!.name"> }
+        @else { <span [class]="ui.avatarFrame + ' w-16 text-lg'" aria-hidden="true">{{ auth.initials() }}</span> }
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue-600 dark:border-zinc-700 dark:hover:bg-zinc-800"><crm-icon name="upload" class="size-4" />{{ copy().uploadAvatar }}<input type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" [disabled]="busy()" (change)="upload($event)"></label>
+          @if (auth.user()?.avatarUrl) { <button type="button" [class]="ui.secondary" [disabled]="busy()" (click)="removeAvatar()">{{ copy().removeAvatar }}</button> }
+          <p [class]="ui.faint + ' w-full'">{{ copy().avatarHint }}</p>
+        </div>
+      </div>
+    </section>
+
+    @if (canRequestUser()) {
+      <section id="profile-creation" tabindex="-1" [class]="ui.card + ' scroll-mt-24 p-6'" aria-labelledby="creation-heading">
+        <h2 id="creation-heading" [class]="ui.h2">{{ copy().requestCreation }}</h2>
+        <p [class]="ui.muted">{{ copy().creationInfo }}</p>
+        <form #creationForm="ngForm" (ngSubmit)="requestCreation()" class="mt-5 space-y-4">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div><label for="r-name" [class]="ui.label">{{ copy().name }}</label><input id="r-name" name="requested_name" [(ngModel)]="creation.name" required maxlength="255" [class]="ui.field"></div>
+            <div><label for="r-username" [class]="ui.label">{{ copy().username }}</label><input id="r-username" name="requested_username" [(ngModel)]="creation.username" required minlength="3" maxlength="50" [class]="ui.field"></div>
+            <div class="sm:col-span-2"><label for="r-email" [class]="ui.label">{{ copy().email }}</label><input id="r-email" name="requested_email" type="email" [(ngModel)]="creation.email" required email [class]="ui.field"></div>
+          </div>
+          <fieldset>
+            <legend [class]="ui.label">{{ copy().teams }}</legend>
+            <div class="grid grid-cols-2 gap-2">
+              @for (team of teamOptions(); track team.id) {
+                <label class="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-zinc-300 p-2.5 text-sm has-checked:border-blue-600 has-checked:bg-blue-50 dark:border-zinc-700 dark:has-checked:border-blue-500 dark:has-checked:bg-blue-950/50"><input type="radio" name="requested_team" [value]="team.id" [(ngModel)]="requestTeam" required class="size-4 accent-blue-600">{{ teamsApi.text(team.name) }}</label>
+              }
             </div>
+          </fieldset>
+          <div><label for="r-reason" [class]="ui.label">{{ copy().reason }}</label><textarea id="r-reason" name="creation_reason" [(ngModel)]="creationReason" required maxlength="2000" rows="3" [class]="ui.field"></textarea></div>
+          <p [class]="ui.info"><crm-icon name="shield" class="size-4" />{{ atelier().team.requestNote }}</p>
+          <div class="flex justify-end"><button type="submit" [class]="ui.primary" [disabled]="busy() || creationForm.invalid">{{ copy().sendRequest }}</button></div>
+        </form>
+      </section>
+    }
+
+    @if (!auth.isRoot()) {
+      <section id="profile-removal" tabindex="-1" [class]="ui.card + ' scroll-mt-24 p-6'" aria-labelledby="removal-heading">
+        <h2 id="removal-heading" [class]="ui.h2">{{ copy().requestRemoval }}</h2>
+        <p [class]="ui.muted">{{ copy().removalInfo }}</p>
+        @if (pendingRemoval()) { <p role="status" [class]="ui.info + ' mt-4'"><crm-icon name="clock" class="size-4" />{{ copy().pendingRemoval }}</p> }
+        @else {
+          <form #removalForm="ngForm" (ngSubmit)="requestRemoval()" class="mt-4 space-y-4">
+            <div><label for="removal-reason" [class]="ui.label">{{ copy().reason }}</label><textarea id="removal-reason" name="reason" [(ngModel)]="removalReason" required maxlength="2000" rows="3" [class]="ui.field"></textarea></div>
+            <div class="flex justify-end"><button type="submit" [class]="ui.secondary" [disabled]="busy() || removalForm.invalid">{{ copy().sendRequest }}</button></div>
           </form>
         }
       </section>
     }
-    @if (canRequestUser()) {
-      <section class="panel">
-        <h2>{{ copy().requestCreation }}</h2>
-        <p class="muted">{{ copy().creationInfo }}</p>
-        <form #creationForm="ngForm" (ngSubmit)="requestCreation()">
-          <div class="grid">
-            <label class="field"
-              >{{ copy().name
-              }}<input
-                name="requested_name"
-                [(ngModel)]="creation.name"
-                required
-                maxlength="255" /></label
-            ><label class="field"
-              >{{ copy().username
-              }}<input
-                name="requested_username"
-                [(ngModel)]="creation.username"
-                required
-                minlength="3"
-                maxlength="50" /></label
-            ><label class="field"
-              >{{ copy().email
-              }}<input
-                name="requested_email"
-                [(ngModel)]="creation.email"
-                type="email"
-                required
-                email /></label
-            ><label class="field"
-              >{{ copy().teams
-              }}<select name="requested_team" [(ngModel)]="requestTeam" required>
-                <option [ngValue]="null">{{ copy().selectTeam }}</option>
-                @for (team of teamOptions(); track team.id) {
-                  <option [ngValue]="team.id">{{ teamsApi.text(team.name) }}</option>
-                }
-              </select></label
-            ><label class="field wide"
-              >{{ copy().reason
-              }}<textarea
-                name="creation_reason"
-                [(ngModel)]="creationReason"
-                required
-                maxlength="2000"
-              ></textarea>
-            </label>
-          </div>
-          <div class="actions">
-            <button type="submit" [disabled]="busy() || creationForm.invalid">
-              {{ copy().sendRequest }}
-            </button>
-          </div>
-        </form>
-      </section>
-    }
-    <section class="panel">
-      <h2>{{ copy().myRequests }}</h2>
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">{{ copy().requestType }}</th>
-              <th scope="col">{{ copy().reason }}</th>
-              <th scope="col">{{ copy().status }}</th>
-              <th scope="col">{{ copy().reviewNote }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (ticket of requests(); track ticket.id) {
-              <tr>
-                <td>{{ copy().kinds[ticket.kind] }}</td>
-                <td class="reason">{{ ticket.reason }}</td>
-                <td>{{ copy().requestStatuses[ticket.status] }}</td>
-                <td class="reason">{{ ticket.review_note || '—' }}</td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="4">{{ copy().noRequests }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+
+    <section id="profile-requests" tabindex="-1" [class]="ui.card + ' scroll-mt-24 overflow-hidden'" aria-labelledby="requests-heading">
+      <h2 id="requests-heading" [class]="ui.h2 + ' p-5 pb-3'">{{ copy().myRequests }}</h2>
+      <div [class]="ui.tableWrap"><table crmTable [class]="ui.table">
+        <thead><tr><th scope="col" [class]="ui.th">{{ copy().requestType }}</th><th scope="col" [class]="ui.th">{{ copy().reason }}</th><th scope="col" [class]="ui.th">{{ copy().status }}</th><th scope="col" [class]="ui.th">{{ copy().reviewNote }}</th></tr></thead>
+        <tbody>
+          @for (ticket of requests(); track ticket.id) {
+            <tr><td [class]="ui.td">{{ copy().kinds[ticket.kind] }}</td><td [class]="ui.td + ' max-w-md whitespace-pre-wrap wrap-anywhere'">{{ ticket.reason }}</td><td [class]="ui.td"><crm-tone-badge [label]="copy().requestStatuses[ticket.status]" [tone]="requestTones[ticket.status]" [dot]="false" /></td><td [class]="ui.td + ' max-w-md whitespace-pre-wrap wrap-anywhere'">{{ ticket.review_note || '—' }}</td></tr>
+          } @empty { <tr><td colspan="4" [class]="ui.td + ' py-10 text-center text-zinc-600 dark:text-zinc-400'">{{ copy().noRequests }}</td></tr> }
+        </tbody>
+      </table></div>
     </section>
   </div>
 </div>

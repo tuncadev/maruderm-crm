@@ -25,3 +25,6 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Generated from the Tailwind email source during the CRM build.
+/resources/views/mail/password-setup-tailwind.blade.php

@@ -5,6 +5,26 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 # CRM project workflow
 
+Atelier design port (owner approval 2026-10-29): every role uses the shared AppShell (`frontend/src/app/shared/app-shell.*`) from `ui-concepts/concept-1-atelier.html`; Root follows `concept-6-root.html`. Dark mode uses zinc-950 pages, zinc-900 cards and zinc-800 borders, superseding the brighter graphite surfaces. Shared class strings live in `shared/ui.ts`; copy lives in the `atelier` namespace. Screens without a connected module (customers, products, audit log, store overview figures) are static design samples and must stay labelled as sample data. Inputs keep zinc-500 borders for 3:1 contrast.
+
+Earlier dashboard refinement (owner request 2026-10-29): use the stock Tailwind zinc palette with brighter graphite dark surfaces, zinc-50 primary and zinc-200 secondary dark text, blue actions/selected navigation, and clear input boundaries. Tables share `shared/table-styles.json` through CrmTable and the Administrator bundle: alternating complete records, distinct headers and full-record hover/focus. Orders keep summary/product lines in one band. Preserve the remembered theme, role badge colors, compact Orders type and owner-led visual acceptance. This supersedes the earlier slate surface palette; continue using standard Tailwind utilities.
+
+## Default Tailwind theme supersedes earlier visual rules (2026-10-29)
+
+- Latest username refinement: shared UserLabel and standalone usernames inherit their own primary-role badge foreground utilities, including dark variants, with an aria-hidden `me-1 h-1.5 w-1.5 rounded-full bg-current` dot. Use roleTextClasses derived from the existing badge variant strings; no new palette or username-specific color map. Keep canonical role precedence and ordinary editable inputs.
+
+- Owner refinement: role badges now use Flowbite-style rounded pills with default Tailwind colors. The single source is `frontend/src/app/shared/role-badge-styles.json`, consumed by the Angular RoleBadge helper and injected into the Administrator bundle. Root red / Administrator blue / Manager emerald / Sales cyan / Warehouse amber / Accountant violet / Viewer slate, including dark variants and a neutral fallback. Keep page themes neutral; usernames follow the latest refinement below. The prototype build watches the shared badge file.
+
+- Use only Tailwind's standard palette, spacing, typography, breakpoints and Preflight. Current baseline is neutral slate with blue actions, shared across roles. No custom theme color aliases, per-role palettes, username dots/colors, saved-key glows, Prom tint, custom font resources or sampled avatar backgrounds. This explicitly supersedes historical visual requirements below.
+- Appearance now controls only the remembered day/night preference and the document's `dark` class. Use `dark:` utilities; do not call the removed Appearance.styles(). Roles remain localized badge components and identities use the matching badge foreground, with the same permission and precedence logic.
+- Prefer standard utilities to arbitrary values. Keep runtime chart widths in `--bar-size` and consume them with `w-(--bar-size)`. Keep contain-fit avatars with standard size/ratio utilities. The normal build validates sources, email output and bundled assets; owner handles visual acceptance.
+
+## Tailwind styling (owner direction 2026-10-29)
+
+- All CRM UI and the password email use Tailwind 4. Use templates/host utilities and Tailwind default theme tokens. Keep whole utility names literal; standalone prototype maps are scanned by both Tailwind builds. Do not add component CSS or embedded styles. Static Flowbite-style badges use standard Tailwind utilities; no extra theme aliases or runtime dependency is needed.
+- `npm run build` runs translation/style checks, compiles standalone Tailwind CSS, builds the email's inline output, bundles the Administrator scripts and builds Angular. Generated files are ignored; deployment packaging includes the built assets/view. `npm run dev` watches all sources. See README for source/output paths and default Tailwind theme usage.
+- Preserve theme, role and identity colors, 4:5 contain-fit avatars, full-row hover/focus, local logo artwork, accessibility, four languages and existing API/state behavior. Dynamic presentation values belong in CSS variables, not generated utility fragments or direct style assignments.
+
 ## Resolve the correct application
 
 - Root: `/home/strangedenial/Hosting/maruderm/maruderm.crm`. Read its `AGENTS.md` and only the matching subtree rules; Laravel has a nested `backend/AGENTS.md`.
@@ -14,13 +34,13 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 ## Change the requested layer
 
-- Owner identity-display rule (2026-10-28): rendered usernames/user names use shared/user-label.ts with a matching role-colored dot and text, using the same core/role-colors.ts palette as RoleBadge in day/night modes. Multiple roles use canonical STAFF_ROLES precedence, matching Auth.primaryRole. Team member and requester DTOs include canonical inherited role names for consistent identity colors; never infer a user’s primary role from the currently viewed team. Editable form values remain normal inputs.
+- Identities use shared/user-label.ts with the matching role foreground and a leading dot; canonical STAFF_ROLES precedence and role DTOs remain authoritative.
 
-- Owner role-display rule (2026-10-28): whenever a role is displayed in the CRM, use shared/role-badge.ts with its stable distinct color and localized label in both day/night modes. Reuse it in tables, team settings, profiles, headers and footers; never style roles as a generic pill or plain role label. The Teams directory shows all seven color/role definitions below its heading and description.
+- Display localized roles through the shared colored RoleBadge component; list all seven roles in Teams.
 
-- All current and future role dashboards require day/night modes (owner request 2026-10-28). Reuse core/appearance.ts and shared/theme-switch.ts; bind Appearance.styles() and data-theme on the shell, including profiles. The browser preference is shared across dashboards and survives refresh; storage failure keeps an in-memory switch. Root defaults to lighter charcoal night, other roles to day until a mode is chosen. Preserve role accents in both modes. Use semantic tokens for all child surfaces/text/statuses and contrasting table hover states; never add fixed dark-only card styles.
+- All screens use the shared remembered light/dark mode, Appearance.mode(), ThemeSwitch and Tailwind dark variants; no per-role palette/style objects remain.
 
-- Every table uses the shared full-row hover/focus-within background from frontend/src/styles.css. Set --table-row-hover on the containing dashboard theme; keep it visibly distinct from the normal table surface. Do not add tables without this row state.
+- Every table retains full-row hover/focus-within states using standard slate utilities.
 
 - UI: `frontend/src/app/`; shared language registry: `frontend/src/app/core/locales.ts`.
 - Translators: `frontend/src/i18n/locales/{en,uk,ru,tr}/{auth,common,root}.json`. Read `frontend/src/i18n/README.md`; preserve keys and `{site}` variables. English defines the schema, Ukrainian is the default. Add a namespace only with its real feature.
@@ -64,9 +84,9 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 - Owner account-control placement (2026-10-28): Send password reset link, Block, Disable and Remove belong inside User Edit, not the user-list row. Reset targets the saved account email; require saving email edits first. Keep status confirmations, Root/self protections and 24-hour single-use server expiry. Removed rows retain Activate for restoration because they are not editable.
 
-- Owner avatar styling (2026-10-28): use the shared styles.css avatar/table-avatar frame everywhere: 4:5 portrait width-to-height ratio (owner revised from 5:4), 8px corner radius, object-fit:contain to preserve the full image without cropping or distortion. Desktop topbars use 32×40px and user tables use 40×50px. Contexts set --avatar-width only; larger profile images and initials placeholders use the same shape. Topbars, user lists and team-member tables share it. Preserve private avatar storage and server-side image validation/re-encoding.
+- Avatars use standard Tailwind sizing, aspect-4/5, rounded-lg and object-contain; private avatar storage and validation remain unchanged.
 
-- Owner avatar background enhancement (2026-10-28): uploaded avatar images use shared/avatar-background.ts (crmAvatarBackground) to fill contain-fit gaps with a subtle gradient from the image’s dominant color. Sample only same-origin loaded pixels using a small local canvas; ignore transparent pixels, retain theme fallback on failure and bound the in-memory cache. No remote analysis service, image upload, browser persistence or changes to private avatar storage. Apply the directive to avatar images in topbars, tables and profile previews; keep 4:5 proportions and 8px corners.
+- Sampled avatar gradients were removed by the default-theme direction; do not restore the old directive.
 
 - **2026-10-28, CRM local hostname:** carried the earlier BabyKangaroo hostname into Maruderm work without flagging the mismatch. Owner corrected it to `crm.maruderm.local`. Keep nginx, certificate paths, hosts, Angular allowed hosts, Laravel APP_URL and preview links aligned; product/workspace identity mismatches should be surfaced before sharing links.
 
@@ -81,3 +101,24 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 - During initial setup a patch and an Artisan test invocation used the wrong working-directory prefix. Use absolute paths for scripted edits and run backend Artisan commands in backend, separately from root-relative writes. No secret values were emitted or order records changed.
 
 - Static prototype initialization waits for DOMContentLoaded so all deferred modules are defined before fetched translations invoke their renderers; avoid timing-dependent startup between scripts and fetch responses.
+
+- **2026-10-29, command locations:** the parent Maruderm workspace is not a Git repository, and the CRM root is not the Composer project. Git runs from `maruderm.crm`; Composer/Artisan run from `maruderm.crm/backend`. Discovery commands at the wrong roots failed without changing files; always set the matching working directory.
+
+- **2026-10-29, AI settings test creation:** repeated a backend-prefixed write target while the shell already ran inside backend; the write failed, and the following commands checked only the generated scaffold. Recreated the test file from the repository root and ran the real suite successfully. Use absolute paths for heredoc targets and run validation in a separate tool call after a successful write.
+
+- **2026-10-29, AI model pagination tests:** fake callbacks accessed missing first-page cursor offsets directly, raising warnings that the connection service correctly converted to unavailable results. Use null-coalescing or offsetExists for optional Http client Request query parameters; assert every page and the complete returned directory.
+
+- **2026-10-29, Claude credentials:** an Anthropic key not bound to a workspace returned HTTP400 requesting anthropic-workspace-id. The generic status had called this provider unavailability. Recognize the required-workspace response without returning provider bodies, flag Workspace ID as required, and keep the saved key and enable state unchanged. Do not diagnose a key as invalid from a generic400 or guess the owner's workspace. Verified with a real model-directory GET; no generation.
+
+- **2026-10-29, Prom setup:** Prom served its SVG logo with gzip encoding even to a minimal urllib client; validate response encoding before checking SVG markup. Initial validation rejected compressed bytes safely. Decode gzip, then check the SVG for scripts, event attributes, foreign objects and external references before saving. Documentation availability is separate from accuracy/authentication: API docs returned200; the public import-help endpoint returned403 to the credential-free server check and must display restricted.
+- **2026-10-29, marketplace validation:** initial tests reused an exhausted wildcard HTTP fake and mocked bracketed IPv6 hosts as public DNS names. Fixed the fake sequence and normalized IPv6 literals before private-IP checks, adding alternate numeric-IP protection. Test real scopes/results rather than allowing safe exception handling to conceal fixture errors.
+
+- **2026-10-29, Tailwind migration lessons:** prototype tags can span template-literal interpolations and some identities/notes are created through DOM APIs; retain complete literal utility strings for those paths as well as static markup. Keep Root collapsed/menu variants at the original specificity so mobile layout overrides still apply. Component ancestry/theme states must survive conversion. The email compiler uses the installed `@tailwindcss/node` API with its required `onDependency` callback. Run commands relative to their explicit project/frontend/backend directory. Build success does not replace owner visual acceptance.
+
+- The tracked CRM skill sits under an ignored `.agents` parent. Stage its updates with `git add -u -- .agents/skills/crm-project-workflow/SKILL.md`; normal explicit-path staging can return an ignored-path error after staging other files. Inspect the index, and never force-add the whole directory.
+
+- **2026-10-29, default-theme cleanup lessons:** protect template interpolations when normalizing classes; punctuation such as a ternary colon is executable syntax. Close Angular control-flow blocks explicitly. Match prototype script tags by src even when extra attributes exist, and load only the bundled entrypoint; the style guard now enforces this. Merge duplicate class attributes from conversion. The email compiler resolves default Tailwind variables with nested fallbacks and converts them to email-compatible inline declarations. Replace existing files with update patches, not delete/add operations for the same path in a single patch.
+
+- **2026-10-29, CRM shared table theme (Codex):** Angular rejected an imported JSON property as static directive host `class` metadata. **Lesson:** bind host `[class]` to a directive property for shared imported class strings; literal static host metadata cannot evaluate the JSON property. The normal build caught the issue before commit.
+
+- **2026-10-29, CRM color contrast calculation (Codex):** the first token parser assumed numeric OKLCH lightness and hue; Tailwind uses percentage lightness and `none` for achromatic hue. **Lesson:** parse the installed token syntax explicitly before calculating contrast. Corrected calculation passed all nine selected text/surface pairs; this is not a project-wide conformance audit.

@@ -29,7 +29,7 @@ class PasswordSetupNotification extends Notification
         $copy = Lang::get('password_setup', [], $locale);
 
         return (new MailMessage)->subject($copy['subject'])->view([
-            'html' => 'mail.password-setup', 'text' => 'mail.password-setup-text',
+            'html' => 'mail.password-setup-tailwind', 'text' => 'mail.password-setup-text',
         ], ['copy' => $copy, 'locale' => $locale, 'name' => $notifiable->name,
             'site' => config('app.name'), 'url' => $this->resetUrl($notifiable)]);
     }

@@ -251,7 +251,22 @@
     "notSignedIn": "Not signed in",
     "root": "Root",
     "otherSample": "Overview and Orders use WooCommerce data. Other menu pages remain design samples. Metrics use Europe/Kyiv dates and refresh within 30 seconds.",
-    "showOnPage": "Show on page"
+    "showOnPage": "Show on page",
+    "paymentType": "Payment type",
+    "deliveryType": "Delivery type",
+    "paymentState": "Payment status",
+    "channel": "Source",
+    "payment_paid": "Paid",
+    "payment_refunded": "Refunded",
+    "payment_unrecorded": "Not paid",
+    "columnOptions": "Column options:",
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "filterColumn": "Filter column",
+    "clearFilter": "Clear filter",
+    "dateFormat": "YYYY-MM-DD",
+    "filterNote": "Select several status badges to combine them. All clears status selections. Column arrows filter and sort all matching orders before pagination. Expand an order ID for details.",
+    "applyFilter": "Apply filter"
   },
   "loadingRequests": "Loading…",
   "overviewData": {

@@ -4,10 +4,12 @@
   "type": "module",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
+    "start": "node ../scripts/frontend-dev.mjs",
     "build": "ng build",
-    "prebuild": "node ../scripts/check-i18n.mjs",
-    "watch": "ng build --watch --configuration development"
+    "prebuild": "node ../scripts/check-i18n.mjs && npm run check:styles && npm run build:styles",
+    "watch": "npm run prebuild && ng build --watch --configuration development",
+    "build:styles": "tailwindcss -i src/styles.css -o public/assets/ui/tailwind.css --minify && node ../scripts/build-mail.mjs",
+    "check:styles": "node ../scripts/check-styles.mjs"
   },
   "private": true,
   "packageManager": "npm@12.0.2",
@@ -25,7 +27,14 @@
     "@angular/build": "^22.2.4",
     "@angular/cli": "^22.2.4",
     "@angular/compiler-cli": "^22.2.0",
+    "@tailwindcss/cli": "^4.3.3",
+    "@tailwindcss/node": "^4.3.3",
+    "@tailwindcss/postcss": "^4.3.3",
+    "esbuild": "^0.28.2",
+    "lightningcss": "^1.33.0",
+    "postcss": "^8.5.32",
     "prettier": "^3.8.1",
+    "tailwindcss": "^4.3.3",
     "typescript": "~6.0.2"
   },
   "engines": {

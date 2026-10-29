@@ -1,0 +1,299 @@
+{
+  "breadcrumb": "Breadcrumb",
+  "close": "Close",
+  "pagination": "Pagination",
+  "loading": "Loading…",
+  "shell": {
+    "openNavigation": "Open navigation",
+    "home": "CRM home",
+    "search": "Search",
+    "searchPlaceholder": "Search orders, customers, products…",
+    "searchRootPlaceholder": "Search orders, users, teams, settings…",
+    "searchSoon": "Search is not connected yet.",
+    "needsAttention": "Connections needing attention: {count}",
+    "language": "Interface language",
+    "switchToDay": "Switch to day mode",
+    "switchToNight": "Switch to night mode",
+    "accountMenu": "Account menu",
+    "myProfile": "My profile",
+    "myTeams": "My teams",
+    "connections": "Connections",
+    "connectionsFailed": "Connection status could not be loaded.",
+    "manage": "Manage",
+    "wooConnected": "WooCommerce connected",
+    "wooReadOnly": "Read only · orders come from the store",
+    "manageConnections": "View connections"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "overview": "Overview",
+    "orders": "Orders",
+    "customers": "Customers",
+    "products": "Products & inventory",
+    "reports": "Reports",
+    "team": "Team & access",
+    "teams": "Teams",
+    "users": "Users",
+    "requests": "Requests",
+    "integrations": "Integrations",
+    "audit": "Audit log",
+    "settings": "Settings"
+  },
+  "navGroups": {
+    "store": "Store",
+    "workspace": "Workspace",
+    "administration": "Administration"
+  },
+  "states": {
+    "connected": "Connected",
+    "partial": "Partial access",
+    "untested": "Not tested",
+    "disabled": "Disabled",
+    "rejected": "Rejected",
+    "server": "Server configured"
+  },
+  "kinds": {
+    "store": "Store",
+    "marketplace": "Marketplace",
+    "ai": "AI provider"
+  },
+  "greetings": {
+    "morning": "Good morning, {name}",
+    "afternoon": "Good afternoon, {name}",
+    "evening": "Good evening, {name}"
+  },
+  "root": {
+    "intro": "Store performance, access and connections across the whole CRM.",
+    "kpiUsers": "CRM users",
+    "kpiUsersHint": "All accounts except removed ones",
+    "kpiRequests": "Pending requests",
+    "waitingApproval": "Waiting for your approval",
+    "allCaughtUp": "All caught up",
+    "kpiTeams": "Teams",
+    "kpiTeamsHint": "One canonical team per role",
+    "kpiConnections": "Connected services",
+    "kpiConnectionsHint": "Store, marketplace and AI providers",
+    "needsApproval": "Needs your approval",
+    "needsApprovalHint": "Requests never change accounts until you approve them.",
+    "allRequests": "All requests",
+    "connectionsHint": "Store, marketplace and AI providers",
+    "configure": "Configure {name}",
+    "membersByRole": "Members by role",
+    "members": "members"
+  },
+  "overview": {
+    "salesTitle": "Sales performance",
+    "salesHint": "Order value by day, compared with the previous 7 days",
+    "salesChartLabel": "Sample sales by day for the last 7 days, compared with the previous period.",
+    "thisPeriod": "This period",
+    "previousPeriod": "Previous period",
+    "recentOrders": "Recent orders",
+    "recentOrdersHint": "Latest activity from WooCommerce and Prom.ua",
+    "viewAll": "View all",
+    "period": "Reporting period",
+    "periods": {
+      "today": "Today",
+      "week": "7 days",
+      "month": "30 days"
+    },
+    "kpis": {
+      "orderValue": "Order value",
+      "orders": "Orders",
+      "averageOrder": "Average order",
+      "paidOrders": "Paid orders"
+    },
+    "up": "Up",
+    "down": "Down",
+    "vsPrevious": "vs. previous 7 days",
+    "attention": "Needs attention",
+    "attentionHint": "Priorities for your store today",
+    "attentionItems": {
+      "awaitingPayment": "{count} awaiting payment",
+      "readyToShip": "{count} ready to ship",
+      "lowStock": "{count} products running low",
+      "accountRequest": "{count} account request"
+    },
+    "attentionHints": {
+      "awaitingPayment": "Follow up on prepayment orders",
+      "readyToShip": "Paid orders waiting for dispatch",
+      "lowStock": "One is already out of stock",
+      "accountRequest": "Waiting for Root approval"
+    },
+    "breakdown": "Order status breakdown",
+    "breakdownHint": "Last 7 days · {count} orders",
+    "currency": "Currency"
+  },
+  "sample": {
+    "badge": "Sample data",
+    "note": "This module is not connected yet. Figures and names here are examples."
+  },
+  "orders": {
+    "order": "Order",
+    "customer": "Customer",
+    "status": "Status",
+    "total": "Total"
+  },
+  "statuses": {
+    "new": "New order",
+    "awaitingPrepayment": "Awaiting prepayment",
+    "confirmed": "Confirmed",
+    "processing": "Processing",
+    "labelCreated": "Label created",
+    "readyToShip": "Ready to ship",
+    "inTransit": "In transit",
+    "completed": "Completed",
+    "onHold": "On hold",
+    "cancelled": "Cancelled",
+    "refunded": "Refunded"
+  },
+  "audit": {
+    "recent": "Recent audit events",
+    "fullLog": "Full log",
+    "intro": "Every account, access and connection change, newest first.",
+    "when": "When",
+    "actor": "Actor",
+    "event": "Event",
+    "target": "Target",
+    "notBuilt": "The audit log is a design preview. Recording events needs a separate backend feature.",
+    "events": {
+      "testedConnection": "tested the connection",
+      "requestedCreation": "requested user creation",
+      "sentPasswordLink": "sent a password link",
+      "requestedRemoval": "requested account removal",
+      "disabledAccount": "disabled the account",
+      "approvedRequest": "approved the request",
+      "changedPassword": "changed own password"
+    }
+  },
+  "teams": {
+    "open": "Open team"
+  },
+  "users": {
+    "protected": "Protected",
+    "saveEmailFirst": "Save email changes before sending a reset link.",
+    "send": "Send",
+    "activateHint": "Restore access to the account.",
+    "disableHint": "Pause access and keep everything.",
+    "blockHint": "Ends every active session immediately.",
+    "removeHint": "Reversible. History is kept."
+  },
+  "requests": {
+    "howTitle": "How approval works",
+    "step1": "An Administrator requests an account, or a member asks to be removed.",
+    "step2": "You approve or reject, with an optional note.",
+    "step3": "New users get a single-use link, valid for 24 hours, to set their own password."
+  },
+  "integrations": {
+    "intro": "Store, marketplace and AI connections. Keys are encrypted on the server and never shown again.",
+    "descriptions": {
+      "woocommerce": "Orders, products, stock and payment settings, read only",
+      "prom": "Client accounts, access checks and import references",
+      "openai": "API credentials, organization, project and default model",
+      "anthropic": "Claude API credentials, workspace and default model",
+      "gemini": "Gemini Developer API credentials and default model"
+    },
+    "points": {
+      "store": {
+        "one": "Store data is read with GET requests only.",
+        "two": "TLS is verified and redirects are refused.",
+        "three": "Only allow-listed order and product fields reach the CRM."
+      },
+      "marketplace": {
+        "one": "Each client account keeps its own API token.",
+        "two": "Product and order access are checked separately.",
+        "three": "Approved import references stay with the account."
+      },
+      "ai": {
+        "one": "One encrypted API key per provider.",
+        "two": "Choose the default model after the key is accepted.",
+        "three": "Run a connection test whenever settings change."
+      }
+    },
+    "storeSecurity": "The store keys are encrypted on the server. The CRM only sends read requests to the store.",
+    "keySecurity": "Keys are encrypted on the server. They are never shown again after saving.",
+    "configure": "Configure",
+    "rootManages": "Root manages connection settings"
+  },
+  "settings": {
+    "sections": "Settings sections"
+  },
+  "team": {
+    "intro": "Members inherit their team's role. Root approves every new account.",
+    "requestAccount": "Request a staff account",
+    "directory": "Team directory",
+    "directoryHint": "{members} members across {teams} teams",
+    "member": "Member",
+    "teamRole": "Team role",
+    "requests": "Account requests",
+    "requestsHint": "Root approval is required before an account changes.",
+    "roles": "Staff roles",
+    "requestNote": "Root reviews this request. The person receives a single-use email link to set their password."
+  },
+  "customers": {
+    "intro": "Understand your customers and their purchase history.",
+    "total": "Customers in total",
+    "newThisMonth": "+{count} this month",
+    "returning": "Returning customers",
+    "lifetime": "Average lifetime spend",
+    "allChannels": "Across all channels",
+    "segment": "Segment",
+    "all": "All",
+    "location": "Location",
+    "orders": "Orders",
+    "spend": "Total spend",
+    "lastOrder": "Last order"
+  },
+  "segments": {
+    "vip": "VIP",
+    "returning": "Returning",
+    "new": "New",
+    "atRisk": "At risk"
+  },
+  "products": {
+    "intro": "Catalog from WooCommerce, with available and reserved stock shown separately.",
+    "layout": "Layout",
+    "grid": "Grid",
+    "list": "List",
+    "available": "Available units",
+    "belowReorder": "Below reorder level",
+    "incoming": "Incoming units",
+    "product": "Product",
+    "category": "Category",
+    "price": "Price",
+    "stock": "Stock",
+    "availableShort": "Available",
+    "reserved": "Reserved",
+    "availableReserved": "{available} available · {reserved} reserved",
+    "sold": "{count} sold in the last 30 days"
+  },
+  "stock": {
+    "inStock": "In stock",
+    "lowStock": "Low stock",
+    "outOfStock": "Out of stock"
+  },
+  "ordersPage": {
+    "intro": "Review orders, payments and fulfilment in one place.",
+    "tabsLabel": "Order groups",
+    "tabs": {
+      "all": "All",
+      "todo": "To prepare",
+      "pay": "Payment follow-up",
+      "ship": "Shipping",
+      "done": "Completed"
+    },
+    "search": "Search orders",
+    "searchPlaceholder": "Search order number, customer or email",
+    "items": "Items",
+    "open": "Open",
+    "openOrder": "Open order {number}",
+    "orderNumber": "Order #{number}",
+    "lines": "Order items",
+    "timeline": "Order timeline"
+  },
+  "reports": {
+    "intro": "Sales and product performance reports.",
+    "topProducts": "Top products",
+    "sold": "Sold",
+    "revenue": "Order value"
+  }
+}

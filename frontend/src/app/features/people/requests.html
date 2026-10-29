@@ -1,118 +1,65 @@
-<div class="toolbar">
-  <div>
-    <h1>{{ copy().requests }}</h1>
-    <p class="muted">{{ copy().requestsIntro }}</p>
-  </div>
-  <label class="field"
-    >{{ copy().status
-    }}<select [(ngModel)]="status" (ngModelChange)="load()">
-      <option value="pending">{{ copy().requestStatuses.pending }}</option>
-      <option value="approved">{{ copy().requestStatuses.approved }}</option>
-      <option value="rejected">{{ copy().requestStatuses.rejected }}</option>
-    </select></label
-  >
+<nav [class]="ui.crumb" [attr.aria-label]="atelier().breadcrumb">{{ atelier().navGroups.administration }} / {{ copy().requests }}</nav>
+<h1 [class]="ui.h1">{{ copy().requests }}</h1>
+<p [class]="ui.muted">{{ copy().requestsIntro }}</p>
+@if (error()) { <p [class]="ui.error" role="alert">{{ error() }}</p> }
+@if (message()) { <p [class]="ui.notice" role="status">{{ message() }}</p> }
+
+<div class="mt-6 flex flex-wrap gap-2" role="group" [attr.aria-label]="copy().status">
+  @for (value of statuses; track value) {
+    <button type="button" [class]="ui.chip" [attr.aria-pressed]="status === value" (click)="status = value; load()">{{ copy().requestStatuses[value] }}</button>
+  }
 </div>
-@if (error()) {
-  <p class="notice error" role="alert">{{ error() }}</p>
-}
-@if (message()) {
-  <p class="notice" role="status">{{ message() }}</p>
-}
-@if (selected; as ticket) {
-  <section class="panel">
-    <h2>
-      {{ decision === 'approve' ? copy().approve : copy().reject }}: {{ copy().kinds[ticket.kind] }}
-    </h2>
-    <p><crm-user-label [text]="ticket.requester?.username" [roles]="ticket.requester?.roles" /></p>
-    <p class="reason">{{ ticket.reason }}</p>
-    @if (ticket.payload) {
-      <div class="request-details">
-        <strong><crm-user-label [text]="ticket.payload.username" [roles]="ticket.requestedRoles" /></strong>
-        @if (ticket.payload.name.trim().toLowerCase() !== ticket.payload.username.trim().toLowerCase()) { <p>{{ ticket.payload.name }}</p> }
-        <p>{{ ticket.payload.email }}</p>
-      </div>
-    }
-    <form #reviewForm="ngForm" (ngSubmit)="submit()">
-      @if (decision === 'approve' && ticket.kind === 'create_user') {
-        <p class="muted">{{ copy().passwordEmailInfo }}</p>
-      }
-      @if (ticket.kind === 'removal' && decision === 'approve') {
-        <p class="muted">{{ copy().removeInfo }}</p>
-      }
-      <label class="field"
-        >{{ copy().reviewNote
-        }}<textarea name="note" [(ngModel)]="note" maxlength="2000"></textarea>
-      </label>
-      <div class="actions">
-        <button class="primary" type="submit" [disabled]="busy() || reviewForm.invalid">
-          {{ copy().confirm }}</button
-        ><button type="button" [disabled]="busy()" (click)="selected = null">
-          {{ copy().cancel }}
-        </button>
-      </div>
-    </form>
-  </section>
-}
-@if (loading()) {
-  <p role="status">{{ copy().loading }}</p>
-}
-<section class="panel">
-  <div class="table-scroll">
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">{{ copy().requester }}</th>
-          <th scope="col">{{ copy().requestType }}</th>
-          <th scope="col">{{ copy().reason }}</th>
-          <th scope="col">{{ copy().actions }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (ticket of requests(); track ticket.id) {
-          <tr>
-            <td>
-              <strong><crm-user-label [text]="ticket.requester?.username" [roles]="ticket.requester?.roles" /></strong>
-            </td>
-            <td>
-              {{ copy().kinds[ticket.kind] }}
-              @if (ticket.payload) {
-                <small><crm-user-label [text]="ticket.payload.username" [roles]="ticket.requestedRoles" /> / {{ ticket.payload.email }}</small>
-              }
-            </td>
-            <td class="reason">
-              {{ ticket.reason }}
-              @if (ticket.review_note) {
-                <small>{{ ticket.review_note }}</small>
-              }
-            </td>
-            <td>
-              @if (ticket.status === 'pending') {
-                <div class="row-actions">
-                  <button type="button" (click)="open(ticket, 'approve')">
-                    {{ copy().approve }}</button
-                  ><button type="button" (click)="open(ticket, 'reject')">
-                    {{ copy().reject }}
-                  </button>
-                </div>
+
+<div class="mt-4 grid gap-6 lg:grid-cols-3">
+  <ul class="space-y-4 lg:col-span-2" [attr.aria-busy]="loading()">
+    @for (ticket of requests(); track ticket.id) {
+      <li [class]="ui.card + ' p-5'">
+        <div class="flex flex-wrap items-start gap-4">
+          <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full" [class]="ticket.kind === 'removal' ? tones.orange : tones.blue" aria-hidden="true"><crm-icon [name]="ticket.kind === 'removal' ? 'logout' : 'plus'" /></span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2"><h2 class="font-semibold">{{ copy().kinds[ticket.kind] }}@if (ticket.payload) { · {{ ticket.payload.name }} }</h2><crm-tone-badge [label]="copy().requestStatuses[ticket.status]" [tone]="requestTones[ticket.status]" [dot]="false" /></div>
+            @if (ticket.payload) { <p class="mt-1 text-sm"><crm-user-label [text]="ticket.payload.username" [roles]="ticket.requestedRoles" /> <span class="text-zinc-600 dark:text-zinc-400">· {{ ticket.payload.email }}</span></p> }
+            <p class="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-zinc-700 dark:text-zinc-300">{{ ticket.reason }}</p>
+            <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">{{ copy().requester }}: <crm-user-label [text]="ticket.requester?.username" [roles]="ticket.requester?.roles" /></p>
+            @if (ticket.review_note) { <p class="mt-2 rounded-lg bg-zinc-50 p-3 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{{ copy().reviewNote }}: {{ ticket.review_note }}</p> }
+            @if (ticket.status === 'pending') {
+              @if (selected?.id === ticket.id) {
+                <form #reviewForm="ngForm" (ngSubmit)="submit()" class="mt-3 space-y-3">
+                  @if (decision === 'approve' && ticket.kind === 'create_user') { <p [class]="ui.info"><crm-icon name="shield" class="size-4" />{{ copy().passwordEmailInfo }}</p> }
+                  @if (decision === 'approve' && ticket.kind === 'removal') { <p [class]="ui.info"><crm-icon name="info" class="size-4" />{{ copy().removeInfo }}</p> }
+                  <div><label [for]="'note-' + ticket.id" [class]="ui.label">{{ copy().reviewNote }}</label><textarea [id]="'note-' + ticket.id" name="note" [(ngModel)]="note" maxlength="2000" rows="2" [class]="ui.field"></textarea></div>
+                  <div class="flex gap-2">
+                    <button type="submit" [class]="decision === 'approve' ? ui.approve : ui.danger" [disabled]="busy() || reviewForm.invalid">{{ copy().confirm }}: {{ decision === 'approve' ? copy().approve : copy().reject }}</button>
+                    <button type="button" [class]="ui.small" [disabled]="busy()" (click)="selected = null">{{ copy().cancel }}</button>
+                  </div>
+                </form>
               } @else {
-                {{ copy().requestStatuses[ticket.status] }}
+                <div class="mt-3 flex gap-2">
+                  <button type="button" [class]="ui.approve" (click)="open(ticket, 'approve')"><crm-icon name="check" class="size-4" />{{ copy().approve }}</button>
+                  <button type="button" [class]="ui.small" (click)="open(ticket, 'reject')"><crm-icon name="x" class="size-4" />{{ copy().reject }}</button>
+                </div>
               }
-            </td>
-          </tr>
-        } @empty {
-          <tr>
-            <td colspan="4">{{ copy().noRequests }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-  <div class="pagination">
-    <button type="button" [disabled]="page <= 1 || loading()" (click)="load(page - 1)">
-      {{ copy().previous }}</button
-    ><span>{{ page }} / {{ lastPage }}</span
-    ><button type="button" [disabled]="page >= lastPage || loading()" (click)="load(page + 1)">
-      {{ copy().next }}
-    </button>
-  </div>
-</section>
+            }
+          </div>
+        </div>
+      </li>
+    } @empty {
+      <li [class]="ui.card + ' p-10 text-center text-sm text-zinc-600 dark:text-zinc-400'">{{ loading() ? copy().loading : copy().noRequests }}</li>
+    }
+    @if (lastPage > 1) {
+      <li class="flex items-center justify-end gap-2 text-sm">
+        <button type="button" [class]="ui.small" [disabled]="page <= 1 || loading()" (click)="load(page - 1)">{{ copy().previous }}</button>
+        <span class="tabular-nums">{{ page }} / {{ lastPage }}</span>
+        <button type="button" [class]="ui.small" [disabled]="page >= lastPage || loading()" (click)="load(page + 1)">{{ copy().next }}</button>
+      </li>
+    }
+  </ul>
+  <aside [class]="ui.card + ' h-fit p-5 text-sm'" aria-labelledby="approval-steps">
+    <h2 id="approval-steps" [class]="ui.h2">{{ atelier().requests.howTitle }}</h2>
+    <ol class="mt-4 space-y-4">
+      @for (step of [atelier().requests.step1, atelier().requests.step2, atelier().requests.step3]; track $index) {
+        <li class="flex gap-3"><span class="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-semibold text-blue-800 dark:bg-blue-900 dark:text-blue-200">{{ $index + 1 }}</span>{{ step }}</li>
+      }
+    </ol>
+  </aside>
+</div>

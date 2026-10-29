@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { LocaleService, type Locale } from './locale';
-import { primaryRole } from './role-colors';
+import { primaryRole } from './roles';
 
 export interface StaffUser {
   id: number;

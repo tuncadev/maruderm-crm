@@ -1,4 +1,4 @@
-import { AvatarBackground } from '../../shared/avatar-background';
+import { CrmTable } from '../../shared/table';
 import { UserLabel } from '../../shared/user-label';
 import { RoleBadge } from '../../shared/role-badge';
 import { DOCUMENT } from '@angular/common';
@@ -13,14 +13,18 @@ import { LocaleService } from '../../core/locale';
 import { TeamApi, type CrmTeam } from '../../core/teams';
 import { Icon } from '../../shared/icon';
 import { TRANSLATIONS } from '../../../i18n/catalog';
+import { UI } from '../../shared/ui';
+import { ACCOUNT_TONES, ToneBadge } from '../../shared/tone-badge';
 
-@Component({ selector: 'crm-team-details', imports: [AvatarBackground, UserLabel, RoleBadge, Icon, RouterLink], templateUrl: './team-details.html', styleUrl: './root-content.css' })
+@Component({ selector: 'crm-team-details', imports: [CrmTable, UserLabel, RoleBadge, Icon, RouterLink, ToneBadge], templateUrl: './team-details.html', host: { class: 'mx-auto block max-w-7xl' } })
 export class TeamDetails {
   private readonly locale = inject(LocaleService);
   protected readonly auth = inject(Auth);
   protected readonly userCopy = computed(() => TRANSLATIONS[this.locale.language()].users);
   protected readonly api = inject(TeamApi);
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].root);
+  protected readonly ui = UI;
+  protected readonly accountTones = ACCOUNT_TONES;
   protected readonly team = signal<CrmTeam | null>(null);
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);

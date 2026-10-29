@@ -251,7 +251,22 @@
     "notSignedIn": "Giriş yapılmadı",
     "root": "Root",
     "otherSample": "Genel bakış ve Siparişler WooCommerce verilerini kullanır. Diğer sayfalar örnektir. Tarihler Europe/Kyiv saatindedir; veriler 30 saniye içinde yenilenir.",
-    "showOnPage": "Sayfada göster"
+    "showOnPage": "Sayfada göster",
+    "paymentType": "Ödeme türü",
+    "deliveryType": "Teslimat türü",
+    "paymentState": "Ödeme durumu",
+    "channel": "Kaynak",
+    "payment_paid": "Ödendi",
+    "payment_refunded": "İade edildi",
+    "payment_unrecorded": "Ödenmedi",
+    "columnOptions": "Sütun seçenekleri:",
+    "ascending": "Artan",
+    "descending": "Azalan",
+    "filterColumn": "Sütunu filtrele",
+    "clearFilter": "Filtreyi temizle",
+    "dateFormat": "YYYY-AA-GG",
+    "filterNote": "Birden fazla durum rozeti seçebilirsiniz. Tümü, durum seçimlerini temizler. Sütun okları, sayfalamadan önce eşleşen tüm siparişleri filtreler ve sıralar. Ayrıntılar için sipariş numarasına tıklayın.",
+    "applyFilter": "Filtreyi uygula"
   },
   "loadingRequests": "Yükleniyor…",
   "overviewData": {

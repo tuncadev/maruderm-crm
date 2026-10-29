@@ -7,16 +7,24 @@ import { firstValueFrom } from 'rxjs';
 import { LocaleService } from '../../core/locale';
 import { PeopleApi, type AccountRequest } from '../../core/people';
 import { TRANSLATIONS } from '../../../i18n/catalog';
+import { Icon } from '../../shared/icon';
+import { REQUEST_TONES, ToneBadge } from '../../shared/tone-badge';
+import { TONES, UI } from '../../shared/ui';
 @Component({
   selector: 'crm-staff-requests',
-  imports: [UserLabel, FormsModule],
+  imports: [UserLabel, FormsModule, Icon, ToneBadge],
   templateUrl: './requests.html',
-  styleUrl: './people.css',
+  host: { class: 'block text-zinc-900 dark:text-zinc-100' },
 })
 export class Requests {
   protected readonly api = inject(PeopleApi);
   private readonly locale = inject(LocaleService);
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].users);
+  protected readonly ui = UI;
+  protected readonly tones = TONES;
+  protected readonly requestTones = REQUEST_TONES;
+  protected readonly statuses = ['pending', 'approved', 'rejected'] as const;
+  protected readonly atelier = computed(() => TRANSLATIONS[this.locale.language()].atelier);
   protected readonly requests = signal<AccountRequest[]>([]);
   protected readonly busy = signal(false);
   protected readonly loading = signal(true);

@@ -61,7 +61,7 @@
   "roleDashboard": "Панель: {role}",
   "staffIntro": "Ваша команда, участники и общий доступ в одном месте.",
   "blocked": "Заблокирован",
-  "roleLegend": "Цвета ролей",
+  "roleLegend": "Роли сотрудников",
   "dashboardLabel": "Рабочее пространство",
   "roleDescriptions": {
     "root": "Контроль CRM и управление учётными записями.",

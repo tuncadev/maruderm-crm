@@ -1,0 +1,299 @@
+{
+  "breadcrumb": "Sayfa yolu",
+  "close": "Kapat",
+  "pagination": "Sayfalar",
+  "loading": "Yükleniyor…",
+  "shell": {
+    "openNavigation": "Gezinmeyi aç",
+    "home": "CRM ana sayfası",
+    "search": "Ara",
+    "searchPlaceholder": "Sipariş, müşteri, ürün ara…",
+    "searchRootPlaceholder": "Sipariş, kullanıcı, ekip, ayar ara…",
+    "searchSoon": "Arama henüz bağlı değil.",
+    "needsAttention": "İlgi gerektiren bağlantılar: {count}",
+    "language": "Arayüz dili",
+    "switchToDay": "Gündüz moduna geç",
+    "switchToNight": "Gece moduna geç",
+    "accountMenu": "Hesap menüsü",
+    "myProfile": "Profilim",
+    "myTeams": "Ekiplerim",
+    "connections": "Bağlantılar",
+    "connectionsFailed": "Bağlantı durumu yüklenemedi.",
+    "manage": "Yönet",
+    "wooConnected": "WooCommerce bağlı",
+    "wooReadOnly": "Salt okunur · siparişler mağazadan gelir",
+    "manageConnections": "Bağlantıları görüntüle"
+  },
+  "nav": {
+    "dashboard": "Panel",
+    "overview": "Genel bakış",
+    "orders": "Siparişler",
+    "customers": "Müşteriler",
+    "products": "Ürünler ve stok",
+    "reports": "Raporlar",
+    "team": "Ekip ve erişim",
+    "teams": "Ekipler",
+    "users": "Kullanıcılar",
+    "requests": "Talepler",
+    "integrations": "Entegrasyonlar",
+    "audit": "Denetim kaydı",
+    "settings": "Ayarlar"
+  },
+  "navGroups": {
+    "store": "Mağaza",
+    "workspace": "Çalışma alanı",
+    "administration": "Yönetim"
+  },
+  "states": {
+    "connected": "Bağlı",
+    "partial": "Kısmi erişim",
+    "untested": "Test edilmedi",
+    "disabled": "Devre dışı",
+    "rejected": "Reddedildi",
+    "server": "Sunucuda yapılandırıldı"
+  },
+  "kinds": {
+    "store": "Mağaza",
+    "marketplace": "Pazar yeri",
+    "ai": "Yapay zekâ sağlayıcısı"
+  },
+  "greetings": {
+    "morning": "Günaydın, {name}",
+    "afternoon": "İyi günler, {name}",
+    "evening": "İyi akşamlar, {name}"
+  },
+  "root": {
+    "intro": "Tüm CRM genelinde mağaza performansı, erişim ve bağlantılar.",
+    "kpiUsers": "CRM kullanıcıları",
+    "kpiUsersHint": "Kaldırılanlar hariç tüm hesaplar",
+    "kpiRequests": "Bekleyen talepler",
+    "waitingApproval": "Onayınızı bekliyor",
+    "allCaughtUp": "Bekleyen iş yok",
+    "kpiTeams": "Ekipler",
+    "kpiTeamsHint": "Her rol için bir kanonik ekip",
+    "kpiConnections": "Bağlı hizmetler",
+    "kpiConnectionsHint": "Mağaza, pazar yeri ve yapay zekâ sağlayıcıları",
+    "needsApproval": "Onayınızı bekleyenler",
+    "needsApprovalHint": "Talepler, siz onaylayana kadar hesapları değiştirmez.",
+    "allRequests": "Tüm talepler",
+    "connectionsHint": "Mağaza, pazar yeri ve yapay zekâ sağlayıcıları",
+    "configure": "{name} yapılandır",
+    "membersByRole": "Role göre üyeler",
+    "members": "üye"
+  },
+  "overview": {
+    "salesTitle": "Satış performansı",
+    "salesHint": "Günlük sipariş tutarı, önceki 7 günle karşılaştırmalı",
+    "salesChartLabel": "Son 7 günün örnek günlük satışları, önceki dönemle karşılaştırmalı.",
+    "thisPeriod": "Bu dönem",
+    "previousPeriod": "Önceki dönem",
+    "recentOrders": "Son siparişler",
+    "recentOrdersHint": "WooCommerce ve Prom.ua'dan son etkinlik",
+    "viewAll": "Tümünü gör",
+    "period": "Rapor dönemi",
+    "periods": {
+      "today": "Bugün",
+      "week": "7 gün",
+      "month": "30 gün"
+    },
+    "kpis": {
+      "orderValue": "Sipariş tutarı",
+      "orders": "Siparişler",
+      "averageOrder": "Ortalama sipariş",
+      "paidOrders": "Ödenmiş siparişler"
+    },
+    "up": "Artış",
+    "down": "Düşüş",
+    "vsPrevious": "önceki 7 güne göre",
+    "attention": "İlgi bekleyenler",
+    "attentionHint": "Mağazanızın bugünkü öncelikleri",
+    "attentionItems": {
+      "awaitingPayment": "Ödeme bekleyen: {count}",
+      "readyToShip": "Gönderime hazır: {count}",
+      "lowStock": "Azalan ürünler: {count}",
+      "accountRequest": "Hesap talepleri: {count}"
+    },
+    "attentionHints": {
+      "awaitingPayment": "Ön ödemeli siparişleri takip edin",
+      "readyToShip": "Ödenmiş siparişler gönderim bekliyor",
+      "lowStock": "Biri zaten tükendi",
+      "accountRequest": "Root onayı bekleniyor"
+    },
+    "breakdown": "Sipariş durumu dağılımı",
+    "breakdownHint": "Son 7 gün · sipariş: {count}",
+    "currency": "Para birimi"
+  },
+  "sample": {
+    "badge": "Örnek veri",
+    "note": "Bu modül henüz bağlı değil. Buradaki rakamlar ve adlar örnektir."
+  },
+  "orders": {
+    "order": "Sipariş",
+    "customer": "Müşteri",
+    "status": "Durum",
+    "total": "Toplam"
+  },
+  "statuses": {
+    "new": "Yeni sipariş",
+    "awaitingPrepayment": "Ön ödeme bekleniyor",
+    "confirmed": "Onaylandı",
+    "processing": "İşleniyor",
+    "labelCreated": "Etiket oluşturuldu",
+    "readyToShip": "Gönderime hazır",
+    "inTransit": "Yolda",
+    "completed": "Tamamlandı",
+    "onHold": "Beklemede",
+    "cancelled": "İptal edildi",
+    "refunded": "İade edildi"
+  },
+  "audit": {
+    "recent": "Son denetim olayları",
+    "fullLog": "Tüm kayıt",
+    "intro": "Tüm hesap, erişim ve bağlantı değişiklikleri, en yeniden başlayarak.",
+    "when": "Zaman",
+    "actor": "Kişi",
+    "event": "Olay",
+    "target": "Hedef",
+    "notBuilt": "Denetim kaydı bir tasarım önizlemesidir. Olayları kaydetmek için ayrı bir sunucu özelliği gerekir.",
+    "events": {
+      "testedConnection": "bağlantıyı test etti",
+      "requestedCreation": "kullanıcı oluşturma talep etti",
+      "sentPasswordLink": "parola bağlantısı gönderdi",
+      "requestedRemoval": "hesap kaldırma talep etti",
+      "disabledAccount": "hesabı devre dışı bıraktı",
+      "approvedRequest": "talebi onayladı",
+      "changedPassword": "kendi parolasını değiştirdi"
+    }
+  },
+  "teams": {
+    "open": "Ekibi aç"
+  },
+  "users": {
+    "protected": "Korumalı",
+    "saveEmailFirst": "Sıfırlama bağlantısı göndermeden önce e-posta değişikliklerini kaydedin.",
+    "send": "Gönder",
+    "activateHint": "Hesaba erişimi geri ver.",
+    "disableHint": "Erişimi duraklat, her şeyi koru.",
+    "blockHint": "Tüm etkin oturumları hemen sonlandırır.",
+    "removeHint": "Geri alınabilir. Geçmiş korunur."
+  },
+  "requests": {
+    "howTitle": "Onay nasıl işler",
+    "step1": "Bir Yönetici hesap talep eder ya da bir üye kaldırılmak ister.",
+    "step2": "İsteğe bağlı bir notla onaylar veya reddedersiniz.",
+    "step3": "Yeni kullanıcılar kendi parolalarını belirlemek için 24 saat geçerli, tek kullanımlık bir bağlantı alır."
+  },
+  "integrations": {
+    "intro": "Mağaza, pazar yeri ve yapay zekâ bağlantıları. Anahtarlar sunucuda şifrelenir ve bir daha gösterilmez.",
+    "descriptions": {
+      "woocommerce": "Siparişler, ürünler, stok ve ödeme ayarları, yalnızca okuma",
+      "prom": "Müşteri hesapları, erişim kontrolleri ve içe aktarma kaynakları",
+      "openai": "API kimlik bilgileri, kuruluş, proje ve varsayılan model",
+      "anthropic": "Claude API kimlik bilgileri, çalışma alanı ve varsayılan model",
+      "gemini": "Gemini Developer API kimlik bilgileri ve varsayılan model"
+    },
+    "points": {
+      "store": {
+        "one": "Mağaza verileri yalnızca GET istekleriyle okunur.",
+        "two": "TLS doğrulanır ve yönlendirmeler reddedilir.",
+        "three": "CRM'e yalnızca izin verilen sipariş ve ürün alanları ulaşır."
+      },
+      "marketplace": {
+        "one": "Her müşteri hesabının kendi API belirteci vardır.",
+        "two": "Ürün ve sipariş erişimi ayrı ayrı kontrol edilir.",
+        "three": "Onaylanan içe aktarma kaynakları hesapla birlikte kalır."
+      },
+      "ai": {
+        "one": "Sağlayıcı başına bir şifreli API anahtarı.",
+        "two": "Anahtar kabul edildikten sonra varsayılan modeli seçin.",
+        "three": "Ayarlar her değiştiğinde bağlantı testi çalıştırın."
+      }
+    },
+    "storeSecurity": "Mağaza anahtarları sunucuda şifrelenir. CRM mağazaya yalnızca okuma istekleri gönderir.",
+    "keySecurity": "Anahtarlar sunucuda şifrelenir. Kaydedildikten sonra bir daha gösterilmez.",
+    "configure": "Yapılandır",
+    "rootManages": "Bağlantı ayarlarını Root yönetir"
+  },
+  "settings": {
+    "sections": "Ayar bölümleri"
+  },
+  "team": {
+    "intro": "Üyeler ekiplerinin rolünü devralır. Root her yeni hesabı onaylar.",
+    "requestAccount": "Personel hesabı talep et",
+    "directory": "Ekip rehberi",
+    "directoryHint": "Üye: {members} · ekip: {teams}",
+    "member": "Üye",
+    "teamRole": "Ekip rolü",
+    "requests": "Hesap talepleri",
+    "requestsHint": "Bir hesap değişmeden önce Root onayı gerekir.",
+    "roles": "Personel rolleri",
+    "requestNote": "Root bu talebi inceler. Kişi, parolasını belirlemek için tek kullanımlık bir e-posta bağlantısı alır."
+  },
+  "customers": {
+    "intro": "Müşterilerinizi ve satın alma geçmişlerini tanıyın.",
+    "total": "Toplam müşteri",
+    "newThisMonth": "Bu ay +{count}",
+    "returning": "Geri dönen müşteriler",
+    "lifetime": "Ortalama toplam harcama",
+    "allChannels": "Tüm kanallarda",
+    "segment": "Segment",
+    "all": "Tümü",
+    "location": "Konum",
+    "orders": "Siparişler",
+    "spend": "Toplam harcama",
+    "lastOrder": "Son sipariş"
+  },
+  "segments": {
+    "vip": "VIP",
+    "returning": "Geri dönen",
+    "new": "Yeni",
+    "atRisk": "Risk altında"
+  },
+  "products": {
+    "intro": "WooCommerce kataloğu; kullanılabilir ve ayrılmış stok ayrı gösterilir.",
+    "layout": "Görünüm",
+    "grid": "Izgara",
+    "list": "Liste",
+    "available": "Kullanılabilir adet",
+    "belowReorder": "Yeniden sipariş seviyesinin altında",
+    "incoming": "Gelecek adet",
+    "product": "Ürün",
+    "category": "Kategori",
+    "price": "Fiyat",
+    "stock": "Stok",
+    "availableShort": "Kullanılabilir",
+    "reserved": "Ayrılmış",
+    "availableReserved": "Kullanılabilir: {available} · ayrılmış: {reserved}",
+    "sold": "Son 30 günde satılan: {count}"
+  },
+  "stock": {
+    "inStock": "Stokta",
+    "lowStock": "Stok az",
+    "outOfStock": "Stokta yok"
+  },
+  "ordersPage": {
+    "intro": "Siparişleri, ödemeleri ve teslimatı tek yerden inceleyin.",
+    "tabsLabel": "Sipariş grupları",
+    "tabs": {
+      "all": "Tümü",
+      "todo": "Hazırlanacak",
+      "pay": "Ödeme takibi",
+      "ship": "Gönderim",
+      "done": "Tamamlanan"
+    },
+    "search": "Sipariş ara",
+    "searchPlaceholder": "Sipariş numarası, müşteri veya e-posta",
+    "items": "Ürünler",
+    "open": "Aç",
+    "openOrder": "{number} numaralı siparişi aç",
+    "orderNumber": "Sipariş #{number}",
+    "lines": "Sipariş ürünleri",
+    "timeline": "Sipariş zaman çizelgesi"
+  },
+  "reports": {
+    "intro": "Satış ve ürün performansı raporları.",
+    "topProducts": "En çok satan ürünler",
+    "sold": "Satılan",
+    "revenue": "Sipariş tutarı"
+  }
+}

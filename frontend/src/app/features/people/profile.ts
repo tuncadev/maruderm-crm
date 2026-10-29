@@ -1,13 +1,8 @@
-import { AvatarBackground } from '../../shared/avatar-background';
-import { UserLabel } from '../../shared/user-label';
+import { CrmTable } from '../../shared/table';
 import { RoleBadge } from '../../shared/role-badge';
-import { NgStyle } from '@angular/common';
-import { Appearance } from '../../core/appearance';
-import { ThemeSwitch } from '../../shared/theme-switch';
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Auth } from '../../core/auth';
 import { Branding } from '../../core/branding';
@@ -15,15 +10,17 @@ import { LocaleService } from '../../core/locale';
 import { PeopleApi, type AccountRequest } from '../../core/people';
 import { TeamApi } from '../../core/teams';
 import { TRANSLATIONS } from '../../../i18n/catalog';
+import { Icon } from '../../shared/icon';
+import { REQUEST_TONES, ToneBadge } from '../../shared/tone-badge';
+import { UI } from '../../shared/ui';
 
 @Component({
   selector: 'crm-profile',
-  imports: [AvatarBackground, UserLabel, RoleBadge, NgStyle, ThemeSwitch, FormsModule, RouterLink],
+  imports: [CrmTable, RoleBadge, FormsModule, Icon, ToneBadge],
   templateUrl: './profile.html',
-  styleUrl: './people.css',
+  host: { class: 'block text-zinc-900 dark:text-zinc-100' },
 })
 export class Profile {
-  protected readonly appearance = inject(Appearance);
   protected readonly auth = inject(Auth);
   protected readonly locale = inject(LocaleService);
   protected readonly branding = inject(Branding);
@@ -31,6 +28,10 @@ export class Profile {
   protected readonly teamsApi = inject(TeamApi);
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].users);
   protected readonly rootCopy = computed(() => TRANSLATIONS[this.locale.language()].root);
+  protected readonly ui = UI;
+  protected readonly requestTones = REQUEST_TONES;
+  protected readonly atelier = computed(() => TRANSLATIONS[this.locale.language()].atelier);
+  protected readonly sectionLink = 'flex min-h-10 items-center whitespace-nowrap rounded-lg px-3 py-2 text-zinc-700 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 dark:text-zinc-300 dark:hover:bg-zinc-800';
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly message = signal('');
@@ -44,8 +45,9 @@ export class Profile {
   protected readonly canRequestUser = computed(
     () => !this.auth.isRoot() && this.auth.user()?.roles.includes('administrator'),
   );
+  private readonly document = inject(DOCUMENT);
   constructor() {
-    const document = inject(DOCUMENT);
+    const document = this.document;
     effect(() => {
       document.title = `${this.copy().profile} | ${this.branding.name()} CRM`;
     });
@@ -104,6 +106,12 @@ export class Profile {
       this.message.set(this.copy().requestSent);
       await this.load();
     });
+  }
+  protected jump(event: Event, id: string) {
+    event.preventDefault();
+    const target = this.document.getElementById(id);
+    target?.scrollIntoView({ block: 'start' });
+    target?.focus({ preventScroll: true });
   }
   protected pendingRemoval() {
     return this.requests().some((r) => r.kind === 'removal' && r.status === 'pending');
