@@ -7,17 +7,11 @@ import { Icon } from './icon';
 @Component({
   selector: 'crm-theme-switch',
   imports: [Icon],
-  template: `<div role="group" [attr.aria-label]="copy().appearance">
-    <button type="button" [attr.aria-pressed]="appearance.mode() === 'day'" [attr.aria-label]="copy().day" [title]="copy().day" (click)="appearance.set('day')"><crm-icon name="sun" /><span>{{ copy().day }}</span></button>
-    <button type="button" [attr.aria-pressed]="appearance.mode() === 'night'" [attr.aria-label]="copy().night" [title]="copy().night" (click)="appearance.set('night')"><crm-icon name="moon" /><span>{{ copy().night }}</span></button>
+  template: `<div role="group" [attr.aria-label]="copy().appearance" class="box-border flex rounded-[9px] bg-panel p-[3px] [border-width:1px] border-solid border-line gap-0.5">
+    <button type="button" [attr.aria-pressed]="appearance.mode() === 'day'" [attr.aria-label]="copy().day" [title]="copy().day" (click)="appearance.set('day')" class="box-border [font-family:inherit] [-webkit-tap-highlight-color:transparent] flex items-center rounded-[6px] bg-transparent text-muted [font-weight:inherit] [font-style:inherit] text-[12px] leading-[inherit] cursor-pointer py-[7px] px-[9px] [border-width:0] border-none border-current gap-1.5 [&:focus-visible]:[outline:2px_solid_var(--accent)] [&:focus-visible]:outline-offset-[3px] [&[aria-pressed=true]]:bg-accent [&[aria-pressed=true]]:text-theme-button-ink [&:hover]:[box-shadow:inset_0_0_0_1px_var(--accent)] max-[800.01px]:p-[7px]"><crm-icon name="sun" class="box-border w-4 h-4" /><span class="box-border max-[800.01px]:hidden">{{ copy().day }}</span></button>
+    <button type="button" [attr.aria-pressed]="appearance.mode() === 'night'" [attr.aria-label]="copy().night" [title]="copy().night" (click)="appearance.set('night')" class="box-border [font-family:inherit] [-webkit-tap-highlight-color:transparent] flex items-center rounded-[6px] bg-transparent text-muted [font-weight:inherit] [font-style:inherit] text-[12px] leading-[inherit] cursor-pointer py-[7px] px-[9px] [border-width:0] border-none border-current gap-1.5 [&:focus-visible]:[outline:2px_solid_var(--accent)] [&:focus-visible]:outline-offset-[3px] [&[aria-pressed=true]]:bg-accent [&[aria-pressed=true]]:text-theme-button-ink [&:hover]:[box-shadow:inset_0_0_0_1px_var(--accent)] max-[800.01px]:p-[7px]"><crm-icon name="moon" class="box-border w-4 h-4" /><span class="box-border max-[800.01px]:hidden">{{ copy().night }}</span></button>
   </div>`,
-  styles: `:host { display:inline-flex; flex-shrink:0; } div { display:flex; padding:3px; gap:2px; border:1px solid var(--line); border-radius:9px; background:var(--panel); }
-    button { display:flex; align-items:center; gap:6px; border:0; border-radius:6px; background:transparent; color:var(--muted); padding:7px 9px; font:inherit; font-size:12px; cursor:pointer; }
-    button[aria-pressed=true] { background:var(--accent); color:var(--theme-button-ink); }
-    button:hover { box-shadow:inset 0 0 0 1px var(--accent); }
-    button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-    crm-icon { width:16px; height:16px; }
-    @media(max-width:800px) { span { display:none; } button { padding:7px; } }`,
+  host: { class: '[:where(&)]:inline-flex [:where(&)]:shrink-0' },
 })
 export class ThemeSwitch {
   protected readonly appearance = inject(Appearance);

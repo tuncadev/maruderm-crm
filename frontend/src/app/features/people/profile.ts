@@ -20,7 +20,7 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
   selector: 'crm-profile',
   imports: [AvatarBackground, UserLabel, RoleBadge, NgStyle, ThemeSwitch, FormsModule, RouterLink],
   templateUrl: './profile.html',
-  styleUrl: './people.css',
+  host: { class: 'block [color:var(--form-ink,_var(--root-text,_#213d34))]' },
 })
 export class Profile {
   protected readonly appearance = inject(Appearance);

@@ -11,7 +11,7 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
   selector: 'crm-staff-requests',
   imports: [UserLabel, FormsModule],
   templateUrl: './requests.html',
-  styleUrl: './people.css',
+  host: { class: 'block [color:var(--form-ink,_var(--root-text,_#213d34))]' },
 })
 export class Requests {
   protected readonly api = inject(PeopleApi);

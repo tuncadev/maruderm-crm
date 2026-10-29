@@ -1,88 +1,89 @@
-<main class="login-shell">
-  <section class="brand-panel" aria-labelledby="brand-heading">
-    <a class="brand" href="/login" [attr.aria-label]="branding.name() + ' CRM'">
+<main class="login-shell box-border min-h-[100svh] grid grid-cols-[47%_53%] max-[760.01px]:block">
+  <section class="brand-panel box-border bg-surface-lilac pt-10.5 pb-8 flex flex-col overflow-hidden px-13 min-[1600px]:pl-[max(52px,_calc((100vw_-_1400px)_/_2))] max-[1100.01px]:px-8 max-[760.01px]:bg-[#f3eff9] max-[760.01px]:min-h-22 max-[760.01px]:justify-center max-[760.01px]:p-6 max-[360.01px]:px-5" aria-labelledby="brand-heading">
+    <a class="brand box-border [-webkit-tap-highlight-color:transparent] inline-flex items-center w-fit no-underline text-ink gap-[13px] [&:focus-visible]:[outline:3px_solid_#7647e9] [&:focus-visible]:outline-offset-[4px] max-[360.01px]:gap-[9px] max-[480.01px]:gap-2" href="/login" [attr.aria-label]="branding.name() + ' CRM'">
       @if (branding.data()?.logoUrl && !logoFailed()) {
-        <img class="brand-logo" [src]="branding.data()!.logoUrl" [alt]="branding.name()" (error)="logoFailed.set(true)">
+        <img class="brand-logo box-border block w-auto h-auto max-w-52.5 max-h-16 object-contain max-[1100.01px]:max-w-45 max-[760.01px]:max-w-32.5 max-[760.01px]:max-h-10 max-[360.01px]:max-w-20 max-[480.01px]:max-w-25 max-[480.01px]:max-h-8.5" [src]="branding.data()!.logoUrl" [alt]="branding.name()" (error)="logoFailed.set(true)">
       } @else {
-        <span class="wordmark">{{ branding.name() }}</span>
+        <span class="wordmark box-border text-[35px] font-bold tracking-[-1.9px] leading-[1] max-[760.01px]:text-[30px] max-[760.01px]:max-w-[145px] max-[760.01px]:overflow-hidden max-[760.01px]:text-ellipsis max-[760.01px]:whitespace-nowrap max-[360.01px]:text-[18px] max-[360.01px]:max-w-20 max-[480.01px]:max-w-25 max-[480.01px]:text-[22px]">{{ branding.name() }}</span>
       }
-      <span class="crm-mark"><img src="/assets/branding/CRM-Logo.png" alt="CRM" width="1774" height="887"></span>
+      <!-- Preserve the supplied logo; utilities clip only its transparent canvas margins. -->
+      <span class="crm-mark box-border relative block w-22 aspect-[3.6] overflow-hidden shrink-0 max-[1100.01px]:w-17.5 max-[480.01px]:w-12 max-[360.01px]:w-10"><img src="/assets/branding/CRM-Logo.png" alt="CRM" width="1774" height="887" class="box-border absolute w-[142%] max-w-none h-auto left-[-21%] top-[-80%]"></span>
     </a>
 
-    <div class="brand-content">
-      <h1 id="brand-heading">{{ copy().auth.heroFirst }}<br>{{ copy().auth.heroSecond }}</h1>
-      <p class="brand-description">{{ copy().auth.heroDescription }}</p>
+    <div class="brand-content box-border pt-[65px] pb-6 px-[0] my-[auto] mx-[0] max-[760.01px]:hidden">
+      <h1 id="brand-heading" class="box-border text-[clamp(34px,_3.2vw,_51px)] leading-[1.15] tracking-[-1.8px] font-medium m-[0]">{{ copy().auth.heroFirst }}<br class="box-border">{{ copy().auth.heroSecond }}</h1>
+      <p class="brand-description box-border max-w-[355px] text-[#686471] text-[16px] leading-[1.65] mt-5.5 mb-0 mx-[0]">{{ copy().auth.heroDescription }}</p>
 
-      <div class="workspace-illustration" aria-hidden="true">
-        <div class="orbit orbit-outer"></div>
-        <div class="orbit orbit-inner"></div>
-        <div class="store-node">
-          <span class="store-symbol"><span class="crm-mark"><img src="/assets/branding/CRM-Logo.png" alt="" width="1774" height="887"></span></span>
-          <span>{{ copy().common.store }}</span>
+      <div class="workspace-illustration box-border relative h-77.5 max-w-[435px] mt-4 mb-0 mx-[auto]" aria-hidden="true">
+        <div class="orbit orbit-outer box-border absolute rounded-[50%] left-[50%] top-[51%] [transform:translate(-50%,_-50%)] w-75 h-75 [border-width:1px] border-solid border-[#ddd5ec]"></div>
+        <div class="orbit orbit-inner box-border absolute rounded-[50%] left-[50%] top-[51%] [transform:translate(-50%,_-50%)] w-50 h-50 [border-width:1px] border-solid border-[#ddd5ec]"></div>
+        <div class="store-node box-border absolute left-[50%] top-[47%] [transform:translate(-50%,_-50%)] flex items-center flex-col text-[12px] text-[#6e657d] gap-2.5">
+          <span class="store-symbol box-border w-28 h-20.5 grid place-items-center [background-color:white] rounded-[20px] [box-shadow:0_8px_18px_#7647e90d] [border-width:1px] border-solid border-[#e8e3ef]"><span class="crm-mark box-border relative block w-22 aspect-[3.6] overflow-hidden shrink-0 max-[1100.01px]:w-17.5 max-[480.01px]:w-12 max-[360.01px]:w-10"><img src="/assets/branding/CRM-Logo.png" alt="" width="1774" height="887" class="box-border absolute w-[142%] max-w-none h-auto left-[-21%] top-[-80%]"></span></span>
+          <span class="box-border">{{ copy().common.store }}</span>
         </div>
-        <div class="module-node orders-node">
-          <span class="module-icon mint"><crm-icon name="bag" /></span>
-          <span>{{ copy().common.orders }}</span>
-          <span class="module-dot"></span>
+        <div class="module-node orders-node box-border absolute flex items-center pr-[15px] pl-3 bg-white rounded-[13px] text-[14px] [box-shadow:0_6px_20px_#38245505] top-[17px] left-[5%] [transform:rotate(-5deg)] py-3 [border-width:1px] border-solid border-[#e8e3ef] gap-3 max-[1100.01px]:p-2.5 max-[1100.01px]:gap-[9px]">
+          <span class="module-icon mint box-border inline-flex rounded-[9px] bg-[#ddf5e8] text-[#397450] p-2.5"><crm-icon name="bag" class="box-border" /></span>
+          <span class="box-border">{{ copy().common.orders }}</span>
+          <span class="module-dot box-border w-[5px] h-[5px] rounded-[50%] bg-[#bbb2ca] ml-[15px] max-[1100.01px]:ml-[1px]"></span>
         </div>
-        <div class="module-node customers-node">
-          <span class="module-icon peach"><crm-icon name="people" /></span>
-          <span>{{ copy().common.customers }}</span>
-          <span class="module-dot"></span>
+        <div class="module-node customers-node box-border absolute flex items-center pr-[15px] pl-3 bg-white rounded-[13px] text-[14px] [box-shadow:0_6px_20px_#38245505] top-38.5 right-[-4%] [transform:rotate(4deg)] py-3 [border-width:1px] border-solid border-[#e8e3ef] gap-3 max-[1100.01px]:right-[-7%] max-[1100.01px]:p-2.5 max-[1100.01px]:gap-[9px]">
+          <span class="module-icon peach box-border inline-flex rounded-[9px] bg-[#ffeadf] text-[#98674d] p-2.5"><crm-icon name="people" class="box-border" /></span>
+          <span class="box-border">{{ copy().common.customers }}</span>
+          <span class="module-dot box-border w-[5px] h-[5px] rounded-[50%] bg-[#bbb2ca] ml-[15px] max-[1100.01px]:ml-[1px]"></span>
         </div>
-        <div class="module-node inventory-node">
-          <span class="module-icon lilac"><crm-icon name="box" /></span>
-          <span>{{ copy().common.inventory }}</span>
-          <span class="module-dot"></span>
+        <div class="module-node inventory-node box-border absolute flex items-center pr-[15px] pl-3 bg-white rounded-[13px] text-[14px] [box-shadow:0_6px_20px_#38245505] bottom-[13px] left-[14%] [transform:rotate(-3deg)] py-3 [border-width:1px] border-solid border-[#e8e3ef] gap-3 max-[1100.01px]:p-2.5 max-[1100.01px]:gap-[9px]">
+          <span class="module-icon lilac box-border inline-flex rounded-[9px] bg-[#eee7ff] text-[#7647e9] p-2.5"><crm-icon name="box" class="box-border" /></span>
+          <span class="box-border">{{ copy().common.inventory }}</span>
+          <span class="module-dot box-border w-[5px] h-[5px] rounded-[50%] bg-[#bbb2ca] ml-[15px] max-[1100.01px]:ml-[1px]"></span>
         </div>
-        <span class="spark spark-one"></span><span class="spark spark-two"></span>
+        <span class="spark spark-one box-border absolute w-[9px] h-[9px] bg-[#c1afdF] rounded-[50%] top-10.5 right-[65px]"></span><span class="spark spark-two box-border absolute w-[5px] h-[5px] bg-[#c1afdF] rounded-[50%] bottom-22 left-4.5"></span>
       </div>
     </div>
 
-    <div class="brand-footer"><span class="footer-mark"></span>{{ copy().common.workspace }}</div>
+    <div class="brand-footer box-border flex items-center text-[12px] text-[#71697e] gap-[9px] max-[760.01px]:hidden"><span class="footer-mark box-border w-3 h-3 rounded-[4px] [border-width:1px] border-solid border-[#9f90b5]"></span>{{ copy().common.workspace }}</div>
   </section>
 
-  <section class="form-panel" aria-labelledby="login-heading">
-    <nav class="language-switch" [attr.aria-label]="copy().common.language">
+  <section class="form-panel box-border relative flex flex-col pt-8.5 pb-7.5 min-w-0 px-[45px] max-[1100.01px]:px-7.5 max-[760.01px]:min-h-[calc(100svh_-_88px)] max-[760.01px]:py-5.5 max-[760.01px]:px-6 max-[360.01px]:px-5" aria-labelledby="login-heading">
+    <nav class="language-switch box-border flex [align-self:flex-end] rounded-[8px] p-[3px] [border-width:1px] border-solid border-line gap-[3px] max-[760.01px]:absolute max-[760.01px]:right-6 max-[760.01px]:top-[-62px] max-[760.01px]:border-[#ddd6e9] max-[360.01px]:right-5" [attr.aria-label]="copy().common.language">
       @for (language of locale.locales; track language.code) {
-        <button type="button" [lang]="language.code" [attr.aria-label]="language.name" [class.active]="locale.language() === language.code" [attr.aria-pressed]="locale.language() === language.code" (click)="locale.setLanguage(language.code)">{{ language.label }}</button>
+        <button type="button" [lang]="language.code" [attr.aria-label]="language.name" [class.active]="locale.language() === language.code" [attr.aria-pressed]="locale.language() === language.code" (click)="locale.setLanguage(language.code)" class="box-border [font-family:inherit] [-webkit-tap-highlight-color:transparent] bg-transparent text-muted rounded-[5px] [font-weight:inherit] [font-style:inherit] text-[12px] leading-[inherit] cursor-pointer py-[7px] px-[11px] [border-width:0] border-none border-current [&:focus-visible]:[outline:3px_solid_#7647e9] [&:focus-visible]:outline-offset-[4px] [&.active]:bg-[#f0edf7] [&.active]:text-[#54349e] [&.active]:font-medium max-[760.01px]:[&.active]:bg-white max-[360.01px]:text-[10px] max-[360.01px]:p-[5px] max-[480.01px]:text-[11px] max-[480.01px]:p-1.5">{{ language.label }}</button>
       }
     </nav>
 
-    <div class="login-content">
-      <div class="login-emblem"><crm-icon name="lock" /></div>
-      <h2 id="login-heading">{{ copy().auth.welcome }}</h2>
-      <p class="introduction">{{ copy().auth.introduction.replace('{site}', branding.name()) }}</p>
+    <div class="login-content box-border w-full max-w-95 py-[55px] px-[0] m-[auto] max-[760.01px]:py-[45px] max-[760.01px]:px-[0]">
+      <div class="login-emblem box-border grid place-items-center w-12 h-12 bg-[#f8f5fd] rounded-[14px] text-purple mb-[25px] [border-width:1px] border-solid border-[#e5ddef]"><crm-icon name="lock" class="box-border w-[23px] h-[23px]" /></div>
+      <h2 id="login-heading" class="box-border font-medium text-[32px] leading-[1.2] tracking-[-.8px] mt-0 mb-[11px] mx-[0] max-[760.01px]:text-[30px]">{{ copy().auth.welcome }}</h2>
+      <p class="introduction box-border text-muted text-[14px] mt-0 mb-[33px] leading-[1.55] mx-[0]">{{ copy().auth.introduction.replace('{site}', branding.name()) }}</p>
 
-      <form (submit)="signIn($event)" [attr.aria-busy]="submitting()" aria-describedby="login-status">
-        <div class="field">
-          <label for="identity">{{ copy().auth.identity }}</label>
-          <input id="identity" name="identity" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" [placeholder]="copy().auth.identityPlaceholder" maxlength="255" required>
+      <form (submit)="signIn($event)" [attr.aria-busy]="submitting()" aria-describedby="login-status" class="box-border">
+        <div class="field box-border [.field_+_&]:mt-[21px]">
+          <label for="identity" class="box-border block text-[13px] font-medium mb-[9px]">{{ copy().auth.identity }}</label>
+          <input id="identity" name="identity" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" [placeholder]="copy().auth.identityPlaceholder" maxlength="255" required class="box-border [font-family:inherit] [-webkit-tap-highlight-color:transparent] block w-full h-[49px] rounded-[8px] [font-weight:inherit] [font-style:inherit] text-[14px] leading-[inherit] [background-color:white] text-ink [transition:border-color_.15s] py-[0] px-3.5 [border-width:1px] border-solid border-[#dcdbe2] [&::placeholder]:text-[#8a8793] [&::placeholder]:opacity-[1] [&:hover]:border-[#aaa4b7] [&:focus]:[outline:3px_solid_#7647e91a] [&:focus]:border-purple">
         </div>
-        <div class="field">
-          <label for="password">{{ copy().auth.password }}</label>
-          <div class="password-field">
-            <input id="password" name="password" [type]="passwordVisible() ? 'text' : 'password'" autocomplete="current-password" [placeholder]="copy().auth.passwordPlaceholder" required>
-            <button class="password-toggle" type="button" [attr.aria-label]="passwordVisible() ? copy().auth.hidePassword : copy().auth.showPassword" [attr.aria-pressed]="passwordVisible()" (click)="passwordVisible.set(!passwordVisible())">
-              <crm-icon [name]="passwordVisible() ? 'eyeOff' : 'eye'" />
+        <div class="field box-border [.field_+_&]:mt-[21px]">
+          <label for="password" class="box-border block text-[13px] font-medium mb-[9px]">{{ copy().auth.password }}</label>
+          <div class="password-field box-border relative">
+            <input id="password" name="password" [type]="passwordVisible() ? 'text' : 'password'" autocomplete="current-password" [placeholder]="copy().auth.passwordPlaceholder" required class="box-border [font-family:inherit] [-webkit-tap-highlight-color:transparent] block w-full h-[49px] rounded-[8px] pr-[49px] pl-3.5 [font-weight:inherit] [font-style:inherit] text-[14px] leading-[inherit] [background-color:white] text-ink [transition:border-color_.15s] py-[0] [border-width:1px] border-solid border-[#dcdbe2] [&[type='checkbox']:focus-visible]:[outline:3px_solid_#7647e9] [&[type='checkbox']:focus-visible]:outline-offset-[4px] [&::placeholder]:text-[#8a8793] [&::placeholder]:opacity-[1] [&:hover]:border-[#aaa4b7] [&:focus]:[outline:3px_solid_#7647e91a] [&:focus]:border-purple">
+            <button class="password-toggle box-border [font-family:inherit] [-webkit-tap-highlight-color:transparent] absolute top-[3px] right-1 w-[43px] h-[43px] bg-transparent text-[#777180] grid place-items-center rounded-[6px] cursor-pointer [border-width:0] border-none border-current [&:focus-visible]:[outline:3px_solid_#7647e9] [&:focus-visible]:outline-offset-[4px] [&:hover]:bg-[#f6f4fa] [&:hover]:text-ink" type="button" [attr.aria-label]="passwordVisible() ? copy().auth.hidePassword : copy().auth.showPassword" [attr.aria-pressed]="passwordVisible()" (click)="passwordVisible.set(!passwordVisible())">
+              <crm-icon [name]="passwordVisible() ? 'eyeOff' : 'eye'" class="box-border w-[19px] h-[19px]" />
             </button>
           </div>
         </div>
-        <label class="remember"><input type="checkbox" name="remember"> <span>{{ copy().auth.remember }}</span></label>
-        <button class="sign-in" type="submit" [disabled]="submitting()"><span>{{ submitting() ? copy().auth.signingIn : copy().auth.signIn }}</span><crm-icon name="arrow" /></button>
+        <label class="remember box-border flex items-center text-[13px] text-[#625c6d] mt-5 mb-[27px] w-fit cursor-pointer mx-[0] gap-[9px]"><input type="checkbox" name="remember" class="box-border [font-family:inherit] [-webkit-tap-highlight-color:transparent] w-4 h-4 accent-[var(--purple)] m-[0] [&:focus-visible]:[outline:3px_solid_#7647e9] [&:focus-visible]:outline-offset-[4px]"> <span class="box-border">{{ copy().auth.remember }}</span></label>
+        <button class="sign-in box-border [font-family:inherit] [-webkit-tap-highlight-color:transparent] flex items-center justify-center w-full h-[49px] bg-purple text-white rounded-[8px] font-medium [font-style:inherit] text-[14px] leading-[inherit] cursor-pointer [transition:background_.15s] [border-width:0] border-none border-current gap-[13px] [&:focus-visible]:[outline:3px_solid_#7647e9] [&:focus-visible]:outline-offset-[4px] [&:hover]:bg-[#6437d3]" type="submit" [disabled]="submitting()"><span class="box-border">{{ submitting() ? copy().auth.signingIn : copy().auth.signIn }}</span><crm-icon name="arrow" class="box-border w-4.5 h-4.5" /></button>
       </form>
 
-      <div class="preview-notice" id="login-status" role="alert" aria-live="polite">
-        @if (errorKey(); as key) { <crm-icon name="info" /><p>{{ copy().auth[key] }}</p> }
+      <div class="preview-notice box-border flex items-start mt-[19px] text-[#736c80] gap-2" id="login-status" role="alert" aria-live="polite">
+        @if (errorKey(); as key) { <crm-icon name="info" class="box-border w-[15px] h-[15px] mt-[1px]" /><p class="box-border text-[12px] leading-[1.5] m-[0]">{{ copy().auth[key] }}</p> }
       </div>
-      <p><a routerLink="/password/forgot">{{ copy().password.forgot }}</a></p>
-      <p class="staff-note"><crm-icon name="lock" />{{ copy().auth.staffOnly.replace('{site}', branding.name()) }}</p>
+      <p class="box-border"><a routerLink="/password/forgot" class="box-border [-webkit-tap-highlight-color:transparent] [&:focus-visible]:[outline:3px_solid_#7647e9] [&:focus-visible]:outline-offset-[4px]">{{ copy().password.forgot }}</a></p>
+      <p class="staff-note box-border flex items-center justify-center mt-9 mb-0 pt-6 [border-top-width:1px] [border-top-style:solid] border-t-line text-[12px] text-[#777180] mx-[0] gap-[7px]"><crm-icon name="lock" class="box-border w-[13px] h-[13px]" />{{ copy().auth.staffOnly.replace('{site}', branding.name()) }}</p>
     </div>
 
-    <footer class="form-footer">
-      <span>© {{ 2026 }} {{ branding.name() }}</span>
-      <span class="system-status" [class.ready]="system.state() === 'ready'" [class.unavailable]="system.state() === 'unavailable'" role="status">
-        <span class="status-dot"></span>
+    <footer class="form-footer box-border flex justify-between text-[#777180] text-[11px] leading-[1.5] gap-4 max-[1100.01px]:text-[10px] max-[1100.01px]:gap-2.5 max-[760.01px]:text-[10px] max-[760.01px]:flex-wrap">
+      <span class="box-border">© {{ 2026 }} {{ branding.name() }}</span>
+      <span class="system-status box-border inline-flex items-center gap-1.5" [class.ready]="system.state() === 'ready'" [class.unavailable]="system.state() === 'unavailable'" role="status">
+        <span class="status-dot box-border inline-block w-1.5 h-1.5 rounded-[50%] bg-[#b47a38] shrink-0"></span>
         @switch (system.state()) {
           @case ('ready') { {{ copy().common.ready }} }
           @case ('unavailable') { {{ copy().common.unavailable }} }

@@ -23,6 +23,8 @@
 
 ## Architecture and local work
 
+- Owner styling direction (2026-10-29): the entire CRM uses Tailwind CSS 4 only. Author utilities in templates/host classes or complete literal prototype class maps; do not reintroduce component CSS, inline stylesheets, Flowbite or another styling framework. `frontend/src/styles.css` contains Tailwind imports/source registration, theme aliases and local font resources only. Runtime palette/avatar/chart values use CSS variables consumed by utilities. `npm run build` compiles standalone CSS, the Administrator JavaScript bundle and the generated email view before Angular. `npm run dev` watches all of them. Read README's Tailwind section before extending the pipeline.
+
 - Owner identity-display rule (2026-10-28): rendered usernames/user names use shared/user-label.ts with a matching role-colored dot and text, using the same core/role-colors.ts palette as RoleBadge in day/night modes. Multiple roles use canonical STAFF_ROLES precedence, matching Auth.primaryRole. Team member and requester DTOs include canonical inherited role names for consistent identity colors; never infer a user’s primary role from the currently viewed team. Editable form values remain normal inputs.
 
 - Owner role-display rule (2026-10-28): whenever a role is displayed in the CRM, use shared/role-badge.ts with its stable distinct color and localized label in both day/night modes. Reuse it in tables, team settings, profiles, headers and footers; never style roles as a generic pill or plain role label. The Teams directory shows all seven color/role definitions below its heading and description.

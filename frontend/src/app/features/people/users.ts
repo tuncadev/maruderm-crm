@@ -18,7 +18,7 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
   selector: 'crm-users',
   imports: [AvatarBackground, UserLabel, RoleBadge, FormsModule, RouterLink],
   templateUrl: './users.html',
-  styleUrl: './people.css',
+  host: { class: 'block [color:var(--form-ink,_var(--root-text,_#213d34))]' },
 })
 export class Users {
   protected readonly auth = inject(Auth);

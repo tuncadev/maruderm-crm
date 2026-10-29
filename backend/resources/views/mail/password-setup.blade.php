@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="{{ $locale }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-<body style="margin:0;padding:32px 18px;background:#f0f3f7;color:#20252e;font-family:Arial,sans-serif;line-height:1.6">
-<div style="max-width:560px;margin:auto;background:#ffffff;border:1px solid #d8dee8;border-radius:10px;padding:30px">
-<p style="color:#566378;font-size:13px;margin-top:0">{{ $site }}</p>
-<h1 style="font-size:24px;line-height:1.3">{{ $copy['subject'] }}</h1>
+<body class="m-[0px] py-[32px] px-[18px] bg-[#f0f3f7] text-[#20252e] [font-family:Arial,sans-serif] leading-[1.6]">
+<div class="max-w-[560px] m-auto bg-[#ffffff] [border:1px_solid_#d8dee8] rounded-[10px] p-[30px]">
+<p class="text-[#566378] text-[13px] mt-[0px]">{{ $site }}</p>
+<h1 class="text-[24px] leading-[1.3]">{{ $copy['subject'] }}</h1>
 <p>{{ $copy['greeting'] }} {{ $name }},</p><p>{{ $copy['intro'] }}</p>
-<p style="margin:28px 0"><a href="{{ $url }}" style="display:inline-block;background:#294f89;color:#ffffff;text-decoration:none;border-radius:5px;padding:12px 20px">{{ $copy['action'] }}</a></p>
+<p class="my-[28px] mx-[0px]"><a href="{{ $url }}" class="inline-block bg-[#294f89] text-[#ffffff] no-underline rounded-[5px] py-[12px] px-[20px]">{{ $copy['action'] }}</a></p>
 <p>{{ $copy['expiry'] }}</p><p>{{ $copy['ignore'] }}</p>
-<p style="font-size:12px;color:#566378;margin-top:28px">{{ $copy['fallback'] }}<br><a href="{{ $url }}" style="color:#294f89;word-break:break-all">{{ $url }}</a></p>
+<p class="text-[12px] text-[#566378] mt-[28px]">{{ $copy['fallback'] }}<br><a href="{{ $url }}" class="text-[#294f89] break-all">{{ $url }}</a></p>
 </div></body></html>

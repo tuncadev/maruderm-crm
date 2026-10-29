@@ -6,11 +6,8 @@ import { TRANSLATIONS } from '../../i18n/catalog';
 
 @Component({
   selector: 'crm-user-label',
-  template: `<span class="identity" [style.color]="color()" [title]="roleLabel()"><span class="dot" aria-hidden="true"></span><span>{{ text() }}</span></span>`,
-  styles: `:host { display:inline-flex; max-width:100%; vertical-align:middle; }
-    .identity { display:inline-flex; align-items:center; gap:7px; min-width:0; max-width:100%; line-height:1.5; }
-    .identity > span:last-child { overflow-wrap:anywhere; min-width:0; }
-    .dot { width:7px; height:7px; flex-shrink:0; border-radius:50%; background:currentColor; }`,
+  template: `<span class="identity text-[color:var(--identity-color)] box-border inline-flex items-center min-w-0 max-w-full leading-[1.5] gap-[7px]" [style.--identity-color]="color()" [title]="roleLabel()"><span class="dot box-border w-[7px] h-[7px] shrink-0 rounded-[50%] bg-current [&:last-child]:[overflow-wrap:anywhere] [&:last-child]:min-w-0" aria-hidden="true"></span><span class="box-border [&:last-child]:[overflow-wrap:anywhere] [&:last-child]:min-w-0">{{ text() }}</span></span>`,
+  host: { class: '[:where(&)]:inline-flex [:where(&)]:max-w-full [:where(&)]:align-middle' },
 })
 export class UserLabel {
   readonly text = input<string | null | undefined>('');

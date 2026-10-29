@@ -1,52 +1,52 @@
-<div class="toolbar">
-  <div>
-    <h1>{{ copy().requests }}</h1>
-    <p class="muted">{{ copy().requestsIntro }}</p>
+<div class="toolbar box-border flex items-center flex-wrap justify-between mb-6.5 gap-2.5 max-[700.01px]:items-start">
+  <div class="box-border">
+    <h1 class="box-border text-[30px] font-medium mt-0 mb-3 mx-[0] max-[700.01px]:text-[25px]">{{ copy().requests }}</h1>
+    <p class="muted box-border leading-[1.65] [color:var(--form-muted,_var(--root-muted,_#526c60))] text-[12px]">{{ copy().requestsIntro }}</p>
   </div>
-  <label class="field"
+  <label class="field box-border flex flex-col text-[12px] min-w-0 gap-2 [&.wide]:col-[1/-1]"
     >{{ copy().status
-    }}<select [(ngModel)]="status" (ngModelChange)="load()">
-      <option value="pending">{{ copy().requestStatuses.pending }}</option>
-      <option value="approved">{{ copy().requestStatuses.approved }}</option>
-      <option value="rejected">{{ copy().requestStatuses.rejected }}</option>
+    }}<select [(ngModel)]="status" (ngModelChange)="load()" class="box-border w-full rounded-[5px] [background-color:var(--form-input,_var(--root-sidebar,_#fff))] [color:var(--form-ink,_var(--root-text,_#213d34))] [font-family:inherit] [font-weight:inherit] [font-style:inherit] text-[14px] leading-[inherit] min-w-0 py-[11px] px-3 [border-width:1px] border-solid [border-color:var(--form-line,_var(--root-line,_#bfcec5))] [&:focus-visible]:[outline:2px_solid_var(--form-accent,_var(--root-accent,_#31765e))] [&:focus-visible]:outline-offset-[3px]">
+      <option value="pending" class="box-border">{{ copy().requestStatuses.pending }}</option>
+      <option value="approved" class="box-border">{{ copy().requestStatuses.approved }}</option>
+      <option value="rejected" class="box-border">{{ copy().requestStatuses.rejected }}</option>
     </select></label
   >
 </div>
 @if (error()) {
-  <p class="notice error" role="alert">{{ error() }}</p>
+  <p class="notice error box-border leading-[1.65] [color:var(--form-danger,_#e9a5a5)] rounded-[5px] py-3 px-[15px] my-[15px] mx-[0] [border-width:1px] border-solid [border-color:var(--form-line,_var(--root-line,_#bfcec5))]" role="alert">{{ error() }}</p>
 }
 @if (message()) {
-  <p class="notice" role="status">{{ message() }}</p>
+  <p class="notice box-border leading-[1.65] rounded-[5px] py-3 px-[15px] my-[15px] mx-[0] [border-width:1px] border-solid [border-color:var(--form-line,_var(--root-line,_#bfcec5))]" role="status">{{ message() }}</p>
 }
 @if (selected; as ticket) {
-  <section class="panel">
-    <h2>
+  <section class="panel box-border [background-color:var(--form-panel,_var(--root-panel,_#fff))] rounded-[10px] min-w-0 p-6 my-5.5 mx-[0] [border-width:1px] border-solid [border-color:var(--form-line,_var(--root-line,_#bfcec5))] max-[700.01px]:py-4.5 max-[700.01px]:px-3.5">
+    <h2 class="box-border text-[19px] font-medium mt-0 mb-4 mx-[0]">
       {{ decision === 'approve' ? copy().approve : copy().reject }}: {{ copy().kinds[ticket.kind] }}
     </h2>
-    <p><crm-user-label [text]="ticket.requester?.username" [roles]="ticket.requester?.roles" /></p>
-    <p class="reason">{{ ticket.reason }}</p>
+    <p class="box-border leading-[1.65]"><crm-user-label [text]="ticket.requester?.username" [roles]="ticket.requester?.roles" class="box-border" /></p>
+    <p class="reason box-border leading-[1.65] whitespace-pre-wrap [overflow-wrap:anywhere] max-w-[450px]">{{ ticket.reason }}</p>
     @if (ticket.payload) {
-      <div class="request-details">
-        <strong><crm-user-label [text]="ticket.payload.username" [roles]="ticket.requestedRoles" /></strong>
-        @if (ticket.payload.name.trim().toLowerCase() !== ticket.payload.username.trim().toLowerCase()) { <p>{{ ticket.payload.name }}</p> }
-        <p>{{ ticket.payload.email }}</p>
+      <div class="request-details box-border rounded-[5px] p-[15px] my-[15px] mx-[0] [border-width:1px] border-solid [border-color:var(--form-line,_var(--root-line,_#bfcec5))]">
+        <strong class="box-border"><crm-user-label [text]="ticket.payload.username" [roles]="ticket.requestedRoles" class="box-border" /></strong>
+        @if (ticket.payload.name.trim().toLowerCase() !== ticket.payload.username.trim().toLowerCase()) { <p class="box-border leading-[1.65]">{{ ticket.payload.name }}</p> }
+        <p class="box-border leading-[1.65]">{{ ticket.payload.email }}</p>
       </div>
     }
-    <form #reviewForm="ngForm" (ngSubmit)="submit()">
+    <form #reviewForm="ngForm" (ngSubmit)="submit()" class="box-border">
       @if (decision === 'approve' && ticket.kind === 'create_user') {
-        <p class="muted">{{ copy().passwordEmailInfo }}</p>
+        <p class="muted box-border leading-[1.65] [color:var(--form-muted,_var(--root-muted,_#526c60))] text-[12px]">{{ copy().passwordEmailInfo }}</p>
       }
       @if (ticket.kind === 'removal' && decision === 'approve') {
-        <p class="muted">{{ copy().removeInfo }}</p>
+        <p class="muted box-border leading-[1.65] [color:var(--form-muted,_var(--root-muted,_#526c60))] text-[12px]">{{ copy().removeInfo }}</p>
       }
-      <label class="field"
+      <label class="field box-border flex flex-col text-[12px] min-w-0 gap-2 [&.wide]:col-[1/-1]"
         >{{ copy().reviewNote
-        }}<textarea name="note" [(ngModel)]="note" maxlength="2000"></textarea>
+        }}<textarea name="note" [(ngModel)]="note" maxlength="2000" class="box-border w-full rounded-[5px] [background-color:var(--form-input,_var(--root-sidebar,_#fff))] [color:var(--form-ink,_var(--root-text,_#213d34))] [font-family:inherit] [font-weight:inherit] [font-style:inherit] text-[14px] leading-[inherit] min-w-0 min-h-[95px] resize-y py-[11px] px-3 [border-width:1px] border-solid [border-color:var(--form-line,_var(--root-line,_#bfcec5))] [&:focus-visible]:[outline:2px_solid_var(--form-accent,_var(--root-accent,_#31765e))] [&:focus-visible]:outline-offset-[3px]"></textarea>
       </label>
-      <div class="actions">
-        <button class="primary" type="submit" [disabled]="busy() || reviewForm.invalid">
+      <div class="actions box-border flex items-center flex-wrap mt-5 gap-2.5">
+        <button class="primary box-border [font-family:inherit] [-webkit-tap-highlight-color:transparent] inline-flex items-center justify-center rounded-[5px] [background-color:var(--form-accent,_var(--root-accent,_#31765e))] [color:var(--form-button-ink,_#202226)] [font-weight:inherit] [font-style:inherit] text-[12px] leading-[inherit] cursor-pointer no-underline py-2.5 px-[13px] [border-width:1px] border-solid border-transparent gap-[7px] [&:focus-visible]:[outline:2px_solid_var(--form-accent,_var(--root-accent,_#31765e))] [&:focus-visible]:outline-offset-[3px] [&:disabled]:opacity-[0.5] [&:disabled]:cursor-default" type="submit" [disabled]="busy() || reviewForm.invalid">
           {{ copy().confirm }}</button
-        ><button type="button" [disabled]="busy()" (click)="selected = null">
+        ><button type="button" [disabled]="busy()" (click)="selected = null" class="box-border [font-family:inherit] [-webkit-tap-highlight-color:transparent] inline-flex items-center justify-center rounded-[5px] bg-transparent text-inherit [font-weight:inherit] [font-style:inherit] text-[12px] leading-[inherit] cursor-pointer no-underline py-2.5 px-[13px] [border-width:1px] border-solid [border-color:var(--form-line,_var(--root-line,_#bfcec5))] gap-[7px] [&:focus-visible]:[outline:2px_solid_var(--form-accent,_var(--root-accent,_#31765e))] [&:focus-visible]:outline-offset-[3px] [&:disabled]:opacity-[0.5] [&:disabled]:cursor-default [.row-actions_&]:py-[7px] [.row-actions_&]:px-[9px]">
           {{ copy().cancel }}
         </button>
       </div>
@@ -54,43 +54,43 @@
   </section>
 }
 @if (loading()) {
-  <p role="status">{{ copy().loading }}</p>
+  <p role="status" class="box-border leading-[1.65]">{{ copy().loading }}</p>
 }
-<section class="panel">
-  <div class="table-scroll">
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">{{ copy().requester }}</th>
-          <th scope="col">{{ copy().requestType }}</th>
-          <th scope="col">{{ copy().reason }}</th>
-          <th scope="col">{{ copy().actions }}</th>
+<section class="panel box-border [background-color:var(--form-panel,_var(--root-panel,_#fff))] rounded-[10px] min-w-0 p-6 my-5.5 mx-[0] [border-width:1px] border-solid [border-color:var(--form-line,_var(--root-line,_#bfcec5))] max-[700.01px]:py-4.5 max-[700.01px]:px-3.5">
+  <div class="table-scroll box-border overflow-x-auto">
+    <table class="box-border w-full border-collapse text-left text-[12px]">
+      <thead class="box-border">
+        <tr class="box-border">
+          <th scope="col" class="box-border [border-bottom-width:1px] [border-bottom-style:solid] [border-bottom-color:var(--form-line,_var(--root-line,_#bfcec5))] align-top font-normal [color:var(--form-muted,_var(--root-muted,_#526c60))] py-4 px-3.5 max-[700.01px]:p-3">{{ copy().requester }}</th>
+          <th scope="col" class="box-border [border-bottom-width:1px] [border-bottom-style:solid] [border-bottom-color:var(--form-line,_var(--root-line,_#bfcec5))] align-top font-normal [color:var(--form-muted,_var(--root-muted,_#526c60))] py-4 px-3.5 max-[700.01px]:p-3">{{ copy().requestType }}</th>
+          <th scope="col" class="box-border [border-bottom-width:1px] [border-bottom-style:solid] [border-bottom-color:var(--form-line,_var(--root-line,_#bfcec5))] align-top font-normal [color:var(--form-muted,_var(--root-muted,_#526c60))] py-4 px-3.5 max-[700.01px]:p-3">{{ copy().reason }}</th>
+          <th scope="col" class="box-border [border-bottom-width:1px] [border-bottom-style:solid] [border-bottom-color:var(--form-line,_var(--root-line,_#bfcec5))] align-top font-normal [color:var(--form-muted,_var(--root-muted,_#526c60))] py-4 px-3.5 max-[700.01px]:p-3">{{ copy().actions }}</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody class="box-border">
         @for (ticket of requests(); track ticket.id) {
-          <tr>
-            <td>
-              <strong><crm-user-label [text]="ticket.requester?.username" [roles]="ticket.requester?.roles" /></strong>
+          <tr class="box-border">
+            <td class="box-border [border-bottom-width:1px] [border-bottom-style:solid] [border-bottom-color:var(--form-line,_var(--root-line,_#bfcec5))] align-top py-4 px-3.5 max-[700.01px]:p-3">
+              <strong class="box-border block"><crm-user-label [text]="ticket.requester?.username" [roles]="ticket.requester?.roles" class="box-border" /></strong>
             </td>
-            <td>
+            <td class="box-border [border-bottom-width:1px] [border-bottom-style:solid] [border-bottom-color:var(--form-line,_var(--root-line,_#bfcec5))] align-top py-4 px-3.5 max-[700.01px]:p-3">
               {{ copy().kinds[ticket.kind] }}
               @if (ticket.payload) {
-                <small><crm-user-label [text]="ticket.payload.username" [roles]="ticket.requestedRoles" /> / {{ ticket.payload.email }}</small>
+                <small class="box-border [color:var(--form-muted,_var(--root-muted,_#526c60))] text-[12px] block mt-[5px]"><crm-user-label [text]="ticket.payload.username" [roles]="ticket.requestedRoles" class="box-border" /> / {{ ticket.payload.email }}</small>
               }
             </td>
-            <td class="reason">
+            <td class="reason box-border [border-bottom-width:1px] [border-bottom-style:solid] [border-bottom-color:var(--form-line,_var(--root-line,_#bfcec5))] align-top whitespace-pre-wrap [overflow-wrap:anywhere] max-w-[450px] py-4 px-3.5 max-[700.01px]:p-3">
               {{ ticket.reason }}
               @if (ticket.review_note) {
-                <small>{{ ticket.review_note }}</small>
+                <small class="box-border [color:var(--form-muted,_var(--root-muted,_#526c60))] text-[12px] block mt-[5px]">{{ ticket.review_note }}</small>
               }
             </td>
-            <td>
+            <td class="box-border [border-bottom-width:1px] [border-bottom-style:solid] [border-bottom-color:var(--form-line,_var(--root-line,_#bfcec5))] align-top py-4 px-3.5 max-[700.01px]:p-3">
               @if (ticket.status === 'pending') {
-                <div class="row-actions">
-                  <button type="button" (click)="open(ticket, 'approve')">
+                <div class="row-actions box-border flex flex-wrap min-w-40 gap-1.5 max-[700.01px]:min-w-32.5">
+                  <button type="button" (click)="open(ticket, 'approve')" class="box-border [font-family:inherit] [-webkit-tap-highlight-color:transparent] inline-flex items-center justify-center rounded-[5px] bg-transparent text-inherit [font-weight:inherit] [font-style:inherit] text-[12px] leading-[inherit] cursor-pointer no-underline py-[7px] px-[9px] [border-width:1px] border-solid [border-color:var(--form-line,_var(--root-line,_#bfcec5))] gap-[7px] [&:focus-visible]:[outline:2px_solid_var(--form-accent,_var(--root-accent,_#31765e))] [&:focus-visible]:outline-offset-[3px] [&:disabled]:opacity-[0.5] [&:disabled]:cursor-default">
                     {{ copy().approve }}</button
-                  ><button type="button" (click)="open(ticket, 'reject')">
+                  ><button type="button" (click)="open(ticket, 'reject')" class="box-border [font-family:inherit] [-webkit-tap-highlight-color:transparent] inline-flex items-center justify-center rounded-[5px] bg-transparent text-inherit [font-weight:inherit] [font-style:inherit] text-[12px] leading-[inherit] cursor-pointer no-underline py-2.5 px-[13px] [border-width:1px] border-solid [border-color:var(--form-line,_var(--root-line,_#bfcec5))] gap-[7px] [&:focus-visible]:[outline:2px_solid_var(--form-accent,_var(--root-accent,_#31765e))] [&:focus-visible]:outline-offset-[3px] [&:disabled]:opacity-[0.5] [&:disabled]:cursor-default [.row-actions_&]:py-[7px] [.row-actions_&]:px-[9px]">
                     {{ copy().reject }}
                   </button>
                 </div>
@@ -100,18 +100,18 @@
             </td>
           </tr>
         } @empty {
-          <tr>
-            <td colspan="4">{{ copy().noRequests }}</td>
+          <tr class="box-border">
+            <td colspan="4" class="box-border [border-bottom-width:1px] [border-bottom-style:solid] [border-bottom-color:var(--form-line,_var(--root-line,_#bfcec5))] align-top py-4 px-3.5 max-[700.01px]:p-3">{{ copy().noRequests }}</td>
           </tr>
         }
       </tbody>
     </table>
   </div>
-  <div class="pagination">
-    <button type="button" [disabled]="page <= 1 || loading()" (click)="load(page - 1)">
+  <div class="pagination box-border flex items-center flex-wrap mt-4.5 justify-end gap-2.5">
+    <button type="button" [disabled]="page <= 1 || loading()" (click)="load(page - 1)" class="box-border [font-family:inherit] [-webkit-tap-highlight-color:transparent] inline-flex items-center justify-center rounded-[5px] bg-transparent text-inherit [font-weight:inherit] [font-style:inherit] text-[12px] leading-[inherit] cursor-pointer no-underline py-2.5 px-[13px] [border-width:1px] border-solid [border-color:var(--form-line,_var(--root-line,_#bfcec5))] gap-[7px] [&:focus-visible]:[outline:2px_solid_var(--form-accent,_var(--root-accent,_#31765e))] [&:focus-visible]:outline-offset-[3px] [&:disabled]:opacity-[0.5] [&:disabled]:cursor-default">
       {{ copy().previous }}</button
-    ><span>{{ page }} / {{ lastPage }}</span
-    ><button type="button" [disabled]="page >= lastPage || loading()" (click)="load(page + 1)">
+    ><span class="box-border">{{ page }} / {{ lastPage }}</span
+    ><button type="button" [disabled]="page >= lastPage || loading()" (click)="load(page + 1)" class="box-border [font-family:inherit] [-webkit-tap-highlight-color:transparent] inline-flex items-center justify-center rounded-[5px] bg-transparent text-inherit [font-weight:inherit] [font-style:inherit] text-[12px] leading-[inherit] cursor-pointer no-underline py-2.5 px-[13px] [border-width:1px] border-solid [border-color:var(--form-line,_var(--root-line,_#bfcec5))] gap-[7px] [&:focus-visible]:[outline:2px_solid_var(--form-accent,_var(--root-accent,_#31765e))] [&:focus-visible]:outline-offset-[3px] [&:disabled]:opacity-[0.5] [&:disabled]:cursor-default [.row-actions_&]:py-[7px] [.row-actions_&]:px-[9px]">
       {{ copy().next }}
     </button>
   </div>

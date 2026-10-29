@@ -14,7 +14,7 @@ import { TeamApi, type CrmTeam } from '../../core/teams';
 import { Icon } from '../../shared/icon';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 
-@Component({ selector: 'crm-team-details', imports: [AvatarBackground, UserLabel, RoleBadge, Icon, RouterLink], templateUrl: './team-details.html', styleUrl: './root-content.css' })
+@Component({ selector: 'crm-team-details', imports: [AvatarBackground, UserLabel, RoleBadge, Icon, RouterLink], templateUrl: './team-details.html', host: { class: 'block' } })
 export class TeamDetails {
   private readonly locale = inject(LocaleService);
   protected readonly auth = inject(Auth);

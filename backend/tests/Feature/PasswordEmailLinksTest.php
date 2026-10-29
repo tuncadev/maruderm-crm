@@ -163,7 +163,9 @@ class PasswordEmailLinksTest extends TestCase
             $root->locale = $locale;
             $message = (new PasswordSetupNotification(str_repeat('a', 64)))->toMail($root);
             $this->assertSame(__('password_setup.subject', [], $locale), $message->subject);
-            $html = view('mail.password-setup', $message->viewData)->render();
+            $html = view($message->view['html'], $message->viewData)->render();
+            $this->assertStringContainsString('style="', $html);
+            $this->assertStringNotContainsString('class="', $html);
             $this->assertStringContainsString('lang="'.$locale.'"', $html);
             $this->assertStringContainsString(e(__('password_setup.expiry', [], $locale)), $html);
         }

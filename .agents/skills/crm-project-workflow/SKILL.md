@@ -5,6 +5,12 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 # CRM project workflow
 
+## Tailwind styling (owner direction 2026-10-29)
+
+- All CRM UI and the password email use Tailwind 4. Use templates/host utilities, existing runtime palette variables and the aliases in `frontend/src/styles.css`. Keep whole utility names literal; standalone prototype maps are scanned by both Tailwind builds. Do not add component CSS, embedded styles or Flowbite.
+- `npm run build` runs translation/style checks, compiles standalone Tailwind CSS, builds the email's inline output, bundles the Administrator scripts and builds Angular. Generated files are ignored; deployment packaging includes the built assets/view. `npm run dev` watches all sources. See README for source/output paths and the deliberate omission of Preflight.
+- Preserve theme, role and identity colors, 4:5 contain-fit avatars, full-row hover/focus, local logo artwork, accessibility, four languages and existing API/state behavior. Dynamic presentation values belong in CSS variables, not generated utility fragments or direct style assignments.
+
 ## Resolve the correct application
 
 - Root: `/home/strangedenial/Hosting/maruderm/maruderm.crm`. Read its `AGENTS.md` and only the matching subtree rules; Laravel has a nested `backend/AGENTS.md`.
@@ -92,3 +98,7 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 - **2026-10-29, Prom setup:** Prom served its SVG logo with gzip encoding even to a minimal urllib client; validate response encoding before checking SVG markup. Initial validation rejected compressed bytes safely. Decode gzip, then check the SVG for scripts, event attributes, foreign objects and external references before saving. Documentation availability is separate from accuracy/authentication: API docs returned200; the public import-help endpoint returned403 to the credential-free server check and must display restricted.
 - **2026-10-29, marketplace validation:** initial tests reused an exhausted wildcard HTTP fake and mocked bracketed IPv6 hosts as public DNS names. Fixed the fake sequence and normalized IPv6 literals before private-IP checks, adding alternate numeric-IP protection. Test real scopes/results rather than allowing safe exception handling to conceal fixture errors.
+
+- **2026-10-29, Tailwind migration lessons:** prototype tags can span template-literal interpolations and some identities/notes are created through DOM APIs; retain complete literal utility strings for those paths as well as static markup. Keep Root collapsed/menu variants at the original specificity so mobile layout overrides still apply. Component ancestry/theme states must survive conversion. The email compiler uses the installed `@tailwindcss/node` API with its required `onDependency` callback. Run commands relative to their explicit project/frontend/backend directory. Build success does not replace owner visual acceptance.
+
+- The tracked CRM skill sits under an ignored `.agents` parent. Stage its updates with `git add -u -- .agents/skills/crm-project-workflow/SKILL.md`; normal explicit-path staging can return an ignored-path error after staging other files. Inspect the index, and never force-add the whole directory.

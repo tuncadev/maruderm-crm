@@ -13,7 +13,7 @@ import { Router, RouterLink } from '@angular/router';
   selector: 'crm-login',
   imports: [Icon, RouterLink],
   templateUrl: './login.html',
-  styleUrl: './login.css',
+  host: { class: 'block' },
 })
 export class Login {
   private readonly document = inject(DOCUMENT);

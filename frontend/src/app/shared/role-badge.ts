@@ -7,10 +7,8 @@ import { TRANSLATIONS } from '../../i18n/catalog';
 
 @Component({
   selector: 'crm-role-badge',
-  template: `<span class="badge" [style.--role-color]="color()"><span class="dot" aria-hidden="true"></span>{{ label() }}</span>`,
-  styles: `:host { display:inline-flex; vertical-align:middle; max-width:100%; margin:2px 3px 2px 0; }
-    .badge { display:inline-flex; align-items:center; gap:7px; max-width:100%; padding:5px 9px; border:1px solid color-mix(in srgb,var(--role-color) 50%,var(--panel,#fff)); border-radius:6px; background:color-mix(in srgb,var(--role-color) 13%,var(--panel,#fff)); color:var(--role-color); font-size:12px; font-weight:500; line-height:1.4; white-space:normal; overflow-wrap:anywhere; }
-    .dot { width:7px; height:7px; border-radius:50%; background:currentColor; flex-shrink:0; }`,
+  template: `<span class="badge box-border inline-flex items-center max-w-full rounded-[6px] [background-color:color-mix(in_srgb,var(--role-color)_13%,var(--panel,#fff))] text-role-color text-[12px] font-medium leading-[1.4] whitespace-normal [overflow-wrap:anywhere] py-[5px] px-[9px] [border-width:1px] border-solid [border-color:color-mix(in_srgb,var(--role-color)_50%,var(--panel,#fff))] gap-[7px]" [style.--role-color]="color()"><span class="dot box-border w-[7px] h-[7px] rounded-[50%] bg-current shrink-0" aria-hidden="true"></span>{{ label() }}</span>`,
+  host: { class: '[:where(&)]:inline-flex [:where(&)]:align-middle [:where(&)]:max-w-full [:where(&)]:mr-[3px] [:where(&)]:ml-0 [:where(&)]:my-0.5' },
 })
 export class RoleBadge {
   readonly role = input.required<string>();

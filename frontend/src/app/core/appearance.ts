@@ -29,7 +29,6 @@ export class Appearance {
     const soft = `color-mix(in srgb, ${accent} ${night ? '19%' : '12%'}, ${panel})`;
     const buttonInk = night ? '#202b3b' : '#ffffff';
     return {
-      'color-scheme': night ? 'dark' : 'light',
       '--accent': accent, '--page': page, '--header': header, '--panel': panel,
       '--line': line, '--ink': ink, '--muted': muted,
       '--root-bg': page, '--root-panel': panel, '--root-sidebar': header,

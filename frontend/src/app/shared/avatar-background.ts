@@ -7,7 +7,8 @@ const SAMPLE_SIZE = 24;
 @Directive({
   selector: 'img[crmAvatarBackground]',
   host: {
-    '[style.background-image]': 'background()',
+    class: '[background-image:var(--avatar-background,none)]',
+    '[style.--avatar-background]': 'background()',
     '(load)': 'sample()',
     '(error)': 'background.set(null)',
   },

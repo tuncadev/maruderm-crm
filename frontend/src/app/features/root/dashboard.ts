@@ -18,7 +18,7 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
   selector: 'crm-root-dashboard',
   imports: [AvatarBackground, UserLabel, RoleBadge, NgStyle, ThemeSwitch, Icon, RouterLink, RouterOutlet, RouterLinkActive],
   templateUrl: './dashboard.html',
-  styleUrl: './dashboard.css',
+  host: { class: 'block' },
 })
 export class RootDashboard {
   private readonly document = inject(DOCUMENT);
