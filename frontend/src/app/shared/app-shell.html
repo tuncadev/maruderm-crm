@@ -86,18 +86,11 @@
       <ul class="space-y-0.5 text-sm font-medium">
         @for (item of group.items; track item.key; let firstItem = $first) {
           <li>
-            @if (item.route) {
-              <a [routerLink]="item.route" routerLinkActive #rla="routerLinkActive" [routerLinkActiveOptions]="{ exact: !!item.exact }" [attr.aria-current]="rla.isActive ? 'page' : null" class="group flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-zinc-700 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 aria-[current=page]:bg-blue-50 aria-[current=page]:text-blue-700 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:aria-[current=page]:bg-blue-950/60 dark:aria-[current=page]:text-blue-300">
-                <crm-icon [name]="item.icon" class="text-zinc-500 group-aria-[current=page]:text-blue-700 dark:text-zinc-400 dark:group-aria-[current=page]:text-blue-300" />
-                <span class="flex-1">{{ copy().nav[item.key] }}</span>
-                @if (count(item)) { <span [class]="item.count === 'requests' ? ui.alertCount : ui.count">{{ count(item) }}</span> }
-              </a>
-            } @else {
-              <a [href]="item.href" class="group flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-zinc-700 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 dark:text-zinc-300 dark:hover:bg-zinc-800">
-                <crm-icon [name]="item.icon" class="text-zinc-500 dark:text-zinc-400" />
-                <span class="flex-1">{{ copy().nav[item.key] }}</span>
-              </a>
-            }
+            <a [routerLink]="item.route" routerLinkActive #rla="routerLinkActive" [routerLinkActiveOptions]="{ exact: !!item.exact }" [attr.aria-current]="rla.isActive ? 'page' : null" class="group flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-zinc-700 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 aria-[current=page]:bg-blue-50 aria-[current=page]:text-blue-700 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:aria-[current=page]:bg-blue-950/60 dark:aria-[current=page]:text-blue-300">
+              <crm-icon [name]="item.icon" class="text-zinc-500 group-aria-[current=page]:text-blue-700 dark:text-zinc-400 dark:group-aria-[current=page]:text-blue-300" />
+              <span class="flex-1">{{ copy().nav[item.key] }}</span>
+              @if (count(item)) { <span [class]="item.count === 'requests' ? ui.alertCount : ui.count">{{ count(item) }}</span> }
+            </a>
           </li>
         }
       </ul>
@@ -121,7 +114,7 @@
       <div class="mt-auto rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800">
         <div class="flex items-center gap-2 text-sm font-semibold"><span class="size-2.5 rounded-full bg-green-500" aria-hidden="true"></span>{{ copy().shell.wooConnected }}</div>
         <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">{{ copy().shell.wooReadOnly }}</p>
-        <a routerLink="/dashboard/integrations" [class]="ui.link + ' mt-3 inline-flex items-center gap-1 text-xs'">{{ copy().shell.manageConnections }} <crm-icon name="arrow" class="size-3.5" /></a>
+        <a routerLink="/dashboard/orders" [class]="ui.link + ' mt-3 inline-flex items-center gap-1 text-xs'">{{ copy().shell.manageConnections }} <crm-icon name="arrow" class="size-3.5" /></a>
       </div>
     }
   </div>

@@ -1,19 +1,21 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { Auth } from '../../core/auth';
 import { Branding } from '../../core/branding';
 import { LocaleService } from '../../core/locale';
+import { OrdersApi, OverviewLoader, type OrderSummary, type OverviewPeriod } from '../../core/orders';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 import { greeting, longDate } from '../../shared/dates';
 import { Icon, type IconName } from '../../shared/icon';
+import { orderDate, orderMoney } from '../../shared/order-format';
 import { SalesChart } from '../../shared/sales-chart';
-import { money, SAMPLE_ORDERS, SAMPLE_SALES, STATUS_TONES, type SampleStatus } from '../../shared/sample-data';
 import { CrmTable } from '../../shared/table';
-import { ToneBadge } from '../../shared/tone-badge';
+import { ORDER_TONES, ToneBadge } from '../../shared/tone-badge';
 import { DOTS, TONES, UI, type Tone } from '../../shared/ui';
 
-// Atelier overview for non-Root staff. Store figures are design samples until a module is connected.
+// Live store overview for Administrator, built from the WooCommerce overview and recent orders.
 @Component({
   selector: 'crm-staff-overview',
   imports: [RouterLink, Icon, SalesChart, CrmTable, ToneBadge],
@@ -23,43 +25,78 @@ import { DOTS, TONES, UI, type Tone } from '../../shared/ui';
 export class StaffOverview {
   protected readonly auth = inject(Auth);
   private readonly locale = inject(LocaleService);
+  private readonly orders = inject(OrdersApi);
+  protected readonly overview = new OverviewLoader(this.orders);
   protected readonly ui = UI;
   protected readonly tones = TONES;
   protected readonly dots = DOTS;
-  protected readonly statusTones = STATUS_TONES;
-  protected readonly orders = SAMPLE_ORDERS;
-  protected readonly sales = SAMPLE_SALES;
-  protected readonly periods = ['today', 'week', 'month'] as const;
-  protected readonly period = signal<'today' | 'week' | 'month'>('week');
+  protected readonly orderTones = ORDER_TONES;
+  protected readonly periods: readonly OverviewPeriod[] = ['week', 'month'];
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].atelier);
+  protected readonly data = computed(() => TRANSLATIONS[this.locale.language()].administrator.overviewData);
+  protected readonly live = computed(() => TRANSLATIONS[this.locale.language()].administrator.liveOrders);
   protected readonly today = computed(() => longDate(this.locale.language()));
   protected readonly hello = computed(() => greeting(this.copy().greetings, this.auth.user()?.name.split(' ')[0] || this.auth.user()?.username || ''));
-  protected readonly kpis: { key: 'orderValue' | 'orders' | 'averageOrder' | 'paidOrders'; value: number; money: boolean; change: string; up: boolean; icon: IconName }[] = [
-    { key: 'orderValue', value: 171500, money: true, change: '18.4%', up: true, icon: 'trend' },
-    { key: 'orders', value: 132, money: false, change: '11.2%', up: true, icon: 'cart' },
-    { key: 'averageOrder', value: 1299, money: true, change: '6.5%', up: true, icon: 'receipt' },
-    { key: 'paidOrders', value: 118, money: false, change: '2.1%', up: false, icon: 'card' },
-  ];
-  protected readonly attention: { key: 'awaitingPayment' | 'readyToShip' | 'lowStock' | 'accountRequest'; count: number; tone: Tone; icon: IconName; route: string }[] = [
-    { key: 'awaitingPayment', count: 2, tone: 'amber', icon: 'card', route: '/dashboard' },
-    { key: 'readyToShip', count: 3, tone: 'teal', icon: 'truck', route: '/dashboard' },
-    { key: 'lowStock', count: 4, tone: 'red', icon: 'alert', route: '/dashboard/products' },
-    { key: 'accountRequest', count: 1, tone: 'violet', icon: 'users', route: '/dashboard/team' },
-  ];
-  protected readonly breakdown: { status: SampleStatus; count: number }[] = [
-    { status: 'processing', count: 3 }, { status: 'awaitingPrepayment', count: 2 }, { status: 'inTransit', count: 2 },
-    { status: 'completed', count: 2 }, { status: 'cancelled', count: 2 }, { status: 'onHold', count: 1 },
-  ];
+  protected readonly recent = signal<OrderSummary[]>([]);
+  protected readonly recentFailed = signal(false);
+  protected readonly group = this.overview.group;
+  protected readonly range = computed(() => {
+    const data = this.overview.data();
+    if (!data) return '';
+    const format = new Intl.DateTimeFormat(this.locale.language(), { dateStyle: 'medium', timeZone: data.timezone });
+    return `${format.format(new Date(data.from))} – ${format.format(new Date(data.until))}`;
+  });
+  protected readonly kpis = computed(() => {
+    const group = this.group();
+    const currency = group?.currency || '';
+    const items: { label: string; value: string; icon: IconName }[] = [
+      { label: this.data().orderValue, value: this.money(group?.orderValue ?? 0, currency), icon: 'trend' },
+      { label: this.data().orderCount, value: this.number(group?.orderCount ?? 0), icon: 'cart' },
+      { label: this.data().averageValue, value: this.money(group?.averageValue ?? 0, currency), icon: 'receipt' },
+      { label: this.data().paidOrders, value: this.number(group?.paidCount ?? 0), icon: 'card' },
+    ];
+    return items;
+  });
+  protected readonly attention = computed(() => {
+    const group = this.group();
+    const items: { label: string; count: number; tone: Tone; icon: IconName }[] = [
+      { label: this.data().awaitingPayment, count: group?.awaitingPayment ?? 0, tone: 'amber', icon: 'card' },
+      { label: this.data().readyToShip, count: group?.readyToShip ?? 0, tone: 'teal', icon: 'truck' },
+      { label: this.data().failed, count: group?.failed ?? 0, tone: 'red', icon: 'alert' },
+    ];
+    return items;
+  });
+  protected readonly chart = computed(() => {
+    const daily = this.group()?.daily || [];
+    const format = new Intl.DateTimeFormat(this.locale.language(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    return { days: daily.map(point => format.format(new Date(point.date + 'T12:00:00Z'))), values: daily.map(point => Number(point.value)) };
+  });
 
   constructor() {
     const document = inject(DOCUMENT);
     const branding = inject(Branding);
     effect(() => { document.title = `${this.copy().nav.overview} | ${branding.name()} CRM`; });
+    void this.overview.load();
+    void this.loadRecent();
   }
 
-  protected format(value: number, asMoney: boolean): string {
-    return asMoney ? money(value, this.locale.language()) : new Intl.NumberFormat(this.locale.language()).format(value);
+  protected status(key: string): string {
+    const labels: Record<string, string> = this.live().statuses;
+    return labels[key] || key;
+  }
+  protected money(value: string | number, currency: string): string { return orderMoney(value, currency, this.locale.language()); }
+  protected number(value: number): string { return new Intl.NumberFormat(this.locale.language()).format(value); }
+  protected date(value: string | null): string { return orderDate(value, this.locale.language()); }
+  protected share(count: number): string {
+    const total = this.group()?.orderCount || 0;
+    return (total ? Math.max(2, Math.round((count / total) * 100)) : 0) + '%';
   }
 
-  protected share(count: number): string { return Math.round((count / 12) * 100) + '%'; }
+  private async loadRecent(): Promise<void> {
+    try {
+      this.recent.set((await firstValueFrom(this.orders.list({ perPage: 10 }))).orders.slice(0, 6));
+    } catch {
+      this.recentFailed.set(true);
+    }
+  }
 }

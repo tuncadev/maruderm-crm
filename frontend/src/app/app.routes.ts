@@ -1,8 +1,13 @@
 import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
 import { guestGuard, staffGuard, authenticatedGuard } from './core/auth-guards';
+import { Auth } from './core/auth';
 
 const shell = () => import('./shared/app-shell').then((m) => m.AppShell);
 const samples = () => import('./features/store/sample-pages');
+const orders = () => import('./features/store/orders').then(m => m.Orders);
+// Store pages are Administrator-only in the staff workspace; the API also enforces this.
+const administrator = () => inject(Auth).primaryRole() === 'administrator';
 
 export const routes: Routes = [
   {
@@ -11,6 +16,7 @@ export const routes: Routes = [
     loadComponent: shell,
     children: [
       { path: '', pathMatch: 'full', loadComponent: () => import('./features/root/home').then(m => m.RootHome) },
+      { path: 'orders', loadComponent: orders },
       { path: 'customers', loadComponent: () => samples().then(m => m.SampleCustomers) },
       { path: 'products', loadComponent: () => samples().then(m => m.SampleProducts) },
       { path: 'audit', loadComponent: () => samples().then(m => m.SampleAudit) },
@@ -38,11 +44,14 @@ export const routes: Routes = [
     canActivate: [staffGuard('staff')],
     loadComponent: shell,
     children: [
-      { path: '', pathMatch: 'full', loadComponent: () => import('./features/staff/overview').then(m => m.StaffOverview) },
+      { path: '', pathMatch: 'full', canMatch: [administrator], loadComponent: () => import('./features/staff/overview').then(m => m.StaffOverview) },
+      { path: '', pathMatch: 'full', loadComponent: () => import('./features/staff/team').then(m => m.StaffTeam) },
       { path: 'team', loadComponent: () => import('./features/staff/team').then(m => m.StaffTeam) },
-      { path: 'customers', loadComponent: () => samples().then(m => m.SampleCustomers) },
-      { path: 'products', loadComponent: () => samples().then(m => m.SampleProducts) },
-      { path: 'integrations', loadComponent: () => samples().then(m => m.SampleIntegrations) },
+      { path: 'orders', canMatch: [administrator], loadComponent: orders },
+      { path: 'customers', canMatch: [administrator], loadComponent: () => samples().then(m => m.SampleCustomers) },
+      { path: 'products', canMatch: [administrator], loadComponent: () => samples().then(m => m.SampleProducts) },
+      { path: 'reports', canMatch: [administrator], loadComponent: () => samples().then(m => m.SampleReports) },
+      { path: '**', redirectTo: '' },
     ],
   },
   { path: 'preview/root', pathMatch: 'full', redirectTo: 'root' },

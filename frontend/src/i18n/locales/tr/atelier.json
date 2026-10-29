@@ -120,7 +120,8 @@
       "accountRequest": "Root onayı bekleniyor"
     },
     "breakdown": "Sipariş durumu dağılımı",
-    "breakdownHint": "Son 7 gün · sipariş: {count}"
+    "breakdownHint": "Son 7 gün · sipariş: {count}",
+    "currency": "Para birimi"
   },
   "sample": {
     "badge": "Örnek veri",
@@ -269,5 +270,30 @@
     "inStock": "Stokta",
     "lowStock": "Stok az",
     "outOfStock": "Stokta yok"
+  },
+  "ordersPage": {
+    "intro": "Siparişleri, ödemeleri ve teslimatı tek yerden inceleyin.",
+    "tabsLabel": "Sipariş grupları",
+    "tabs": {
+      "all": "Tümü",
+      "todo": "Hazırlanacak",
+      "pay": "Ödeme takibi",
+      "ship": "Gönderim",
+      "done": "Tamamlanan"
+    },
+    "search": "Sipariş ara",
+    "searchPlaceholder": "Sipariş numarası, müşteri veya e-posta",
+    "items": "Ürünler",
+    "open": "Aç",
+    "openOrder": "{number} numaralı siparişi aç",
+    "orderNumber": "Sipariş #{number}",
+    "lines": "Sipariş ürünleri",
+    "timeline": "Sipariş zaman çizelgesi"
+  },
+  "reports": {
+    "intro": "Satış ve ürün performansı raporları.",
+    "topProducts": "En çok satan ürünler",
+    "sold": "Satılan",
+    "revenue": "Sipariş tutarı"
   }
 }

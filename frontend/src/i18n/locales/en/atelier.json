@@ -120,7 +120,8 @@
       "accountRequest": "Waiting for Root approval"
     },
     "breakdown": "Order status breakdown",
-    "breakdownHint": "Last 7 days · {count} orders"
+    "breakdownHint": "Last 7 days · {count} orders",
+    "currency": "Currency"
   },
   "sample": {
     "badge": "Sample data",
@@ -269,5 +270,30 @@
     "inStock": "In stock",
     "lowStock": "Low stock",
     "outOfStock": "Out of stock"
+  },
+  "ordersPage": {
+    "intro": "Review orders, payments and fulfilment in one place.",
+    "tabsLabel": "Order groups",
+    "tabs": {
+      "all": "All",
+      "todo": "To prepare",
+      "pay": "Payment follow-up",
+      "ship": "Shipping",
+      "done": "Completed"
+    },
+    "search": "Search orders",
+    "searchPlaceholder": "Search order number, customer or email",
+    "items": "Items",
+    "open": "Open",
+    "openOrder": "Open order {number}",
+    "orderNumber": "Order #{number}",
+    "lines": "Order items",
+    "timeline": "Order timeline"
+  },
+  "reports": {
+    "intro": "Sales and product performance reports.",
+    "topProducts": "Top products",
+    "sold": "Sold",
+    "revenue": "Order value"
   }
 }

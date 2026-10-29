@@ -7,21 +7,17 @@ export type NavGroupKey = 'store' | 'workspace' | 'administration';
 export interface NavItem {
   key: NavKey;
   icon: IconName;
-  route?: string;
-  /** Pages still served by the standalone Administrator workspace open as ordinary links. */
-  href?: string;
+  route: string;
   exact?: boolean;
   count?: 'users' | 'requests';
 }
 export interface NavGroup { label?: NavGroupKey; items: NavItem[]; }
 
-const STORE_WORKSPACE = '/prototypes/administrator/index.html';
-
 // Menu visibility is presentation only; Laravel authorizes every request.
 export const ROOT_NAV: NavGroup[] = [
   { items: [{ key: 'dashboard', icon: 'home', route: '/root', exact: true }] },
   { label: 'store', items: [
-    { key: 'orders', icon: 'cart', href: `${STORE_WORKSPACE}#orders` },
+    { key: 'orders', icon: 'cart', route: '/root/orders' },
     { key: 'customers', icon: 'users', route: '/root/customers' },
     { key: 'products', icon: 'box', route: '/root/products' },
   ] },
@@ -35,32 +31,28 @@ export const ROOT_NAV: NavGroup[] = [
   ] },
 ];
 
-// Mirrors RoleName permission groups: operational, financial, sales, warehouse.
-const SEES: Record<'customers' | 'products' | 'reports', readonly StaffRole[]> = {
-  customers: ['administrator', 'manager', 'sales_agent'],
-  products: ['administrator', 'manager', 'warehouse_operator'],
-  reports: ['administrator', 'manager', 'accountant'],
-};
+// Administrator keeps the store workspace it had in the standalone pages; other roles have
+// no connected store module yet, so they see only their team and their own settings.
+const ADMINISTRATOR_NAV: NavGroup[] = [
+  { label: 'store', items: [
+    { key: 'overview', icon: 'home', route: '/dashboard', exact: true },
+    { key: 'orders', icon: 'cart', route: '/dashboard/orders' },
+    { key: 'customers', icon: 'users', route: '/dashboard/customers' },
+    { key: 'products', icon: 'box', route: '/dashboard/products' },
+    { key: 'reports', icon: 'chart', route: '/dashboard/reports' },
+  ] },
+  { label: 'workspace', items: [
+    { key: 'team', icon: 'team', route: '/dashboard/team' },
+    { key: 'settings', icon: 'settings', route: '/profile' },
+  ] },
+];
+const SPECIALIST_NAV: NavGroup[] = [
+  { label: 'workspace', items: [
+    { key: 'team', icon: 'team', route: '/dashboard', exact: true },
+    { key: 'settings', icon: 'settings', route: '/profile' },
+  ] },
+];
 
 export function staffNav(role: StaffRole): NavGroup[] {
-  const administrator = role === 'administrator';
-  const store: NavItem[] = [
-    administrator
-      ? { key: 'overview', icon: 'home', href: STORE_WORKSPACE }
-      : { key: 'overview', icon: 'home', route: '/dashboard', exact: true },
-    ...(administrator ? [{ key: 'orders', icon: 'cart', href: `${STORE_WORKSPACE}#orders` } as NavItem] : []),
-    ...(SEES.customers.includes(role) ? [{ key: 'customers', icon: 'users', route: '/dashboard/customers' } as NavItem] : []),
-    ...(SEES.products.includes(role) ? [{ key: 'products', icon: 'box', route: '/dashboard/products' } as NavItem] : []),
-    ...(SEES.reports.includes(role) ? [administrator
-      ? { key: 'reports', icon: 'chart', href: `${STORE_WORKSPACE}#reports` } as NavItem
-      : { key: 'reports', icon: 'chart', route: '/dashboard', exact: true } as NavItem] : []),
-  ];
-  return [
-    { label: 'store', items: store },
-    { label: 'workspace', items: [
-      { key: 'team', icon: 'team', route: '/dashboard/team' },
-      ...(administrator ? [{ key: 'integrations', icon: 'plug', route: '/dashboard/integrations' } as NavItem] : []),
-      { key: 'settings', icon: 'settings', route: '/profile' },
-    ] },
-  ];
+  return role === 'administrator' ? ADMINISTRATOR_NAV : SPECIALIST_NAV;
 }

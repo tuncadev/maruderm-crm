@@ -13,15 +13,16 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
 import { Icon } from '../../shared/icon';
 import { RoleBadge } from '../../shared/role-badge';
 import { SalesChart } from '../../shared/sales-chart';
-import { money, SAMPLE_AUDIT, SAMPLE_ORDERS, SAMPLE_SALES, STATUS_TONES } from '../../shared/sample-data';
-import { CONNECTION_TONES, ToneBadge } from '../../shared/tone-badge';
+import { SAMPLE_AUDIT } from '../../shared/sample-data';
+import { OrdersApi, OverviewLoader, type OrderSummary } from '../../core/orders';
+import { orderDate, orderMoney } from '../../shared/order-format';
+import { CONNECTION_TONES, ORDER_TONES, ToneBadge } from '../../shared/tone-badge';
 import { TONES, UI } from '../../shared/ui';
 import { UserLabel } from '../../shared/user-label';
 import { CrmTable } from '../../shared/table';
 import { greeting, longDate } from '../../shared/dates';
 
-// Root dashboard: requests, members and connections are live; store figures stay sample data
-// until the store overview moves into this application.
+// Root dashboard: requests, members, connections and store orders are live; the audit card is a design sample.
 @Component({
   selector: 'crm-root-home',
   imports: [RouterLink, Icon, RoleBadge, SalesChart, ToneBadge, UserLabel, CrmTable],
@@ -37,12 +38,21 @@ export class RootHome {
   protected readonly ui = UI;
   protected readonly tones = TONES;
   protected readonly connectionTones = CONNECTION_TONES;
-  protected readonly statusTones = STATUS_TONES;
-  protected readonly orders = SAMPLE_ORDERS.slice(0, 5);
+  protected readonly orderTones = ORDER_TONES;
+  private readonly ordersApi = inject(OrdersApi);
+  protected readonly overview = new OverviewLoader(this.ordersApi);
+  protected readonly recent = signal<OrderSummary[]>([]);
+  protected readonly recentFailed = signal(false);
   protected readonly audit = SAMPLE_AUDIT.slice(0, 5);
-  protected readonly sales = SAMPLE_SALES;
   protected readonly roles = STAFF_ROLES;
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].atelier);
+  protected readonly live = computed(() => TRANSLATIONS[this.locale.language()].administrator.liveOrders);
+  protected readonly overviewCopy = computed(() => TRANSLATIONS[this.locale.language()].administrator.overviewData);
+  protected readonly chart = computed(() => {
+    const daily = this.overview.group()?.daily || [];
+    const format = new Intl.DateTimeFormat(this.locale.language(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    return { days: daily.map(point => format.format(new Date(point.date + 'T12:00:00Z'))), values: daily.map(point => Number(point.value)) };
+  });
   protected readonly users = computed(() => TRANSLATIONS[this.locale.language()].users);
   protected readonly requests = signal<AccountRequest[]>([]);
   protected readonly pendingTotal = signal(0);
@@ -62,6 +72,8 @@ export class RootHome {
     const branding = inject(Branding);
     effect(() => { document.title = `${this.copy().nav.dashboard} | ${branding.name()} CRM`; });
     void this.connections.load();
+    void this.overview.load();
+    this.ordersApi.list({ perPage: 10 }).subscribe({ next: data => this.recent.set(data.orders.slice(0, 5)), error: () => this.recentFailed.set(true) });
     void this.loadRequests();
     this.people.users().subscribe({ next: data => this.userTotal.set(data.total), error: () => undefined });
     this.teamsApi.list().subscribe({
@@ -75,7 +87,12 @@ export class RootHome {
     });
   }
 
-  protected price(value: number): string { return money(value, this.locale.language()); }
+  protected orderPrice(value: string, currency: string): string { return orderMoney(value, currency, this.locale.language()); }
+  protected orderTime(value: string | null): string { return orderDate(value, this.locale.language()); }
+  protected orderStatus(key: string): string {
+    const labels: Record<string, string> = this.live().statuses;
+    return labels[key] || key;
+  }
 
   protected async review(request: AccountRequest, decision: 'approve' | 'reject'): Promise<void> {
     if (this.busy()) return;

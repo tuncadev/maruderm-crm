@@ -23,3 +23,7 @@ export class ToneBadge {
   protected readonly classes = computed(() => `${UI.pill} ${TONES[this.tone()]}`);
   protected readonly dotClass = computed(() => DOTS[this.tone()]);
 }
+export const ORDER_TONES: Record<string, Tone> = {
+  pending: 'amber', processing: 'indigo', success: 'green', cancelled: 'zinc', failed: 'red', refunded: 'pink', paid: 'green', shipped: 'sky', neutral: 'zinc',
+};
+export const PAYMENT_TONES: Record<string, Tone> = { paid: 'green', refunded: 'pink', unrecorded: 'amber' };
