@@ -1,3 +1,4 @@
+import { CrmTable } from '../../shared/table';
 import { STAFF_ROLES } from '../../core/roles';
 import { RoleBadge } from '../../shared/role-badge';
 import { DOCUMENT } from '@angular/common';
@@ -9,7 +10,7 @@ import { TeamApi, type CrmTeam } from '../../core/teams';
 import { Icon } from '../../shared/icon';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 
-@Component({ selector: 'crm-teams', imports: [RoleBadge, Icon, RouterLink], templateUrl: './teams.html', host: { class: 'block' } })
+@Component({ selector: 'crm-teams', imports: [CrmTable, RoleBadge, Icon, RouterLink], templateUrl: './teams.html', host: { class: 'block' } })
 export class Teams {
   protected readonly roles = STAFF_ROLES;
   private readonly locale = inject(LocaleService);

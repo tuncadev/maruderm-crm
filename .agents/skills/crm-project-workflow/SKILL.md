@@ -5,6 +5,8 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 
 # CRM project workflow
 
+Latest dashboard refinement (owner request 2026-10-29): use the stock Tailwind zinc palette with brighter graphite dark surfaces, zinc-50 primary and zinc-200 secondary dark text, blue actions/selected navigation, and clear input boundaries. Tables share `shared/table-styles.json` through CrmTable and the Administrator bundle: alternating complete records, distinct headers and full-record hover/focus. Orders keep summary/product lines in one band. Preserve the remembered theme, role badge colors, compact Orders type and owner-led visual acceptance. This supersedes the earlier slate surface palette; continue using standard Tailwind utilities.
+
 ## Default Tailwind theme supersedes earlier visual rules (2026-10-29)
 
 - Latest username refinement: shared UserLabel and standalone usernames inherit their own primary-role badge foreground utilities, including dark variants, with an aria-hidden `me-1 h-1.5 w-1.5 rounded-full bg-current` dot. Use roleTextClasses derived from the existing badge variant strings; no new palette or username-specific color map. Keep canonical role precedence and ordinary editable inputs.
@@ -114,3 +116,7 @@ description: Work on the Maruderm Angular/Laravel CRM, including translation cor
 - The tracked CRM skill sits under an ignored `.agents` parent. Stage its updates with `git add -u -- .agents/skills/crm-project-workflow/SKILL.md`; normal explicit-path staging can return an ignored-path error after staging other files. Inspect the index, and never force-add the whole directory.
 
 - **2026-10-29, default-theme cleanup lessons:** protect template interpolations when normalizing classes; punctuation such as a ternary colon is executable syntax. Close Angular control-flow blocks explicitly. Match prototype script tags by src even when extra attributes exist, and load only the bundled entrypoint; the style guard now enforces this. Merge duplicate class attributes from conversion. The email compiler resolves default Tailwind variables with nested fallbacks and converts them to email-compatible inline declarations. Replace existing files with update patches, not delete/add operations for the same path in a single patch.
+
+- **2026-10-29, CRM shared table theme (Codex):** Angular rejected an imported JSON property as static directive host `class` metadata. **Lesson:** bind host `[class]` to a directive property for shared imported class strings; literal static host metadata cannot evaluate the JSON property. The normal build caught the issue before commit.
+
+- **2026-10-29, CRM color contrast calculation (Codex):** the first token parser assumed numeric OKLCH lightness and hue; Tailwind uses percentage lightness and `none` for achromatic hue. **Lesson:** parse the installed token syntax explicitly before calculating contrast. Corrected calculation passed all nine selected text/surface pairs; this is not a project-wide conformance audit.

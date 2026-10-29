@@ -1,5 +1,7 @@
 # Maruderm CRM
 
+Latest dashboard refinement (owner request 2026-10-29): use the stock Tailwind zinc palette with brighter graphite dark surfaces, zinc-50 primary and zinc-200 secondary dark text, blue actions/selected navigation, and clear input boundaries. Tables share `shared/table-styles.json` through CrmTable and the Administrator bundle: alternating complete records, distinct headers and full-record hover/focus. Orders keep summary/product lines in one band. Preserve the remembered theme, role badge colors, compact Orders type and owner-led visual acceptance. This supersedes the earlier slate surface palette; continue using standard Tailwind utilities.
+
 Independent ecommerce CRM foundation: Angular 22 + TypeScript frontend and Laravel 13 REST backend. The Next.js storefront and WordPress installation are separate applications.
 
 The CRM is a reusable product for integration with WordPress/WooCommerce ecommerce projects, packaged alongside a headless WooCommerce + Next.js storefront. Tasks in this project concern the CRM. Its favicon uses the blue CRM product logo, independently of the connected store's branding.

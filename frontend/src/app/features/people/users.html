@@ -1,24 +1,24 @@
 <div class="toolbar box-border flex items-center flex-wrap justify-between mb-6 gap-2.5 max-md:items-start">
   <div class="box-border">
     <h1 class="box-border text-2xl font-medium mt-0 mb-3 mx-0 max-md:text-2xl">{{ copy().users }}</h1>
-    <p class="muted box-border leading-relaxed text-slate-600 dark:text-slate-300 text-xs">{{ copy().usersIntro }}</p>
+    <p class="muted box-border leading-relaxed text-zinc-600 dark:text-zinc-200 text-xs">{{ copy().usersIntro }}</p>
   </div>
   <button class="primary box-border inline-flex items-center justify-center rounded-md text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default bg-blue-600 text-white border-transparent hover:bg-blue-700" type="button" (click)="open()">{{ copy().addUser }}</button>
 </div>
 @if (error()) {
-  <p class="notice error box-border leading-relaxed text-red-700 dark:text-red-300 rounded-md py-3 px-4 my-4 mx-0 border border-solid border-slate-300 dark:border-slate-600" role="alert">{{ error() }}</p>
+  <p class="notice error box-border leading-relaxed text-red-700 dark:text-red-300 rounded-md py-3 px-4 my-4 mx-0 border border-solid border-zinc-200 dark:border-zinc-400" role="alert">{{ error() }}</p>
 }
 @if (message()) {
-  <p class="notice box-border leading-relaxed rounded-md py-3 px-4 my-4 mx-0 border border-solid border-slate-300 dark:border-slate-600" role="status">{{ message() }}</p>
+  <p class="notice box-border leading-relaxed rounded-md py-3 px-4 my-4 mx-0 border border-solid border-zinc-200 dark:border-zinc-400" role="status">{{ message() }}</p>
 }
 @if (editor()) {
-  <section class="panel box-border bg-white dark:bg-slate-800 rounded-lg min-w-0 p-6 my-5 mx-0 border border-solid border-slate-300 dark:border-slate-600 max-md:py-4 max-md:px-3">
+  <section class="panel box-border bg-white dark:bg-zinc-700 rounded-lg min-w-0 p-6 my-5 mx-0 border border-solid border-zinc-200 dark:border-zinc-400 max-md:py-4 max-md:px-3">
     <h2 class="box-border text-lg font-medium mt-0 mb-4 mx-0">{{ editingId ? copy().editUser : copy().addUser }}</h2>
     <form #userForm="ngForm" (ngSubmit)="save()" class="box-border">
       <div class="grid box-border grid-cols-2 gap-5 max-md:grid-cols-1">
         <label class="field box-border flex flex-col text-xs min-w-0 gap-2 [&.wide]:col-span-full"
           >{{ copy().name
-          }}<input name="name" [(ngModel)]="draft.name" required maxlength="255" class="box-border w-full rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm min-w-0 py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 [&[type='checkbox']:focus-visible]:outline-2 [&[type='checkbox']:focus-visible]:outline-blue-600 [&[type='checkbox']:focus-visible]:dark:outline-blue-400 [&[type='checkbox']:focus-visible]:outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2" /></label
+          }}<input name="name" [(ngModel)]="draft.name" required maxlength="255" class="box-border w-full rounded-md bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 text-sm min-w-0 py-2.5 px-3 border border-solid border-zinc-500 dark:border-zinc-400 [&[type='checkbox']:focus-visible]:outline-2 [&[type='checkbox']:focus-visible]:outline-blue-600 [&[type='checkbox']:focus-visible]:dark:outline-blue-400 [&[type='checkbox']:focus-visible]:outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2" /></label
         ><label class="field box-border flex flex-col text-xs min-w-0 gap-2 [&.wide]:col-span-full"
           >{{ copy().username
           }}<input
@@ -27,7 +27,7 @@
             required
             minlength="3"
             maxlength="50"
-            autocomplete="off" class="box-border w-full rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm min-w-0 py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 [&[type='checkbox']:focus-visible]:outline-2 [&[type='checkbox']:focus-visible]:outline-blue-600 [&[type='checkbox']:focus-visible]:dark:outline-blue-400 [&[type='checkbox']:focus-visible]:outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2"
+            autocomplete="off" class="box-border w-full rounded-md bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 text-sm min-w-0 py-2.5 px-3 border border-solid border-zinc-500 dark:border-zinc-400 [&[type='checkbox']:focus-visible]:outline-2 [&[type='checkbox']:focus-visible]:outline-blue-600 [&[type='checkbox']:focus-visible]:dark:outline-blue-400 [&[type='checkbox']:focus-visible]:outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2"
         /></label>
         <label class="field box-border flex flex-col text-xs min-w-0 gap-2 [&.wide]:col-span-full"
           >{{ copy().email
@@ -37,20 +37,20 @@
             type="email"
             required
             email
-            maxlength="255" class="box-border w-full rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm min-w-0 py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2" /></label
+            maxlength="255" class="box-border w-full rounded-md bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 text-sm min-w-0 py-2.5 px-3 border border-solid border-zinc-500 dark:border-zinc-400 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2" /></label
         ><label class="field box-border flex flex-col text-xs min-w-0 gap-2 [&.wide]:col-span-full"
-          >{{ copy().phone }}<input name="phone" [(ngModel)]="draft.phone" maxlength="32" class="box-border w-full rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm min-w-0 py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 [&[type='checkbox']:focus-visible]:outline-2 [&[type='checkbox']:focus-visible]:outline-blue-600 [&[type='checkbox']:focus-visible]:dark:outline-blue-400 [&[type='checkbox']:focus-visible]:outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2"
+          >{{ copy().phone }}<input name="phone" [(ngModel)]="draft.phone" maxlength="32" class="box-border w-full rounded-md bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 text-sm min-w-0 py-2.5 px-3 border border-solid border-zinc-500 dark:border-zinc-400 [&[type='checkbox']:focus-visible]:outline-2 [&[type='checkbox']:focus-visible]:outline-blue-600 [&[type='checkbox']:focus-visible]:dark:outline-blue-400 [&[type='checkbox']:focus-visible]:outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2"
         /></label>
         <label class="field box-border flex flex-col text-xs min-w-0 gap-2 [&.wide]:col-span-full"
           >{{ copy().language
-          }}<select name="locale" [(ngModel)]="draft.locale" class="box-border w-full rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm min-w-0 py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2">
+          }}<select name="locale" [(ngModel)]="draft.locale" class="box-border w-full rounded-md bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 text-sm min-w-0 py-2.5 px-3 border border-solid border-zinc-500 dark:border-zinc-400 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2">
             @for (lang of locale.locales; track lang.code) {
               <option [value]="lang.code" class="box-border">{{ lang.name }}</option>
             }
           </select></label
         ><label class="field box-border flex flex-col text-xs min-w-0 gap-2 [&.wide]:col-span-full"
           >{{ copy().timezone
-          }}<input name="timezone" [(ngModel)]="draft.timezone" required maxlength="64" class="box-border w-full rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm min-w-0 py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 [&[type='checkbox']:focus-visible]:outline-2 [&[type='checkbox']:focus-visible]:outline-blue-600 [&[type='checkbox']:focus-visible]:dark:outline-blue-400 [&[type='checkbox']:focus-visible]:outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2"
+          }}<input name="timezone" [(ngModel)]="draft.timezone" required maxlength="64" class="box-border w-full rounded-md bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 text-sm min-w-0 py-2.5 px-3 border border-solid border-zinc-500 dark:border-zinc-400 [&[type='checkbox']:focus-visible]:outline-2 [&[type='checkbox']:focus-visible]:outline-blue-600 [&[type='checkbox']:focus-visible]:dark:outline-blue-400 [&[type='checkbox']:focus-visible]:outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2"
         /></label>
         <div class="field wide box-border flex flex-col text-xs min-w-0 col-span-full gap-2">
           <span class="box-border">{{ copy().teams }}</span>
@@ -60,14 +60,14 @@
                 ><input
                   type="checkbox"
                   [checked]="draft.team_ids.includes(team.id)"
-                  (change)="toggleTeam(team.id, $event)" class="box-border w-4 rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm min-w-0 h-4 py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2"
+                  (change)="toggleTeam(team.id, $event)" class="box-border w-4 rounded-md bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 text-sm min-w-0 h-4 py-2.5 px-3 border border-solid border-zinc-500 dark:border-zinc-400 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2"
                 />{{ teamsApi.text(team.name) }}</label
               >
             }
           </div>
         </div>
       </div>
-      @if (!editingId) { <p class="muted box-border leading-relaxed text-slate-600 dark:text-slate-300 text-xs">{{ copy().passwordEmailInfo }}</p> }
+      @if (!editingId) { <p class="muted box-border leading-relaxed text-zinc-600 dark:text-zinc-200 text-xs">{{ copy().passwordEmailInfo }}</p> }
       <div class="actions box-border flex items-center flex-wrap mt-5 gap-2.5">
         <button
           class="primary box-border inline-flex items-center justify-center rounded-md text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default bg-blue-600 text-white border-transparent hover:bg-blue-700"
@@ -75,31 +75,31 @@
           [disabled]="busy() || !!pending || userForm.invalid || !draft.team_ids.length"
         >
           {{ busy() ? copy().saving : copy().save }}</button
-        ><button type="button" [disabled]="busy() || !!pending" (click)="editor.set(false)" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default [.row-actions_&]:py-1.5 [.row-actions_&]:px-2">
+        ><button type="button" [disabled]="busy() || !!pending" (click)="editor.set(false)" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default [.row-actions_&]:py-1.5 [.row-actions_&]:px-2">
           {{ copy().cancel }}
         </button>
       </div>
     </form>
     @if (editingUser(); as user) {
       @if (!user.isRoot && user.id !== auth.user()?.id) {
-        <section class="account-controls box-border mt-6 pt-5 border-t border-t-slate-300 dark:border-t-slate-600" aria-labelledby="account-controls-heading">
+        <section class="account-controls box-border mt-6 pt-5 border-t border-t-zinc-200 dark:border-t-zinc-400" aria-labelledby="account-controls-heading">
           <h3 id="account-controls-heading" class="box-border text-base font-medium mt-0 mb-3 mx-0">{{ copy().accountControls }}</h3>
-          <p class="muted box-border leading-relaxed text-slate-600 dark:text-slate-300 text-xs">{{ copy().status }}: {{ copy().statuses[user.status] }}</p>
-          <p class="muted box-border leading-relaxed text-slate-600 dark:text-slate-300 text-xs">{{ copy().resetPasswordInfo.replace('{email}', user.email) }}</p>
+          <p class="muted box-border leading-relaxed text-zinc-600 dark:text-zinc-200 text-xs">{{ copy().status }}: {{ copy().statuses[user.status] }}</p>
+          <p class="muted box-border leading-relaxed text-zinc-600 dark:text-zinc-200 text-xs">{{ copy().resetPasswordInfo.replace('{email}', user.email) }}</p>
           <div class="actions box-border flex items-center flex-wrap mt-5 gap-2.5">
             <button type="button"
               [disabled]="busy() || !!pending || (user.status !== 'active' && user.status !== 'invited') || draft.email.trim().toLowerCase() !== user.email.toLowerCase()"
-              (click)="sendLink(user)" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default">{{ copy().sendPasswordLink }}</button>
+              (click)="sendLink(user)" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default">{{ copy().sendPasswordLink }}</button>
             @if (user.status !== 'active' && user.status !== 'invited') {
-              <button type="button" [disabled]="busy() || !!pending" (click)="confirm(user, 'activate')" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default">{{ copy().activate }}</button>
+              <button type="button" [disabled]="busy() || !!pending" (click)="confirm(user, 'activate')" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default">{{ copy().activate }}</button>
             }
             @if (user.status !== 'blocked') {
-              <button type="button" [disabled]="busy() || !!pending" (click)="confirm(user, 'block')" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default">{{ copy().block }}</button>
+              <button type="button" [disabled]="busy() || !!pending" (click)="confirm(user, 'block')" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default">{{ copy().block }}</button>
             }
             @if (user.status !== 'disabled') {
-              <button type="button" [disabled]="busy() || !!pending" (click)="confirm(user, 'disable')" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default">{{ copy().disable }}</button>
+              <button type="button" [disabled]="busy() || !!pending" (click)="confirm(user, 'disable')" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default">{{ copy().disable }}</button>
             }
-            <button class="danger box-border inline-flex items-center justify-center rounded-md bg-transparent text-red-700 dark:text-red-300 text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default" type="button" [disabled]="busy() || !!pending" (click)="confirm(user, 'remove')">{{ copy().remove }}</button>
+            <button class="danger box-border inline-flex items-center justify-center rounded-md bg-transparent text-red-700 dark:text-red-300 text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default" type="button" [disabled]="busy() || !!pending" (click)="confirm(user, 'remove')">{{ copy().remove }}</button>
           </div>
         </section>
       }
@@ -107,20 +107,20 @@
   </section>
 }
 @if (pending; as selected) {
-  <section class="panel box-border bg-white dark:bg-slate-800 rounded-lg min-w-0 p-6 my-5 mx-0 border border-solid border-slate-300 dark:border-slate-600 max-md:py-4 max-md:px-3" role="alertdialog" aria-labelledby="confirm-account">
+  <section class="panel box-border bg-white dark:bg-zinc-700 rounded-lg min-w-0 p-6 my-5 mx-0 border border-solid border-zinc-200 dark:border-zinc-400 max-md:py-4 max-md:px-3" role="alertdialog" aria-labelledby="confirm-account">
     <h2 id="confirm-account" class="box-border text-lg font-medium mt-0 mb-4 mx-0">
       {{ copy().confirmAction.replace('{action}', copy()[selected.action]).split('{name}')[0] }}<crm-user-label [text]="selected.user.name" [roles]="selected.user.roles" class="box-border" />{{ copy().confirmAction.replace('{action}', copy()[selected.action]).split('{name}')[1] }}
     </h2>
     @if (selected.action === 'remove') {
-      <p class="muted box-border leading-relaxed text-slate-600 dark:text-slate-300 text-xs">{{ copy().removeInfo }}</p>
+      <p class="muted box-border leading-relaxed text-zinc-600 dark:text-zinc-200 text-xs">{{ copy().removeInfo }}</p>
     }
     <label class="field box-border flex flex-col text-xs min-w-0 gap-2 [&.wide]:col-span-full"
-      >{{ copy().reasonOptional }}<textarea [(ngModel)]="reason" maxlength="2000" class="box-border w-full rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm min-w-0 min-h-24 resize-y py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2"></textarea>
+      >{{ copy().reasonOptional }}<textarea [(ngModel)]="reason" maxlength="2000" class="box-border w-full rounded-md bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 text-sm min-w-0 min-h-24 resize-y py-2.5 px-3 border border-solid border-zinc-500 dark:border-zinc-400 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2"></textarea>
     </label>
     <div class="actions box-border flex items-center flex-wrap mt-5 gap-2.5">
       <button class="primary box-border inline-flex items-center justify-center rounded-md text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default bg-blue-600 text-white border-transparent hover:bg-blue-700" type="button" [disabled]="busy()" (click)="perform()">
         {{ copy().confirm }}</button
-      ><button type="button" [disabled]="busy()" (click)="pending = null" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default [.row-actions_&]:py-1.5 [.row-actions_&]:px-2">
+      ><button type="button" [disabled]="busy()" (click)="pending = null" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default [.row-actions_&]:py-1.5 [.row-actions_&]:px-2">
         {{ copy().cancel }}
       </button>
     </div>
@@ -132,60 +132,60 @@
     [(ngModel)]="search"
     [placeholder]="copy().search"
     [attr.aria-label]="copy().search"
-    maxlength="100" class="box-border w-full rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm min-w-0 py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 [&[type='checkbox']:focus-visible]:outline-2 [&[type='checkbox']:focus-visible]:outline-blue-600 [&[type='checkbox']:focus-visible]:dark:outline-blue-400 [&[type='checkbox']:focus-visible]:outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2"
-  /><button type="submit" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default">{{ copy().searchButton }}</button>
+    maxlength="100" class="box-border w-full rounded-md bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 text-sm min-w-0 py-2.5 px-3 border border-solid border-zinc-500 dark:border-zinc-400 [&[type='checkbox']:focus-visible]:outline-2 [&[type='checkbox']:focus-visible]:outline-blue-600 [&[type='checkbox']:focus-visible]:dark:outline-blue-400 [&[type='checkbox']:focus-visible]:outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2"
+  /><button type="submit" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default">{{ copy().searchButton }}</button>
 </form>
 @if (loading()) {
   <p role="status" class="box-border leading-relaxed">{{ copy().loading }}</p>
 }
-<section class="panel box-border bg-white dark:bg-slate-800 rounded-lg min-w-0 p-6 my-5 mx-0 border border-solid border-slate-300 dark:border-slate-600 max-md:py-4 max-md:px-3">
+<section class="panel box-border bg-white dark:bg-zinc-700 rounded-lg min-w-0 p-6 my-5 mx-0 border border-solid border-zinc-200 dark:border-zinc-400 max-md:py-4 max-md:px-3">
   <div class="table-scroll box-border overflow-x-auto">
-    <table class="box-border w-full border-collapse text-left text-xs">
+    <table crmTable class="box-border w-full border-collapse text-left text-xs">
       <thead class="box-border">
         <tr class="box-border">
-          <th scope="col" class="box-border border-b border-b-slate-300 dark:border-b-slate-600 align-top font-normal text-slate-600 dark:text-slate-300 py-4 px-3 max-md:p-3">{{ copy().user }}</th>
-          <th scope="col" class="box-border border-b border-b-slate-300 dark:border-b-slate-600 align-top font-normal text-slate-600 dark:text-slate-300 py-4 px-3 max-md:p-3">{{ copy().teams }}</th>
-          <th scope="col" class="box-border border-b border-b-slate-300 dark:border-b-slate-600 align-top font-normal text-slate-600 dark:text-slate-300 py-4 px-3 max-md:p-3">{{ copy().roles }}</th>
-          <th scope="col" class="box-border border-b border-b-slate-300 dark:border-b-slate-600 align-top font-normal text-slate-600 dark:text-slate-300 py-4 px-3 max-md:p-3">{{ copy().status }}</th>
-          <th scope="col" class="box-border border-b border-b-slate-300 dark:border-b-slate-600 align-top font-normal text-slate-600 dark:text-slate-300 py-4 px-3 max-md:p-3">{{ copy().actions }}</th>
+          <th scope="col" class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top font-normal text-zinc-600 dark:text-zinc-200 py-4 px-3 max-md:p-3">{{ copy().user }}</th>
+          <th scope="col" class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top font-normal text-zinc-600 dark:text-zinc-200 py-4 px-3 max-md:p-3">{{ copy().teams }}</th>
+          <th scope="col" class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top font-normal text-zinc-600 dark:text-zinc-200 py-4 px-3 max-md:p-3">{{ copy().roles }}</th>
+          <th scope="col" class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top font-normal text-zinc-600 dark:text-zinc-200 py-4 px-3 max-md:p-3">{{ copy().status }}</th>
+          <th scope="col" class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top font-normal text-zinc-600 dark:text-zinc-200 py-4 px-3 max-md:p-3">{{ copy().actions }}</th>
         </tr>
       </thead>
       <tbody class="box-border">
         @for (user of users(); track user.id) {
           <tr class="box-border">
-            <td class="box-border border-b border-b-slate-300 dark:border-b-slate-600 align-top py-4 px-3 max-md:p-3">
+            <td class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top py-4 px-3 max-md:p-3">
               <div class="person box-border flex items-center gap-3">
                 @if (user.avatarUrl) {
-                  <img class="avatar box-border rounded-lg object-contain object-center overflow-hidden shrink-0 inline-grid place-items-center bg-white dark:bg-slate-800 w-10 aspect-4/5 h-auto" [src]="user.avatarUrl" alt="" />
+                  <img class="avatar box-border rounded-lg object-contain object-center overflow-hidden shrink-0 inline-grid place-items-center bg-white dark:bg-zinc-700 w-10 aspect-4/5 h-auto" [src]="user.avatarUrl" alt="" />
                 } @else {
-                  <span class="avatar box-border rounded-lg object-contain object-center overflow-hidden shrink-0 inline-grid place-items-center bg-white dark:bg-slate-800 w-10 aspect-4/5 h-auto" aria-hidden="true">{{ user.username.slice(0, 2).toUpperCase() }}</span>
+                  <span class="avatar box-border rounded-lg object-contain object-center overflow-hidden shrink-0 inline-grid place-items-center bg-white dark:bg-zinc-700 w-10 aspect-4/5 h-auto" aria-hidden="true">{{ user.username.slice(0, 2).toUpperCase() }}</span>
                 }
                 <div class="box-border">
                   <strong class="box-border block"><crm-user-label [text]="user.username" [roles]="user.roles" class="box-border" /></strong>
-                  @if (user.name.trim().toLowerCase() !== user.username.trim().toLowerCase()) { <small class="box-border text-slate-600 dark:text-slate-300 text-xs block mt-1">{{ user.name }}</small> }
-                  <small class="box-border text-slate-600 dark:text-slate-300 text-xs block mt-1">{{ user.email }}</small>
+                  @if (user.name.trim().toLowerCase() !== user.username.trim().toLowerCase()) { <small class="box-border text-zinc-600 dark:text-zinc-200 text-xs block mt-1">{{ user.name }}</small> }
+                  <small class="box-border text-zinc-600 dark:text-zinc-200 text-xs block mt-1">{{ user.email }}</small>
                 </div>
               </div>
             </td>
-            <td class="box-border border-b border-b-slate-300 dark:border-b-slate-600 align-top py-4 px-3 max-md:p-3">
+            <td class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top py-4 px-3 max-md:p-3">
               @for (team of user.teams; track team.id) {
-                <span class="pill box-border inline-block rounded-md text-xs mr-0.5 ml-0 py-1 px-2 my-0.5 border border-solid border-slate-300 dark:border-slate-600">{{ teamsApi.text(team.name) }}</span>
+                <span class="pill box-border inline-block rounded-md text-xs mr-0.5 ml-0 py-1 px-2 my-0.5 border border-solid border-zinc-200 dark:border-zinc-400">{{ teamsApi.text(team.name) }}</span>
               }
             </td>
-            <td class="box-border border-b border-b-slate-300 dark:border-b-slate-600 align-top py-4 px-3 max-md:p-3">@for (role of user.roles; track role) { <crm-role-badge [role]="role" class="box-border" /> }</td>
-            <td class="box-border border-b border-b-slate-300 dark:border-b-slate-600 align-top py-4 px-3 max-md:p-3">{{ copy().statuses[user.status] }}</td>
-            <td class="box-border border-b border-b-slate-300 dark:border-b-slate-600 align-top py-4 px-3 max-md:p-3">
+            <td class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top py-4 px-3 max-md:p-3">@for (role of user.roles; track role) { <crm-role-badge [role]="role" class="box-border" /> }</td>
+            <td class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top py-4 px-3 max-md:p-3">{{ copy().statuses[user.status] }}</td>
+            <td class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top py-4 px-3 max-md:p-3">
               <div class="row-actions box-border flex flex-wrap min-w-40 gap-1.5 max-md:min-w-32">
                 @if (user.isRoot || user.id === auth.user()?.id) {
-                  <a class="button box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-1.5 px-2 border border-solid border-slate-300 dark:border-slate-600 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2" routerLink="/profile">{{ copy().profile }}</a>
+                  <a class="button box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-1.5 px-2 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2" routerLink="/profile">{{ copy().profile }}</a>
                 } @else {
                   @if (user.status !== 'removed') {
-                    <button type="button" [disabled]="busy()" (click)="open(user)" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-1.5 px-2 border border-solid border-slate-300 dark:border-slate-600 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default">
+                    <button type="button" [disabled]="busy()" (click)="open(user)" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-1.5 px-2 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default">
                       {{ copy().edit }}
                     </button>
                   }
                   @if (user.status === 'removed') {
-                    <button type="button" [disabled]="busy()" (click)="confirm(user, 'activate')" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-1.5 px-2 border border-solid border-slate-300 dark:border-slate-600 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default">{{ copy().activate }}</button>
+                    <button type="button" [disabled]="busy()" (click)="confirm(user, 'activate')" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-1.5 px-2 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default">{{ copy().activate }}</button>
                   }
                 }
               </div>
@@ -193,7 +193,7 @@
           </tr>
         } @empty {
           <tr class="box-border">
-            <td colspan="5" class="box-border border-b border-b-slate-300 dark:border-b-slate-600 align-top py-4 px-3 max-md:p-3">{{ copy().noUsers }}</td>
+            <td colspan="5" class="box-border border-b border-b-zinc-200 dark:border-b-zinc-400 align-top py-4 px-3 max-md:p-3">{{ copy().noUsers }}</td>
           </tr>
         }
       </tbody>
@@ -201,10 +201,10 @@
   </div>
   <div class="pagination box-border flex items-center flex-wrap mt-4 justify-end gap-2.5">
     <span class="box-border">{{ copy().total }}: {{ total }}</span
-    ><button type="button" [disabled]="page <= 1 || loading()" (click)="load(page - 1)" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default [.row-actions_&]:py-1.5 [.row-actions_&]:px-2">
+    ><button type="button" [disabled]="page <= 1 || loading()" (click)="load(page - 1)" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default [.row-actions_&]:py-1.5 [.row-actions_&]:px-2">
       {{ copy().previous }}</button
     ><span class="box-border">{{ page }} / {{ lastPage }}</span
-    ><button type="button" [disabled]="page >= lastPage || loading()" (click)="load(page + 1)" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-slate-300 dark:border-slate-600 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default [.row-actions_&]:py-1.5 [.row-actions_&]:px-2">
+    ><button type="button" [disabled]="page >= lastPage || loading()" (click)="load(page + 1)" class="box-border inline-flex items-center justify-center rounded-md bg-transparent text-inherit text-xs cursor-pointer no-underline py-2.5 px-3 border border-solid border-zinc-200 dark:border-zinc-400 gap-1.5 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default [.row-actions_&]:py-1.5 [.row-actions_&]:px-2">
       {{ copy().next }}
     </button>
   </div>

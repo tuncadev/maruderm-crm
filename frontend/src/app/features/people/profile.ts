@@ -1,3 +1,4 @@
+import { CrmTable } from '../../shared/table';
 import { UserLabel } from '../../shared/user-label';
 import { RoleBadge } from '../../shared/role-badge';
 import { Appearance } from '../../core/appearance';
@@ -16,9 +17,9 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
 
 @Component({
   selector: 'crm-profile',
-  imports: [UserLabel, RoleBadge, ThemeSwitch, FormsModule, RouterLink],
+  imports: [CrmTable, UserLabel, RoleBadge, ThemeSwitch, FormsModule, RouterLink],
   templateUrl: './profile.html',
-  host: { class: 'block text-slate-900 dark:text-slate-100' },
+  host: { class: 'block text-zinc-900 dark:text-zinc-50' },
 })
 export class Profile {
   protected readonly appearance = inject(Appearance);

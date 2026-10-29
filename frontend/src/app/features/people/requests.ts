@@ -1,3 +1,4 @@
+import { CrmTable } from '../../shared/table';
 import { UserLabel } from '../../shared/user-label';
 import { Branding } from '../../core/branding';
 import { DOCUMENT } from '@angular/common';
@@ -9,9 +10,9 @@ import { PeopleApi, type AccountRequest } from '../../core/people';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 @Component({
   selector: 'crm-staff-requests',
-  imports: [UserLabel, FormsModule],
+  imports: [CrmTable, UserLabel, FormsModule],
   templateUrl: './requests.html',
-  host: { class: 'block text-slate-900 dark:text-slate-100' },
+  host: { class: 'block text-zinc-900 dark:text-zinc-50' },
 })
 export class Requests {
   protected readonly api = inject(PeopleApi);

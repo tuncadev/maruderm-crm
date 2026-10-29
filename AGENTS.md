@@ -1,5 +1,7 @@
 # Maruderm CRM
 
+Latest dashboard refinement (owner request 2026-10-29): use the stock Tailwind zinc palette with brighter graphite dark surfaces, zinc-50 primary and zinc-200 secondary dark text, blue actions/selected navigation, and clear input boundaries. Tables share `shared/table-styles.json` through CrmTable and the Administrator bundle: alternating complete records, distinct headers and full-record hover/focus. Orders keep summary/product lines in one band. Preserve the remembered theme, role badge colors, compact Orders type and owner-led visual acceptance. This supersedes the earlier slate surface palette; continue using standard Tailwind utilities.
+
 ## Current visual baseline (owner direction 2026-10-29)
 
 - Username refinement (2026-10-29): displayed usernames use their own canonical role badge foreground color in day/night modes, with an aria-hidden `me-1 h-1.5 w-1.5 rounded-full bg-current` dot before the text. Derive text utilities from the shared badge variants through roleTextClasses; no duplicate color palette. Apply through shared UserLabel and the standalone identity renderer. Page themes remain neutral; editable field values stay ordinary inputs.
