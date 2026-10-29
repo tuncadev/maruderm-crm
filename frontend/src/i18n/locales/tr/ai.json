@@ -86,5 +86,6 @@
   },
   "editValue": "Düzenle",
   "valueSaved": "Kaydedildi",
-  "requiredForKey": "Bu anahtar için gerekli"
+  "requiredForKey": "Bu anahtar için gerekli",
+  "testConnection": "Bağlantıyı test et"
 }

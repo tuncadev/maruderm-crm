@@ -86,5 +86,6 @@
   },
   "editValue": "Изменить",
   "valueSaved": "Сохранено",
-  "requiredForKey": "Обязательно для этого ключа"
+  "requiredForKey": "Обязательно для этого ключа",
+  "testConnection": "Проверить подключение"
 }
