@@ -1,3 +1,7 @@
+import enMarketplace from './locales/en/marketplace.json';
+import ukMarketplace from './locales/uk/marketplace.json';
+import ruMarketplace from './locales/ru/marketplace.json';
+import trMarketplace from './locales/tr/marketplace.json';
 import enAi from './locales/en/ai.json';
 import ukAi from './locales/uk/ai.json';
 import ruAi from './locales/ru/ai.json';
@@ -27,6 +31,7 @@ import trRoot from './locales/tr/root.json';
 
 // English defines the key structure; Ukrainian remains the default UI language.
 export type Messages = {
+  marketplace: typeof enMarketplace;
   ai: typeof enAi;
   password: typeof enPassword;
   users: typeof enUsers;
@@ -36,8 +41,8 @@ export type Messages = {
 };
 
 export const TRANSLATIONS = {
-  uk: { ai: ukAi, password: ukPassword, users: ukUsers, root: ukRoot, auth: ukAuth, common: ukCommon },
-  ru: { ai: ruAi, password: ruPassword, users: ruUsers, root: ruRoot, auth: ruAuth, common: ruCommon },
-  en: { ai: enAi, password: enPassword, users: enUsers, root: enRoot, auth: enAuth, common: enCommon },
-  tr: { ai: trAi, password: trPassword, users: trUsers, root: trRoot, auth: trAuth, common: trCommon },
+  uk: { marketplace: ukMarketplace, ai: ukAi, password: ukPassword, users: ukUsers, root: ukRoot, auth: ukAuth, common: ukCommon },
+  ru: { marketplace: ruMarketplace, ai: ruAi, password: ruPassword, users: ruUsers, root: ruRoot, auth: ruAuth, common: ruCommon },
+  en: { marketplace: enMarketplace, ai: enAi, password: enPassword, users: enUsers, root: enRoot, auth: enAuth, common: enCommon },
+  tr: { marketplace: trMarketplace, ai: trAi, password: trPassword, users: trUsers, root: trRoot, auth: trAuth, common: trCommon },
 } satisfies Record<Locale, Messages>;

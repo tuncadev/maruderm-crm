@@ -7,6 +7,8 @@ export const routes: Routes = [
     canActivate: [staffGuard('root')],
     loadComponent: () => import('./features/root/dashboard').then((m) => m.RootDashboard),
     children: [
+      { path: 'marketplace-integrations', loadComponent: () => import('./features/marketplaces/marketplaces').then(m => m.Marketplaces) },
+      { path: 'marketplace-integrations/prom', loadComponent: () => import('./features/marketplaces/prom').then(m => m.PromSettings) },
       { path: 'ai-integrations', loadComponent: () => import('./features/ai/integrations').then(m => m.AiIntegrations) },
       { path: 'ai-integrations/openai', loadComponent: () => import('./features/ai/provider-pages').then(m => m.OpenAiSettings) },
       { path: 'ai-integrations/anthropic', loadComponent: () => import('./features/ai/provider-pages').then(m => m.AnthropicSettings) },

@@ -4,6 +4,9 @@ use App\AiProviders;
 use App\Http\Controllers\AiIntegrationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AvatarController;
+use App\Http\Controllers\MarketplaceConnectionController;
+use App\Http\Controllers\MarketplaceController;
+use App\Http\Controllers\MarketplaceResourceController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PasswordLinkController;
 use App\Http\Controllers\ProfileController;
@@ -38,6 +41,19 @@ Route::prefix('api/v1')->group(function (): void {
         Route::get('request-teams', [StaffRequestController::class, 'teams']);
         Route::post('staff-requests', [StaffRequestController::class, 'store'])->middleware('throttle:10,1');
         Route::middleware('can:root.access')->group(function (): void {
+            Route::prefix('marketplace-integrations/prom')->group(function (): void {
+                Route::get('/', [MarketplaceController::class, 'show']);
+                Route::put('/', [MarketplaceController::class, 'save'])->middleware('throttle:20,1');
+                Route::post('check-url', [MarketplaceController::class, 'checkUrl'])->middleware('throttle:10,1');
+                Route::get('agent-context', [MarketplaceController::class, 'agentContext']);
+                Route::post('connections', [MarketplaceConnectionController::class, 'save'])->middleware('throttle:20,1');
+                Route::put('connections/{connectionId}', [MarketplaceConnectionController::class, 'save'])->whereNumber('connectionId')->middleware('throttle:20,1');
+                Route::post('connections/{connectionId}/test', [MarketplaceConnectionController::class, 'test'])->whereNumber('connectionId')->middleware('throttle:5,1');
+                Route::post('resources', [MarketplaceResourceController::class, 'store'])->middleware('throttle:10,1');
+                Route::post('resources/{resourceId}/approve', [MarketplaceResourceController::class, 'approve'])->whereNumber('resourceId')->middleware('throttle:20,1');
+                Route::post('resources/{resourceId}/archive', [MarketplaceResourceController::class, 'archive'])->whereNumber('resourceId')->middleware('throttle:20,1');
+                Route::get('resources/{resourceId}/download', [MarketplaceResourceController::class, 'download'])->whereNumber('resourceId');
+            });
             Route::get('ai-integrations', [AiIntegrationController::class, 'index']);
             Route::get('ai-integrations/{provider}', [AiIntegrationController::class, 'show'])->whereIn('provider', AiProviders::IDS);
             Route::put('ai-integrations/{provider}', [AiIntegrationController::class, 'update'])->whereIn('provider', AiProviders::IDS)->middleware('throttle:20,1');

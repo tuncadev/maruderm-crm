@@ -32,6 +32,7 @@ export class RootDashboard {
   protected readonly userCopy = computed(() => TRANSLATIONS[this.locale.language()].users);
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].root);
   protected readonly aiCopy = computed(() => TRANSLATIONS[this.locale.language()].ai);
+  protected readonly marketplaceCopy = computed(() => TRANSLATIONS[this.locale.language()].marketplace);
   protected readonly collapsed = signal(false);
   protected readonly logoFailed = signal(false);
 
