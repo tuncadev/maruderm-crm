@@ -3,6 +3,7 @@
 namespace App;
 
 use App\Models\AiIntegration;
+use Illuminate\Contracts\Encryption\DecryptException;
 
 class AiProviders
 {
@@ -21,7 +22,7 @@ class AiProviders
 
     public static function defaults(string $provider): array
     {
-        return ['model' => '', 'timeout' => 30, ...array_fill_keys(self::definition($provider)['fields'], '')];
+        return ['model' => '', 'timeout' => 30, 'reasoning_effort' => '', ...array_fill_keys(self::definition($provider)['fields'], '')];
     }
 
     public static function present(string $provider, ?AiIntegration $integration): array
@@ -30,10 +31,27 @@ class AiProviders
             'provider' => $provider, ...self::definition($provider),
             'enabled' => (bool) $integration?->enabled,
             'hasKey' => $integration !== null && $integration->getRawOriginal('api_key') !== null,
+            'keyPreview' => self::keyPreview($integration),
             'settings' => [...self::defaults($provider), ...($integration?->settings ?? [])],
+            'reasoningLevels' => AiReasoning::levels($provider, $integration?->settings['model'] ?? ''),
             'testStatus' => $integration?->test_status ?? 'untested',
             'lastTestedAt' => $integration?->last_tested_at?->toIso8601String(),
             'revision' => $integration?->revision ?? 0,
         ];
+    }
+
+    private static function keyPreview(?AiIntegration $integration): ?string
+    {
+        try {
+            $key = $integration?->api_key;
+            if (! is_string($key) || $key === '') {
+                return null;
+            }
+
+            // Short credentials must not become fully visible through overlapping ends.
+            return strlen($key) > 6 ? substr($key, 0, 3).'••••••••'.substr($key, -3) : '••••••••';
+        } catch (DecryptException) {
+            return null;
+        }
     }
 }

@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\AiConnectionTest;
 use App\AiProviders;
+use App\AiReasoning;
 use App\Models\AiIntegration;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AiIntegrationController extends Controller
@@ -29,12 +31,15 @@ class AiIntegrationController extends Controller
     public function update(Request $request, string $provider): JsonResponse
     {
         $definition = AiProviders::definition($provider);
+        $model = $request->input('settings.model');
+        $reasoningLevels = AiReasoning::levels($provider, is_string($model) ? $model : '');
         $rules = [
             'revision' => ['required', 'integer', 'min:0'],
             'enabled' => ['required', 'boolean'],
             'remove_key' => ['sometimes', 'boolean'],
             'api_key' => ['nullable', 'prohibited_if:remove_key,true', 'string', 'max:4096', 'regex:/^[\x21-\x7E]+$/'],
-            'settings' => ['required', 'array:'.implode(',', ['model', 'timeout', ...$definition['fields']])],
+            'settings' => ['required', 'array:'.implode(',', ['model', 'timeout', 'reasoning_effort', ...$definition['fields']])],
+            'settings.reasoning_effort' => ['nullable', 'string', Rule::in(['', ...$reasoningLevels])],
             'settings.model' => ['nullable', 'string', 'max:200', 'regex:/^[a-zA-Z0-9][a-zA-Z0-9._:\/-]*$/'],
             'settings.timeout' => ['required', 'integer', 'min:5', 'max:60'],
         ];

@@ -15,7 +15,9 @@ export interface AiIntegration {
   docsUrl: string;
   enabled: boolean;
   hasKey: boolean;
+  keyPreview: string | null;
   settings: Record<string, string | number>;
+  reasoningLevels: string[];
   testStatus: AiTestStatus;
   lastTestedAt: string | null;
   revision: number;
@@ -29,6 +31,7 @@ export interface AiSettingsInput {
 export interface AiTestResult {
   status: AiTestStatus;
   models: string[];
+  modelReasoning: Record<string, string[]>;
   modelsLimited: boolean;
   integration: AiIntegration;
 }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\AiReasoning;
 use App\CreateStaffUser;
 use App\Models\AiIntegration;
 use App\RoleName;
@@ -72,7 +73,7 @@ class AiIntegrationsTest extends TestCase
     {
         $this->reader();
         $this->putJson('/api/v1/ai-integrations/openai', $this->input())->assertOk()->assertJsonPath('hasKey', true)
-            ->assertJsonMissingPath('api_key')->assertDontSee('fixture-private-key')->assertHeader('Cache-Control', 'no-store, private');
+            ->assertJsonPath('keyPreview', 'fix••••••••key')->assertJsonMissingPath('api_key')->assertDontSee('fixture-private-key')->assertHeader('Cache-Control', 'no-store, private');
         $ciphertext = DB::table('ai_integrations')->value('api_key');
         $this->assertNotSame('fixture-private-key', $ciphertext);
         $this->assertSame('fixture-private-key', Crypt::decryptString($ciphertext));
@@ -81,6 +82,16 @@ class AiIntegrationsTest extends TestCase
         $this->getJson('/api/v1/ai-integrations')->assertOk()->assertDontSee('fixture-private-key');
         $this->assertStringNotContainsString('fixture-private-key', DB::table('staff_events')->where('action', 'ai_integration_updated')->value('metadata'));
         Http::assertNothingSent();
+    }
+
+    public function test_short_credentials_remain_fully_masked_and_previews_follow_replacement(): void
+    {
+        $this->reader();
+        $this->putJson('/api/v1/ai-integrations/openai', $this->input(['api_key' => 'abc123']))->assertOk()
+            ->assertJsonPath('keyPreview', '••••••••')->assertDontSee('abc123');
+        $this->putJson('/api/v1/ai-integrations/openai', $this->input(['revision' => 1, 'api_key' => 'new-fixture-end']))->assertOk()
+            ->assertJsonPath('keyPreview', 'new••••••••end')->assertDontSee('new-fixture-end');
+        $this->getJson('/api/v1/ai-integrations')->assertOk()->assertJsonPath('0.keyPreview', 'new••••••••end');
     }
 
     public function test_blank_preserves_replacement_resets_check_and_removal_disables(): void
@@ -95,7 +106,7 @@ class AiIntegrationsTest extends TestCase
         $this->assertSame('fixture-replacement', AiIntegration::first()->api_key);
         $data = $this->input(['revision' => 3, 'remove_key' => true]);
         unset($data['api_key']);
-        $this->putJson('/api/v1/ai-integrations/openai', $data)->assertOk()->assertJsonPath('hasKey', false)->assertJsonPath('enabled', false);
+        $this->putJson('/api/v1/ai-integrations/openai', $data)->assertOk()->assertJsonPath('hasKey', false)->assertJsonPath('keyPreview', null)->assertJsonPath('enabled', false);
         $this->assertNull(DB::table('ai_integrations')->value('api_key'));
     }
 
@@ -139,15 +150,74 @@ class AiIntegrationsTest extends TestCase
         $this->reader();
         $this->putJson('/api/v1/ai-integrations/anthropic', $this->input(['settings' => ['model' => 'fixture', 'timeout' => 30, 'workspace' => 'wrkspc_fixture']]))->assertOk();
         $this->putJson('/api/v1/ai-integrations/gemini', $this->input(['api_key' => 'gemini-fixture-key']))->assertOk();
-        Http::fake(['api.anthropic.com/*' => Http::response(['data' => [['id' => 'claude-fixture']], 'has_more' => true]),
+        Http::fake(['api.anthropic.com/*' => fn ($request) => Http::response(($request['after_id'] ?? null) ? ['data' => [['id' => 'claude-second']], 'has_more' => false] : ['data' => [['id' => 'claude-fixture']], 'has_more' => true, 'last_id' => 'claude-fixture']),
             'generativelanguage.googleapis.com/*' => Http::response(['models' => [['name' => 'models/gemini-fixture']]])]);
-        $this->postJson('/api/v1/ai-integrations/anthropic/test')->assertOk()->assertJsonPath('models.0', 'claude-fixture')->assertJsonPath('modelsLimited', true);
+        $this->postJson('/api/v1/ai-integrations/anthropic/test')->assertOk()->assertJsonPath('models.0', 'claude-fixture')->assertJsonCount(2, 'models')->assertJsonPath('modelsLimited', false);
         $this->postJson('/api/v1/ai-integrations/gemini/test')->assertOk()->assertJsonPath('models.0', 'gemini-fixture');
         Http::assertSent(fn ($request) => str_starts_with($request->url(), 'https://api.anthropic.com/v1/models')
             && $request->hasHeader('anthropic-version', '2026-10-21') && $request->hasHeader('anthropic-workspace-id', 'wrkspc_fixture')
             && $request->hasHeader('Authorization', 'Bearer fixture-private-key'));
         Http::assertSent(fn ($request) => str_starts_with($request->url(), 'https://generativelanguage.googleapis.com/v1beta/models')
             && $request->method() === 'GET' && $request->hasHeader('x-goog-api-key', 'gemini-fixture-key') && ! str_contains($request->url(), 'gemini-fixture-key'));
+    }
+
+    public function test_gemini_dropdown_directory_includes_every_page_without_the_old_200_model_cap(): void
+    {
+        $this->reader();
+        $this->putJson('/api/v1/ai-integrations/gemini', $this->input())->assertOk();
+        Http::fake(['generativelanguage.googleapis.com/*' => function ($request) {
+            if ($request['pageToken'] ?? null) {
+                return Http::response(['models' => [['name' => 'models/gemini-final']]]);
+            }
+
+            return Http::response(['models' => array_map(fn ($id) => ['name' => 'models/gemini-'.$id], range(1, 250)), 'nextPageToken' => 'next-page']);
+        }]);
+        $response = $this->postJson('/api/v1/ai-integrations/gemini/test')->assertOk()
+            ->assertJsonPath('status', 'verified')->assertJsonCount(251, 'models')->assertJsonPath('modelsLimited', false);
+        $this->assertContains('gemini-final', $response->json('models'));
+        Http::assertSentCount(2);
+    }
+
+    public function test_incomplete_model_directory_is_not_offered_as_available_choices(): void
+    {
+        $this->reader();
+        $this->putJson('/api/v1/ai-integrations/anthropic', $this->input())->assertOk();
+        Http::fake(['api.anthropic.com/*' => Http::response(['data' => [['id' => 'fixture']], 'has_more' => true, 'last_id' => 'repeated'])]);
+        $this->postJson('/api/v1/ai-integrations/anthropic/test')->assertOk()
+            ->assertJsonPath('status', 'invalid_response')->assertJsonCount(0, 'models');
+        Http::assertSentCount(2);
+    }
+
+    public function test_reasoning_levels_are_model_specific_and_persisted_with_server_validation(): void
+    {
+        $this->reader();
+        $settings = ['model' => 'gpt-6.1-sol', 'timeout' => 30, 'reasoning_effort' => 'high'];
+        $this->putJson('/api/v1/ai-integrations/openai', $this->input(['settings' => $settings]))->assertOk()
+            ->assertJsonPath('settings.reasoning_effort', 'high')->assertJsonPath('reasoningLevels', ['low', 'medium', 'high', 'xhigh', 'max']);
+        $this->getJson('/api/v1/ai-integrations/openai')->assertOk()->assertJsonPath('settings.reasoning_effort', 'high');
+        $settings['reasoning_effort'] = 'none';
+        $this->putJson('/api/v1/ai-integrations/openai', $this->input(['revision' => 1, 'settings' => $settings]))->assertUnprocessable();
+        $settings = ['model' => 'gemini-3-pro-preview', 'timeout' => 30, 'reasoning_effort' => 'medium'];
+        $this->putJson('/api/v1/ai-integrations/gemini', $this->input(['settings' => $settings]))->assertUnprocessable();
+        $settings['reasoning_effort'] = 'low';
+        $this->putJson('/api/v1/ai-integrations/gemini', $this->input(['settings' => $settings]))->assertOk()->assertJsonPath('reasoningLevels', ['low', 'high']);
+        $settings = ['model' => 'unknown-model', 'timeout' => 30, 'reasoning_effort' => 'high'];
+        $this->putJson('/api/v1/ai-integrations/anthropic', $this->input(['settings' => $settings]))->assertUnprocessable();
+        $settings['reasoning_effort'] = '';
+        $this->putJson('/api/v1/ai-integrations/anthropic', $this->input(['settings' => $settings]))->assertOk()->assertJsonPath('reasoningLevels', []);
+        Http::assertNothingSent();
+    }
+
+    public function test_model_directory_supplies_reasoning_choices_and_snapshot_aliases_resolve(): void
+    {
+        $this->reader();
+        $this->putJson('/api/v1/ai-integrations/anthropic', $this->input())->assertOk();
+        Http::fake(['api.anthropic.com/*' => Http::response(['data' => [['id' => 'claude-opus-4-6-20260205'], ['id' => 'claude-haiku-4-5']]])]);
+        $response = $this->postJson('/api/v1/ai-integrations/anthropic/test')->assertOk();
+        $this->assertSame(['low', 'medium', 'high', 'max'], $response->json('modelReasoning')['claude-opus-4-6-20260205']);
+        $this->assertSame([], $response->json('modelReasoning')['claude-haiku-4-5']);
+        $this->assertSame(['none', 'low', 'medium', 'high', 'xhigh'], AiReasoning::levels('openai', 'gpt-5.4-2026-03-05'));
+        $this->assertSame([], AiReasoning::levels('openai', 'gpt-5.4-chat-latest'));
     }
 
     public function test_errors_and_network_exceptions_never_expose_or_log_credentials(): void

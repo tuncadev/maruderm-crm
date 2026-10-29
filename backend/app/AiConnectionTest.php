@@ -36,28 +36,49 @@ class AiConnectionTest
                     $query = ['limit' => 1000];
                 }
             }
-            $response = $request->get(AiProviders::definition($provider)['endpoint'], $query);
-            if (! $response->successful()) {
-                return $this->result(match ($response->status()) {
-                    401, 403 => 'rejected', 429 => 'rate_limited', default => 'unavailable',
-                });
-            }
-            $data = $response->json($provider === 'gemini' ? 'models' : 'data');
-            if (! is_array($data) || ! array_is_list($data)) {
-                return $this->result('invalid_response');
-            }
             $models = [];
-            foreach ($data as $model) {
-                $id = $model[$provider === 'gemini' ? 'name' : 'id'] ?? null;
-                if (is_string($id) && preg_match('/^[a-zA-Z0-9][a-zA-Z0-9._:\/-]{0,199}$/', $id)) {
-                    $models[] = $provider === 'gemini' ? preg_replace('/^models\//', '', $id) : $id;
+            $seen = [];
+            $deadline = microtime(true) + ($settings['timeout'] ?? 30);
+            for ($page = 0; $page < 10; $page++) {
+                $remaining = $deadline - microtime(true);
+                if ($remaining <= 0) {
+                    return $this->result('unavailable');
                 }
-            }
-            $models = array_values(array_unique($models));
-            sort($models);
+                $response = $request->timeout($remaining)->get(AiProviders::definition($provider)['endpoint'], $query);
+                if (! $response->successful()) {
+                    return $this->result(match ($response->status()) {
+                        401, 403 => 'rejected', 429 => 'rate_limited', default => 'unavailable',
+                    });
+                }
+                $data = $response->json($provider === 'gemini' ? 'models' : 'data');
+                if (! is_array($data) || ! array_is_list($data)) {
+                    return $this->result('invalid_response');
+                }
+                foreach ($data as $model) {
+                    $id = $model[$provider === 'gemini' ? 'name' : 'id'] ?? null;
+                    if (is_string($id) && preg_match('/^[a-zA-Z0-9][a-zA-Z0-9._:\/-]{0,199}$/', $id)) {
+                        $models[] = $provider === 'gemini' ? preg_replace('/^models\//', '', $id) : $id;
+                    }
+                }
+                $more = $provider === 'anthropic' ? (bool) $response->json('has_more')
+                    : ($provider === 'gemini' && (bool) $response->json('nextPageToken'));
+                if (! $more) {
+                    $models = array_values(array_unique($models));
+                    sort($models);
 
-            return ['status' => 'verified', 'models' => array_slice($models, 0, 200),
-                'modelsLimited' => count($models) > 200 || (bool) $response->json('has_more') || (bool) $response->json('nextPageToken')];
+                    return ['status' => 'verified', 'models' => $models, 'modelsLimited' => false,
+                        'modelReasoning' => (object) array_combine($models, array_map(fn ($id) => AiReasoning::levels($provider, $id), $models))];
+                }
+                $token = $response->json($provider === 'gemini' ? 'nextPageToken' : 'last_id');
+                if (! is_string($token) || ! preg_match('/^[\x21-\x7E]{1,2048}$/', $token) || in_array($token, $seen, true)) {
+                    return $this->result('invalid_response');
+                }
+                $seen[] = $token;
+                $query[$provider === 'gemini' ? 'pageToken' : 'after_id'] = $token;
+            }
+
+            // Dropdown choices must come from a complete directory, never a truncated result.
+            return $this->result('unavailable');
         } catch (Throwable) {
             // Never report HTTP exceptions: they can carry credentials and provider response bodies.
             return $this->result('unavailable');
@@ -66,6 +87,6 @@ class AiConnectionTest
 
     private function result(string $status): array
     {
-        return ['status' => $status, 'models' => [], 'modelsLimited' => false];
+        return ['status' => $status, 'models' => [], 'modelsLimited' => false, 'modelReasoning' => (object) []];
     }
 }

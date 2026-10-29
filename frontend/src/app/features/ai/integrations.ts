@@ -17,7 +17,7 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
         <a class="provider-card" [routerLink]="['/root/ai-integrations',item.provider]">
           <div class="card-top"><span class="provider-mark" [attr.data-provider]="item.provider">{{initials[item.provider]}}</span><span class="state" [class.enabled]="item.enabled">{{item.enabled?copy().enabled:copy().disabled}}</span></div>
           <h2>{{item.name}}</h2><p>{{copy().descriptions[item.provider]}}</p>
-          <dl><div><dt>{{copy().apiKey}}</dt><dd>{{item.hasKey?copy().keySaved:copy().keyMissing}}</dd></div><div><dt>{{copy().defaultModel}}</dt><dd>{{item.settings['model']||copy().notSelected}}</dd></div><div><dt>{{copy().verification}}</dt><dd>{{copy().testStates[item.testStatus]}}</dd></div></dl>
+          <dl><div><dt>{{copy().apiKey}}</dt><dd>@if(item.keyPreview){<code class="key-preview">{{item.keyPreview}}</code>}@else{ {{item.hasKey?copy().keySaved:copy().keyMissing}} }</dd></div><div><dt>{{copy().defaultModel}}</dt><dd>{{item.settings['model']||copy().notSelected}}</dd></div><div><dt>{{copy().verification}}</dt><dd>{{copy().testStates[item.testStatus]}}</dd></div></dl>
           <span class="card-action">{{copy().configure}} <span aria-hidden="true">→</span></span>
         </a>
       }

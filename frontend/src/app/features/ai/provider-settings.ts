@@ -21,7 +21,7 @@ export class AiProviderSettings implements OnInit, OnDestroy {
   protected readonly error = signal('');
   protected readonly notice = signal('');
   protected readonly models = signal<string[]>([]);
-  protected readonly modelsLimited = signal(false);
+  private readonly modelReasoning = signal<Record<string, string[]>>({});
   protected readonly confirmRemoval = signal(false);
   protected form: AiSettingsInput = { enabled: false, api_key: '', settings: {}, revision: 0 };
   constructor() {
@@ -31,8 +31,11 @@ export class AiProviderSettings implements OnInit, OnDestroy {
   ngOnInit(): void { void this.load(); }
   ngOnDestroy(): void { this.form.api_key = ''; }
   protected async load(): Promise<void> {
-    this.loading.set(true); this.error.set(''); this.form.api_key = '';
-    try { this.accept(await firstValueFrom(this.api.get(this.provider()))); }
+    this.loading.set(true); this.error.set(''); this.form.api_key = ''; this.models.set([]); this.modelReasoning.set({});
+    try {
+      this.accept(await firstValueFrom(this.api.get(this.provider())));
+      if (this.integration()?.hasKey) await this.test(true);
+    }
     catch { this.error.set(this.copy().loadError); }
     finally { this.loading.set(false); }
   }
@@ -43,26 +46,43 @@ export class AiProviderSettings implements OnInit, OnDestroy {
   }
   protected change(): void { this.dirty.set(true); this.notice.set(''); this.confirmRemoval.set(false); }
   protected fieldLabel(field: string): string { return this.copy().fields[field as 'organization' | 'project' | 'workspace']; }
-  protected setField(field: string, value: string): void { this.form.settings[field] = value; this.change(); }
+  protected setField(field: string, value: string): void {
+    if (field === 'model' && this.form.settings['model'] !== value) this.form.settings['reasoning_effort'] = '';
+    this.form.settings[field] = value; this.change();
+  }
+  protected reasoningLevels(): string[] {
+    const model = String(this.form.settings['model'] || '');
+    return this.modelReasoning()[model] ?? (this.integration()?.settings['model'] === model ? this.integration()?.reasoningLevels ?? [] : []);
+  }
+  protected reasoningIndex(): number { return Math.max(0, ['', ...this.reasoningLevels()].indexOf(String(this.form.settings['reasoning_effort'] || ''))); }
+  protected reasoningLabel(level: string): string { return this.copy().reasoningLabels[(level || 'default') as 'default' | 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max']; }
+  protected setReasoning(index: number): void { this.form.settings['reasoning_effort'] = ['', ...this.reasoningLevels()][index] ?? ''; this.change(); }
   protected async save(): Promise<void> {
     this.busy.set(true); this.error.set(''); this.notice.set('');
-    try { const item = await firstValueFrom(this.api.save(this.provider(), this.form)); this.accept(item); this.models.set([]); this.notice.set(this.copy().saved); }
+    try {
+      const current = this.integration();
+      const refresh = !!this.form.api_key || current?.fields.some(field => this.form.settings[field] !== current.settings[field]);
+      const item = await firstValueFrom(this.api.save(this.provider(), this.form));
+      this.accept(item);
+      if (refresh && item.hasKey) await this.test(true);
+      if (!this.error()) this.notice.set(this.copy().saved);
+    }
     catch (error) { this.form.api_key = ''; this.fail(error); }
     finally { this.busy.set(false); }
   }
-  protected async test(): Promise<void> {
+  protected async test(quiet = false): Promise<void> {
     this.busy.set(true); this.error.set(''); this.notice.set(''); this.models.set([]);
     try {
       const result = await firstValueFrom(this.api.test(this.provider()));
-      this.integration.set(result.integration); this.models.set(result.models); this.modelsLimited.set(result.modelsLimited);
-      if(result.status==='verified') this.notice.set(this.copy().testSuccess); else this.error.set(this.copy().testStates[result.status]);
+      this.integration.set(result.integration); this.models.set(result.models); this.modelReasoning.set(result.modelReasoning);
+      if(result.status==='verified') { if(!quiet) this.notice.set(this.copy().testSuccess); } else this.error.set(this.copy().testStates[result.status]);
     } catch (error) { this.fail(error); }
     finally { this.busy.set(false); }
   }
   protected async removeKey(): Promise<void> {
     const item = this.integration(); if(!item) return;
     this.busy.set(true); this.error.set(''); this.notice.set('');
-    try { this.accept(await firstValueFrom(this.api.removeKey(item))); this.models.set([]); this.notice.set(this.copy().removed); }
+    try { this.accept(await firstValueFrom(this.api.removeKey(item))); this.models.set([]); this.modelReasoning.set({}); this.notice.set(this.copy().removed); }
     catch (error) { this.fail(error); }
     finally { this.busy.set(false); }
   }
