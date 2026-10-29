@@ -22,7 +22,6 @@ export class AiProviderSettings implements OnInit, OnDestroy {
   protected readonly notice = signal('');
   protected readonly models = signal<string[]>([]);
   private readonly modelReasoning = signal<Record<string, string[]>>({});
-  protected readonly confirmRemoval = signal(false);
   protected form: AiSettingsInput = { enabled: false, api_key: '', settings: {}, revision: 0 };
   constructor() {
     const document = inject(DOCUMENT);
@@ -42,9 +41,9 @@ export class AiProviderSettings implements OnInit, OnDestroy {
   private accept(item: AiIntegration): void {
     this.integration.set(item);
     this.form = { enabled: item.enabled, settings: { ...item.settings }, api_key: '', revision: item.revision };
-    this.dirty.set(false); this.confirmRemoval.set(false);
+    this.dirty.set(false);
   }
-  protected change(): void { this.dirty.set(true); this.notice.set(''); this.confirmRemoval.set(false); }
+  protected change(): void { this.dirty.set(true); this.notice.set(''); }
   protected fieldLabel(field: string): string { return this.copy().fields[field as 'organization' | 'project' | 'workspace']; }
   protected setField(field: string, value: string): void {
     if (field === 'model' && this.form.settings['model'] !== value) this.form.settings['reasoning_effort'] = '';

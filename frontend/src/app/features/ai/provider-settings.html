@@ -10,7 +10,15 @@
       <fieldset [disabled]="busy() || loading()">
         <div class="section-heading"><h2>{{copy().connectionSettings}}</h2><p>{{copy().keyHelp}}</p></div>
         <label class="toggle-row"><input type="checkbox" name="enabled" [(ngModel)]="form.enabled" (ngModelChange)="change()"><span>{{copy().enable}}</span></label>
-        <div class="field"><label for="ai-key">{{copy().apiKey}} <span class="muted">{{item.hasKey?copy().keySaved:copy().keyMissing}}</span></label>@if(item.keyPreview){<code class="key-preview">{{item.keyPreview}}</code>}<input id="ai-key" name="api-key" type="password" maxlength="4096" autocomplete="new-password" autocapitalize="off" spellcheck="false" [(ngModel)]="form.api_key" (ngModelChange)="change()" [placeholder]="item.hasKey?copy().replaceKey:copy().enterKey"><small>{{copy().keyStorage}}</small></div>
+        <div class="field">
+          @if(item.hasKey){
+            <div class="saved-key-heading"><span>{{copy().apiKey}}</span><span class="muted">{{copy().keySaved}}</span></div>
+            <div class="saved-key-row">@if(item.keyPreview){<code class="key-preview">{{item.keyPreview}}</code>}<button type="button" class="remove-key-link" [disabled]="busy() || dirty() || loading()" (click)="removeKey()">{{copy().removeKey}}</button></div>
+          }@else{
+            <label for="ai-key">{{copy().apiKey}} <span class="muted">{{copy().keyMissing}}</span></label>
+            <input id="ai-key" name="api-key" type="password" maxlength="4096" autocomplete="new-password" autocapitalize="off" spellcheck="false" [(ngModel)]="form.api_key" (ngModelChange)="change()" [placeholder]="copy().enterKey"><small>{{copy().keyStorage}}</small>
+          }
+        </div>
         <div class="field"><label for="ai-model">{{copy().defaultModel}}</label><select id="ai-model" name="model" [ngModel]="form.settings['model']" (ngModelChange)="setField('model',$event)" [disabled]="!models().length" [required]="form.enabled"><option value="">{{copy().selectModel}}</option>@if(form.settings['model'] && !models().includes(''+form.settings['model'])){<option [value]="form.settings['model']" disabled>{{form.settings['model']}} — {{copy().modelNotListed}}</option>}@for(model of models();track model){<option [value]="model">{{model}}</option>}</select><small>{{item.hasKey?copy().modelHelp:copy().saveKeyForModels}}</small>@if(item.hasKey && !busy() && !loading() && !models().length){<small>{{copy().noModels}}</small>}</div>
         <div class="field reasoning-control"><div class="reasoning-heading"><label for="ai-reasoning">{{copy().reasoning}}</label><output for="ai-reasoning">{{reasoningLabel(''+(form.settings['reasoning_effort']||''))}}</output></div><input id="ai-reasoning" name="reasoning" type="range" min="0" [max]="reasoningLevels().length || 1" step="1" [ngModel]="reasoningIndex()" (ngModelChange)="setReasoning(+$event)" [disabled]="!reasoningLevels().length" [attr.aria-valuetext]="reasoningLabel(''+(form.settings['reasoning_effort']||''))"><div class="reasoning-stops" aria-hidden="true"><span>{{copy().reasoningLabels.default}}</span>@for(level of reasoningLevels();track level){<span>{{reasoningLabel(level)}}</span>}</div><small>{{reasoningLevels().length?copy().reasoningHelp:copy().reasoningUnknown}}</small></div>
         @for(field of item.fields;track field){<div class="field"><label [for]="'ai-'+field">{{fieldLabel(field)}} <span class="muted">{{copy().optional}}</span></label><input [id]="'ai-'+field" [name]="field" maxlength="128" [ngModel]="form.settings[field]" (ngModelChange)="setField(field,$event)" autocomplete="off" spellcheck="false"></div>}
@@ -26,7 +34,7 @@
       @if(models().length){<p class="model-summary">{{copy().modelsFound}}: {{models().length}}</p>}
       <div class="provider-links"><a [href]="item.keyUrl" target="_blank" rel="noopener noreferrer">{{copy().manageKeys}} ↗</a><a [href]="item.docsUrl" target="_blank" rel="noopener noreferrer">{{copy().documentation}} ↗</a></div>
       <p class="endpoint"><span>{{copy().endpoint}}</span>{{item.endpoint}}</p>
-      @if(item.hasKey){<div class="key-removal">@if(confirmRemoval()){<p>{{copy().removeConfirm}}</p><div class="actions"><button type="button" class="danger" [disabled]="busy()" (click)="removeKey()">{{copy().confirmRemove}}</button><button type="button" class="secondary" [disabled]="busy()" (click)="confirmRemoval.set(false)">{{copy().cancel}}</button></div>}@else{<button type="button" class="danger" [disabled]="busy() || dirty()" (click)="confirmRemoval.set(true)">{{copy().removeKey}}</button>}</div>}
+
     </aside>
   </div>
 }
