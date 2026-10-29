@@ -258,7 +258,7 @@
     "channel": "Источник",
     "payment_paid": "Оплачено",
     "payment_refunded": "Возвращено",
-    "payment_unrecorded": "Оплата не зафиксирована",
+    "payment_unrecorded": "Не оплачено",
     "columnOptions": "Параметры столбца:",
     "ascending": "По возрастанию",
     "descending": "По убыванию",

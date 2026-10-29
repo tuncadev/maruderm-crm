@@ -258,7 +258,7 @@
     "channel": "Джерело",
     "payment_paid": "Оплачено",
     "payment_refunded": "Повернено",
-    "payment_unrecorded": "Оплату не зафіксовано",
+    "payment_unrecorded": "Не оплачено",
     "columnOptions": "Параметри стовпця:",
     "ascending": "За зростанням",
     "descending": "За спаданням",

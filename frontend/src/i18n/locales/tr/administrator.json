@@ -258,7 +258,7 @@
     "channel": "Kaynak",
     "payment_paid": "Ödendi",
     "payment_refunded": "İade edildi",
-    "payment_unrecorded": "Ödeme kaydı yok",
+    "payment_unrecorded": "Ödenmedi",
     "columnOptions": "Sütun seçenekleri:",
     "ascending": "Artan",
     "descending": "Azalan",

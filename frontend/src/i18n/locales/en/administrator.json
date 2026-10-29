@@ -258,7 +258,7 @@
     "channel": "Source",
     "payment_paid": "Paid",
     "payment_refunded": "Refunded",
-    "payment_unrecorded": "Payment not recorded",
+    "payment_unrecorded": "Not paid",
     "columnOptions": "Column options:",
     "ascending": "Ascending",
     "descending": "Descending",
