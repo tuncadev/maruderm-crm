@@ -2,15 +2,18 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class BrandingTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_branding_uses_wordpress_values_and_caches_the_response(): void
     {
-        config(['services.wordpress.branding_url' => 'https://wp.example.test/branding']);
+        config(['services.wordpress.branding_url' => 'https://wp.example.test/branding', 'services.wordpress.crm_key' => null]);
         Cache::flush();
         Http::preventStrayRequests();
         Http::fake(['https://wp.example.test/branding' => Http::response([
@@ -31,7 +34,7 @@ class BrandingTest extends TestCase
 
     public function test_wordpress_failure_returns_a_safe_response(): void
     {
-        config(['services.wordpress.branding_url' => 'https://wp.example.test/unavailable']);
+        config(['services.wordpress.branding_url' => 'https://wp.example.test/unavailable', 'services.wordpress.crm_key' => null]);
         Http::fake(['https://wp.example.test/unavailable' => Http::response('private server detail', 500)]);
 
         $this->getJson('/api/v1/branding')->assertStatus(503)
@@ -40,10 +43,25 @@ class BrandingTest extends TestCase
 
     public function test_missing_logo_allows_the_wordpress_name_to_be_used(): void
     {
-        config(['services.wordpress.branding_url' => 'https://wp.example.test/no-logo']);
+        config(['services.wordpress.branding_url' => 'https://wp.example.test/no-logo', 'services.wordpress.crm_key' => null]);
         Http::fake(['https://wp.example.test/no-logo' => Http::response(['name' => 'Another store'])]);
 
         $this->getJson('/api/v1/branding')->assertOk()
             ->assertExactJson(['name' => 'Another store', 'logoUrl' => null]);
+    }
+
+    public function test_branding_prefers_the_keyed_wordpress_bridge(): void
+    {
+        config(['services.woocommerce.url' => 'https://wp.example.test', 'services.wordpress.crm_key' => str_repeat('k', 40),
+            'services.wordpress.branding_url' => null]);
+        Cache::flush();
+        Http::preventStrayRequests();
+        Http::fake(['https://wp.example.test/wp-json/ecommerce-crm/v1/site' => Http::response([
+            'name' => 'Bridge store', 'logoUrl' => 'https://wp.example.test/logo.png', 'timezone' => 'Europe/Kyiv',
+        ])]);
+
+        $this->getJson('/api/v1/branding')->assertOk()
+            ->assertExactJson(['name' => 'Bridge store', 'logoUrl' => 'https://wp.example.test/logo.png']);
+        Http::assertSent(fn ($request) => $request->hasHeader('X-CRM-Key', str_repeat('k', 40)));
     }
 }

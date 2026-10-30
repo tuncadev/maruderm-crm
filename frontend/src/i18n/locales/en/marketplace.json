@@ -98,5 +98,52 @@
     "readAccess": "Run the product and order read checks. This does not grant publication permissions.",
     "content": "Prepare Ukrainian and Russian content, marketplace categories and usable product images.",
     "identity": "Match products by unique SKU/barcode and stable external IDs. Review updates and missing-product rules before any future import."
+  },
+  "rozetka": {
+    "title": "Rozetka",
+    "intro": "Seller account used to read Rozetka orders. The CRM only reads from Rozetka and never changes orders, products or shipments.",
+    "connection": "Seller API connection",
+    "username": "API username",
+    "usernameHint": "The Seller API login from the Rozetka seller cabinet › Settings › API.",
+    "password": "API password",
+    "passwordHint": "Sent to Rozetka only when signing in; it is not your cabinet login password unless they are the same.",
+    "savedPassword": "Password saved",
+    "replace": "Replace",
+    "language": "Content language",
+    "languageHint": "Language Rozetka uses for order and product texts.",
+    "languages": {
+      "uk": "Ukrainian",
+      "ru": "Russian"
+    },
+    "apiUrl": "API address",
+    "documentation": "Seller API documentation",
+    "security": "The username and password are encrypted on the server. The password is never shown again after saving.",
+    "test": "Test connection",
+    "removeCredentials": "Remove saved credentials",
+    "credentialsRemoved": "Credentials removed.",
+    "lastChecked": "Last checked {date}",
+    "saveFirst": "Save your changes before testing.",
+    "save": "Save settings",
+    "saved": "Settings saved.",
+    "testComplete": "Connection test finished:",
+    "statuses": {
+      "connected": "Connected",
+      "partial": "Partial",
+      "rejected": "Login rejected",
+      "unavailable": "Unavailable",
+      "not_tested": "Not tested"
+    },
+    "checkStates": {
+      "available": "Available",
+      "rejected": "Rejected",
+      "unavailable": "Unavailable"
+    },
+    "checks": {
+      "login": "Sign in",
+      "orders": "Orders (read)"
+    },
+    "conflict": "These settings were changed elsewhere. Reload the page and try again.",
+    "validationError": "Some values are not valid. Check the fields.",
+    "requestError": "The settings could not be saved. Try again."
   }
 }

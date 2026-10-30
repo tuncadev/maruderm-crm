@@ -192,7 +192,8 @@
       "openai": "API credentials, organization, project and default model",
       "anthropic": "Claude API credentials, workspace and default model",
       "gemini": "Gemini Developer API credentials and default model",
-      "nova_poshta": "Sender, sender branch and parcel defaults; directory reads only"
+      "nova_poshta": "Sender, sender branch and parcel defaults; directory reads only",
+      "rozetka": "Seller API account and order access, read only"
     },
     "points": {
       "store": {
@@ -227,7 +228,14 @@
       "payment": "Payment integrations",
       "fiscal": "Fiscal integrations"
     },
-    "groupEmpty": "No integrations connected yet."
+    "groupEmpty": "No integrations connected yet.",
+    "providerPoints": {
+      "rozetka": {
+        "one": "One encrypted seller login for the Rozetka Seller API.",
+        "two": "The connection test signs in and reads one page of orders.",
+        "three": "Nothing is ever written to Rozetka from the CRM."
+      }
+    }
   },
   "settings": {
     "sections": "Settings sections"

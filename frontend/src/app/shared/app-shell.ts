@@ -26,7 +26,8 @@ type Menu = 'language' | 'account' | null;
   imports: [RouterOutlet, RouterLink, RouterLinkActive, AiDock, Icon, RoleBadge, UserLabel],
   templateUrl: './app-shell.html',
   host: {
-    class: 'block min-h-svh overflow-x-hidden bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100',
+    class: 'isolate block min-h-svh overflow-x-hidden bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100',
+    '[class.crm-root]': 'isRoot()',
     '(document:click)': 'menu.set(null)',
     '(document:keydown.escape)': 'escape()',
   },

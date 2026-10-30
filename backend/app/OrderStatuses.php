@@ -25,11 +25,38 @@ class OrderStatuses
         'prom-draft' => ['checkout-draft', 'neutral'],
     ];
 
+    /**
+     * Rozetka Seller API stage ids (WordPress maruderm-rozetka-status-sync/statuses.json) grouped onto CRM keys.
+     * Group 3 cancellations and group 4 returns are all cancelled; the return itself shows as the delivery stage.
+     */
+    private const ROZETKA = [
+        'new' => [1, 7, 26, 47, 48, 52, 53, 54, 70, 79],
+        'confirmed' => [2, 15, 27, 46, 61, 80, 81],
+        'awaiting-prepayment' => [55],
+        'in-transit' => [3, 4, 5, 56, 57, 58, 59, 60, 62, 63, 64, 65, 66, 67, 69, 73, 74, 76, 78, 82],
+        'completed' => [6, 68, 86, 87, 92],
+    ];
+
+    private const TONES = ['new' => 'pending', 'confirmed' => 'processing', 'awaiting-prepayment' => 'pending',
+        'in-transit' => 'shipped', 'completed' => 'success', 'cancelled' => 'cancelled'];
+
     public static function describe(string $slug): array
     {
-        [$key, $tone] = self::MAP[$slug] ?? [$slug, 'neutral'];
+        [$key, $tone] = self::MAP[$slug] ?? (preg_match('/^rozetka-(\d+)$/D', $slug, $id) ? self::rozetka((int) $id[1]) : [$slug, 'neutral']);
 
         return ['slug' => $slug, 'key' => $key, 'tone' => $tone];
+    }
+
+    /** Every listed Rozetka id maps to a stage; an unlisted id is one of Rozetka's many cancellation reasons. */
+    private static function rozetka(int $id): array
+    {
+        foreach (self::ROZETKA as $key => $ids) {
+            if (in_array($id, $ids, true)) {
+                return [$key, self::TONES[$key]];
+            }
+        }
+
+        return ['cancelled', 'cancelled'];
     }
 
     public static function options(array $orders): array

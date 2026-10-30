@@ -98,5 +98,52 @@
     "readAccess": "Ürün ve sipariş okuma erişimini kontrol edin. Bu, yayınlama izni sağlamaz.",
     "content": "Ukraynaca ve Rusça içerikleri, pazaryeri kategorilerini ve uygun ürün görsellerini hazırlayın.",
     "identity": "Ürünleri benzersiz SKU/barkod ve sabit dış kimliklerle eşleştirin. Gelecekteki içe aktarmalardan önce güncelleme ve eksik ürün kurallarını inceleyin."
+  },
+  "rozetka": {
+    "title": "Rozetka",
+    "intro": "Rozetka siparişlerini okumak için kullanılan satıcı hesabı. CRM Rozetka'dan yalnızca okur; siparişleri, ürünleri veya gönderileri asla değiştirmez.",
+    "connection": "Seller API bağlantısı",
+    "username": "API kullanıcı adı",
+    "usernameHint": "Rozetka satıcı paneli › Ayarlar › API bölümündeki Seller API girişi.",
+    "password": "API şifresi",
+    "passwordHint": "Yalnızca oturum açarken Rozetka'ya gönderilir; aynı değilse panel giriş şifreniz değildir.",
+    "savedPassword": "Şifre kayıtlı",
+    "replace": "Değiştir",
+    "language": "İçerik dili",
+    "languageHint": "Rozetka'nın sipariş ve ürün metinleri için kullandığı dil.",
+    "languages": {
+      "uk": "Ukraynaca",
+      "ru": "Rusça"
+    },
+    "apiUrl": "API adresi",
+    "documentation": "Seller API belgeleri",
+    "security": "Kullanıcı adı ve şifre sunucuda şifrelenir. Şifre kaydedildikten sonra bir daha gösterilmez.",
+    "test": "Bağlantıyı test et",
+    "removeCredentials": "Kayıtlı giriş bilgilerini kaldır",
+    "credentialsRemoved": "Giriş bilgileri kaldırıldı.",
+    "lastChecked": "Son kontrol {date}",
+    "saveFirst": "Test etmeden önce değişikliklerinizi kaydedin.",
+    "save": "Ayarları kaydet",
+    "saved": "Ayarlar kaydedildi.",
+    "testComplete": "Bağlantı testi tamamlandı:",
+    "statuses": {
+      "connected": "Bağlı",
+      "partial": "Kısmi",
+      "rejected": "Giriş reddedildi",
+      "unavailable": "Kullanılamıyor",
+      "not_tested": "Test edilmedi"
+    },
+    "checkStates": {
+      "available": "Erişilebilir",
+      "rejected": "Reddedildi",
+      "unavailable": "Kullanılamıyor"
+    },
+    "checks": {
+      "login": "Oturum açma",
+      "orders": "Siparişler (okuma)"
+    },
+    "conflict": "Bu ayarlar başka bir yerde değiştirildi. Sayfayı yenileyip tekrar deneyin.",
+    "validationError": "Bazı değerler geçersiz. Alanları kontrol edin.",
+    "requestError": "Ayarlar kaydedilemedi. Tekrar deneyin."
   }
 }

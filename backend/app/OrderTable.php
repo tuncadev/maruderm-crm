@@ -8,9 +8,9 @@ class OrderTable
 {
     public const COLUMNS = ['number', 'customer', 'status', 'paymentMethod', 'shippingMethods', 'paymentStatus', 'source', 'carrier', 'deliveryStatus', 'itemCount', 'total', 'createdAt'];
 
-    public function __construct(private WooCommerceOrders $orders, private PromOrders $prom) {}
+    public function __construct(private WooCommerceOrders $orders, private PromOrders $prom, private RozetkaOrders $rozetka) {}
 
-    /** WooCommerce stays required; an unreachable Prom is reported in unavailableSources instead of hiding the store. */
+    /** WooCommerce stays required; an unreachable marketplace is reported in unavailableSources instead of hiding the store. */
     public function listing(array $filters): array
     {
         $rows = $this->orders->tableRows($filters['search'] ?? '');
@@ -19,6 +19,11 @@ class OrderTable
             $rows = [...$rows, ...$this->prom->tableRows($filters['search'] ?? '')];
         } catch (Throwable) {
             $unavailable[] = 'prom';
+        }
+        try {
+            $rows = [...$rows, ...$this->rozetka->tableRows($filters['search'] ?? '')];
+        } catch (Throwable) {
+            $unavailable[] = 'rozetka';
         }
 
         return [...$this->listingRows($rows, $filters), 'unavailableSources' => $unavailable];

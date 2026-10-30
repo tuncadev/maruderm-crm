@@ -25,6 +25,7 @@ export const routes: Routes = [
       { path: 'integrations/woocommerce', loadComponent: () => import('./features/root/woocommerce').then(m => m.WooCommerceSettings) },
       { path: 'integrations/nova-poshta', loadComponent: () => import('./features/root/nova-poshta').then(m => m.NovaPoshtaSettings) },
       { path: 'marketplace-integrations', loadComponent: () => import('./features/marketplaces/marketplaces').then(m => m.Marketplaces) },
+      { path: 'marketplace-integrations/rozetka', loadComponent: () => import('./features/marketplaces/rozetka').then(m => m.RozetkaSettings) },
       { path: 'marketplace-integrations/prom', loadComponent: () => import('./features/marketplaces/prom').then(m => m.PromSettings) },
       { path: 'ai-integrations', loadComponent: () => import('./features/ai/integrations').then(m => m.AiIntegrations) },
       { path: 'ai-integrations/openai', loadComponent: () => import('./features/ai/provider-pages').then(m => m.OpenAiSettings) },

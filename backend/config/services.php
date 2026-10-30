@@ -16,6 +16,7 @@ return [
 
     'wordpress' => [
         'branding_url' => env('WORDPRESS_BRANDING_URL'),
+        'crm_key' => env('WORDPRESS_CRM_KEY'),
     ],
 
     /*

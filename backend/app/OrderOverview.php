@@ -9,7 +9,7 @@ use Throwable;
 
 class OrderOverview
 {
-    public function __construct(private WooCommerceOrders $orders, private PromOrders $prom) {}
+    public function __construct(private WooCommerceOrders $orders, private PromOrders $prom, private RozetkaOrders $rozetka) {}
 
     public function get(string $period, ?string $from = null, ?string $to = null): array
     {
@@ -20,7 +20,7 @@ class OrderOverview
             $start = CarbonImmutable::parse($from, 'Europe/Kyiv')->startOfDay();
             $end = CarbonImmutable::parse($to, 'Europe/Kyiv')->endOfDay()->min($now);
         }
-        $identity = hash('sha256', (string) config('services.woocommerce.url').(string) config('services.woocommerce.key').'|'.$this->prom->identity());
+        $identity = hash('sha256', (string) config('services.woocommerce.url').(string) config('services.woocommerce.key').'|'.$this->prom->identity().'|'.$this->rozetka->identity());
 
         return Cache::remember('order-overview.'.$identity.'.'.$period.'.'.$start->toDateString().'.'.$end->toDateString(), 30, function () use ($period, $start, $end, $now): array {
             $dates = [];
@@ -33,6 +33,11 @@ class OrderOverview
                 $rows = [...$rows, ...$this->prom->overviewRows($start, $end)];
             } catch (Throwable) {
                 $unavailable[] = 'prom';
+            }
+            try {
+                $rows = [...$rows, ...$this->rozetka->overviewRows($start, $end)];
+            } catch (Throwable) {
+                $unavailable[] = 'rozetka';
             }
             $groups = [];
             foreach ($rows as $row) {

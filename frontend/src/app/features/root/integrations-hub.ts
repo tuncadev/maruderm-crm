@@ -27,7 +27,7 @@ import { DOTS, UI } from '../../shared/ui';
             <h2 [id]="'group-' + group" class="mb-2 text-xs font-semibold tracking-wide text-zinc-600 uppercase dark:text-zinc-400">{{ copy().integrations.groups[group] }}</h2>
             <ul class="space-y-2">
               @for (item of inGroup(group); track item.key) {
-                <li><button type="button" [attr.aria-pressed]="item.key === selectedKey()" (click)="selectedKey.set(item.key)" class="flex min-h-14 w-full items-center gap-3 rounded-xl border border-s-4 border-zinc-200 bg-white p-3 text-start hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 aria-pressed:ring-2 aria-pressed:ring-blue-600 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:aria-pressed:ring-blue-500 dark:focus-visible:outline-blue-400" [class]="brands[item.key].card">
+                <li><button type="button" [attr.aria-pressed]="item.key === selectedKey()" (click)="selectedKey.set(item.key)" class="flex min-h-14 w-full items-center gap-3 rounded-xl border border-s-4 border-zinc-200 bg-white/30 p-3 backdrop-blur-md text-start hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 aria-pressed:ring-2 aria-pressed:ring-blue-600 dark:border-zinc-800 dark:bg-zinc-900/30 dark:hover:bg-zinc-800 dark:aria-pressed:ring-blue-500 dark:focus-visible:outline-blue-400" [class]="brands[item.key].card">
                   <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white p-1.5 dark:border-zinc-700"><img [src]="brands[item.key].logo" alt="" class="max-h-full max-w-full object-contain" /></span>
                   <span class="min-w-0 flex-1"><span class="block font-medium">{{ item.name }}</span><span class="block truncate text-xs text-zinc-600 dark:text-zinc-400">{{ copy().states[item.state] }}</span></span>
                   <span class="size-2.5 rounded-full" [class]="dots[connectionTones[item.state]]" aria-hidden="true"></span>
@@ -48,7 +48,7 @@ import { DOTS, UI } from '../../shared/ui';
           </div>
           <div class="space-y-5 p-6">
             <ul class="space-y-2 text-sm">
-              @for (point of points(item.kind); track $index) {
+              @for (point of points(item); track $index) {
                 <li class="flex items-start gap-2"><crm-icon name="check" class="mt-0.5 size-4 text-green-700 dark:text-green-400" />{{ point }}</li>
               }
             </ul>
@@ -77,8 +77,10 @@ export class IntegrationsHub {
     return this.connections.items().filter(item => integrationGroup(item.kind) === group);
   }
 
-  protected points(kind: ConnectionHealth['kind']): string[] {
-    return Object.values(this.copy().integrations.points[kind]);
+  /** A provider with its own notes (Rozetka's single seller login) overrides its kind's shared points. */
+  protected points(item: ConnectionHealth): string[] {
+    const integrations = this.copy().integrations;
+    return Object.values(item.key === 'rozetka' ? integrations.providerPoints.rozetka : integrations.points[item.kind]);
   }
 
   constructor() {
