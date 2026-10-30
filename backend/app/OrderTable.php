@@ -2,15 +2,30 @@
 
 namespace App;
 
+use Throwable;
+
 class OrderTable
 {
-    public const COLUMNS = ['number', 'customer', 'status', 'paymentMethod', 'shippingMethods', 'paymentStatus', 'source', 'itemCount', 'total', 'createdAt'];
+    public const COLUMNS = ['number', 'customer', 'status', 'paymentMethod', 'shippingMethods', 'paymentStatus', 'source', 'carrier', 'deliveryStatus', 'itemCount', 'total', 'createdAt'];
 
-    public function __construct(private WooCommerceOrders $orders) {}
+    public function __construct(private WooCommerceOrders $orders, private PromOrders $prom) {}
 
+    /** WooCommerce stays required; an unreachable Prom is reported in unavailableSources instead of hiding the store. */
     public function listing(array $filters): array
     {
         $rows = $this->orders->tableRows($filters['search'] ?? '');
+        $unavailable = [];
+        try {
+            $rows = [...$rows, ...$this->prom->tableRows($filters['search'] ?? '')];
+        } catch (Throwable) {
+            $unavailable[] = 'prom';
+        }
+
+        return [...$this->listingRows($rows, $filters), 'unavailableSources' => $unavailable];
+    }
+
+    public function listingRows(array $rows, array $filters): array
+    {
         $statuses = OrderStatuses::options($rows);
         $rows = array_values(array_filter($rows, function (array $row) use ($filters): bool {
             if (! empty($filters['statuses']) && ! in_array($row['status'], $filters['statuses'], true)) {
@@ -19,7 +34,7 @@ class OrderTable
             foreach ($filters['columns'] ?? [] as $column => $query) {
                 $value = $row[$column];
                 $value = is_array($value) ? implode(', ', $value) : (string) $value;
-                $matches = in_array($column, ['status', 'paymentStatus', 'source'], true)
+                $matches = in_array($column, ['status', 'paymentStatus', 'source', 'carrier', 'deliveryStatus'], true)
                     ? $value === $query : mb_stripos($value, $query ?? '') !== false;
                 if ($query !== null && $query !== '' && ! $matches) {
                     return false;
@@ -37,7 +52,7 @@ class OrderTable
                 ? (float) $left <=> (float) $right
                 : strnatcasecmp((string) $left, (string) $right);
 
-            return ($comparison ?: $a['id'] <=> $b['id']) * $direction;
+            return ($comparison ?: [$a['source'], $a['id']] <=> [$b['source'], $b['id']]) * $direction;
         });
         $size = (int) ($filters['per_page'] ?? 10);
         $total = count($rows);

@@ -222,9 +222,9 @@
       "in-transit": "Yolda",
       "paid": "Ödendi"
     },
-    "source": "Bağlı WooCommerce mağazasından siparişler",
+    "source": "Bağlı WooCommerce mağazasından ve Prom.ua'dan gelen siparişler",
     "readOnly": "Salt okunur",
-    "loading": "WooCommerce siparişleri yükleniyor…",
+    "loading": "Siparişler yükleniyor…",
     "signIn": "Özel sipariş verilerini görmek için CRM’ye giriş yapın.",
     "login": "CRM’ye giriş yap",
     "forbidden": "Sipariş erişimi şimdilik yalnızca Root ve Yöneticiye açıktır.",
@@ -250,7 +250,7 @@
     "taxNote": "Ürün toplamları vergi hariçtir. Sipariş toplamı WooCommerce’deki vergi ve kargo tutarlarını içerir.",
     "notSignedIn": "Giriş yapılmadı",
     "root": "Root",
-    "otherSample": "Genel bakış ve Siparişler WooCommerce verilerini kullanır. Diğer sayfalar örnektir. Tarihler Europe/Kyiv saatindedir; veriler 30 saniye içinde yenilenir.",
+    "otherSample": "Genel bakış ve Siparişler WooCommerce ve Prom.ua verilerini kullanır. Diğer menü sayfaları tasarım örneği olarak kalır. Metrikler Europe/Kyiv tarihlerini kullanır ve 30 saniye içinde yenilenir.",
     "showOnPage": "Sayfada göster",
     "paymentType": "Ödeme türü",
     "deliveryType": "Teslimat türü",
@@ -266,7 +266,62 @@
     "clearFilter": "Filtreyi temizle",
     "dateFormat": "YYYY-AA-GG",
     "filterNote": "Birden fazla durum rozeti seçebilirsiniz. Tümü, durum seçimlerini temizler. Sütun okları, sayfalamadan önce eşleşen tüm siparişleri filtreler ve sıralar. Ayrıntılar için sipariş numarasına tıklayın.",
-    "applyFilter": "Filtreyi uygula"
+    "applyFilter": "Filtreyi uygula",
+    "promUnavailable": "Prom.ua siparişleri yüklenemedi, bu yüzden yalnızca WooCommerce siparişleri gösteriliyor. Tekrar deneyin veya Root'tan Prom.ua bağlantısını kontrol etmesini isteyin.",
+    "filters": "Sipariş filtreleri",
+    "any": "Tümü",
+    "carrier": "Kargo firması",
+    "deliveryStatus": "Teslimat durumu",
+    "actions": "İşlemler",
+    "sortBy": "Sırala",
+    "clearFilters": "Filtreleri temizle",
+    "viewDetails": "Ayrıntıları görüntüle",
+    "openInSource": "{number} numaralı siparişi {source} içinde aç",
+    "notTracked": "Kaynak teslimat durumu sağlamıyor",
+    "sorts": {
+      "newest": "Önce en yeni",
+      "oldest": "Önce en eski",
+      "totalDesc": "Tutar: yüksekten düşüğe",
+      "totalAsc": "Tutar: düşükten yükseğe"
+    },
+    "carriers": {
+      "nova_poshta": "Nova Poshta",
+      "ukrposhta": "Ukrposhta",
+      "meest": "Meest",
+      "rozetka": "Rozetka Delivery",
+      "pickup": "Mağazadan teslim",
+      "courier": "Kurye",
+      "other": "Diğer",
+      "none": "Teslimat yok"
+    },
+    "deliveryStatuses": {
+      "label_created": "Gönderi belgesi oluşturuldu",
+      "in_transit": "Yolda",
+      "arrived": "Şubede",
+      "delivered": "Teslim edildi",
+      "returned": "İade edildi",
+      "unknown": "Diğer durum"
+    },
+    "copyTracking": "{number} gönderi numarasını kopyala",
+    "copied": "Gönderi numarası kopyalandı.",
+    "carrierNow": "Kargo durumu:",
+    "trackingUnavailable": "Nova Poshta takibi şu anda yüklenemedi.",
+    "steps": {
+      "received": "Yeni sipariş alındı",
+      "payment": {
+        "paid": "Ödeme alındı",
+        "cod_collected": "Kapıda ödeme tahsil edildi",
+        "cod_waiting": "Kapıda ödeme",
+        "bank_waiting": "Banka havalesi bekleniyor",
+        "unpaid": "Ödeme bekleniyor"
+      },
+      "ttn": "Gönderi belgesi (TTN) oluşturuldu",
+      "delivering": "Teslimatta",
+      "delivered": "Teslim edildi"
+    },
+    "orderCancelled": "Sipariş iptal edildi",
+    "stepDone": "tamamlandı",
+    "stepPending": "henüz değil"
   },
   "loadingRequests": "Yükleniyor…",
   "overviewData": {
@@ -281,8 +336,9 @@
     "readyToShip": "Gönderime hazır",
     "failed": "Başarısız siparişler",
     "empty": "Bu dönemde sipariş yok.",
-    "notice": "Genel bakış ve Siparişler WooCommerce verilerini kullanır. Diğer sayfalar örnektir. Tarihler Europe/Kyiv saatindedir; veriler 30 saniye içinde yenilenir.",
-    "unavailable": "Genel bakış yüklenemedi. Örnek rakamlarla değiştirilmez."
+    "notice": "Genel bakış ve Siparişler WooCommerce ve Prom.ua verilerini kullanır. Diğer menü sayfaları tasarım örneği olarak kalır. Metrikler Europe/Kyiv tarihlerini kullanır ve 30 saniye içinde yenilenir.",
+    "unavailable": "Genel bakış yüklenemedi. Örnek rakamlarla değiştirilmez.",
+    "promUnavailable": "Prom.ua siparişleri yüklenemedi, bu yüzden bu rakamlar yalnızca WooCommerce siparişlerini içeriyor."
   },
   "overviewCurrency": "Para birimi",
   "overviewBreakdown": "Sipariş durumu dağılımı",

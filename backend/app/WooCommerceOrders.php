@@ -59,7 +59,7 @@ class WooCommerceOrders
 
     public function find(int $id): ?array
     {
-        $response = $this->request('/'.$id, ['_fields' => 'id,number,status,currency,total,date_created_gmt,billing,shipping,line_items,payment_method_title,date_paid_gmt,shipping_lines,shipping_total,total_tax,discount_total'], true);
+        $response = $this->request('/'.$id, ['_fields' => 'id,number,status,currency,total,date_created_gmt,billing,shipping,line_items,payment_method,payment_method_title,date_paid_gmt,date_completed_gmt,shipping_lines,shipping_total,total_tax,discount_total'], true);
         if ($response->status() === 404) {
             return null;
         }
@@ -68,7 +68,10 @@ class WooCommerceOrders
             throw new RuntimeException('Invalid order.');
         }
 
+        $paymentType = (string) ((WooCommerceSettings::record()->settings['payment_methods'] ?? [])[(string) ($order['payment_method'] ?? '')] ?? 'other');
+
         return [...$this->summary($order),
+            ...app(OrderTimeline::class)->woocommerce($order, OrderStatuses::describe((string) ($order['status'] ?? ''))['key'], $paymentType),
             'billing' => $this->address($order['billing'] ?? [], true),
             'shipping' => $this->address($order['shipping'] ?? [], false),
             'paymentMethod' => (string) ($order['payment_method_title'] ?? ''),
@@ -82,6 +85,7 @@ class WooCommerceOrders
                 'sku' => (string) ($line['sku'] ?? ''), 'quantity' => (int) ($line['quantity'] ?? 0),
                 'subtotal' => (string) ($line['subtotal'] ?? '0'), 'total' => (string) ($line['total'] ?? '0'),
                 'tax' => (string) ($line['total_tax'] ?? '0'),
+                'image' => WooCommerceClient::validUrl($line['image']['src'] ?? null) ? $line['image']['src'] : null,
             ], $order['line_items'] ?? []),
         ];
     }
@@ -90,6 +94,8 @@ class WooCommerceOrders
     public function tableRows(string $search): array
     {
         $rows = [];
+        $mapping = (array) (WooCommerceSettings::record()->settings['delivery_methods'] ?? []);
+        $store = rtrim((string) app(WooCommerceClient::class)->credentials()['url'], '/');
         $deadline = microtime(true) + 20;
         for ($page = 1; $page <= 20; $page++) {
             if (microtime(true) > $deadline) {
@@ -124,6 +130,12 @@ class WooCommerceOrders
                     'shippingMethods' => array_values(array_map(fn ($line) => (string) ($line['method_title'] ?? ''), $order['shipping_lines'] ?? [])),
                     'paymentStatus' => $stage === 'refunded' ? 'refunded' : (! empty($order['date_paid_gmt']) || $stage === 'paid' ? 'paid' : 'unrecorded'),
                     'source' => $source,
+                    'carrier' => OrderDelivery::wooCarrier($order['shipping_lines'] ?? [], $mapping),
+                    'deliveryStatus' => OrderDelivery::wooStatus($stage),
+                    // Waybills are created in KeyCRM and are not stored on the WooCommerce order.
+                    'trackingNumber' => null,
+                    // HPOS order editor in the store's own admin; the CRM only links to it.
+                    'adminUrl' => WooCommerceClient::validUrl($store) ? $store.'/wp-admin/admin.php?page=wc-orders&action=edit&id='.(int) ($order['id'] ?? 0) : null,
                     'products' => array_values(array_map(fn ($line) => [
                         'name' => (string) ($line['name'] ?? ''), 'sku' => (string) ($line['sku'] ?? ''),
                         'quantity' => (int) ($line['quantity'] ?? 0),

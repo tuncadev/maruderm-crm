@@ -11,25 +11,31 @@ export interface OrderSummary {
   total: string; createdAt: string | null; customer: string; city: string; itemCount: number;
 }
 export interface OrderRow extends OrderSummary {
-  paymentMethod: string; shippingMethods: string[]; paymentStatus: 'paid' | 'refunded' | 'unrecorded'; source: string;
+  paymentMethod: string; shippingMethods: string[]; paymentStatus: 'paid' | 'refunded' | 'unrecorded'; source: string; account?: number;
+  carrier: string; deliveryStatus: string | null; trackingNumber: string | null; adminUrl: string | null;
   products: { name: string; sku: string; quantity: number }[];
 }
 export type OrderAddress = Partial<Record<'first_name' | 'last_name' | 'company' | 'address_1' | 'address_2' | 'city' | 'state' | 'postcode' | 'country' | 'email' | 'phone', string>>;
 export interface OrderDetails extends OrderSummary {
   billing: OrderAddress; shipping: OrderAddress; paymentMethod: string; paidAt: string | null; shippingMethods: string[];
   shippingTotal: string; taxTotal: string; discountTotal: string;
-  lines: { id: number; name: string; sku: string; quantity: number; subtotal: string; total: string; tax: string }[];
+  timeline?: OrderStep[]; cancelled?: boolean; trackingStatus?: string | null; trackingFailed?: boolean;
+  lines: { id: number; name: string; sku: string; quantity: number; subtotal: string; total: string; tax: string; image?: string | null }[];
 }
-export interface OrderPage { orders: OrderRow[]; statuses: StatusOption[]; page: number; perPage: number; total: number; lastPage: number; }
+export interface OrderStep { key: 'received' | 'payment' | 'ttn' | 'delivering' | 'delivered'; state: string | null; done: boolean; at: string | null; detail: string | null; }
+export interface OrderPage { orders: OrderRow[]; statuses: StatusOption[]; page: number; perPage: number; total: number; lastPage: number; unavailableSources?: string[]; }
 export interface OverviewGroup {
   currency: string; orderCount: number; orderValue: string; averageValue: string; paidCount: number;
   awaitingPayment: number; readyToShip: number; failed: number;
   daily: { date: string; value: string }[]; statuses: { key: string; tone: StatusTone; count: number }[];
 }
-export interface OrderOverview { period: string; timezone: string; from: string; until: string; updatedAt: string; groups: OverviewGroup[]; }
-export interface OrderQuery { page?: number; perPage?: number; search?: string; statuses?: readonly string[]; }
+export interface OrderOverview { period: string; timezone: string; from: string; until: string; updatedAt: string; groups: OverviewGroup[]; unavailableSources?: string[]; }
+export interface OrderQuery {
+  page?: number; perPage?: number; search?: string; statuses?: readonly string[];
+  columns?: Record<string, string>; sort?: string; direction?: 'asc' | 'desc';
+}
 
-// Read-only WooCommerce orders through the existing session-protected Laravel endpoints.
+// Read-only WooCommerce and Prom.ua orders through the existing session-protected Laravel endpoints.
 @Injectable({ providedIn: 'root' })
 export class OrdersApi {
   private readonly http = inject(HttpClient);
@@ -41,11 +47,14 @@ export class OrdersApi {
     let params = new HttpParams().set('table', 1).set('page', query.page || 1).set('per_page', query.perPage || 20);
     if (query.search?.trim()) params = params.set('search', query.search.trim());
     for (const slug of query.statuses || []) params = params.append('statuses[]', slug);
+    for (const [column, value] of Object.entries(query.columns || {})) if (value) params = params.set(`columns[${column}]`, value);
+    if (query.sort) params = params.set('sort', query.sort).set('direction', query.direction || 'desc');
     return this.http.get<OrderPage>(this.base, { params }).pipe(catchError(error => this.fail(error)));
   }
 
-  get(id: number) {
-    return this.http.get<OrderDetails>(`${this.base}/${id}`).pipe(catchError(error => this.fail(error)));
+  get(order: Pick<OrderRow, 'id' | 'source' | 'account'>) {
+    const path = order.source === 'prom' && order.account ? `prom/${order.account}/${order.id}` : `${order.id}`;
+    return this.http.get<OrderDetails>(`${this.base}/${path}`).pipe(catchError(error => this.fail(error)));
   }
 
   overview(period: 'week' | 'month' | 'custom', from?: string, to?: string) {

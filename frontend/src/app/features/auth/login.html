@@ -4,7 +4,7 @@
       @if (branding.data()?.logoUrl && !logoFailed()) {
         <img class="h-8 max-w-40 object-contain" [src]="branding.data()!.logoUrl" [alt]="branding.name()" (error)="logoFailed.set(true)">
       } @else { <span class="text-xl font-semibold">{{ branding.name() }}</span> }
-      <img class="h-10 w-28 object-contain" src="/assets/branding/CRM-Logo.png" alt="CRM" width="1774" height="887">
+      <img class="h-10 w-28 object-contain" src="/assets/branding/crm-new-logo.png" alt="CRM" width="1774" height="887">
     </a>
     <div class="max-w-lg max-lg:hidden">
       <h1 id="brand-heading" class="text-4xl font-semibold tracking-tight">{{ copy().auth.heroFirst }}<br>{{ copy().auth.heroSecond }}</h1>

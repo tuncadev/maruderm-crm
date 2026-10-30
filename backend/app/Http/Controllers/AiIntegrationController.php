@@ -38,10 +38,12 @@ class AiIntegrationController extends Controller
             'enabled' => ['required', 'boolean'],
             'remove_key' => ['sometimes', 'boolean'],
             'api_key' => ['nullable', 'prohibited_if:remove_key,true', 'string', 'max:4096', 'regex:/^[\x21-\x7E]+$/'],
-            'settings' => ['required', 'array:'.implode(',', ['model', 'timeout', 'reasoning_effort', ...$definition['fields']])],
+            'settings' => ['required', 'array:'.implode(',', ['model', 'timeout', 'reasoning_effort', 'instructions', 'apply_instructions', ...$definition['fields']])],
             'settings.reasoning_effort' => ['nullable', 'string', Rule::in(['', ...$reasoningLevels])],
             'settings.model' => ['nullable', 'string', 'max:200', 'regex:/^[a-zA-Z0-9][a-zA-Z0-9._:\/-]*$/'],
             'settings.timeout' => ['required', 'integer', 'min:5', 'max:60'],
+            'settings.instructions' => ['nullable', 'string', 'max:8000'],
+            'settings.apply_instructions' => ['sometimes', 'boolean'],
         ];
         foreach ($definition['fields'] as $field) {
             $rules['settings.'.$field] = ['nullable', 'string', 'max:128', 'regex:/^[a-zA-Z0-9_-]+$/'];
@@ -58,6 +60,7 @@ class AiIntegrationController extends Controller
                 $integration->api_key = $data['api_key'];
             }
             $settings = array_map(fn ($value) => $value ?? '', [...AiProviders::defaults($provider), ...$data['settings']]);
+            $settings['apply_instructions'] = (bool) $settings['apply_instructions'];
             if ($data['enabled'] && (empty($integration->api_key) || $settings['model'] === '')) {
                 throw ValidationException::withMessages(['enabled' => 'ai_key_and_model_required']);
             }

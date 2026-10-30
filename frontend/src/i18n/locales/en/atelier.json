@@ -55,7 +55,8 @@
   "kinds": {
     "store": "Store",
     "marketplace": "Marketplace",
-    "ai": "AI provider"
+    "ai": "AI provider",
+    "shipping": "Carrier"
   },
   "greetings": {
     "morning": "Good morning, {name}",
@@ -190,7 +191,8 @@
       "prom": "Client accounts, access checks and import references",
       "openai": "API credentials, organization, project and default model",
       "anthropic": "Claude API credentials, workspace and default model",
-      "gemini": "Gemini Developer API credentials and default model"
+      "gemini": "Gemini Developer API credentials and default model",
+      "nova_poshta": "Sender, sender branch and parcel defaults; directory reads only"
     },
     "points": {
       "store": {
@@ -207,12 +209,25 @@
         "one": "One encrypted API key per provider.",
         "two": "Choose the default model after the key is accepted.",
         "three": "Run a connection test whenever settings change."
+      },
+      "shipping": {
+        "one": "The carrier API key is encrypted on the server.",
+        "two": "The CRM only reads senders, cities and branches.",
+        "three": "No waybills are created from the CRM yet."
       }
     },
     "storeSecurity": "The store keys are encrypted on the server. The CRM only sends read requests to the store.",
     "keySecurity": "Keys are encrypted on the server. They are never shown again after saving.",
     "configure": "Configure",
-    "rootManages": "Root manages connection settings"
+    "rootManages": "Root manages connection settings",
+    "groups": {
+      "ai": "AI integrations",
+      "marketplace": "Marketplace integrations",
+      "delivery": "Delivery integrations",
+      "payment": "Payment integrations",
+      "fiscal": "Fiscal integrations"
+    },
+    "groupEmpty": "No integrations connected yet."
   },
   "settings": {
     "sections": "Settings sections"

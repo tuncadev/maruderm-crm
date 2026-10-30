@@ -222,9 +222,9 @@
       "in-transit": "In transit",
       "paid": "Paid"
     },
-    "source": "Orders from the connected WooCommerce store",
+    "source": "Orders from the connected WooCommerce store and Prom.ua",
     "readOnly": "Read only",
-    "loading": "Loading WooCommerce orders…",
+    "loading": "Loading orders…",
     "signIn": "Sign in to the CRM to view private order data.",
     "login": "Sign in to CRM",
     "forbidden": "Order access is currently available to Root and Administrator only.",
@@ -250,7 +250,7 @@
     "taxNote": "Line totals are before tax. The order total includes tax and shipping, as recorded in WooCommerce.",
     "notSignedIn": "Not signed in",
     "root": "Root",
-    "otherSample": "Overview and Orders use WooCommerce data. Other menu pages remain design samples. Metrics use Europe/Kyiv dates and refresh within 30 seconds.",
+    "otherSample": "Overview and Orders use WooCommerce and Prom.ua data. Other menu pages remain design samples. Metrics use Europe/Kyiv dates and refresh within 30 seconds.",
     "showOnPage": "Show on page",
     "paymentType": "Payment type",
     "deliveryType": "Delivery type",
@@ -266,7 +266,62 @@
     "clearFilter": "Clear filter",
     "dateFormat": "YYYY-MM-DD",
     "filterNote": "Select several status badges to combine them. All clears status selections. Column arrows filter and sort all matching orders before pagination. Expand an order ID for details.",
-    "applyFilter": "Apply filter"
+    "applyFilter": "Apply filter",
+    "promUnavailable": "Prom.ua orders could not be loaded, so only WooCommerce orders are shown. Try again or ask Root to check the Prom.ua connection.",
+    "filters": "Order filters",
+    "any": "All",
+    "carrier": "Delivery service",
+    "deliveryStatus": "Delivery status",
+    "actions": "Actions",
+    "sortBy": "Sort by",
+    "clearFilters": "Clear filters",
+    "viewDetails": "View details",
+    "openInSource": "Open order {number} in {source}",
+    "notTracked": "No delivery status from the source",
+    "sorts": {
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "totalDesc": "Total: high to low",
+      "totalAsc": "Total: low to high"
+    },
+    "carriers": {
+      "nova_poshta": "Nova Poshta",
+      "ukrposhta": "Ukrposhta",
+      "meest": "Meest",
+      "rozetka": "Rozetka Delivery",
+      "pickup": "Pickup",
+      "courier": "Courier",
+      "other": "Other",
+      "none": "No delivery"
+    },
+    "deliveryStatuses": {
+      "label_created": "Label created",
+      "in_transit": "In transit",
+      "arrived": "At the branch",
+      "delivered": "Delivered",
+      "returned": "Returned",
+      "unknown": "Other status"
+    },
+    "copyTracking": "Copy waybill {number}",
+    "copied": "Waybill number copied.",
+    "carrierNow": "Carrier status:",
+    "trackingUnavailable": "Nova Poshta tracking could not be loaded right now.",
+    "steps": {
+      "received": "New order received",
+      "payment": {
+        "paid": "Payment received",
+        "cod_collected": "Cash on delivery collected",
+        "cod_waiting": "Cash on delivery",
+        "bank_waiting": "Waiting for bank transfer",
+        "unpaid": "Awaiting payment"
+      },
+      "ttn": "Waybill (TTN) created",
+      "delivering": "Delivering",
+      "delivered": "Delivered"
+    },
+    "orderCancelled": "Order cancelled",
+    "stepDone": "done",
+    "stepPending": "not yet"
   },
   "loadingRequests": "Loading…",
   "overviewData": {
@@ -281,8 +336,9 @@
     "readyToShip": "Ready to ship",
     "failed": "Failed orders",
     "empty": "No orders in this period.",
-    "notice": "Overview and Orders use WooCommerce data. Other menu pages remain design samples. Metrics use Europe/Kyiv dates and refresh within 30 seconds.",
-    "unavailable": "Overview could not be loaded. No sample figures are substituted."
+    "notice": "Overview and Orders use WooCommerce and Prom.ua data. Other menu pages remain design samples. Metrics use Europe/Kyiv dates and refresh within 30 seconds.",
+    "unavailable": "Overview could not be loaded. No sample figures are substituted.",
+    "promUnavailable": "Prom.ua orders could not be loaded, so these figures include WooCommerce orders only."
   },
   "overviewCurrency": "Currency",
   "overviewBreakdown": "Order status breakdown",

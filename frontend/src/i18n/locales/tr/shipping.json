@@ -1,0 +1,87 @@
+{
+  "novaPoshta": {
+    "title": "Nova Poshta",
+    "intro": "Gönderiler için kargo hesabı: API anahtarı, gönderici, gönderim şubesi ve koli varsayılanları. CRM yalnızca Nova Poshta dizinlerini okur ve asla gönderi belgesi oluşturmaz.",
+    "connection": "Bağlantı",
+    "apiKey": "API anahtarı",
+    "savedKey": "Kayıtlı anahtar {preview}",
+    "replace": "Değiştir",
+    "apiKeyHint": "32 karakter. Nova Poshta kurumsal hesabında › Ayarlar › Güvenlik bölümünden oluşturun.",
+    "security": "Anahtar sunucuda şifrelenir ve kaydedildikten sonra bir daha gösterilmez.",
+    "test": "Bağlantıyı test et",
+    "removeKey": "Kayıtlı anahtarı kaldır",
+    "lastChecked": "Son kontrol {date}",
+    "saveFirst": "Test etmeden önce değişikliklerinizi kaydedin.",
+    "sender": "Gönderici",
+    "senderHint": "Nova Poshta hesabınızdaki gönderici firma ve iletişim kişisi.",
+    "loadSenders": "Nova Poshta'dan yükle",
+    "counterparty": "Gönderici firma",
+    "contact": "İletişim kişisi",
+    "choose": "Seçin…",
+    "notSet": "Belirtilmedi",
+    "phone": "Gönderici telefonu",
+    "phoneHint": "380 ile başlayan 12 rakam.",
+    "branch": "Gönderim şubesi",
+    "branchHint": "Kolilerin teslim edildiği Nova Poshta şubesi.",
+    "city": "Şehir",
+    "warehouse": "Şube",
+    "findCity": "Şehir bul",
+    "search": "Ara",
+    "noResults": "Sonuç bulunamadı.",
+    "findWarehouse": "Bu şehirde şube bul",
+    "warehousePlaceholder": "Numara veya sokak",
+    "defaults": "Koli varsayılanları",
+    "defaultsHint": "Yeni gönderiler için başlangıç değerleri olarak kullanılır.",
+    "payer": "Kargo ücretini ödeyen",
+    "codPayer": "Kapıda ödeme komisyonunu ödeyen",
+    "payers": {
+      "Sender": "Gönderici",
+      "Recipient": "Alıcı"
+    },
+    "cargoType": "Gönderi türü",
+    "cargoTypes": {
+      "Parcel": "Koli",
+      "Cargo": "Yük",
+      "Documents": "Evrak"
+    },
+    "paymentMethod": "Kargo ödemesi",
+    "paymentMethods": {
+      "Cash": "Nakit",
+      "NonCash": "Nakitsiz"
+    },
+    "weight": "Ağırlık, kg",
+    "size": "Boyutlar, cm",
+    "length": "Uzunluk",
+    "width": "Genişlik",
+    "height": "Yükseklik",
+    "description": "İçerik açıklaması",
+    "save": "Ayarları kaydet",
+    "saved": "Ayarlar kaydedildi.",
+    "testComplete": "Bağlantı testi tamamlandı:",
+    "statuses": {
+      "connected": "Bağlı",
+      "partial": "Kısmi",
+      "rejected": "Anahtar reddedildi",
+      "unavailable": "Erişilemiyor",
+      "not_tested": "Test edilmedi"
+    },
+    "checkStates": {
+      "available": "Bulundu",
+      "missing": "Hesapta bulunamadı",
+      "not_set": "Belirtilmedi",
+      "rejected": "Anahtar reddedildi",
+      "unavailable": "Erişilemiyor"
+    },
+    "checks": {
+      "api_key": "API anahtarı",
+      "sender": "Gönderici firma",
+      "contact": "İletişim kişisi",
+      "warehouse": "Gönderim şubesi"
+    },
+    "lookupNeedsKey": "Önce bir API anahtarı kaydedin.",
+    "lookupUnavailable": "Nova Poshta'ya ulaşılamadı. Tekrar deneyin.",
+    "conflict": "Bu ayarlar başka bir yerde değiştirildi. Sayfayı yenileyip tekrar deneyin.",
+    "validationError": "Bazı değerler geçersiz. Alanları kontrol edin.",
+    "requestError": "Ayarlar kaydedilemedi. Tekrar deneyin."
+  }
+}

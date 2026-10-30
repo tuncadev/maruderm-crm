@@ -55,7 +55,8 @@
   "kinds": {
     "store": "Mağaza",
     "marketplace": "Pazar yeri",
-    "ai": "Yapay zekâ sağlayıcısı"
+    "ai": "Yapay zekâ sağlayıcısı",
+    "shipping": "Kargo"
   },
   "greetings": {
     "morning": "Günaydın, {name}",
@@ -190,7 +191,8 @@
       "prom": "Müşteri hesapları, erişim kontrolleri ve içe aktarma kaynakları",
       "openai": "API kimlik bilgileri, kuruluş, proje ve varsayılan model",
       "anthropic": "Claude API kimlik bilgileri, çalışma alanı ve varsayılan model",
-      "gemini": "Gemini Developer API kimlik bilgileri ve varsayılan model"
+      "gemini": "Gemini Developer API kimlik bilgileri ve varsayılan model",
+      "nova_poshta": "Gönderici, gönderim şubesi ve koli varsayılanları; yalnızca dizin okuma"
     },
     "points": {
       "store": {
@@ -207,12 +209,25 @@
         "one": "Sağlayıcı başına bir şifreli API anahtarı.",
         "two": "Anahtar kabul edildikten sonra varsayılan modeli seçin.",
         "three": "Ayarlar her değiştiğinde bağlantı testi çalıştırın."
+      },
+      "shipping": {
+        "one": "Kargo API anahtarı sunucuda şifrelenir.",
+        "two": "CRM yalnızca göndericileri, şehirleri ve şubeleri okur.",
+        "three": "CRM henüz gönderi belgesi (TTN) oluşturmaz."
       }
     },
     "storeSecurity": "Mağaza anahtarları sunucuda şifrelenir. CRM mağazaya yalnızca okuma istekleri gönderir.",
     "keySecurity": "Anahtarlar sunucuda şifrelenir. Kaydedildikten sonra bir daha gösterilmez.",
     "configure": "Yapılandır",
-    "rootManages": "Bağlantı ayarlarını Root yönetir"
+    "rootManages": "Bağlantı ayarlarını Root yönetir",
+    "groups": {
+      "ai": "Yapay zekâ entegrasyonları",
+      "marketplace": "Pazaryeri entegrasyonları",
+      "delivery": "Teslimat entegrasyonları",
+      "payment": "Ödeme entegrasyonları",
+      "fiscal": "Mali entegrasyonlar"
+    },
+    "groupEmpty": "Henüz bağlı entegrasyon yok."
   },
   "settings": {
     "sections": "Ayar bölümleri"

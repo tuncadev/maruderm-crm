@@ -1,0 +1,119 @@
+<ng-template #mark let-size let-brand="brand">
+  @if (brand === 'openai') {
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" [class]="size">
+      @for (angle of knot; track angle) { <rect x="8.2" y="2.6" width="7.6" height="18.8" rx="3.8" [attr.transform]="'rotate(' + angle + ' 12 12)'" /> }
+    </svg>
+  } @else {
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" [class]="size">
+      @for (ray of spark; track ray.angle) { <rect x="11" [attr.y]="12 - ray.length" width="2" [attr.height]="ray.length" rx="1" [attr.transform]="'rotate(' + ray.angle + ' 12 12)'" /> }
+    </svg>
+  }
+</ng-template>
+
+<button #launcher type="button" class="fixed bottom-4 end-4 z-40 inline-flex min-h-14 items-center gap-2.5 rounded-full px-4 text-sm font-semibold shadow-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-5" [class]="theme().launcher" [attr.aria-expanded]="open()" aria-controls="ai-dock" (click)="toggle()">
+  <ng-container *ngTemplateOutlet="mark; context: { $implicit: 'size-6', brand: provider() }" />
+  <span class="sr-only sm:not-sr-only">{{ open() ? copy().close : copy().launch.replace('{provider}', copy().providers[provider()].short) }}</span>
+</button>
+
+@if (open()) {
+  <section id="ai-dock" role="dialog" aria-modal="false" aria-labelledby="ai-dock-title" aria-describedby="ai-dock-mode" class="fixed inset-x-0 bottom-0 top-16 z-50 flex flex-col overflow-hidden border-zinc-200 bg-white text-zinc-900 shadow-2xl sm:inset-x-auto sm:end-4 sm:top-20 sm:bottom-22 sm:w-md sm:rounded-2xl sm:border dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100" (keydown.escape)="close()">
+    <header class="flex items-center gap-3 border-b px-4 py-3" [class]="theme().header">
+      <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl" [class]="theme().mark"><ng-container *ngTemplateOutlet="mark; context: { $implicit: 'size-6', brand: provider() }" /></span>
+      <div class="min-w-0 flex-1">
+        <h2 id="ai-dock-title" class="truncate font-semibold leading-tight">{{ copy().providers[provider()].name }}</h2>
+        <p id="ai-dock-mode" class="truncate text-xs text-zinc-600 dark:text-zinc-400">
+          {{ status()?.model || copy().title }} · <span [class]="theme().accent">{{ status()?.instructionsApplied ? copy().instructionsOn : copy().testMode }}</span>@if (status()?.fileTools) { · <span [class]="theme().accent">{{ copy().filesOn }}</span> }
+        </p>
+      </div>
+      <button type="button" class="inline-flex size-10 items-center justify-center rounded-lg text-zinc-700 hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:focus-visible:outline-blue-400" [disabled]="!turns().length" [title]="copy().newChat" (click)="newChat()"><span class="sr-only">{{ copy().newChat }}</span><crm-icon name="plus" /></button>
+      <button type="button" class="inline-flex size-10 items-center justify-center rounded-lg text-zinc-700 hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:focus-visible:outline-blue-400" [title]="copy().close" (click)="close()"><span class="sr-only">{{ copy().close }}</span><crm-icon name="x" /></button>
+    </header>
+
+    @if (statuses(); as items) {
+      <div role="group" [attr.aria-label]="copy().chooseProvider" class="flex gap-2 border-b border-zinc-200 px-4 py-2.5 dark:border-zinc-800">
+        @for (item of items; track item.provider) {
+          <button type="button" class="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:outline-blue-400" [class]="item.provider === provider() ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900' : 'border-zinc-300 text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800'" [attr.aria-pressed]="item.provider === provider()" [disabled]="streaming()" (click)="choose(item.provider)">
+            <span class="inline-flex size-6 items-center justify-center rounded-md" [class]="themes[item.provider].mark"><ng-container *ngTemplateOutlet="mark; context: { $implicit: 'size-4', brand: item.provider }" /></span>
+            {{ copy().providers[item.provider].short }}
+            @if (!item.available) { <span class="text-xs font-normal opacity-80">({{ copy().notSetUp }})</span> }
+          </button>
+        }
+      </div>
+    }
+
+    <div #log role="log" aria-live="polite" [attr.aria-busy]="streaming()" [attr.aria-label]="copy().conversation" tabindex="0" class="flex-1 space-y-4 overflow-y-auto px-4 py-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600">
+      @if (statusFailed()) {
+        <p role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">{{ copy().statusError }}</p>
+      } @else if (!status()) {
+        <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">{{ copy().loading }}</p>
+      } @else if (!status()!.available) {
+        <div class="rounded-xl border border-zinc-200 p-5 text-sm dark:border-zinc-700">
+          <p class="font-medium">{{ copy().unavailableTitle }}</p>
+          <p class="mt-1 text-zinc-600 dark:text-zinc-400">{{ copy().unavailable.replace('{provider}', copy().providers[provider()].vendor) }}</p>
+          <a [routerLink]="['/root/ai-integrations', provider()]" (click)="open.set(false)" class="mt-3 inline-flex min-h-10 items-center gap-1 rounded-sm font-medium text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-400">{{ copy().configure }} <crm-icon name="arrow" class="size-4" /></a>
+        </div>
+      } @else if (!turns().length) {
+        <div class="flex flex-col items-center px-2 pt-6 text-center">
+          <span class="inline-flex size-16 items-center justify-center rounded-2xl" [class]="theme().mark"><ng-container *ngTemplateOutlet="mark; context: { $implicit: 'size-10', brand: provider() }" /></span>
+          <p class="mt-4 text-lg font-semibold">{{ copy().emptyTitle }}</p>
+          <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ copy().emptyText }}</p>
+          <ul class="mt-6 grid w-full gap-2 text-start">
+            @for (key of suggestionKeys; track key) {
+              @let item = copy().suggestions[key];
+              <li><button type="button" class="w-full rounded-xl border border-zinc-300 px-4 py-3 text-sm hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-zinc-700 dark:hover:bg-zinc-800 dark:focus-visible:outline-blue-400" (click)="suggest(item)">{{ item }}</button></li>
+            }
+          </ul>
+        </div>
+      } @else {
+        @for (turn of turns(); track $index; let last = $last) {
+          @if (turn.role === 'user') {
+            <div class="flex justify-end">
+              <p class="max-w-5/6 whitespace-pre-wrap wrap-anywhere rounded-2xl rounded-ee-sm px-4 py-2.5 text-sm leading-relaxed" [class]="theme().user"><span class="sr-only">{{ copy().you }}: </span>{{ turn.content }}</p>
+            </div>
+          } @else {
+            <div class="flex items-start gap-2.5">
+              @let brand = turn.provider ?? provider();
+              <span class="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-lg" [class]="themes[brand].mark"><ng-container *ngTemplateOutlet="mark; context: { $implicit: 'size-4', brand: brand }" /></span>
+              <div class="min-w-0 flex-1">
+                @for (part of turn.parts ?? []; track $index) {
+                  @if (part.kind === 'text') {
+                    <p class="mb-2 whitespace-pre-wrap wrap-anywhere rounded-2xl rounded-ss-sm bg-zinc-100 px-4 py-2.5 text-sm leading-relaxed text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100"><span class="sr-only">{{ copy().providers[brand].short }}: </span>{{ part.text }}</p>
+                  } @else {
+                    <p class="mb-2 flex items-start gap-2 rounded-lg border px-3 py-2 text-xs" [class]="part.ok ? 'border-zinc-300 text-zinc-700 dark:border-zinc-700 dark:text-zinc-300' : 'border-red-300 text-red-800 dark:border-red-800 dark:text-red-300'">
+                      <crm-icon [name]="part.ok ? (part.name === 'write_file' || part.name === 'edit_file' ? 'check' : 'search') : 'x'" class="mt-px size-4" />
+                      <span class="min-w-0 wrap-anywhere"><span class="font-medium">{{ copy().tools[part.name] }}</span> <code class="font-mono">{{ part.path }}</code>@if (!part.ok) { · {{ copy().toolFailed }} }</span>
+                    </p>
+                  }
+                }
+                @if (last && streaming()) {
+                  <p class="inline-flex items-center gap-1 rounded-2xl rounded-ss-sm bg-zinc-100 px-4 py-3.5 dark:bg-zinc-800">
+                    <span class="sr-only">{{ copy().writing }}</span>
+                    <span class="size-1.5 animate-bounce rounded-full bg-zinc-500 motion-reduce:animate-none dark:bg-zinc-400" aria-hidden="true"></span>
+                    <span class="size-1.5 animate-bounce rounded-full bg-zinc-500 delay-150 motion-reduce:animate-none dark:bg-zinc-400" aria-hidden="true"></span>
+                    <span class="size-1.5 animate-bounce rounded-full bg-zinc-500 delay-300 motion-reduce:animate-none dark:bg-zinc-400" aria-hidden="true"></span>
+                  </p>
+                }
+                @if (turn.notice) {
+                  <p class="mt-1.5 text-xs" [class]="turn.notice === 'stopped' || turn.notice === 'max_tokens' ? 'text-zinc-600 dark:text-zinc-400' : 'text-red-700 dark:text-red-300'">{{ copy().notices[turn.notice] }}</p>
+                }
+              </div>
+            </div>
+          }
+        }
+      }
+    </div>
+
+    <form class="border-t border-zinc-200 p-3 dark:border-zinc-800" (ngSubmit)="send()">
+      <label for="ai-dock-input" class="sr-only">{{ copy().inputLabel }}</label>
+      <div class="flex items-end gap-2">
+        <textarea #input id="ai-dock-input" name="message" rows="2" maxlength="8000" aria-describedby="ai-dock-hint" [placeholder]="copy().placeholder.replace('{provider}', copy().providers[provider()].short)" [(ngModel)]="draft" [disabled]="!status()?.available" (keydown)="keydown($event)" class="block max-h-40 min-h-12 w-full resize-none rounded-xl border border-zinc-500 bg-zinc-50 px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-2 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-500 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-400" [class]="theme().focus"></textarea>
+        @if (streaming()) {
+          <button type="button" class="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-zinc-500 text-zinc-800 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus-visible:outline-blue-400" (click)="stop()"><span class="sr-only">{{ copy().stop }}</span><crm-icon name="stop" /></button>
+        } @else {
+          <button type="submit" class="inline-flex size-12 shrink-0 items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50" [class]="theme().send" [disabled]="!draft.trim() || !status()?.available"><span class="sr-only">{{ copy().send }}</span><crm-icon name="send" /></button>
+        }
+      </div>
+      <p id="ai-dock-hint" class="mt-1.5 px-1 text-xs text-zinc-600 dark:text-zinc-400">{{ copy().hint }}</p>
+    </form>
+  </section>
+}

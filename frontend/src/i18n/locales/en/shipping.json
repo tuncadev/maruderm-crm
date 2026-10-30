@@ -1,0 +1,87 @@
+{
+  "novaPoshta": {
+    "title": "Nova Poshta",
+    "intro": "Carrier account used for shipments: API key, sender, sender branch and parcel defaults. The CRM only reads Nova Poshta directories and never creates waybills.",
+    "connection": "Connection",
+    "apiKey": "API key",
+    "savedKey": "Saved key {preview}",
+    "replace": "Replace",
+    "apiKeyHint": "32 characters. Create it in the Nova Poshta business account › Settings › Security.",
+    "security": "The key is encrypted on the server and never shown again after saving.",
+    "test": "Test connection",
+    "removeKey": "Remove saved key",
+    "lastChecked": "Last checked {date}",
+    "saveFirst": "Save your changes before testing.",
+    "sender": "Sender",
+    "senderHint": "The sender counterparty and contact person from your Nova Poshta account.",
+    "loadSenders": "Load from Nova Poshta",
+    "counterparty": "Sender counterparty",
+    "contact": "Contact person",
+    "choose": "Choose…",
+    "notSet": "Not set",
+    "phone": "Sender phone",
+    "phoneHint": "12 digits starting with 380.",
+    "branch": "Sender branch",
+    "branchHint": "The Nova Poshta branch parcels are handed in at.",
+    "city": "City",
+    "warehouse": "Branch",
+    "findCity": "Find city",
+    "search": "Search",
+    "noResults": "Nothing found.",
+    "findWarehouse": "Find branch in this city",
+    "warehousePlaceholder": "Number or street",
+    "defaults": "Parcel defaults",
+    "defaultsHint": "Used as the starting values for new shipments.",
+    "payer": "Delivery paid by",
+    "codPayer": "Cash on delivery fee paid by",
+    "payers": {
+      "Sender": "Sender",
+      "Recipient": "Recipient"
+    },
+    "cargoType": "Shipment type",
+    "cargoTypes": {
+      "Parcel": "Parcel",
+      "Cargo": "Cargo",
+      "Documents": "Documents"
+    },
+    "paymentMethod": "Delivery payment",
+    "paymentMethods": {
+      "Cash": "Cash",
+      "NonCash": "Non-cash"
+    },
+    "weight": "Weight, kg",
+    "size": "Size, cm",
+    "length": "Length",
+    "width": "Width",
+    "height": "Height",
+    "description": "Contents description",
+    "save": "Save settings",
+    "saved": "Settings saved.",
+    "testComplete": "Connection test finished:",
+    "statuses": {
+      "connected": "Connected",
+      "partial": "Partial",
+      "rejected": "Key rejected",
+      "unavailable": "Unavailable",
+      "not_tested": "Not tested"
+    },
+    "checkStates": {
+      "available": "Found",
+      "missing": "Not found in the account",
+      "not_set": "Not set",
+      "rejected": "Key rejected",
+      "unavailable": "Unavailable"
+    },
+    "checks": {
+      "api_key": "API key",
+      "sender": "Sender counterparty",
+      "contact": "Contact person",
+      "warehouse": "Sender branch"
+    },
+    "lookupNeedsKey": "Save an API key first.",
+    "lookupUnavailable": "Nova Poshta could not be reached. Try again.",
+    "conflict": "These settings were changed elsewhere. Reload the page and try again.",
+    "validationError": "Some values are not valid. Check the highlighted fields.",
+    "requestError": "The settings could not be saved. Try again."
+  }
+}

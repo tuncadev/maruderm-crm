@@ -1,0 +1,120 @@
+<nav [class]="ui.crumb" [attr.aria-label]="atelier().breadcrumb"><a routerLink="/root/integrations" [class]="ui.link">{{ atelier().nav.integrations }}</a> / {{ copy().title }}</nav>
+<h1 [class]="ui.h1">{{ copy().title }}</h1>
+<p [class]="ui.muted">{{ copy().intro }}</p>
+@if (error()) { <p role="alert" [class]="ui.error">{{ error() }}</p> }
+<p role="status" aria-live="polite" [class]="notice() ? ui.notice : 'sr-only'">{{ notice() }}</p>
+
+@if (loading()) {
+  <p [class]="ui.muted + ' mt-6'">{{ atelier().loading }}</p>
+} @else if (data(); as item) {
+  @if (form; as f) {
+    <form class="mt-6 space-y-6" (ngSubmit)="save()">
+      <section [class]="ui.card" aria-labelledby="np-connection">
+        <div class="flex flex-wrap items-center gap-3 border-b border-zinc-200 p-5 dark:border-zinc-800">
+          <h2 id="np-connection" [class]="ui.h2 + ' flex-1'">{{ copy().connection }}</h2>
+          <crm-tone-badge [label]="status(item.status)" [tone]="tone(item.status)" />
+        </div>
+        <div class="space-y-3 p-5">
+          <label for="np-key" [class]="ui.label">{{ copy().apiKey }}</label>
+          @if (!item.hasKey || replacingKey()) {
+            <input id="np-key" name="api_key" type="password" autocomplete="off" spellcheck="false" maxlength="32" [class]="ui.field + ' font-mono'" [(ngModel)]="f.api_key" (ngModelChange)="changed()" aria-describedby="np-key-hint" />
+          } @else {
+            <p class="flex min-h-10 flex-wrap items-center gap-2 text-sm"><span class="font-mono">{{ copy().savedKey.replace('{preview}', item.keyPreview || '') }}</span><button type="button" [class]="ui.small" (click)="replacingKey.set(true)">{{ copy().replace }}</button></p>
+          }
+          <p id="np-key-hint" [class]="ui.faint">{{ copy().apiKeyHint }}</p>
+          <p [class]="ui.info"><crm-icon name="lock" class="size-4" />{{ copy().security }}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 border-t border-zinc-200 p-5 dark:border-zinc-800">
+          <button type="button" [class]="ui.secondary" [disabled]="busy() || dirty() || !item.hasKey" (click)="test()"><crm-icon name="refresh" class="size-4" />{{ copy().test }}</button>
+          @if (item.hasKey) { <button type="button" [class]="ui.danger" [disabled]="busy()" (click)="removeKey()">{{ copy().removeKey }}</button> }
+          @if (item.checkedAt) { <span [class]="ui.faint">{{ copy().lastChecked.replace('{date}', date(item.checkedAt)) }}</span> }
+          @if (dirty()) { <span [class]="ui.faint">{{ copy().saveFirst }}</span> }
+        </div>
+        @if (checkEntries(item).length) {
+          <ul class="grid gap-2 border-t border-zinc-200 p-5 text-sm sm:grid-cols-2 dark:border-zinc-800" [attr.aria-label]="copy().test">
+            @for (entry of checkEntries(item); track entry[0]) {
+              <li class="flex items-center justify-between gap-2"><span>{{ checkLabel(entry[0]) }}</span><crm-tone-badge [label]="check(entry[1])" [tone]="checkTone(entry[1])" /></li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section [class]="ui.card + ' p-5'" aria-labelledby="np-sender">
+        <div class="flex flex-wrap items-start gap-3"><div class="flex-1"><h2 id="np-sender" [class]="ui.h2">{{ copy().sender }}</h2><p [class]="ui.muted">{{ copy().senderHint }}</p></div>
+          <button type="button" [class]="ui.small" [disabled]="busy() || !item.hasKey" (click)="loadSenders()"><crm-icon name="refresh" class="size-4" />{{ copy().loadSenders }}</button></div>
+        @if (lookupError()) { <p [class]="ui.info + ' mt-4'" role="alert"><crm-icon name="info" class="size-4" />{{ lookupError() }}</p> }
+        <div class="mt-4 grid gap-5 sm:grid-cols-2">
+          @if (senders(); as list) {
+            <div><label for="np-counterparty" [class]="ui.label">{{ copy().counterparty }}</label>
+              <select id="np-counterparty" name="counterparty" [class]="ui.field" [ngModel]="f.settings.sender.counterparty_ref" (ngModelChange)="pickSender($event)">
+                <option value="">{{ copy().choose }}</option>
+                @for (sender of list; track sender.ref) { <option [value]="sender.ref">{{ sender.name }}</option> }
+              </select></div>
+            <div><label for="np-contact" [class]="ui.label">{{ copy().contact }}</label>
+              <select id="np-contact" name="contact" [class]="ui.field" [ngModel]="f.settings.sender.contact_ref" (ngModelChange)="pickContact($event)">
+                <option value="">{{ copy().choose }}</option>
+                @for (contact of contacts(); track contact.ref) { <option [value]="contact.ref">{{ contact.name }}</option> }
+              </select></div>
+          } @else {
+            <div><p [class]="ui.label">{{ copy().counterparty }}</p><p class="min-h-10 text-sm">{{ f.settings.sender.counterparty_name || copy().notSet }}</p></div>
+            <div><p [class]="ui.label">{{ copy().contact }}</p><p class="min-h-10 text-sm">{{ f.settings.sender.contact_name || copy().notSet }}</p></div>
+          }
+          <div><label for="np-phone" [class]="ui.label">{{ copy().phone }}</label>
+            <input id="np-phone" name="phone" type="tel" inputmode="numeric" autocomplete="off" maxlength="12" [class]="ui.field" [(ngModel)]="f.settings.sender.phone" (ngModelChange)="changed()" aria-describedby="np-phone-hint" placeholder="380…" />
+            <p id="np-phone-hint" [class]="ui.faint + ' mt-1'">{{ copy().phoneHint }}</p></div>
+        </div>
+      </section>
+
+      <section [class]="ui.card + ' p-5'" aria-labelledby="np-branch">
+        <h2 id="np-branch" [class]="ui.h2">{{ copy().branch }}</h2>
+        <p [class]="ui.muted">{{ copy().branchHint }}</p>
+        <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+          <div><dt [class]="ui.label">{{ copy().city }}</dt><dd>{{ f.settings.sender.city_name || copy().notSet }}</dd></div>
+          <div><dt [class]="ui.label">{{ copy().warehouse }}</dt><dd>{{ f.settings.sender.warehouse_name || copy().notSet }}</dd></div>
+        </dl>
+        <div class="mt-5 grid gap-5 sm:grid-cols-2">
+          <div><label for="np-city-search" [class]="ui.label">{{ copy().findCity }}</label>
+            <div class="flex gap-2"><input id="np-city-search" name="city_search" [class]="ui.field" maxlength="60" [(ngModel)]="citySearch" (keydown.enter)="$event.preventDefault(); searchCities()" />
+              <button type="button" [class]="ui.secondary" [disabled]="busy() || !item.hasKey || citySearch.trim().length < 2" (click)="searchCities()">{{ copy().search }}</button></div>
+            @if (cities(); as list) {
+              <ul class="mt-2 max-h-60 divide-y divide-zinc-200 overflow-y-auto rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800" [attr.aria-label]="copy().city">
+                @for (city of list; track city.ref) { <li><button type="button" class="block min-h-10 w-full px-3 py-2 text-start text-sm hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-blue-600 dark:hover:bg-zinc-800" (click)="pickCity(city)">{{ city.name }}@if (city.area) { <span class="text-zinc-600 dark:text-zinc-400"> · {{ city.area }}</span> }</button></li> }
+                @empty { <li class="p-3 text-sm text-zinc-600 dark:text-zinc-400">{{ copy().noResults }}</li> }
+              </ul>
+            }
+          </div>
+          <div><label for="np-branch-search" [class]="ui.label">{{ copy().findWarehouse }}</label>
+            <div class="flex gap-2"><input id="np-branch-search" name="branch_search" [class]="ui.field" maxlength="60" [(ngModel)]="warehouseSearch" (keydown.enter)="$event.preventDefault(); searchWarehouses()" [placeholder]="copy().warehousePlaceholder" />
+              <button type="button" [class]="ui.secondary" [disabled]="busy() || !item.hasKey || !f.settings.sender.city_ref" (click)="searchWarehouses()">{{ copy().search }}</button></div>
+            @if (warehouses(); as list) {
+              <ul class="mt-2 max-h-60 divide-y divide-zinc-200 overflow-y-auto rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800" [attr.aria-label]="copy().warehouse">
+                @for (warehouse of list; track warehouse.ref) { <li><button type="button" class="block min-h-10 w-full px-3 py-2 text-start text-sm hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-blue-600 dark:hover:bg-zinc-800" (click)="pickWarehouse(warehouse)">{{ warehouse.name }}</button></li> }
+                @empty { <li class="p-3 text-sm text-zinc-600 dark:text-zinc-400">{{ copy().noResults }}</li> }
+              </ul>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section [class]="ui.card + ' p-5'" aria-labelledby="np-defaults">
+        <h2 id="np-defaults" [class]="ui.h2">{{ copy().defaults }}</h2>
+        <p [class]="ui.muted">{{ copy().defaultsHint }}</p>
+        <div class="mt-4 grid gap-5 sm:grid-cols-2">
+          <div><label for="np-payer" [class]="ui.label">{{ copy().payer }}</label><select id="np-payer" name="payer" [class]="ui.field" [(ngModel)]="f.settings.shipment.payer" (ngModelChange)="changed()">@for (value of payers; track value) { <option [value]="value">{{ copy().payers[value] }}</option> }</select></div>
+          <div><label for="np-cod-payer" [class]="ui.label">{{ copy().codPayer }}</label><select id="np-cod-payer" name="cod_payer" [class]="ui.field" [(ngModel)]="f.settings.shipment.cod_payer" (ngModelChange)="changed()">@for (value of payers; track value) { <option [value]="value">{{ copy().payers[value] }}</option> }</select></div>
+          <div><label for="np-cargo" [class]="ui.label">{{ copy().cargoType }}</label><select id="np-cargo" name="cargo_type" [class]="ui.field" [(ngModel)]="f.settings.shipment.cargo_type" (ngModelChange)="changed()">@for (value of cargoTypes; track value) { <option [value]="value">{{ copy().cargoTypes[value] }}</option> }</select></div>
+          <div><label for="np-payment" [class]="ui.label">{{ copy().paymentMethod }}</label><select id="np-payment" name="payment_method" [class]="ui.field" [(ngModel)]="f.settings.shipment.payment_method" (ngModelChange)="changed()">@for (value of paymentMethods; track value) { <option [value]="value">{{ copy().paymentMethods[value] }}</option> }</select></div>
+          <div><label for="np-weight" [class]="ui.label">{{ copy().weight }}</label><input id="np-weight" name="weight" type="number" min="0.1" max="1000" step="0.1" [class]="ui.field" [(ngModel)]="f.settings.shipment.weight" (ngModelChange)="changed()" /></div>
+          <fieldset class="grid grid-cols-3 gap-2"><legend [class]="ui.label">{{ copy().size }}</legend>
+            <label class="text-xs">{{ copy().length }}<input name="length" type="number" min="0" max="300" step="1" [class]="ui.field + ' mt-1'" [(ngModel)]="f.settings.shipment.length" (ngModelChange)="changed()" /></label>
+            <label class="text-xs">{{ copy().width }}<input name="width" type="number" min="0" max="300" step="1" [class]="ui.field + ' mt-1'" [(ngModel)]="f.settings.shipment.width" (ngModelChange)="changed()" /></label>
+            <label class="text-xs">{{ copy().height }}<input name="height" type="number" min="0" max="300" step="1" [class]="ui.field + ' mt-1'" [(ngModel)]="f.settings.shipment.height" (ngModelChange)="changed()" /></label>
+          </fieldset>
+          <div class="sm:col-span-2"><label for="np-description" [class]="ui.label">{{ copy().description }}</label><input id="np-description" name="description" maxlength="100" [class]="ui.field" [(ngModel)]="f.settings.shipment.description" (ngModelChange)="changed()" /></div>
+        </div>
+      </section>
+
+      <div class="flex justify-end"><button type="submit" [class]="ui.primary" [disabled]="busy() || !dirty()"><crm-icon name="check" class="size-4" />{{ copy().save }}</button></div>
+    </form>
+  }
+}

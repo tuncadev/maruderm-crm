@@ -1,6 +1,7 @@
 <?php
 
 use App\AiProviders;
+use App\Http\Controllers\AiChatController;
 use App\Http\Controllers\AiIntegrationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AvatarController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PasswordLinkController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ShippingIntegrationController;
 use App\Http\Controllers\StaffRequestController;
 use App\Http\Controllers\StoreIntegrationController;
 use App\Http\Controllers\TeamController;
@@ -33,6 +35,7 @@ Route::prefix('api/v1')->group(function (): void {
             Route::get('orders', [OrderController::class, 'index']);
             Route::get('orders/overview', [OrderController::class, 'overview']);
             Route::get('orders/{orderId}', [OrderController::class, 'show'])->whereNumber('orderId');
+            Route::get('orders/prom/{connectionId}/{orderId}', [OrderController::class, 'showProm'])->whereNumber(['connectionId', 'orderId']);
         });
         Route::middleware(['can:catalog.view', 'throttle:60,1'])->group(function (): void {
             Route::get('products', [ProductController::class, 'index']);
@@ -47,6 +50,14 @@ Route::prefix('api/v1')->group(function (): void {
         Route::get('request-teams', [StaffRequestController::class, 'teams']);
         Route::post('staff-requests', [StaffRequestController::class, 'store'])->middleware('throttle:10,1');
         Route::middleware('can:root.access')->group(function (): void {
+            Route::prefix('shipping-integrations/nova-poshta')->group(function (): void {
+                Route::get('/', [ShippingIntegrationController::class, 'show']);
+                Route::put('/', [ShippingIntegrationController::class, 'save'])->middleware('throttle:20,1');
+                Route::post('test', [ShippingIntegrationController::class, 'test'])->middleware('throttle:5,1');
+                Route::get('senders', [ShippingIntegrationController::class, 'senders'])->middleware('throttle:10,1');
+                Route::get('cities', [ShippingIntegrationController::class, 'cities'])->middleware('throttle:60,1');
+                Route::get('warehouses', [ShippingIntegrationController::class, 'warehouses'])->middleware('throttle:60,1');
+            });
             Route::prefix('marketplace-integrations/prom')->group(function (): void {
                 Route::get('/', [MarketplaceController::class, 'show']);
                 Route::put('/', [MarketplaceController::class, 'save'])->middleware('throttle:20,1');
@@ -66,6 +77,9 @@ Route::prefix('api/v1')->group(function (): void {
                 Route::post('test', [StoreIntegrationController::class, 'test'])->middleware('throttle:5,1');
                 Route::get('options', [StoreIntegrationController::class, 'options'])->middleware('throttle:20,1');
             });
+            // Root-only while the assistant is tested without role restrictions (owner request 2026-10-30).
+            Route::get('ai-chat', [AiChatController::class, 'show']);
+            Route::post('ai-chat', [AiChatController::class, 'send'])->middleware('throttle:20,1');
             Route::get('ai-integrations', [AiIntegrationController::class, 'index']);
             Route::get('ai-integrations/{provider}', [AiIntegrationController::class, 'show'])->whereIn('provider', AiProviders::IDS);
             Route::put('ai-integrations/{provider}', [AiIntegrationController::class, 'update'])->whereIn('provider', AiProviders::IDS)->middleware('throttle:20,1');

@@ -18,6 +18,11 @@ class OrderStatuses
         'departing' => ['in-transit', 'shipped'], 'keycrm-10' => ['in-transit', 'shipped'],
         'keycrm-12' => ['completed', 'success'], 'keycrm-19' => ['cancelled', 'cancelled'],
         'keycrm-20' => ['paid', 'paid'],
+        // Prom.ua stages, prefixed by PromOrders so they never collide with WooCommerce slugs.
+        'prom-pending' => ['new', 'pending'], 'prom-received' => ['confirmed', 'processing'],
+        'prom-paid' => ['paid', 'paid'], 'prom-delivered' => ['completed', 'success'],
+        'prom-canceled' => ['cancelled', 'cancelled'], 'prom-cancelled' => ['cancelled', 'cancelled'],
+        'prom-draft' => ['checkout-draft', 'neutral'],
     ];
 
     public static function describe(string $slug): array

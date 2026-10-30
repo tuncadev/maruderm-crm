@@ -1,0 +1,63 @@
+{
+  "title": "AI assistant",
+  "launch": "Ask {provider}",
+  "close": "Close assistant",
+  "conversation": "Conversation",
+  "newChat": "New chat",
+  "testMode": "Test mode, instructions off",
+  "instructionsOn": "Saved instructions on",
+  "loading": "Connecting…",
+  "statusError": "The assistant could not be reached. Close it and try again.",
+  "unavailableTitle": "The assistant is not set up yet",
+  "unavailable": "Enable {provider} with an API key and a model under AI Integrations, then open the assistant again.",
+  "configure": "Open AI Integrations",
+  "emptyTitle": "How can I help today?",
+  "emptyText": "Ask a question, draft a customer reply or think through a task.",
+  "suggestions": {
+    "reply": "Draft a polite reply to a customer asking where their order is",
+    "plan": "Help me plan a weekly stock check for the warehouse",
+    "explain": "Explain the difference between gross and net margin"
+  },
+  "you": "You",
+  "writing": "Writing a reply…",
+  "notices": {
+    "billing": "The provider account has no credit left. Add credits under Plans & Billing in the Claude Console, then try again.",
+    "stopped": "Reply stopped.",
+    "refusal": "The model declined this request.",
+    "max_tokens": "The reply reached its length limit.",
+    "rejected": "The provider rejected the saved credentials or access.",
+    "rate_limited": "The provider is busy or rate limited. Try again shortly.",
+    "invalid_request": "The provider could not accept this request. Check the model in AI Integrations.",
+    "unavailable": "The provider is unavailable right now.",
+    "network": "The connection was interrupted. Try again.",
+    "tool_limit": "Stopped after too many file steps. Ask it to continue."
+  },
+  "inputLabel": "Message",
+  "placeholder": "Message {provider}…",
+  "send": "Send message",
+  "stop": "Stop reply",
+  "hint": "Enter sends, Shift+Enter adds a line. Replies can be wrong, so check important details.",
+  "providers": {
+    "anthropic": {
+      "name": "Claude by Anthropic",
+      "short": "Claude",
+      "vendor": "Anthropic"
+    },
+    "openai": {
+      "name": "ChatGPT by OpenAI",
+      "short": "ChatGPT",
+      "vendor": "OpenAI"
+    }
+  },
+  "chooseProvider": "Choose AI provider",
+  "notSetUp": "not set up",
+  "filesOn": "can edit files",
+  "toolFailed": "failed",
+  "tools": {
+    "list_directory": "Listed",
+    "read_file": "Read",
+    "search": "Searched",
+    "write_file": "Wrote",
+    "edit_file": "Edited"
+  }
+}
