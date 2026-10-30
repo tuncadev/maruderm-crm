@@ -17,6 +17,7 @@ export interface OrderRow extends OrderSummary {
 }
 export type OrderAddress = Partial<Record<'first_name' | 'last_name' | 'company' | 'address_1' | 'address_2' | 'city' | 'state' | 'postcode' | 'country' | 'email' | 'phone', string>>;
 export interface OrderDetails extends OrderSummary {
+  source: string;
   billing: OrderAddress; shipping: OrderAddress; paymentMethod: string; paidAt: string | null; shippingMethods: string[];
   shippingTotal: string; taxTotal: string; discountTotal: string;
   timeline?: OrderStep[]; cancelled?: boolean; trackingStatus?: string | null; trackingFailed?: boolean;
@@ -53,7 +54,7 @@ export class OrdersApi {
   }
 
   get(order: Pick<OrderRow, 'id' | 'source' | 'account'>) {
-    const path = order.source === 'prom' && order.account ? `prom/${order.account}/${order.id}` : `${order.id}`;
+    const path = order.source === 'prom' && order.account ? `prom/${order.account}/${order.id}` : order.source === 'rozetka' ? `rozetka/${order.id}` : `${order.id}`;
     return this.http.get<OrderDetails>(`${this.base}/${path}`).pipe(catchError(error => this.fail(error)));
   }
 

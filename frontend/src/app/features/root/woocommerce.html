@@ -146,6 +146,19 @@
         </div>
       </section>
 
+      <section [class]="ui.card + ' p-5'" aria-labelledby="woo-bridge">
+        <h2 id="woo-bridge" [class]="ui.h2">{{ copy().bridgeKey }}</h2>
+        <div class="mt-4">
+          <label for="woo-bridge-key" [class]="ui.label">{{ copy().bridgeKey }}</label>
+          @if (editing('bridge', item.hasBridgeKey)) {
+            <input id="woo-bridge-key" name="bridge_key" type="password" autocomplete="off" minlength="32" [class]="ui.field" [(ngModel)]="f.bridge_key" (ngModelChange)="changed()" aria-describedby="woo-bridge-hint" />
+          } @else {
+            <p class="flex min-h-10 flex-wrap items-center gap-2 text-sm"><span>{{ copy().savedBridgeKey }}</span><button type="button" [class]="ui.small" (click)="replace('bridge')">{{ copy().replace }}</button></p>
+          }
+          <p id="woo-bridge-hint" [class]="ui.faint + ' mt-1'">{{ copy().bridgeKeyHint }}</p>
+        </div>
+      </section>
+
       <div class="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t border-zinc-200 bg-white/95 py-4 dark:border-zinc-800 dark:bg-zinc-950/95">
         @if (dirty()) { <span [class]="ui.muted + ' me-auto'">{{ copy().unsaved }}</span> }
         <button type="submit" [class]="ui.primary" [disabled]="busy() || !dirty()">{{ copy().save }}</button>

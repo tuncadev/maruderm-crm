@@ -84,7 +84,6 @@ class MarketplaceIntegrationsTest extends TestCase
             ->assertJsonPath('apiDocumentationUrl', 'https://public-api.docs.prom.ua/')
             ->assertJsonCount(0, 'connections')->assertJsonCount(0, 'resources');
         $this->assertDatabaseCount('marketplace_connections', 0);
-        $this->getJson('/api/v1/marketplace-integrations/rozetka')->assertNotFound();
         Http::assertNothingSent();
     }
 

@@ -13,11 +13,12 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
   selector: 'crm-password',
   imports: [FormsModule, RouterLink],
   templateUrl: './password.html',
-  host: { class: 'block min-h-svh text-zinc-900 dark:text-zinc-100 bg-white dark:bg-zinc-900' },
+  host: { class: 'block min-h-svh text-zinc-900 dark:text-zinc-100' },
 })
 export class PasswordPage {
   protected readonly locale = inject(LocaleService);
   protected readonly branding = inject(Branding);
+  protected readonly logoFailed = signal(false);
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].password);
   protected readonly setting = inject(ActivatedRoute).snapshot.routeConfig?.path === 'password/set';
   private readonly document = inject(DOCUMENT);

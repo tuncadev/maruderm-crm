@@ -63,6 +63,28 @@ class OrderTimeline
         );
     }
 
+    /** Rozetka order: its payment record, waybill and stage-derived delivery progress (no carrier tracking call). */
+    public function rozetka(array $order, ?string $trackingNumber, string $statusKey, ?string $deliveryStatus, ?string $paidAt): array
+    {
+        $type = (string) ($order['payment']['payment_type'] ?? $order['payment_type'] ?? '');
+        $method = (string) ($order['payment']['payment_method_name'] ?? '');
+        $paymentType = match (true) {
+            $type === 'cash' || str_contains($type, 'cod') => 'cash_on_delivery',
+            $type === '' => 'other',
+            str_contains($type, 'invoice') || str_contains($type, 'bank') => 'bank_transfer',
+            default => 'card',
+        };
+
+        return $this->build(
+            $this->date($order['created'] ?? null),
+            $this->payment($paidAt, $paymentType, null, $method),
+            ['done' => $trackingNumber !== null, 'at' => null, 'detail' => $trackingNumber],
+            ['done' => in_array($deliveryStatus, ['in_transit', 'arrived', 'delivered'], true), 'at' => null, 'detail' => null],
+            ['done' => $deliveryStatus === 'delivered', 'at' => null, 'detail' => null],
+            $statusKey === 'cancelled', null, false,
+        );
+    }
+
     /** Prom has no payment type field, so only clear payment option wording is classified. */
     private static function promPaymentType(string $method, array $payment): string
     {

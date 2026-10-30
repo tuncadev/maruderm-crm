@@ -32,6 +32,7 @@ class StoreIntegrationController extends Controller
             'consumer_key' => ['nullable', 'string', 'max:128', 'regex:/^ck_[a-f0-9]{20,64}$/'],
             'consumer_secret' => ['nullable', 'string', 'max:128', 'regex:/^cs_[a-f0-9]{20,64}$/'],
             'webhook_secret' => ['nullable', 'string', 'min:16', 'max:255', 'regex:/^[\x21-\x7E]+$/'],
+            'bridge_key' => ['nullable', 'string', 'min:32', 'max:255', 'regex:/^[\x21-\x7E]+$/'],
             'remove_credentials' => ['sometimes', 'boolean'],
             'settings' => ['required', 'array'],
             'settings.order_source' => ['nullable', 'string', 'max:60'],
@@ -67,10 +68,10 @@ class StoreIntegrationController extends Controller
             $connectionChanged = ($data['store_url'] ?? null) !== $item->store_url;
             $item->store_url = $data['store_url'] ?? null;
             if ($data['remove_credentials'] ?? false) {
-                $item->consumer_key = $item->consumer_secret = $item->webhook_secret = null;
+                $item->consumer_key = $item->consumer_secret = $item->webhook_secret = $item->bridge_key = null;
                 $connectionChanged = true;
             }
-            foreach (['consumer_key', 'consumer_secret', 'webhook_secret'] as $secret) {
+            foreach (['consumer_key', 'consumer_secret', 'webhook_secret', 'bridge_key'] as $secret) {
                 if (! empty($data[$secret])) {
                     $item->{$secret} = $data[$secret];
                     $connectionChanged = true;

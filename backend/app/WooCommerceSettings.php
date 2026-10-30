@@ -48,6 +48,7 @@ class WooCommerceSettings
             'keyPreview' => $key ? substr($key, 0, 6).'••••••••'.substr($key, -4) : null,
             'hasSecret' => $item->getRawOriginal('consumer_secret') !== null,
             'hasWebhookSecret' => $item->getRawOriginal('webhook_secret') !== null,
+            'hasBridgeKey' => $item->getRawOriginal('bridge_key') !== null,
             'source' => $credentials['source'],
             'settings' => $settings, 'bankAccounts' => array_values($bank),
             'status' => $item->status ?? 'not_tested', 'checks' => $item->checks ?? [],

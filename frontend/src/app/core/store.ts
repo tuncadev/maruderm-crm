@@ -21,12 +21,12 @@ export interface StoreSettingsValues {
   payment_methods: Record<string, PaymentType>; delivery_methods: Record<string, DeliveryType>;
 }
 export interface StoreIntegration {
-  storeUrl: string; hasKey: boolean; keyPreview: string | null; hasSecret: boolean; hasWebhookSecret: boolean;
+  storeUrl: string; hasKey: boolean; keyPreview: string | null; hasSecret: boolean; hasWebhookSecret: boolean; hasBridgeKey: boolean;
   source: 'database' | 'environment' | 'none'; settings: StoreSettingsValues; bankAccounts: BankAccount[];
   status: string; checks: Record<string, string>; checkedAt: string | null; revision: number;
 }
 export interface StoreIntegrationInput {
-  store_url: string; consumer_key: string; consumer_secret: string; webhook_secret: string; remove_credentials?: boolean;
+  store_url: string; consumer_key: string; consumer_secret: string; webhook_secret: string; bridge_key: string; remove_credentials?: boolean;
   settings: StoreSettingsValues; bank_accounts: BankAccount[]; revision: number;
 }
 export interface StoreMethod { id: string; title: string; enabled: boolean; methodTitle?: string; methodId?: string; zone?: string; }

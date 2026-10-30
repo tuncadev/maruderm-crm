@@ -60,6 +60,36 @@ class OrderDelivery
         };
     }
 
+    /** Rozetka names the carrier in delivery_service_name, e.g. "ROZETKA Delivery" or "Нова Пошта". */
+    public static function rozetkaCarrier(array $delivery): string
+    {
+        $name = mb_strtolower((string) ($delivery['delivery_service_name'] ?? ''));
+
+        return match (true) {
+            $name === '' => 'none',
+            str_contains($name, 'rozetka') || str_contains($name, 'розетка') => 'rozetka',
+            str_contains($name, 'нова') || str_contains($name, 'nova') => 'nova_poshta',
+            str_contains($name, 'укрпошт') || str_contains($name, 'ukrposhta') => 'ukrposhta',
+            str_contains($name, 'meest') || str_contains($name, 'міст') => 'meest',
+            str_contains($name, 'самовив') || str_contains($name, 'pickup') => 'pickup',
+            str_contains($name, "кур'єр") || str_contains($name, 'courier') => 'courier',
+            default => 'other',
+        };
+    }
+
+    /** Delivery stage from Rozetka's own order stage id; a waybill alone means the label exists. */
+    public static function rozetkaStatus(int $status, ?string $trackingNumber): ?string
+    {
+        return match (true) {
+            in_array($status, [11, 12, 19, 71, 83, 84, 85, 89, 90, 91], true) => 'returned',
+            in_array($status, [6, 68, 86, 87, 92], true) => 'delivered',
+            in_array($status, [5, 65, 66, 74, 76], true) => 'arrived',
+            in_array($status, [3, 4, 56, 57, 58, 59, 60, 62, 63, 64, 67, 69, 73, 78, 82], true) => 'in_transit',
+            $trackingNumber !== null => 'label_created',
+            default => null,
+        };
+    }
+
     /** Carrier waybill numbers are digits only; anything else is dropped rather than shown. */
     public static function trackingNumber(mixed $value): ?string
     {

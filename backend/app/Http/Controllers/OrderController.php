@@ -6,6 +6,7 @@ use App\OrderOverview;
 use App\OrderTable;
 use App\PromOrders;
 use App\RoleName;
+use App\RozetkaOrders;
 use App\WooCommerceOrders;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -73,6 +74,18 @@ class OrderController extends Controller
         $this->authorizeReader($request);
         try {
             $order = $orders->find($connectionId, $orderId);
+        } catch (Throwable) {
+            return response()->json(['code' => 'orders_unavailable'], 503);
+        }
+
+        return $order ? response()->json($order) : response()->json(['code' => 'order_not_found'], 404);
+    }
+
+    public function showRozetka(Request $request, int $orderId, RozetkaOrders $orders): JsonResponse
+    {
+        $this->authorizeReader($request);
+        try {
+            $order = $orders->find($orderId);
         } catch (Throwable) {
             return response()->json(['code' => 'orders_unavailable'], 503);
         }

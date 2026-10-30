@@ -192,7 +192,8 @@
       "openai": "API kimlik bilgileri, kuruluş, proje ve varsayılan model",
       "anthropic": "Claude API kimlik bilgileri, çalışma alanı ve varsayılan model",
       "gemini": "Gemini Developer API kimlik bilgileri ve varsayılan model",
-      "nova_poshta": "Gönderici, gönderim şubesi ve koli varsayılanları; yalnızca dizin okuma"
+      "nova_poshta": "Gönderici, gönderim şubesi ve koli varsayılanları; yalnızca dizin okuma",
+      "rozetka": "Seller API hesabı ve sipariş erişimi, yalnızca okuma"
     },
     "points": {
       "store": {
@@ -227,7 +228,14 @@
       "payment": "Ödeme entegrasyonları",
       "fiscal": "Mali entegrasyonlar"
     },
-    "groupEmpty": "Henüz bağlı entegrasyon yok."
+    "groupEmpty": "Henüz bağlı entegrasyon yok.",
+    "providerPoints": {
+      "rozetka": {
+        "one": "Rozetka Seller API için tek bir şifrelenmiş satıcı girişi.",
+        "two": "Bağlantı testi oturum açar ve bir sayfa sipariş okur.",
+        "three": "CRM, Rozetka'ya hiçbir zaman veri yazmaz."
+      }
+    }
   },
   "settings": {
     "sections": "Ayar bölümleri"

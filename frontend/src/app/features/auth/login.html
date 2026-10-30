@@ -1,18 +1,18 @@
-<main class="grid min-h-svh lg:grid-cols-2">
-  <section class="flex flex-col justify-between gap-8 bg-zinc-100 p-6 lg:p-12 dark:bg-zinc-900" aria-labelledby="brand-heading">
+<main class="relative grid min-h-svh bg-zinc-100 bg-[url(/assets/branding/brand-bg.webp)] bg-cover bg-fixed bg-center lg:grid-cols-2 dark:bg-zinc-950">
+  <section class="flex flex-col items-center justify-between gap-8 bg-zinc-100/70 p-6 backdrop-blur-md lg:p-12 dark:bg-zinc-900/70" aria-labelledby="brand-heading">
     <a class="inline-flex items-center gap-4" href="/login" [attr.aria-label]="branding.name() + ' CRM'">
+      <img class="h-12 w-34 object-contain" src="/assets/branding/crm-new-logo.png" alt="CRM" width="1774" height="887">
       @if (branding.data()?.logoUrl && !logoFailed()) {
-        <img class="h-8 max-w-40 object-contain" [src]="branding.data()!.logoUrl" [alt]="branding.name()" (error)="logoFailed.set(true)">
-      } @else { <span class="text-xl font-semibold">{{ branding.name() }}</span> }
-      <img class="h-10 w-28 object-contain" src="/assets/branding/crm-new-logo.png" alt="CRM" width="1774" height="887">
+        <img class="h-10 max-w-48 object-contain brightness-0 dark:invert" [src]="branding.data()!.logoUrl" [alt]="branding.name()" (error)="logoFailed.set(true)">
+      } @else if (branding.data()) { <span class="text-xl font-semibold">{{ branding.name() }}</span> }
     </a>
-    <div class="max-w-lg max-lg:hidden">
-      <h1 id="brand-heading" class="text-4xl font-semibold tracking-tight">{{ copy().auth.heroFirst }}<br>{{ copy().auth.heroSecond }}</h1>
+    <div class="max-w-lg max-lg:hidden text-center">
+      <h1 id="brand-heading" class="text-4xl font-semibold tracking-tight ">{{ copy().auth.heroFirst }}<br>{{ copy().auth.heroSecond }}</h1>
       <p class="mt-6 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">{{ copy().auth.heroDescription }}</p>
     </div>
     <p class="text-sm text-zinc-600 max-lg:hidden dark:text-zinc-400">{{ copy().common.workspace }}</p>
   </section>
-  <section class="flex flex-col gap-8 bg-white p-6 lg:p-12 dark:bg-zinc-950" aria-labelledby="login-heading">
+  <section class="flex flex-col gap-8 bg-white/80 p-6 backdrop-blur-md lg:p-12 dark:bg-zinc-950/80" aria-labelledby="login-heading">
     <nav class="flex justify-end gap-1" [attr.aria-label]="copy().common.language">
       @for (language of locale.locales; track language.code) {
         <button class="min-h-10 rounded-md px-3 text-sm text-zinc-600 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 aria-pressed:bg-zinc-200 aria-pressed:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:focus-visible:outline-blue-400 dark:aria-pressed:bg-zinc-800 dark:aria-pressed:text-white" type="button" [lang]="language.code" [attr.aria-label]="language.name" [attr.aria-pressed]="locale.language() === language.code" (click)="locale.setLanguage(language.code)">{{ language.label }}</button>

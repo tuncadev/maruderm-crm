@@ -119,7 +119,7 @@ export class WooCommerceSettings implements OnDestroy {
     const form = this.form;
     if (!form) return;
     await this.run(async () => {
-      this.apply(await firstValueFrom(this.api.save({ ...form, consumer_key: '', consumer_secret: '', webhook_secret: '', remove_credentials: true })));
+      this.apply(await firstValueFrom(this.api.save({ ...form, consumer_key: '', consumer_secret: '', webhook_secret: '', bridge_key: '', remove_credentials: true })));
       this.notice.set(this.copy().saved);
       void this.connections.load();
     });
@@ -139,14 +139,14 @@ export class WooCommerceSettings implements OnDestroy {
   private apply(data: StoreIntegration): void {
     this.data.set(data);
     this.form = {
-      store_url: data.storeUrl, consumer_key: '', consumer_secret: '', webhook_secret: '',
+      store_url: data.storeUrl, consumer_key: '', consumer_secret: '', webhook_secret: '', bridge_key: '',
       settings: structuredClone(data.settings), bank_accounts: structuredClone(data.bankAccounts), revision: data.revision,
     };
     this.replacing.set([]);
     this.dirty.set(false);
   }
 
-  private clearSecrets(): void { if (this.form) { this.form.consumer_key = ''; this.form.consumer_secret = ''; this.form.webhook_secret = ''; } }
+  private clearSecrets(): void { if (this.form) { this.form.consumer_key = ''; this.form.consumer_secret = ''; this.form.webhook_secret = ''; this.form.bridge_key = ''; } }
 
   private async run(action: () => Promise<void>): Promise<void> {
     this.busy.set(true);

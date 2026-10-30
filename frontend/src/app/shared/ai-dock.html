@@ -16,7 +16,7 @@
 </button>
 
 @if (open()) {
-  <section id="ai-dock" role="dialog" aria-modal="false" aria-labelledby="ai-dock-title" aria-describedby="ai-dock-mode" class="fixed inset-x-0 bottom-0 top-16 z-50 flex flex-col overflow-hidden border-zinc-200 bg-white text-zinc-900 shadow-2xl sm:inset-x-auto sm:end-4 sm:top-20 sm:bottom-22 sm:w-md sm:rounded-2xl sm:border dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100" (keydown.escape)="close()">
+  <section id="ai-dock" role="dialog" aria-modal="false" aria-labelledby="ai-dock-title" aria-describedby="ai-dock-mode" class="fixed inset-x-0 bottom-0 top-16 z-50 flex flex-col overflow-hidden border-zinc-200 bg-white/90 backdrop-blur-md text-zinc-900 shadow-2xl sm:inset-x-auto sm:end-4 sm:top-20 sm:bottom-22 sm:w-md sm:rounded-2xl sm:border dark:border-zinc-800 dark:bg-zinc-900/90 dark:text-zinc-100" (keydown.escape)="close()">
     <header class="flex items-center gap-3 border-b px-4 py-3" [class]="theme().header">
       <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl" [class]="theme().mark"><ng-container *ngTemplateOutlet="mark; context: { $implicit: 'size-6', brand: provider() }" /></span>
       <div class="min-w-0 flex-1">
