@@ -87,5 +87,9 @@
   "editValue": "Düzenle",
   "valueSaved": "Kaydedildi",
   "requiredForKey": "Bu anahtar için gerekli",
-  "testConnection": "Bağlantıyı test et"
+  "testConnection": "Bağlantıyı test et",
+  "instructions": "Asistan talimatları",
+  "instructionsHelp": "Yapay zekâ sohbetinin ne yapması ve nelerden kaçınması gerektiği, örneğin üslup, kapsam ve dil. En fazla 8000 karakter.",
+  "applyInstructions": "Bu talimatları yapay zekâ sohbetinde uygula",
+  "applyHelp": "Test sırasında kapalı bırakın. Sohbet bu durumda bu talimatlar olmadan çalışır."
 }

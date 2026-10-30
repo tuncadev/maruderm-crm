@@ -8,6 +8,12 @@ return [
         'secret' => env('WOOCOMMERCE_CONSUMER_SECRET'),
     ],
 
+    // File tools for the AI chat agents; off unless switched on for this environment (owner request 2026-10-30).
+    'ai_workspace' => [
+        'enabled' => (bool) env('AI_FILE_TOOLS', false),
+        'root' => env('AI_WORKSPACE_ROOT', dirname(base_path())),
+    ],
+
     'wordpress' => [
         'branding_url' => env('WORDPRESS_BRANDING_URL'),
     ],

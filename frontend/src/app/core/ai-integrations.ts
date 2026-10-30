@@ -16,7 +16,7 @@ export interface AiIntegration {
   enabled: boolean;
   hasKey: boolean;
   keyPreview: string | null;
-  settings: Record<string, string | number>;
+  settings: Record<string, string | number | boolean>;
   reasoningLevels: string[];
   testStatus: AiTestStatus;
   lastTestedAt: string | null;
@@ -25,7 +25,7 @@ export interface AiIntegration {
 export interface AiSettingsInput {
   enabled: boolean;
   api_key: string;
-  settings: Record<string, string | number>;
+  settings: Record<string, string | number | boolean>;
   revision: number;
 }
 export interface AiTestResult {

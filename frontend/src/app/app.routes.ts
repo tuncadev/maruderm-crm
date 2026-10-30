@@ -23,6 +23,7 @@ export const routes: Routes = [
       { path: 'audit', loadComponent: () => samples().then(m => m.SampleAudit) },
       { path: 'integrations', loadComponent: () => import('./features/root/integrations-hub').then(m => m.IntegrationsHub) },
       { path: 'integrations/woocommerce', loadComponent: () => import('./features/root/woocommerce').then(m => m.WooCommerceSettings) },
+      { path: 'integrations/nova-poshta', loadComponent: () => import('./features/root/nova-poshta').then(m => m.NovaPoshtaSettings) },
       { path: 'marketplace-integrations', loadComponent: () => import('./features/marketplaces/marketplaces').then(m => m.Marketplaces) },
       { path: 'marketplace-integrations/prom', loadComponent: () => import('./features/marketplaces/prom').then(m => m.PromSettings) },
       { path: 'ai-integrations', loadComponent: () => import('./features/ai/integrations').then(m => m.AiIntegrations) },

@@ -52,10 +52,13 @@ const paths = {
   key: 'M15 7a2 2 0 0 1 2 2m4 0a6 6 0 0 1-7.7 5.8L11 17H9v2H7v2H3v-3.6l6.2-6.2A6 6 0 1 1 21 9Z',
   printer: 'M7 9V3h10v6M7 17H4v-7a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v7h-3M7 14h10v7H7z',
   receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6M9 12h6M9 16h4',
+  copy: 'M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1Zm-4 6H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',
   arrowUp: 'M12 19V5m0 0-6 6m6-6 6 6',
   arrowDown: 'M12 5v14m0 0 6-6m-6 6-6-6',
   sliders: 'M4 6h10m4 0h2M4 12h4m4 0h8M4 18h12m4 0h0M16 4v4M10 10v4M18 16v4',
   grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  send: 'm4 12 16-8-6 16-2.5-6.5L4 12Zm7.5 1.5L20 4',
+  stop: 'M7 7h10v10H7z',
 } as const;
 
 export type IconName = keyof typeof paths;

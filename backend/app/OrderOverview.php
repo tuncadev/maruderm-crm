@@ -5,10 +5,11 @@ namespace App;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use RuntimeException;
+use Throwable;
 
 class OrderOverview
 {
-    public function __construct(private WooCommerceOrders $orders) {}
+    public function __construct(private WooCommerceOrders $orders, private PromOrders $prom) {}
 
     public function get(string $period, ?string $from = null, ?string $to = null): array
     {
@@ -19,7 +20,7 @@ class OrderOverview
             $start = CarbonImmutable::parse($from, 'Europe/Kyiv')->startOfDay();
             $end = CarbonImmutable::parse($to, 'Europe/Kyiv')->endOfDay()->min($now);
         }
-        $identity = hash('sha256', (string) config('services.woocommerce.url').(string) config('services.woocommerce.key'));
+        $identity = hash('sha256', (string) config('services.woocommerce.url').(string) config('services.woocommerce.key').'|'.$this->prom->identity());
 
         return Cache::remember('order-overview.'.$identity.'.'.$period.'.'.$start->toDateString().'.'.$end->toDateString(), 30, function () use ($period, $start, $end, $now): array {
             $dates = [];
@@ -27,13 +28,19 @@ class OrderOverview
                 $dates[$day->toDateString()] = 0;
             }
             $rows = $this->orders->overviewRows($start->utc()->toIso8601String(), $end->utc()->toIso8601String());
+            $unavailable = [];
+            try {
+                $rows = [...$rows, ...$this->prom->overviewRows($start, $end)];
+            } catch (Throwable) {
+                $unavailable[] = 'prom';
+            }
             $groups = [];
             foreach ($rows as $row) {
                 if (empty($row['date_created_gmt'])) {
                     throw new RuntimeException('Missing order date.');
                 }
                 $created = CarbonImmutable::parse($row['date_created_gmt'].'Z')->setTimezone('Europe/Kyiv');
-                if ($created->lt($start) || $created->gt($end) || ($row['status'] ?? '') === 'checkout-draft') {
+                if ($created->lt($start) || $created->gt($end) || OrderStatuses::describe((string) ($row['status'] ?? ''))['key'] === 'checkout-draft') {
                     continue;
                 }
                 $currency = (string) ($row['currency'] ?? '');
@@ -48,7 +55,7 @@ class OrderOverview
                 $group['orderCount']++;
                 $group['statuses'][$status['key']] ??= ['key' => $status['key'], 'tone' => $status['tone'], 'count' => 0];
                 $group['statuses'][$status['key']]['count']++;
-                $paid = ! empty($row['date_paid_gmt']) || $status['key'] === 'paid';
+                $paid = ! empty($row['date_paid_gmt']) || ! empty($row['paid']) || $status['key'] === 'paid';
                 if (OrderStatuses::includedInValue($row['status'] ?? '')) {
                     $units = $this->units((string) ($row['total'] ?? '0'));
                     $group['valueUnits'] += $units;
@@ -75,7 +82,8 @@ class OrderOverview
             unset($group);
 
             return ['period' => $period, 'timezone' => 'Europe/Kyiv', 'from' => $start->toIso8601String(),
-                'until' => $end->toIso8601String(), 'updatedAt' => $now->utc()->toIso8601String(), 'groups' => array_values($groups)];
+                'until' => $end->toIso8601String(), 'updatedAt' => $now->utc()->toIso8601String(), 'groups' => array_values($groups),
+                'unavailableSources' => $unavailable];
         });
     }
 

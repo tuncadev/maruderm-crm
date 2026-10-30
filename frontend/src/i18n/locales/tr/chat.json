@@ -1,0 +1,63 @@
+{
+  "title": "Yapay zekâ asistanı",
+  "launch": "{provider} ile konuş",
+  "close": "Asistanı kapat",
+  "conversation": "Sohbet",
+  "newChat": "Yeni sohbet",
+  "testMode": "Test modu, talimatlar kapalı",
+  "instructionsOn": "Kayıtlı talimatlar açık",
+  "loading": "Bağlanıyor…",
+  "statusError": "Asistana ulaşılamadı. Kapatıp yeniden deneyin.",
+  "unavailableTitle": "Asistan henüz kurulmadı",
+  "unavailable": "Yapay Zekâ Entegrasyonları bölümünde {provider} sağlayıcısını bir API anahtarı ve modelle etkinleştirin, ardından asistanı yeniden açın.",
+  "configure": "Yapay Zekâ Entegrasyonlarını aç",
+  "emptyTitle": "Bugün nasıl yardımcı olabilirim?",
+  "emptyText": "Bir soru sorun, müşteriye yanıt taslağı hazırlayın ya da bir işi birlikte düşünelim.",
+  "suggestions": {
+    "reply": "Siparişinin nerede olduğunu soran müşteriye kibar bir yanıt taslağı yaz",
+    "plan": "Depo için haftalık stok kontrolü planlamama yardım et",
+    "explain": "Brüt ve net kâr marjı arasındaki farkı açıkla"
+  },
+  "you": "Siz",
+  "writing": "Yanıt yazılıyor…",
+  "notices": {
+    "billing": "Sağlayıcı hesabında kredi kalmadı. Claude Console'da Plans & Billing bölümünden kredi ekleyip yeniden deneyin.",
+    "stopped": "Yanıt durduruldu.",
+    "refusal": "Model bu isteği reddetti.",
+    "max_tokens": "Yanıt uzunluk sınırına ulaştı.",
+    "rejected": "Sağlayıcı kayıtlı kimlik bilgilerini veya erişimi reddetti.",
+    "rate_limited": "Sağlayıcı meşgul ya da istek sınırına ulaşıldı. Biraz sonra yeniden deneyin.",
+    "invalid_request": "Sağlayıcı bu isteği kabul edemedi. Yapay Zekâ Entegrasyonları'nda modeli kontrol edin.",
+    "unavailable": "Sağlayıcı şu anda kullanılamıyor.",
+    "network": "Bağlantı kesildi. Yeniden deneyin.",
+    "tool_limit": "Çok fazla dosya adımından sonra durdu. Devam etmesini isteyin."
+  },
+  "inputLabel": "Mesaj",
+  "placeholder": "{provider} için mesaj…",
+  "send": "Mesajı gönder",
+  "stop": "Yanıtı durdur",
+  "hint": "Enter gönderir, Shift+Enter yeni satır ekler. Yanıtlar hatalı olabilir, önemli bilgileri kontrol edin.",
+  "providers": {
+    "anthropic": {
+      "name": "Anthropic'ten Claude",
+      "short": "Claude",
+      "vendor": "Anthropic"
+    },
+    "openai": {
+      "name": "OpenAI'dan ChatGPT",
+      "short": "ChatGPT",
+      "vendor": "OpenAI"
+    }
+  },
+  "chooseProvider": "Yapay zekâ sağlayıcısını seçin",
+  "notSetUp": "kurulmadı",
+  "filesOn": "dosyaları değiştirebilir",
+  "toolFailed": "başarısız",
+  "tools": {
+    "list_directory": "Listelendi",
+    "read_file": "Okundu",
+    "search": "Arandı",
+    "write_file": "Yazıldı",
+    "edit_file": "Düzenlendi"
+  }
+}

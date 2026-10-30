@@ -22,7 +22,8 @@ class AiProviders
 
     public static function defaults(string $provider): array
     {
-        return ['model' => '', 'timeout' => 30, 'reasoning_effort' => '', ...array_fill_keys(self::definition($provider)['fields'], '')];
+        // Instructions are saved now and applied to chat only once Root switches them on.
+        return ['model' => '', 'timeout' => 30, 'reasoning_effort' => '', 'instructions' => '', 'apply_instructions' => false, ...array_fill_keys(self::definition($provider)['fields'], '')];
     }
 
     public static function present(string $provider, ?AiIntegration $integration): array

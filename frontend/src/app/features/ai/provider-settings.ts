@@ -56,11 +56,11 @@ export class AiProviderSettings implements OnInit, OnDestroy {
   private focusField(field: string): void {
     afterNextRender(() => this.document.getElementById('ai-' + field)?.focus(), { injector: this.injector });
   }
-  protected maskedValue(value: string | number): string {
+  protected maskedValue(value: string | number | boolean): string {
     const text = String(value);
     return text.length > 6 ? text.slice(0, 3) + '••••••••' + text.slice(-3) : '••••••••';
   }
-  protected setField(field: string, value: string): void {
+  protected setField(field: string, value: string | boolean): void {
     if (field === 'model' && this.form.settings['model'] !== value) this.form.settings['reasoning_effort'] = '';
     this.form.settings[field] = value; this.change();
   }

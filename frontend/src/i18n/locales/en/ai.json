@@ -87,5 +87,9 @@
   "editValue": "Edit",
   "valueSaved": "Saved",
   "requiredForKey": "Required for this key",
-  "testConnection": "Test connection"
+  "testConnection": "Test connection",
+  "instructions": "Assistant instructions",
+  "instructionsHelp": "What the AI chat should do and avoid, for example tone, scope and language. Up to 8000 characters.",
+  "applyInstructions": "Apply these instructions in the AI chat",
+  "applyHelp": "Leave this off while testing. The chat then runs without these instructions."
 }

@@ -1,0 +1,23 @@
+import type { ConnectionHealth, ConnectionKey } from '../core/connections';
+
+export type IntegrationGroup = 'ai' | 'marketplace' | 'delivery' | 'payment' | 'fiscal';
+export const INTEGRATION_GROUPS: readonly IntegrationGroup[] = ['ai', 'marketplace', 'delivery', 'payment', 'fiscal'];
+
+/** The store sells through the same channels as the marketplaces, so it is listed with them. */
+export function integrationGroup(kind: ConnectionHealth['kind']): IntegrationGroup {
+  return kind === 'ai' ? 'ai' : kind === 'shipping' ? 'delivery' : 'marketplace';
+}
+
+export interface IntegrationBrand { logo: string; card: string; band: string; }
+
+// Owner request 2026-10-30: integration cards carry each provider's brand colour and logo.
+// Complete literal class strings (standard Tailwind palette) so the source scan sees every utility;
+// white text on these 600–900 shades keeps at least 4.5:1 contrast.
+export const INTEGRATION_BRANDS: Record<ConnectionKey, IntegrationBrand> = {
+  woocommerce: { logo: '/assets/integrations/woocommerce.svg', card: 'border-s-purple-700 dark:border-s-purple-500', band: 'bg-purple-700 text-white' },
+  prom: { logo: '/assets/integrations/prom.svg', card: 'border-s-violet-600 dark:border-s-violet-400', band: 'bg-violet-700 text-white' },
+  nova_poshta: { logo: '/assets/integrations/nova-poshta.png', card: 'border-s-red-600 dark:border-s-red-500', band: 'bg-red-600 text-white' },
+  openai: { logo: '/assets/integrations/openai.svg', card: 'border-s-zinc-900 dark:border-s-zinc-100', band: 'bg-zinc-900 text-white' },
+  anthropic: { logo: '/assets/integrations/anthropic.svg', card: 'border-s-orange-700 dark:border-s-orange-500', band: 'bg-orange-700 text-white' },
+  gemini: { logo: '/assets/integrations/gemini.svg', card: 'border-s-blue-600 dark:border-s-blue-400', band: 'bg-blue-700 text-white' },
+};

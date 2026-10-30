@@ -124,3 +124,6 @@
   @if (logoutError()) { <p role="alert" [class]="ui.page + ' ' + ui.error">{{ rootCopy().logoutError }}</p> }
   <router-outlet />
 </main>
+
+<!-- Root-only while the assistant is tested without role restrictions. -->
+@if (isRoot()) { <crm-ai-dock /> }

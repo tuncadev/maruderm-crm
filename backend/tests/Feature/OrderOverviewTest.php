@@ -85,6 +85,7 @@ class OrderOverviewTest extends TestCase
         $this->getJson('/api/v1/orders/overview')->assertOk()->assertExactJson([
             'period' => 'week', 'timezone' => 'Europe/Kyiv', 'from' => '2026-10-22T00:00:00+03:00',
             'until' => '2026-10-28T14:00:00+02:00', 'updatedAt' => '2026-10-28T12:00:00+00:00', 'groups' => [],
+            'unavailableSources' => [],
         ]);
     }
 

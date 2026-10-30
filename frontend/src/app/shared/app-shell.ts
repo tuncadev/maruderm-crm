@@ -11,6 +11,7 @@ import { LocaleService, type Locale } from '../core/locale';
 import { ROOT_NAV, staffNav, type NavItem } from '../core/navigation';
 import { PeopleApi } from '../core/people';
 import { TRANSLATIONS } from '../../i18n/catalog';
+import { AiDock } from './ai-dock';
 import { Icon } from './icon';
 import { RoleBadge } from './role-badge';
 import { DOTS, UI } from './ui';
@@ -22,7 +23,7 @@ type Menu = 'language' | 'account' | null;
 // Shared Atelier shell: Root gets the administration layout, every other role the store layout.
 @Component({
   selector: 'crm-app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, RoleBadge, UserLabel],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, AiDock, Icon, RoleBadge, UserLabel],
   templateUrl: './app-shell.html',
   host: {
     class: 'block min-h-svh overflow-x-hidden bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100',

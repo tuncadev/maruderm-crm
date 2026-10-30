@@ -43,6 +43,7 @@
       <crm-sales-chart class="mt-4" [days]="chart().days" [current]="chart().values" [label]="overviewCopy().chartHint" [currentLabel]="overview.group()?.currency || overviewCopy().orderValue" />
     } @else if (overview.failed()) { <p role="alert" [class]="ui.error">{{ overviewCopy().unavailable }}</p> }
     @else { <p [class]="ui.muted + ' mt-6'">{{ overview.loading() ? live().loading : overviewCopy().empty }}</p> }
+    @if (overview.data()?.unavailableSources?.includes('prom')) { <p class="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ overviewCopy().promUnavailable }}</p> }
   </section>
 
   <section [class]="ui.card + ' flex flex-col p-5'" aria-labelledby="approval-heading">
