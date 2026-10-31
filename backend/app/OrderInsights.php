@@ -25,10 +25,11 @@ class OrderInsights
     public function get(string $period, string $currency): array
     {
         $now = CarbonImmutable::now('Europe/Kyiv');
-        $start = $period === 'month' ? $now->startOfMonth() : $now->startOfDay()->subDays(6);
-        // The previous period has the same length and ends where this one starts.
-        $previousStart = $period === 'month' ? $start->subMonthNoOverflow() : $start->subDays(7);
-        $previousEnd = $period === 'month' ? $previousStart->addSeconds($start->diffInSeconds($now)) : $start->subSecond();
+        // Rolling 7 or 30 days, today included, like OrderOverview; the previous period is the same number of days before it.
+        $days = $period === 'month' ? 30 : 7;
+        $start = $now->startOfDay()->subDays($days - 1);
+        $previousStart = $start->subDays($days);
+        $previousEnd = $start->subSecond();
         $identity = hash('sha256', (string) config('services.woocommerce.url').'|'.$this->prom->identity().'|'.$this->rozetka->identity());
 
         return Cache::remember("order-insights.$identity.$period.$currency.".$start->toDateString(), 60, function () use ($start, $now, $previousStart, $previousEnd, $currency): array {

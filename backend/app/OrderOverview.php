@@ -14,7 +14,8 @@ class OrderOverview
     public function get(string $period, ?string $from = null, ?string $to = null): array
     {
         $now = CarbonImmutable::now('Europe/Kyiv');
-        $start = $period === 'month' ? $now->startOfMonth() : $now->startOfDay()->subDays(6);
+        // The periods are rolling windows that match their labels: 7 days and 30 days, today included.
+        $start = $now->startOfDay()->subDays($period === 'month' ? 29 : 6);
         $end = $now;
         if ($period === 'custom') {
             $start = CarbonImmutable::parse($from, 'Europe/Kyiv')->startOfDay();

@@ -389,7 +389,8 @@
       "bySource": "Average by source",
       "countHint": "All orders in the period, by source",
       "paidShare": "{percent}% of orders are paid",
-      "unpaid": "{count} not paid yet"
+      "unpaid": "{count} not paid yet",
+      "totalSales": "Total sales ({period})"
     }
   },
   "overviewCurrency": "Currency",

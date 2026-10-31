@@ -389,7 +389,8 @@
       "bySource": "Среднее по источникам",
       "countHint": "Все заказы за период, по источникам",
       "paidShare": "Оплачено {percent}% заказов",
-      "unpaid": "Ещё не оплачено: {count}"
+      "unpaid": "Ещё не оплачено: {count}",
+      "totalSales": "Общие продажи ({period})"
     }
   },
   "overviewCurrency": "Валюта",

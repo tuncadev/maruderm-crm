@@ -389,7 +389,8 @@
       "bySource": "Середнє за джерелами",
       "countHint": "Усі замовлення за період, за джерелами",
       "paidShare": "Оплачено {percent}% замовлень",
-      "unpaid": "Ще не оплачено: {count}"
+      "unpaid": "Ще не оплачено: {count}",
+      "totalSales": "Загальні продажі ({period})"
     }
   },
   "overviewCurrency": "Валюта",

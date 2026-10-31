@@ -98,7 +98,7 @@ export class StaffOverview {
     const group = this.group();
     const currency = group?.currency || '';
     const items: Record<Kpi, { label: string; value: string; icon: IconName }> = {
-      orderValue: { label: this.data().orderValue, value: this.money(group?.orderValue ?? 0, currency), icon: 'trend' },
+      orderValue: { label: this.data().kpi.totalSales.replace('{period}', this.copy().overview.periods[this.overview.period() === 'month' ? 'month' : 'week']), value: this.money(group?.orderValue ?? 0, currency), icon: 'trend' },
       orderCount: { label: this.data().orderCount, value: this.number(group?.orderCount ?? 0), icon: 'cart' },
       averageValue: { label: this.data().averageValue, value: this.money(group?.averageValue ?? 0, currency), icon: 'receipt' },
       paidOrders: { label: this.data().paidOrders, value: this.number(group?.paidCount ?? 0), icon: 'card' },
