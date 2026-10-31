@@ -88,11 +88,13 @@ class OrderTimeline
     /** EVA and Kasta: built from the normalized row (payment state, waybill and delivery stage); no carrier tracking call. */
     public function marketplace(array $row, string $paymentType): array
     {
-        $paid = $row['paymentStatus'] === 'paid' ? $row['createdAt'] : null;
+        // A paid cash-on-delivery order means the courier collected it, so show it as collected, not prepaid.
+        $paid = $row['paymentStatus'] === 'paid';
+        $cod = $paymentType === 'cash_on_delivery';
 
         return $this->build(
             $row['createdAt'],
-            $this->payment($paid, $paymentType, null, (string) $row['paymentMethod']),
+            $this->payment($paid && ! $cod ? $row['createdAt'] : null, $paymentType, $paid && $cod ? 'collected' : null, (string) $row['paymentMethod']),
             ['done' => $row['trackingNumber'] !== null, 'at' => null, 'detail' => $row['trackingNumber']],
             ['done' => in_array($row['deliveryStatus'], ['in_transit', 'arrived', 'delivered'], true), 'at' => null, 'detail' => null],
             ['done' => $row['deliveryStatus'] === 'delivered' || $row['statusKey'] === 'completed', 'at' => null, 'detail' => null],

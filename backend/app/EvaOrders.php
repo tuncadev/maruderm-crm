@@ -159,8 +159,9 @@ class EvaOrders implements MarketplaceOrders
             'itemCount' => array_sum(array_column($products, 'quantity')),
             'paymentMethod' => MarketplaceRows::text($payment['method'] ?? null),
             'shippingMethods' => $method !== '' ? [$method] : [],
-            // Card payments (LiqPay) are paid once EVA authorizes them; cash on delivery stays unrecorded.
-            'paymentStatus' => ($payment['status'] ?? '') === 'authorized' && ($payment['method'] ?? '') !== 'cash_on_delivery' ? 'paid' : 'unrecorded',
+            // Card payments (LiqPay) are paid once EVA authorizes them. EVA keeps cash on delivery "pending" forever,
+            // so a delivered order (status 7) counts as collected.
+            'paymentStatus' => $code === 7 || (($payment['status'] ?? '') === 'authorized' && ($payment['method'] ?? '') !== 'cash_on_delivery') ? 'paid' : 'unrecorded',
             'source' => 'eva', 'products' => $products,
             'carrier' => $method !== '' ? OrderDelivery::carrierFrom($method) : 'none',
             'deliveryStatus' => match (true) {

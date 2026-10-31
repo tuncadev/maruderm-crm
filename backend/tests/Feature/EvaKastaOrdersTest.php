@@ -64,6 +64,7 @@ class EvaKastaOrdersTest extends TestCase
             ->assertJsonPath('orders.0.source', 'eva')->assertJsonPath('orders.0.statusKey', 'completed')
             ->assertJsonPath('orders.0.total', '850.00')->assertJsonPath('orders.0.carrier', 'nova_poshta')
             ->assertJsonPath('orders.0.trackingNumber', '20450000000001')->assertJsonPath('orders.0.itemCount', 2)
+            ->assertJsonPath('orders.0.paymentStatus', 'paid') // delivered cash on delivery is collected
             ->assertJsonPath('orders.1.source', 'kasta')->assertJsonPath('orders.1.total', '450.00')
             ->assertJsonPath('orders.1.paymentStatus', 'paid')->assertJsonPath('orders.1.deliveryStatus', 'in_transit');
         $this->getJson('/api/v1/orders/overview?period=week')->assertOk()->assertJsonPath('groups.0.orderCount', 2);
