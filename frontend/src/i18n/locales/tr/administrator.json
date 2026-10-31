@@ -337,7 +337,6 @@
     "showPanels": "Genel bakışta göster",
     "resetLayout": "Düzeni sıfırla",
     "layoutHint": "Sırayı değiştirmek için bir paneli tutamacından sürükleyin veya ok düğmelerini kullanın. Düzeniniz bu tarayıcıda kaydedilir.",
-    "keyFigures": "Temel göstergeler",
     "dragPanel": "{panel} panelini taşımak için sürükleyin",
     "moveUp": "{panel} panelini yukarı taşı",
     "moveDown": "{panel} panelini aşağı taşı",

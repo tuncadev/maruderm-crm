@@ -337,7 +337,6 @@
     "showPanels": "Show on overview",
     "resetLayout": "Reset layout",
     "layoutHint": "Drag a panel by its handle, or use its arrow buttons, to change the order. Your layout is saved in this browser.",
-    "keyFigures": "Key figures",
     "dragPanel": "Drag to move {panel}",
     "moveUp": "Move {panel} up",
     "moveDown": "Move {panel} down",

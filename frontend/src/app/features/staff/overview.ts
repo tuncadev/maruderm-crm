@@ -15,10 +15,16 @@ import { CrmTable } from '../../shared/table';
 import { ORDER_TONES, ToneBadge } from '../../shared/tone-badge';
 import { DOTS, TONES, UI, type Tone } from '../../shared/ui';
 
-type Panel = 'kpis' | 'sales' | 'attention' | 'recent' | 'breakdown';
-const PANELS: readonly Panel[] = ['kpis', 'sales', 'attention', 'recent', 'breakdown'];
-// Column spans in the three-column grid; grid-flow-dense packs narrow panels into gaps after reordering.
-const SPANS: Record<Panel, string> = { kpis: 'xl:col-span-3', sales: 'xl:col-span-2', attention: '', recent: 'xl:col-span-2', breakdown: '' };
+type Kpi = 'orderValue' | 'orderCount' | 'averageValue' | 'paidOrders';
+type Panel = Kpi | 'sales' | 'attention' | 'recent' | 'breakdown';
+const KPIS: readonly Kpi[] = ['orderValue', 'orderCount', 'averageValue', 'paidOrders'];
+const PANELS: readonly Panel[] = [...KPIS, 'sales', 'attention', 'recent', 'breakdown'];
+// Column spans in the twelve-column grid; grid-flow-dense packs narrow panels into gaps after reordering.
+const WIDE = 'sm:col-span-2 xl:col-span-8', NARROW = 'sm:col-span-2 xl:col-span-4';
+const SPANS: Record<Panel, string> = {
+  orderValue: 'xl:col-span-3', orderCount: 'xl:col-span-3', averageValue: 'xl:col-span-3', paidOrders: 'xl:col-span-3',
+  sales: WIDE, attention: NARROW, recent: WIDE, breakdown: NARROW,
+};
 interface Layout { order: Panel[]; hidden: Panel[]; }
 
 // Live store overview for Administrator, built from the WooCommerce overview and recent orders.
@@ -67,14 +73,15 @@ export class StaffOverview {
   protected readonly kpis = computed(() => {
     const group = this.group();
     const currency = group?.currency || '';
-    const items: { label: string; value: string; icon: IconName }[] = [
-      { label: this.data().orderValue, value: this.money(group?.orderValue ?? 0, currency), icon: 'trend' },
-      { label: this.data().orderCount, value: this.number(group?.orderCount ?? 0), icon: 'cart' },
-      { label: this.data().averageValue, value: this.money(group?.averageValue ?? 0, currency), icon: 'receipt' },
-      { label: this.data().paidOrders, value: this.number(group?.paidCount ?? 0), icon: 'card' },
-    ];
+    const items: Record<Kpi, { label: string; value: string; icon: IconName }> = {
+      orderValue: { label: this.data().orderValue, value: this.money(group?.orderValue ?? 0, currency), icon: 'trend' },
+      orderCount: { label: this.data().orderCount, value: this.number(group?.orderCount ?? 0), icon: 'cart' },
+      averageValue: { label: this.data().averageValue, value: this.money(group?.averageValue ?? 0, currency), icon: 'receipt' },
+      paidOrders: { label: this.data().paidOrders, value: this.number(group?.paidCount ?? 0), icon: 'card' },
+    };
     return items;
   });
+  protected kpi(panel: Panel) { return (KPIS as readonly string[]).includes(panel) ? this.kpis()[panel as Kpi] : null; }
   protected readonly attention = computed(() => {
     const group = this.group();
     const items: { label: string; count: number; tone: Tone; icon: IconName }[] = [
@@ -101,7 +108,7 @@ export class StaffOverview {
 
   protected title(panel: Panel): string {
     const copy = this.copy().overview;
-    return { kpis: this.data().keyFigures, sales: copy.salesTitle, attention: copy.attention, recent: copy.recentOrders, breakdown: copy.breakdown }[panel];
+    return this.kpi(panel)?.label ?? { sales: copy.salesTitle, attention: copy.attention, recent: copy.recentOrders, breakdown: copy.breakdown }[panel as Exclude<Panel, Kpi>];
   }
   protected setVisible(panel: Panel, visible: boolean): void {
     const hidden = this.layout().hidden.filter(item => item !== panel);
@@ -145,7 +152,9 @@ export class StaffOverview {
   private readLayout(id: number): Layout {
     try {
       const saved = JSON.parse(localStorage.getItem(this.storageKey(id)) || 'null') as Partial<Layout> | null;
-      const known = (list: unknown): Panel[] => Array.isArray(list) ? list.filter((item): item is Panel => PANELS.includes(item)) : [];
+      // Layouts saved before the key figures were split keep their place: 'kpis' expands into the four tiles.
+      const known = (list: unknown): Panel[] => Array.isArray(list)
+        ? list.flatMap(item => item === 'kpis' ? [...KPIS] : PANELS.includes(item) ? [item as Panel] : []) : [];
       const order = [...new Set(known(saved?.order))];
       return { order: [...order, ...PANELS.filter(panel => !order.includes(panel))], hidden: known(saved?.hidden) };
     } catch {
