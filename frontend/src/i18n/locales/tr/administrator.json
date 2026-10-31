@@ -336,12 +336,11 @@
     "screenOptions": "Ekran seçenekleri",
     "showPanels": "Genel bakışta göster",
     "resetLayout": "Düzeni sıfırla",
-    "layoutHint": "Sırayı değiştirmek için bir paneli tutamacından sürükleyin veya ok düğmelerini kullanın. Düzeniniz bu tarayıcıda kaydedilir.",
+    "layoutHint": "Bir paneli tutamacından herhangi bir yuvaya sürükleyin veya ok düğmelerini kullanın. Paneller yer değiştirir ve yuvanın boyutunu alır. Düzeniniz bu tarayıcıda kaydedilir.",
     "dragPanel": "{panel} panelini taşımak için sürükleyin",
-    "moveUp": "{panel} panelini yukarı taşı",
-    "moveDown": "{panel} panelini aşağı taşı",
-    "panelMoved": "{panel} {position}. sıraya taşındı",
-    "allHidden": "Tüm paneller gizli. Ekran seçeneklerinden yeniden açın."
+    "moveUp": "{panel} panelini önceki yuvaya taşı",
+    "moveDown": "{panel} panelini sonraki yuvaya taşı",
+    "panelMoved": "{panel} {position}. yuvaya taşındı"
   },
   "overviewCurrency": "Para birimi",
   "overviewBreakdown": "Sipariş durumu dağılımı",

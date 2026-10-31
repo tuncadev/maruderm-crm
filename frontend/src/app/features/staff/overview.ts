@@ -19,17 +19,16 @@ type Kpi = 'orderValue' | 'orderCount' | 'averageValue' | 'paidOrders';
 type Panel = Kpi | 'sales' | 'attention' | 'recent' | 'breakdown';
 const KPIS: readonly Kpi[] = ['orderValue', 'orderCount', 'averageValue', 'paidOrders'];
 const PANELS: readonly Panel[] = [...KPIS, 'sales', 'attention', 'recent', 'breakdown'];
-// Column spans in the twelve-column grid; grid-flow-dense packs narrow panels into gaps after reordering.
-const WIDE = 'sm:col-span-2 xl:col-span-8', NARROW = 'sm:col-span-2 xl:col-span-4';
-const SPANS: Record<Panel, string> = {
-  orderValue: 'xl:col-span-3', orderCount: 'xl:col-span-3', averageValue: 'xl:col-span-3', paidOrders: 'xl:col-span-3',
-  sales: WIDE, attention: NARROW, recent: WIDE, breakdown: NARROW,
-};
-interface Layout { order: Panel[]; hidden: Panel[]; }
+// Owner-drawn fixed layout on five columns: five squares, then 2/5 + 3/5, 3/5 + 2/5, and 2/5 + 1/5 + 2/5.
+// Any panel fits any slot and takes that slot's size; an empty slot shows a glass placeholder.
+const SQUARE = 'lg:col-span-1 lg:aspect-square', ONE = 'lg:col-span-1', TWO = 'sm:col-span-2 lg:col-span-2', THREE = 'sm:col-span-2 lg:col-span-3';
+const SLOTS: readonly string[] = [SQUARE, SQUARE, SQUARE, SQUARE, SQUARE, TWO, THREE, THREE, TWO, TWO, ONE, TWO];
+type Slots = (Panel | null)[];
+const DEFAULT_SLOTS: Slots = ['orderValue', 'orderCount', 'averageValue', 'paidOrders', null, 'attention', 'sales', 'recent', 'breakdown', null, null, null];
 
 // Live store overview for Administrator, built from the WooCommerce overview and recent orders.
-// Panels can be reordered (drag handle, or the move buttons for keyboard users) and hidden from Screen options,
-// as on a WordPress dashboard; the layout is a per-browser convenience kept in localStorage.
+// Panels move between fixed slots (drag handle, or the move buttons for keyboard users) and are hidden from
+// Screen options, as on a WordPress dashboard; the layout is a per-browser convenience kept in localStorage.
 @Component({
   selector: 'crm-staff-overview',
   imports: [RouterLink, Icon, SalesChart, CrmTable, ToneBadge],
@@ -52,14 +51,13 @@ export class StaffOverview {
   protected readonly today = computed(() => longDate(this.locale.language()));
   protected readonly hello = computed(() => greeting(this.copy().greetings, this.auth.user()?.name.split(' ')[0] || this.auth.user()?.username || ''));
   protected readonly panels = PANELS;
-  protected readonly spans = SPANS;
-  protected readonly layout = signal<Layout>({ order: [...PANELS], hidden: [] });
-  protected readonly hidden = computed(() => this.layout().hidden);
-  protected readonly shown = computed(() => this.layout().order.filter(panel => !this.layout().hidden.includes(panel)));
+  protected readonly spans = SLOTS;
+  protected readonly slots = signal<Slots>([...DEFAULT_SLOTS]);
+  protected readonly hidden = computed(() => PANELS.filter(panel => !this.slots().includes(panel)));
   protected readonly optionsOpen = signal(false);
   protected readonly armed = signal<Panel | null>(null);
   protected readonly dragging = signal<Panel | null>(null);
-  protected readonly dropTarget = signal<Panel | null>(null);
+  protected readonly dropTarget = signal<number | null>(null);
   protected readonly announcement = signal('');
   protected readonly recent = signal<OrderSummary[]>([]);
   protected readonly recentFailed = signal(false);
@@ -103,68 +101,63 @@ export class StaffOverview {
     effect(() => { document.title = `${this.copy().nav.overview} | ${branding.name()} CRM`; });
     void this.overview.load();
     void this.loadRecent();
-    effect(() => { const id = this.auth.user()?.id; if (id) this.layout.set(this.readLayout(id)); });
+    effect(() => { const id = this.auth.user()?.id; if (id) this.slots.set(this.readSlots(id)); });
   }
 
   protected title(panel: Panel): string {
     const copy = this.copy().overview;
     return this.kpi(panel)?.label ?? { sales: copy.salesTitle, attention: copy.attention, recent: copy.recentOrders, breakdown: copy.breakdown }[panel as Exclude<Panel, Kpi>];
   }
+  /** Hiding empties the panel's slot; showing it again fills the first empty slot. */
   protected setVisible(panel: Panel, visible: boolean): void {
-    const hidden = this.layout().hidden.filter(item => item !== panel);
-    this.save({ ...this.layout(), hidden: visible ? hidden : [...hidden, panel] });
+    const slots = this.slots().map(item => item === panel ? null : item);
+    if (visible) { const free = slots.indexOf(null); if (free < 0) return; slots[free] = panel; }
+    this.save(slots);
   }
-  protected resetLayout(): void { this.save({ order: [...PANELS], hidden: [] }); }
-  /** Moves a panel one place among the visible panels; hidden panels keep their slots. */
-  protected move(panel: Panel, step: -1 | 1): void {
-    const shown = this.shown();
-    const target = shown[shown.indexOf(panel) + step];
-    if (target) this.place(panel, target, step > 0);
-  }
-  protected dragStart(panel: Panel, event: DragEvent): void {
-    this.dragging.set(panel);
-    event.dataTransfer?.setData('text/plain', panel);
+  protected resetLayout(): void { this.save([...DEFAULT_SLOTS]); }
+  /** Moves a panel to the previous or next slot, swapping with whatever is there. */
+  protected move(index: number, step: -1 | 1): void { this.place(index, index + step); }
+  protected dragStart(index: number, event: DragEvent): void {
+    this.dragging.set(this.slots()[index]);
+    event.dataTransfer?.setData('text/plain', String(index));
     if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
   }
-  protected dragOver(panel: Panel, event: DragEvent): void {
+  protected dragOver(index: number, event: DragEvent): void {
     if (!this.dragging()) return;
     event.preventDefault();
-    this.dropTarget.set(panel);
+    this.dropTarget.set(index);
   }
-  protected drop(panel: Panel, event: DragEvent): void {
+  protected drop(index: number, event: DragEvent): void {
     event.preventDefault();
     const moving = this.dragging();
-    if (moving && moving !== panel) {
-      const order = this.layout().order;
-      this.place(moving, panel, order.indexOf(moving) < order.indexOf(panel));
-    }
+    if (moving) this.place(this.slots().indexOf(moving), index);
     this.dragEnd();
   }
   protected dragEnd(): void { this.dragging.set(null); this.dropTarget.set(null); this.armed.set(null); }
 
-  private place(panel: Panel, target: Panel, after: boolean): void {
-    const order = this.layout().order.filter(item => item !== panel);
-    order.splice(order.indexOf(target) + (after ? 1 : 0), 0, panel);
-    this.save({ ...this.layout(), order });
-    this.announcement.set(this.data().panelMoved.replace('{panel}', this.title(panel)).replace('{position}', String(this.shown().indexOf(panel) + 1)));
+  private place(from: number, to: number): void {
+    const slots = [...this.slots()];
+    const panel = slots[from];
+    if (!panel || from === to || to < 0 || to >= slots.length) return;
+    [slots[from], slots[to]] = [slots[to], panel];
+    this.save(slots);
+    this.announcement.set(this.data().panelMoved.replace('{panel}', this.title(panel)).replace('{position}', String(to + 1)));
   }
-  private storageKey(id: number): string { return `crm.overview.layout.${id}`; }
-  private readLayout(id: number): Layout {
+  private storageKey(id: number): string { return `crm.overview.slots.${id}`; }
+  private readSlots(id: number): Slots {
     try {
-      const saved = JSON.parse(localStorage.getItem(this.storageKey(id)) || 'null') as Partial<Layout> | null;
-      // Layouts saved before the key figures were split keep their place: 'kpis' expands into the four tiles.
-      const known = (list: unknown): Panel[] => Array.isArray(list)
-        ? list.flatMap(item => item === 'kpis' ? [...KPIS] : PANELS.includes(item) ? [item as Panel] : []) : [];
-      const order = [...new Set(known(saved?.order))];
-      return { order: [...order, ...PANELS.filter(panel => !order.includes(panel))], hidden: known(saved?.hidden) };
+      const saved: unknown = JSON.parse(localStorage.getItem(this.storageKey(id)) || 'null');
+      if (!Array.isArray(saved) || saved.length !== SLOTS.length) return [...DEFAULT_SLOTS];
+      const seen = new Set<Panel>();
+      return saved.map(item => PANELS.includes(item) && !seen.has(item) ? (seen.add(item), item as Panel) : null);
     } catch {
-      return { order: [...PANELS], hidden: [] };
+      return [...DEFAULT_SLOTS];
     }
   }
-  private save(layout: Layout): void {
-    this.layout.set(layout);
+  private save(slots: Slots): void {
+    this.slots.set(slots);
     const id = this.auth.user()?.id;
-    try { if (id) localStorage.setItem(this.storageKey(id), JSON.stringify(layout)); } catch { /* storage unavailable: the layout lasts for this visit */ }
+    try { if (id) localStorage.setItem(this.storageKey(id), JSON.stringify(slots)); } catch { /* storage unavailable: the layout lasts for this visit */ }
   }
 
   protected status(key: string): string {

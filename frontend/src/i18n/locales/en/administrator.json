@@ -336,12 +336,11 @@
     "screenOptions": "Screen options",
     "showPanels": "Show on overview",
     "resetLayout": "Reset layout",
-    "layoutHint": "Drag a panel by its handle, or use its arrow buttons, to change the order. Your layout is saved in this browser.",
+    "layoutHint": "Drag a panel by its handle onto any slot, or use its arrow buttons. Panels swap places and take the slot's size. Your layout is saved in this browser.",
     "dragPanel": "Drag to move {panel}",
-    "moveUp": "Move {panel} up",
-    "moveDown": "Move {panel} down",
-    "panelMoved": "{panel} moved to position {position}",
-    "allHidden": "All panels are hidden. Turn them back on in Screen options."
+    "moveUp": "Move {panel} to the previous slot",
+    "moveDown": "Move {panel} to the next slot",
+    "panelMoved": "{panel} moved to slot {position}"
   },
   "overviewCurrency": "Currency",
   "overviewBreakdown": "Order status breakdown",
