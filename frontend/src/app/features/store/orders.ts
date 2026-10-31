@@ -101,6 +101,7 @@ export class Orders {
   protected search = '';
   private request = 0;
   private opener: HTMLElement | null = null;
+  private readonly filtersButton = viewChild<ElementRef<HTMLButtonElement>>('filtersButton');
   private readonly drawerClose = viewChild<ElementRef<HTMLButtonElement>>('drawerClose');
 
   private readonly branding = inject(Branding);
@@ -145,10 +146,17 @@ export class Orders {
     try { await navigator.clipboard.writeText(value); this.copied.set(value); setTimeout(() => { if (this.copied() === value) this.copied.set(null); }, 2000); }
     catch { this.copied.set(null); }
   }
+  /** The chip panel starts closed; it stays open while any chip is on and closes when the last one is turned off. */
+  protected readonly filtersOpen = signal(false);
+  protected readonly pickedCount = computed(() => Object.values(this.picked()).reduce((sum, values) => sum + values.length, 0));
+  protected readonly filtersShown = computed(() => this.filtersOpen() || this.pickedCount() > 0);
+  protected toggleFilters(): void { if (!this.pickedCount()) this.filtersOpen.update(open => !open); }
   /** Clicking a chip adds or removes its value; clicking it again clears that filter. */
   protected toggle(group: ChipGroup, value: string): void {
     const current = this.picked()[group];
     this.picked.set({ ...this.picked(), [group]: current.includes(value) ? current.filter(item => item !== value) : [...current, value] });
+    // The panel closes with the last chip, so focus returns to the Filters button instead of being lost.
+    if (!this.pickedCount()) { this.filtersOpen.set(false); this.filtersButton()?.nativeElement.focus(); }
     void this.load(1);
   }
   protected readonly chipGroups = computed(() => {

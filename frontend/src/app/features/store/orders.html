@@ -11,9 +11,11 @@
       <input id="order-search" name="search" type="search" maxlength="100" [(ngModel)]="search" [placeholder]="copy().ordersPage.searchPlaceholder" [class]="ui.field + ' ps-9'">
     </div>
     <button type="submit" [class]="ui.secondary">{{ copy().ordersPage.search }}</button>
+    <button #filtersButton type="button" [class]="ui.secondary" [attr.aria-expanded]="filtersShown()" aria-controls="order-filters" (click)="toggleFilters()"><crm-icon name="sliders" class="size-4" />{{ live().filtersToggle }}@if (pickedCount()) { <span class="inline-flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 text-xs font-semibold text-white tabular-nums dark:bg-blue-500">{{ pickedCount() }}</span> }<crm-icon name="chevronDown" [class]="'size-4 transition-transform ' + (filtersShown() ? 'rotate-180' : '')" /></button>
     <span class="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"><crm-icon name="lock" class="size-3" />{{ live().readOnly }}</span>
   </form>
-  <div class="space-y-2.5 border-b border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950/40" role="group" [attr.aria-label]="live().filters">
+  @if (filtersShown()) {
+  <div class="space-y-2.5 border-b border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950/40" id="order-filters" role="group" [attr.aria-label]="live().filters">
     @for (group of chipGroups(); track group.key) {
       <div class="flex flex-wrap items-center gap-1.5" role="group" [attr.aria-labelledby]="'chips-' + group.key">
         <span [id]="'chips-' + group.key" class="me-1 inline-flex min-w-28 items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400"><crm-icon [name]="group.icon" class="size-3.5" />{{ group.label }}</span>
@@ -26,6 +28,7 @@
       </div>
     }
   </div>
+  }
   @if (promMissing() && !error()) { <p class="m-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ live().promUnavailable }}</p> }
   @if (rozetkaMissing() && !error()) { <p class="m-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ live().rozetkaUnavailable }}</p> }
   @if (error()) { <div class="p-4" role="alert"><p [class]="ui.error + ' my-0'">{{ error() }}</p><button type="button" [class]="ui.secondary + ' mt-3'" (click)="load(page())">{{ live().retry }}</button></div> }

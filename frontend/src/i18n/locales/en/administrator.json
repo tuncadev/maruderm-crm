@@ -270,6 +270,7 @@
     "promUnavailable": "Prom.ua orders could not be loaded, so they are missing from this list. Try again or ask Root to check the Prom.ua connection.",
     "rozetkaUnavailable": "Rozetka orders could not be loaded, so they are missing from this list. Try again or ask Root to check the Rozetka connection.",
     "filters": "Order filters",
+    "filtersToggle": "Filters",
     "carrier": "Delivery service",
     "deliveryStatus": "Delivery status",
     "actions": "Actions",
