@@ -379,7 +379,18 @@
       "outOfStockHint": "Out of stock or on backorder",
       "noneOut": "Nothing is out of stock."
     },
-    "hidePanel": "Hide {panel}"
+    "hidePanel": "Hide {panel}",
+    "kpi": {
+      "vsPrevious": "vs previous period",
+      "valueHint": "Total of orders that are not cancelled or failed",
+      "today": "Today",
+      "bestDay": "Best day · {day}",
+      "averageHint": "Order value ÷ {count} orders",
+      "bySource": "Average by source",
+      "countHint": "All orders in the period, by source",
+      "paidShare": "{percent}% of orders are paid",
+      "unpaid": "{count} not paid yet"
+    }
   },
   "overviewCurrency": "Currency",
   "overviewBreakdown": "Order status breakdown",

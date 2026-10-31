@@ -379,7 +379,18 @@
       "outOfStockHint": "Нет в наличии или под заказ",
       "noneOut": "Всё есть в наличии."
     },
-    "hidePanel": "Скрыть «{panel}»"
+    "hidePanel": "Скрыть «{panel}»",
+    "kpi": {
+      "vsPrevious": "к предыдущему периоду",
+      "valueHint": "Сумма заказов, кроме отменённых и неудачных",
+      "today": "Сегодня",
+      "bestDay": "Лучший день · {day}",
+      "averageHint": "Стоимость заказов ÷ {count} заказ.",
+      "bySource": "Среднее по источникам",
+      "countHint": "Все заказы за период, по источникам",
+      "paidShare": "Оплачено {percent}% заказов",
+      "unpaid": "Ещё не оплачено: {count}"
+    }
   },
   "overviewCurrency": "Валюта",
   "overviewBreakdown": "Распределение статусов заказов",

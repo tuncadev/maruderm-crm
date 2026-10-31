@@ -229,11 +229,43 @@
         }
         @default {
             @if (kpi(panel); as kpi) {
-            <div [class]="ui.card + ' h-full p-5'">
-              <div class="flex items-center justify-between"><p class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{{ kpi.label }}</p><span [class]="ui.iconTile"><crm-icon [name]="kpi.icon" /></span></div>
+            <div [class]="ui.card + ' flex h-full flex-col p-5'">
+              <div class="flex items-center justify-between gap-2"><p class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{{ kpi.label }}</p><span [class]="ui.iconTile"><crm-icon [name]="kpi.icon" /></span></div>
               <p class="mt-2 text-3xl font-semibold tracking-tight">{{ overview.loading() ? '—' : kpi.value }}</p>
-              <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ data().selectedPeriod }}</p>
-              </div>
+              <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 min-h-6">@if (trend(panel); as change) { <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold" [class]="change >= 0 ? 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200' : 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200'">{{ change >= 0 ? '▲ +' : '▼ ' }}{{ change }}%<span class="sr-only"> {{ data().kpi.vsPrevious }}</span></span><span class="text-xs text-zinc-600 dark:text-zinc-400" aria-hidden="true">{{ data().kpi.vsPrevious }}</span> } @else if (trend(panel) === 0) { <span class="text-xs text-zinc-600 dark:text-zinc-400">± 0% {{ data().kpi.vsPrevious }}</span> }</div>
+              @switch (panel) {
+                @case ('orderValue') {
+                  <p [class]="ui.faint + ' mt-1'">{{ data().kpi.valueHint }}</p>
+                  @if (spark()) { <svg class="mt-auto h-12 w-full text-teal-600 dark:text-teal-400" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><polyline [attr.points]="spark()" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" /></svg> }
+                  <dl class="mt-2 grid grid-cols-2 gap-2 text-xs">
+                    <div><dt class="text-zinc-600 dark:text-zinc-400">{{ data().kpi.today }}</dt><dd class="font-semibold tabular-nums">{{ money(todayValue(), group()?.currency || '') }}</dd></div>
+                    @if (bestDay(); as best) { <div><dt class="text-zinc-600 dark:text-zinc-400">{{ data().kpi.bestDay.replace('{day}', best.day) }}</dt><dd class="font-semibold tabular-nums">{{ money(best.value, group()?.currency || '') }}</dd></div> }
+                  </dl>
+                }
+                @case ('averageValue') {
+                  <p [class]="ui.faint + ' mt-1'">{{ data().kpi.averageHint.replace('{count}', number(group()?.orderCount ?? 0)) }}</p>
+                  @if (sourceAverages().length) {
+                    <p class="mt-auto pt-3 text-xs font-medium text-zinc-600 dark:text-zinc-400">{{ data().kpi.bySource }}</p>
+                    <ul class="mt-1 space-y-1 text-xs">
+                      @for (item of sourceAverages(); track item.source) { <li class="flex items-center justify-between gap-2"><span class="flex min-w-0 items-center gap-1.5">@if (sourceLogo(item.source); as logo) { <img [src]="logo" alt="" class="size-4 shrink-0 rounded-sm bg-white object-contain" /> }<span class="truncate">{{ sourceName(item.source) }}</span></span><span class="font-semibold tabular-nums">{{ money(item.average, insights()!.currency) }}</span></li> }
+                    </ul>
+                  }
+                }
+                @case ('orderCount') {
+                  <p [class]="ui.faint + ' mt-1'">{{ data().kpi.countHint }}</p>
+                  @if (insights()?.sources?.length) {
+                    <ul class="mt-auto space-y-1 pt-3 text-xs">
+                      @for (item of insights()!.sources; track item.source) { <li class="flex items-center justify-between gap-2"><span class="flex min-w-0 items-center gap-1.5">@if (sourceLogo(item.source); as logo) { <img [src]="logo" alt="" class="size-4 shrink-0 rounded-sm bg-white object-contain" /> }<span class="truncate">{{ sourceName(item.source) }}</span></span><span class="font-semibold tabular-nums">{{ item.count }}</span></li> }
+                    </ul>
+                  }
+                }
+                @case ('paidOrders') {
+                  <p [class]="ui.faint + ' mt-1'">{{ data().kpi.paidShare.replace('{percent}', number(paidShare())) }}</p>
+                  <div class="mt-auto pt-3"><div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-700" role="img" [attr.aria-label]="data().kpi.paidShare.replace('{percent}', number(paidShare()))"><div class="h-2 w-(--bar-size) rounded-full bg-green-600" [style.--bar-size]="paidShare() + '%'"></div></div>
+                    <p class="mt-2 text-xs text-zinc-700 dark:text-zinc-300">{{ data().kpi.unpaid.replace('{count}', number((group()?.orderCount ?? 0) - (group()?.paidCount ?? 0))) }}</p></div>
+                }
+              }
+            </div>
             }
           }
         }
