@@ -52,7 +52,7 @@ interface Chip { value: string; label: string; count: number; on: boolean; press
 type SortColumn = 'source' | 'createdAt' | 'customer' | 'paymentStatus' | 'carrier' | 'itemCount' | 'total';
 const DESC_FIRST: readonly SortColumn[] = ['createdAt', 'itemCount', 'total'];
 
-// Live, read-only WooCommerce and Prom.ua orders with design tabs, search, pagination and a details drawer.
+// Live, read-only store and marketplace orders with filter chips, sortable headers, pagination and expandable order details.
 @Component({
   selector: 'crm-orders',
   imports: [FormsModule, Icon, CrmTable, ToneBadge],
