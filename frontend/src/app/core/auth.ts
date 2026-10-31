@@ -37,7 +37,7 @@ export class Auth {
     if (!this.restoration) {
       this.restoration = firstValueFrom(this.http.get<StaffUser>('/api/v1/auth/user')).then(user => {
         this.user.set(user);
-        this.locale.setLanguage(user.locale);
+        this.locale.useAccountLanguage(user.locale);
         return user;
       }).catch((error: HttpErrorResponse) => {
         this.user.set(null);
@@ -53,7 +53,7 @@ export class Auth {
     await firstValueFrom(this.http.get('/api/v1/auth/csrf'));
     const user = await firstValueFrom(this.http.post<StaffUser>('/api/v1/auth/login', { identity, password, remember }));
     this.user.set(user);
-    this.locale.setLanguage(user.locale);
+    this.locale.useAccountLanguage(user.locale);
     this.restoration = Promise.resolve(user);
   }
 
