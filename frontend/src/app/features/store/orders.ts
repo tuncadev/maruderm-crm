@@ -163,7 +163,8 @@ export class Orders {
     const live = this.live(), picked = this.picked(), counts = this.counts();
     const chip = (group: ChipGroup, value: string, label: string, count: number, pressed: string, extra: Partial<Chip> = {}): Chip =>
       ({ value, label, count, pressed, on: picked[group].includes(value), ...extra });
-    return [
+    // A category heading turns green, like a completed timeline step, while any of its chips is on.
+    return ([
       { key: 'status' as const, icon: 'sliders' as IconName, label: this.copy().orders.status, chips: this.stages().map(stage => {
         const tone = ORDER_TONES[stage.tone];
         return chip('status', stage.key, this.status(stage.key), counts.statusKey[stage.key] ?? 0, TONES[tone], { dot: DOTS[tone] });
@@ -176,7 +177,7 @@ export class Orders {
         const tone = PAYMENT_TONES[state];
         return chip('payment', state, this.payment(state), counts.paymentStatus[state] ?? 0, TONES[tone], { dot: DOTS[tone] });
       }) },
-    ];
+    ]).map(group => ({ ...group, active: picked[group.key].length > 0 }));
   });
   /** Pressed chips are filled and show a check mark, so the state never relies on colour alone. */
   protected chipClass(chip: Chip): string {
