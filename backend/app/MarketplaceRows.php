@@ -36,6 +36,16 @@ class MarketplaceRows
         return $result;
     }
 
+    /** Display text from an API value: a scalar, or a nested object's name/title/description; anything else is empty. */
+    public static function text(mixed $value): string
+    {
+        if (is_array($value)) {
+            $value = $value['name'] ?? $value['title'] ?? $value['description'] ?? $value['value'] ?? null;
+        }
+
+        return is_scalar($value) ? trim((string) $value) : '';
+    }
+
     /** ISO dates; values without an offset are Kyiv time. */
     public static function date(mixed $value): string
     {

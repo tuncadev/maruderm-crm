@@ -54,7 +54,7 @@ class RozetkaOrders implements MarketplaceOrders
             $rows[] = ['status' => $row['status'], 'currency' => $row['currency'], 'total' => $row['total'],
                 'date_created_gmt' => $created->utc()->format('Y-m-d\TH:i:s'),
                 'date_paid_gmt' => $paidAt ? CarbonImmutable::parse($paidAt)->utc()->format('Y-m-d\TH:i:s') : null,
-                'paid' => $paidAt !== null];
+                'paid' => $row['paymentStatus'] === 'paid'];
         }
 
         return $rows;
@@ -161,7 +161,9 @@ class RozetkaOrders implements MarketplaceOrders
             'itemCount' => array_sum(array_column($products, 'quantity')),
             'paymentMethod' => (string) ($order['payment']['payment_method_name'] ?? ''),
             'shippingMethods' => isset($delivery['delivery_service_name']) ? [(string) $delivery['delivery_service_name']] : [],
-            'paymentStatus' => $this->paidAt($order) !== null ? 'paid' : 'unrecorded',
+            // Rozetka never records cash on delivery or transfers to the seller's account; completed ones count as paid.
+            'paymentStatus' => $this->paidAt($order) !== null
+                || ($status['key'] === 'completed' && OrderTimeline::settlesOnCompletion(OrderTimeline::rozetkaPaymentType($order))) ? 'paid' : 'unrecorded',
             'source' => 'rozetka', 'products' => $products,
             'carrier' => OrderDelivery::rozetkaCarrier($delivery), 'deliveryStatus' => OrderDelivery::rozetkaStatus($order['status'], $tracking),
             'trackingNumber' => $tracking, 'adminUrl' => null,

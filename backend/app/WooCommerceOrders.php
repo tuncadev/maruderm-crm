@@ -68,7 +68,7 @@ class WooCommerceOrders
             throw new RuntimeException('Invalid order.');
         }
 
-        $paymentType = (string) ((WooCommerceSettings::record()->settings['payment_methods'] ?? [])[(string) ($order['payment_method'] ?? '')] ?? 'other');
+        $paymentType = OrderTimeline::wooPaymentType($order);
 
         return [...$this->summary($order),
             ...app(OrderTimeline::class)->woocommerce($order, OrderStatuses::describe((string) ($order['status'] ?? ''))['key'], $paymentType),
@@ -104,7 +104,7 @@ class WooCommerceOrders
             $response = $this->request('', [
                 'page' => $page, 'per_page' => 100, 'search' => $search,
                 'orderby' => 'date', 'order' => 'desc',
-                '_fields' => 'id,number,status,currency,total,date_created_gmt,date_paid_gmt,billing,line_items,payment_method_title,shipping_lines,created_via,meta_data',
+                '_fields' => 'id,number,status,currency,total,date_created_gmt,date_paid_gmt,billing,line_items,payment_method,payment_method_title,shipping_lines,created_via,meta_data',
             ]);
             $data = $response->json();
             if (! is_array($data) || ! array_is_list($data)) {
@@ -129,7 +129,9 @@ class WooCommerceOrders
                     'contact' => ['email' => (string) ($order['billing']['email'] ?? ''), 'phone' => (string) ($order['billing']['phone'] ?? '')],
                     'paymentMethod' => (string) ($order['payment_method_title'] ?? ''),
                     'shippingMethods' => array_values(array_map(fn ($line) => (string) ($line['method_title'] ?? ''), $order['shipping_lines'] ?? [])),
-                    'paymentStatus' => $stage === 'refunded' ? 'refunded' : (! empty($order['date_paid_gmt']) || $stage === 'paid' ? 'paid' : 'unrecorded'),
+                    // A completed cash-on-delivery or bank-transfer order (e.g. closed in KeyCRM) has no payment date, but was paid.
+                    'paymentStatus' => $stage === 'refunded' ? 'refunded' : (! empty($order['date_paid_gmt']) || $stage === 'paid'
+                        || ($stage === 'completed' && OrderTimeline::settlesOnCompletion(OrderTimeline::wooPaymentType($order))) ? 'paid' : 'unrecorded'),
                     'source' => $source,
                     'carrier' => OrderDelivery::wooCarrier($order['shipping_lines'] ?? [], $mapping),
                     'deliveryStatus' => OrderDelivery::wooStatus($stage),

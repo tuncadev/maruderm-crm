@@ -19,11 +19,14 @@ class OrderTimeline
     public function woocommerce(array $order, string $statusKey, string $paymentType): array
     {
         $paid = $this->date($order['date_paid_gmt'] ?? null, true);
+        // A completed cash-on-delivery or bank-transfer order was paid, even without a payment date.
+        $settled = $paid === null && $statusKey === 'completed' && self::settlesOnCompletion($paymentType);
+        $codAt = $settled && $paymentType === 'cash_on_delivery' ? 'collected' : null;
         $shipped = in_array($statusKey, ['shipment-created', 'ready-to-send', 'in-transit', 'completed'], true);
 
         return $this->build(
             $this->date($order['date_created_gmt'] ?? null, true),
-            $this->payment($paid, $paymentType, null, (string) ($order['payment_method_title'] ?? '')),
+            $this->payment($paid, $paymentType, $codAt, (string) ($order['payment_method_title'] ?? ''), $settled),
             ['done' => $shipped, 'at' => null, 'detail' => null],
             ['done' => in_array($statusKey, ['in-transit', 'completed'], true), 'at' => null, 'detail' => null],
             ['done' => $statusKey === 'completed', 'at' => $this->date($order['date_completed_gmt'] ?? null, true), 'detail' => null],
@@ -66,18 +69,14 @@ class OrderTimeline
     /** Rozetka order: its payment record, waybill and stage-derived delivery progress (no carrier tracking call). */
     public function rozetka(array $order, ?string $trackingNumber, string $statusKey, ?string $deliveryStatus, ?string $paidAt): array
     {
-        $type = (string) ($order['payment']['payment_type'] ?? $order['payment_type'] ?? '');
         $method = (string) ($order['payment']['payment_method_name'] ?? '');
-        $paymentType = match (true) {
-            $type === 'cash' || str_contains($type, 'cod') => 'cash_on_delivery',
-            $type === '' => 'other',
-            str_contains($type, 'invoice') || str_contains($type, 'bank') => 'bank_transfer',
-            default => 'card',
-        };
+        $paymentType = self::rozetkaPaymentType($order);
+        $settled = $paidAt === null && $statusKey === 'completed' && self::settlesOnCompletion($paymentType);
+        $codAt = $settled && $paymentType === 'cash_on_delivery' ? 'collected' : null;
 
         return $this->build(
             $this->date($order['created'] ?? null),
-            $this->payment($paidAt, $paymentType, null, $method),
+            $this->payment($paidAt, $paymentType, $codAt, $method, $settled),
             ['done' => $trackingNumber !== null, 'at' => null, 'detail' => $trackingNumber],
             ['done' => in_array($deliveryStatus, ['in_transit', 'arrived', 'delivered'], true), 'at' => null, 'detail' => null],
             ['done' => $deliveryStatus === 'delivered', 'at' => null, 'detail' => null],
@@ -88,16 +87,50 @@ class OrderTimeline
     /** EVA and Kasta: built from the normalized row (payment state, waybill and delivery stage); no carrier tracking call. */
     public function marketplace(array $row, string $paymentType): array
     {
-        $paid = $row['paymentStatus'] === 'paid' ? $row['createdAt'] : null;
+        // A paid cash-on-delivery order means the courier collected it, so show it as collected, not prepaid.
+        $paid = $row['paymentStatus'] === 'paid';
+        $cod = $paymentType === 'cash_on_delivery';
 
         return $this->build(
             $row['createdAt'],
-            $this->payment($paid, $paymentType, null, (string) $row['paymentMethod']),
+            $this->payment($paid && ! $cod ? $row['createdAt'] : null, $paymentType, $paid && $cod ? 'collected' : null, (string) $row['paymentMethod']),
             ['done' => $row['trackingNumber'] !== null, 'at' => null, 'detail' => $row['trackingNumber']],
             ['done' => in_array($row['deliveryStatus'], ['in_transit', 'arrived', 'delivered'], true), 'at' => null, 'detail' => null],
             ['done' => $row['deliveryStatus'] === 'delivered' || $row['statusKey'] === 'completed', 'at' => null, 'detail' => null],
             in_array($row['statusKey'], ['cancelled', 'refunded'], true), null, false,
         );
+    }
+
+    /**
+     * Sources never record cash collected on delivery or a transfer to the seller's own account,
+     * so a completed order with either payment type counts as paid (Ozzy's rule).
+     */
+    public static function settlesOnCompletion(string $paymentType): bool
+    {
+        return in_array($paymentType, ['cash_on_delivery', 'bank_transfer'], true);
+    }
+
+    public static function rozetkaPaymentType(array $order): string
+    {
+        $type = (string) ($order['payment']['payment_type'] ?? $order['payment_type'] ?? '');
+
+        return match (true) {
+            $type === 'cash' || str_contains($type, 'cod') => 'cash_on_delivery',
+            $type === '' => 'other',
+            // Rozetka sends "no_cash" for "Оплата на рахунок продавця" (transfer to the seller's account).
+            $type === 'no_cash' || str_contains($type, 'invoice') || str_contains($type, 'bank') => 'bank_transfer',
+            default => 'card',
+        };
+    }
+
+    /** WooCommerce payment type from Root's payment-method mapping; stock "cod"/"bacs" gateways are cash on delivery/bank transfer. */
+    public static function wooPaymentType(array $order): string
+    {
+        $method = (string) ($order['payment_method'] ?? '');
+
+        return (string) ((WooCommerceSettings::record()->settings['payment_methods'] ?? [])[$method] ?? match ($method) {
+            'cod' => 'cash_on_delivery', 'bacs' => 'bank_transfer', default => 'other',
+        });
     }
 
     /** Prom has no payment type field, so only clear payment option wording is classified. */
@@ -114,10 +147,10 @@ class OrderTimeline
     }
 
     /** Payment step: paid, cash on delivery (collected or awaiting), waiting for bank transfer, or not paid yet. */
-    private function payment(?string $paidAt, string $type, ?string $codAt, string $method): array
+    private function payment(?string $paidAt, string $type, ?string $codAt, string $method, bool $settled = false): array
     {
         $state = match (true) {
-            $paidAt !== null => 'paid',
+            $paidAt !== null || ($settled && $type !== 'cash_on_delivery') => 'paid',
             $type === 'cash_on_delivery' => $codAt !== null ? 'cod_collected' : 'cod_waiting',
             $type === 'bank_transfer' => 'bank_waiting',
             default => 'unpaid',

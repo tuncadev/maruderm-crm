@@ -90,4 +90,18 @@ class RozetkaOrdersTest extends TestCase
             ->assertJsonPath('lines.0.name', 'Сироватка')->assertJsonPath('lines.0.quantity', 2)
             ->assertJsonPath('timeline.1.state', 'paid')->assertJsonPath('timeline.4.done', true);
     }
+
+    public function test_completed_cash_on_delivery_and_bank_transfer_count_as_paid_but_unrecorded_card_does_not(): void
+    {
+        $this->reader();
+        $unpaid = ['status_payment' => null];
+        $this->fake([2 => [
+            $this->order(['id' => 1, ...$unpaid, 'payment' => ['payment_method_name' => 'Cash', 'payment_type' => 'cash']]),
+            $this->order(['id' => 2, ...$unpaid, 'payment' => ['payment_method_name' => 'Оплата на рахунок продавця', 'payment_type' => 'no_cash']]),
+            $this->order(['id' => 3, ...$unpaid]),
+        ]]);
+        $this->getJson('/api/v1/orders?table=1&sort=number&direction=asc')->assertOk()
+            ->assertJsonPath('orders.0.paymentStatus', 'paid')->assertJsonPath('orders.1.paymentStatus', 'paid')
+            ->assertJsonPath('orders.2.paymentStatus', 'unrecorded');
+    }
 }
