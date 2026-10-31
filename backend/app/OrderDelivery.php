@@ -98,6 +98,12 @@ class OrderDelivery
         return preg_match('/^\d{8,20}$/D', $value) ? $value : null;
     }
 
+    /** Carrier from a marketplace delivery method or type such as "novaposhta_warehouse" or "meest". */
+    public static function carrierFrom(string $method): string
+    {
+        return self::guess($method);
+    }
+
     private static function guess(string $id): string
     {
         $id = strtolower($id);

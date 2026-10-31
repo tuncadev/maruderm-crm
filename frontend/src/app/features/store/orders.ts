@@ -12,17 +12,21 @@ import { Icon, type IconName } from '../../shared/icon';
 import { CrmTable } from '../../shared/table';
 import { ORDER_TONES, PAYMENT_TONES, ToneBadge } from '../../shared/tone-badge';
 import { DOTS, TONES, UI } from '../../shared/ui';
+import { isMarketplace, ORDER_SOURCES } from '../../shared/order-sources';
 import { orderDate, orderMoney } from '../../shared/order-format';
 
-const SOURCES: Record<string, string> = { prom: 'Prom.ua', rozetka: 'Rozetka', epicentr: 'Epicentr' };
+const SOURCES: Record<string, string> = { prom: 'Prom.ua', rozetka: 'Rozetka', eva: 'EVA', kasta: 'Kasta', epicentr: 'Epicentr' };
 // Owner-supplied wordmarks with light/dark variants; the store uses only the WordPress site logo (see sourceLogo).
 const SOURCE_LOGOS: Record<string, { light: string; dark: string }> = {
   prom: { light: '/assets/integrations/prom-wordmark.png', dark: '/assets/integrations/prom-wordmark-dark.png' },
   rozetka: { light: '/assets/integrations/rozetka-wordmark.png', dark: '/assets/integrations/rozetka-wordmark-dark.png' },
+  eva: { light: '/assets/integrations/eva.svg', dark: '/assets/integrations/eva.svg' },
+  kasta: { light: '/assets/integrations/kasta.svg', dark: '/assets/integrations/kasta-dark.svg' },
 };
 // Expanded order details per source: a very faint brand tint behind the details (edge comes from rowEdge).
 const DETAIL_TINTS: Record<string, string> = {
   woocommerce: 'bg-white/5', prom: 'bg-violet-600/5 dark:bg-violet-400/10', rozetka: 'bg-green-600/5 dark:bg-green-500/10',
+  eva: 'bg-lime-700/5 dark:bg-lime-500/10', kasta: 'bg-rose-600/5 dark:bg-rose-400/10',
 };
 const CARRIER_LOGOS: Record<string, string> = {
   nova_poshta: '/assets/integrations/nova-poshta.png', ukrposhta: '/assets/integrations/ukrposhta.png', meest: '/assets/integrations/meest.png', rozetka: '/assets/integrations/rozetka.png',
@@ -41,6 +45,7 @@ const STEP_ICONS: Record<OrderStep['key'], IconName> = { received: 'cart', payme
 // Pressed filter chips take the provider's brand colour; complete literal classes for the Tailwind source scan.
 const SOURCE_CHIPS: Record<string, string> = {
   woocommerce: 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900', prom: INTEGRATION_BRANDS.prom.band, rozetka: INTEGRATION_BRANDS.rozetka.band,
+  eva: INTEGRATION_BRANDS.eva.band, kasta: INTEGRATION_BRANDS.kasta.band,
 };
 const CARRIER_CHIPS: Record<string, string> = {
   nova_poshta: INTEGRATION_BRANDS.nova_poshta.band, ukrposhta: 'bg-amber-400 text-zinc-950', meest: 'bg-blue-800 text-white', rozetka: INTEGRATION_BRANDS.rozetka.band,
@@ -66,7 +71,7 @@ export class Orders {
   protected readonly orderTones = ORDER_TONES;
   protected readonly paymentTones = PAYMENT_TONES;
   protected readonly carriers = ['nova_poshta', 'ukrposhta', 'meest', 'rozetka', 'pickup', 'courier', 'other'] as const;
-  protected readonly sources = ['woocommerce', 'prom', 'rozetka'] as const;
+  protected readonly sources = ORDER_SOURCES;
   protected readonly payments = ['paid', 'unrecorded', 'refunded'] as const;
   protected readonly deliveryIcons = DELIVERY_ICONS;
   protected readonly copied = signal<string | null>(null);
@@ -93,6 +98,7 @@ export class Orders {
   protected readonly total = signal(0);
   protected readonly promMissing = signal(false);
   protected readonly rozetkaMissing = signal(false);
+  protected readonly missing = signal<string[]>([]);
   /** Details carry the list row's payment state, which the detail endpoints do not return. */
   protected readonly selected = signal<(OrderDetails & Pick<OrderRow, 'paymentStatus'>) | null>(null);
   protected readonly detailLoading = signal(false);
@@ -130,7 +136,7 @@ export class Orders {
   protected rowEdge(source: string, cell: 'first' | 'middle' | 'last'): string {
     // Owner request 2026-10-30: the store's rows are always edged in white, in both themes.
     const brand = source === 'woocommerce' ? { card: 'border-s-white', line: 'border-y-white/10 dark:border-y-white/15' }
-      : source === 'prom' || source === 'rozetka' ? INTEGRATION_BRANDS[source] : null;
+      : isMarketplace(source) ? INTEGRATION_BRANDS[source] : null;
     const line = brand?.line ?? 'border-y-zinc-200 dark:border-y-zinc-800';
     return `border-y ${line}` + (cell === 'first' ? ` rounded-s-lg border-s-4 ${brand?.card ?? 'border-s-zinc-300 dark:border-s-zinc-600'}` : cell === 'last' ? ' rounded-e-lg' : '');
   }
@@ -232,6 +238,7 @@ export class Orders {
       if (data.counts) this.counts.set(data.counts);
       this.promMissing.set(!!data.unavailableSources?.includes('prom'));
       this.rozetkaMissing.set(!!data.unavailableSources?.includes('rozetka'));
+      this.missing.set(data.unavailableSources ?? []);
     } catch (e) {
       if (current === this.request) { this.rows.set([]); this.error.set(this.message(e)); }
     } finally {

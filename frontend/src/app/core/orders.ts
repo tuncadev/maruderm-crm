@@ -7,7 +7,7 @@ import { Auth } from './auth';
 export type StatusTone = 'pending' | 'processing' | 'success' | 'cancelled' | 'failed' | 'refunded' | 'paid' | 'shipped' | 'neutral';
 export interface StatusOption { slug: string; key: string; tone: StatusTone; }
 export interface OrderSummary {
-  id: number; number: string; status: string; statusKey: string; statusTone: StatusTone; currency: string;
+  id: number | string; number: string; status: string; statusKey: string; statusTone: StatusTone; currency: string;
   total: string; createdAt: string | null; customer: string; city: string; itemCount: number;
 }
 export interface OrderRow extends OrderSummary {
@@ -60,7 +60,8 @@ export class OrdersApi {
   }
 
   get(order: Pick<OrderRow, 'id' | 'source' | 'account'>) {
-    const path = order.source === 'prom' && order.account ? `prom/${order.account}/${order.id}` : order.source === 'rozetka' ? `rozetka/${order.id}` : `${order.id}`;
+    const path = order.source === 'prom' && order.account ? `prom/${order.account}/${order.id}`
+      : order.source === 'rozetka' || order.source === 'eva' || order.source === 'kasta' ? `${order.source}/${encodeURIComponent(String(order.id))}` : `${order.id}`;
     return this.http.get<OrderDetails>(`${this.base}/${path}`).pipe(catchError(error => this.fail(error)));
   }
 
@@ -102,9 +103,9 @@ export interface OrderInsights {
   products: { name: string; sku: string; quantity: number; orders: number }[];
   cities: { city: string; count: number }[];
   deliveries: Record<string, number>;
-  stuck: { count: number; orders: { source: string; id: number; number: string; customer: string; days: number; reason: 'unpaid' | 'unshipped' }[] };
+  stuck: { count: number; orders: { source: string; id: number | string; number: string; customer: string; days: number; reason: 'unpaid' | 'unshipped' }[] };
   heatmap: number[][];
-  health: { key: 'woocommerce' | 'prom' | 'rozetka' | 'nova_poshta'; state: 'connected' | 'partial' | 'untested' | 'disabled' | 'rejected' }[];
+  health: { key: 'woocommerce' | 'prom' | 'rozetka' | 'eva' | 'kasta' | 'nova_poshta'; state: 'connected' | 'partial' | 'untested' | 'disabled' | 'rejected' }[];
   unavailableSources: string[];
 }
 /** Administrator Reports from GET /orders/report; money values are 4-decimal strings in `currency`. */

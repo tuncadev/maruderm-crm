@@ -314,7 +314,8 @@
     },
     "orderCancelled": "Замовлення скасовано",
     "stepDone": "виконано",
-    "stepPending": "ще ні"
+    "stepPending": "ще ні",
+    "sourceUnavailable": "Не вдалося завантажити замовлення {source}, тому їх немає в цьому списку. Спробуйте ще раз або попросіть Root перевірити підключення {source}."
   },
   "loadingRequests": "Завантаження…",
   "overviewData": {
@@ -391,7 +392,8 @@
       "paidShare": "Оплачено {percent}% замовлень",
       "unpaid": "Ще не оплачено: {count}",
       "totalSales": "Загальні продажі ({period})"
-    }
+    },
+    "sourceUnavailable": "Не вдалося завантажити замовлення {source}, тому ці показники їх не враховують."
   },
   "overviewCurrency": "Валюта",
   "overviewBreakdown": "Розподіл статусів замовлень",

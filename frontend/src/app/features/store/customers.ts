@@ -7,14 +7,14 @@ import { LocaleService } from '../../core/locale';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 import { Icon, type IconName } from '../../shared/icon';
 import { orderDate, orderMoney } from '../../shared/order-format';
-import { sourceLogo, sourceName } from '../../shared/order-sources';
+import { ORDER_SOURCES, sourceLogo, sourceName } from '../../shared/order-sources';
 import { CrmTable } from '../../shared/table';
 import { ORDER_TONES, ToneBadge } from '../../shared/tone-badge';
 import { UI, type Tone } from '../../shared/ui';
 
 const SEGMENTS: readonly CustomerSegment[] = ['vip', 'atRisk', 'new', 'returning', 'oneTime'];
 const SEGMENT_TONES: Record<CustomerSegment, Tone> = { vip: 'violet', atRisk: 'orange', new: 'green', returning: 'blue', oneTime: 'zinc' };
-const SOURCES = ['woocommerce', 'prom', 'rozetka'] as const;
+const SOURCES = ORDER_SOURCES;
 /** Columns that open in descending order on their first click (largest or most recent first). */
 type Filters = Required<Pick<CustomerQuery, 'search' | 'segment' | 'source' | 'sort' | 'direction'>>;
 const DESC_FIRST: readonly CustomerSort[] = ['orders', 'spend', 'first', 'last'];

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 /** Read-only Prom.ua orders (GET only); the CRM never changes Prom statuses, refunds or receipts. */
-class PromOrders
+class PromOrders implements MarketplaceOrders
 {
     /** Connections with a saved token; none means Prom simply contributes no orders. */
     public function connections(): Collection

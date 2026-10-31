@@ -11,7 +11,7 @@ use RuntimeException;
  * Read-only Rozetka Seller API orders (GET only); the CRM never changes Rozetka statuses, shipments or payments.
  * orders/search returns one status group per "type" (1 in progress, 2 successful, 3 unsuccessful), so all three are read.
  */
-class RozetkaOrders
+class RozetkaOrders implements MarketplaceOrders
 {
     public const EXPAND = 'delivery,purchases,payment,status_payment';
 

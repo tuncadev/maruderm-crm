@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AiIntegrationsApi, type AiIntegration, type AiProvider, type AiSettingsInput } from '../../core/ai-integrations';
+import { ConnectionsHealth } from '../../core/connections';
 import { LocaleService } from '../../core/locale';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 
@@ -15,6 +16,7 @@ export class AiProviderSettings implements OnInit, OnDestroy {
   private readonly locale = inject(LocaleService);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+  private readonly connections = inject(ConnectionsHealth);
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].ai);
   protected readonly integration = signal<AiIntegration | null>(null);
   protected readonly loading = signal(true);
@@ -82,7 +84,7 @@ export class AiProviderSettings implements OnInit, OnDestroy {
       if (!this.error()) this.notice.set(this.copy().saved);
     }
     catch (error) { this.form.api_key = ''; this.fail(error); }
-    finally { this.busy.set(false); }
+    finally { this.busy.set(false); void this.connections.load(); }
   }
   protected async test(quiet = false): Promise<void> {
     this.busy.set(true); this.error.set(''); this.notice.set(''); this.models.set([]);
@@ -91,14 +93,14 @@ export class AiProviderSettings implements OnInit, OnDestroy {
       this.integration.set(result.integration); this.models.set(result.models); this.modelReasoning.set(result.modelReasoning);
       if(result.status==='verified') { if(!quiet) this.notice.set(this.copy().testSuccess); } else this.error.set(this.copy().testStates[result.status]);
     } catch (error) { this.fail(error); }
-    finally { this.busy.set(false); }
+    finally { this.busy.set(false); void this.connections.load(); }
   }
   protected async removeKey(): Promise<void> {
     const item = this.integration(); if(!item) return;
     this.busy.set(true); this.error.set(''); this.notice.set('');
     try { this.accept(await firstValueFrom(this.api.removeKey(item))); this.models.set([]); this.modelReasoning.set({}); this.notice.set(this.copy().removed); this.focusField('key'); }
     catch (error) { this.fail(error); }
-    finally { this.busy.set(false); }
+    finally { this.busy.set(false); void this.connections.load(); }
   }
   private fail(error: unknown): void {
     this.error.set(error instanceof HttpErrorResponse && error.status===409 ? this.copy().conflict : error instanceof HttpErrorResponse && error.status===422 ? this.copy().validationError : this.copy().saveError);

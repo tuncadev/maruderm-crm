@@ -28,6 +28,8 @@ export class ConnectionsHealth {
   private readonly keyed = inject(KeyMarketplacesApi);
   readonly items = signal<ConnectionHealth[]>([]);
   readonly failed = signal(false);
+  /** Bumped after every reload so views built on stored connection tests (sidebar cards) refresh without a page reload. */
+  readonly revision = signal(0);
   private loading?: Promise<void>;
 
   load(): Promise<void> {
@@ -42,7 +44,7 @@ export class ConnectionsHealth {
         ...(shipping.status === 'fulfilled' ? [this.fromShipping(shipping.value)] : []),
         ...(ai.status === 'fulfilled' ? ai.value.map(item => this.fromAi(item)) : []),
       ]);
-    }).finally(() => { this.loading = undefined; });
+    }).finally(() => { this.loading = undefined; this.revision.update(value => value + 1); });
     return this.loading;
   }
 

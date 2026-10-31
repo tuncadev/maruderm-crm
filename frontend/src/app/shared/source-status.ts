@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ConnectionsHealth } from '../core/connections';
 import { RouterLink } from '@angular/router';
 import { LocaleService } from '../core/locale';
 import { OrdersApi, type SourceKey, type SourceStatus } from '../core/orders';
@@ -121,6 +122,12 @@ export class SourceStatusCards {
   protected readonly card = CARD;
 
   constructor() {
-    inject(OrdersApi).sources().subscribe({ next: data => this.items.set(data.items), error: () => this.failed.set(true) });
+    const orders = inject(OrdersApi);
+    const connections = inject(ConnectionsHealth);
+    // Reload whenever an integration is saved or tested (ConnectionsHealth reloads), so the cards change at once.
+    effect(() => {
+      connections.revision();
+      untracked(() => orders.sources().subscribe({ next: data => { this.items.set(data.items); this.failed.set(false); }, error: () => this.failed.set(true) }));
+    });
   }
 }

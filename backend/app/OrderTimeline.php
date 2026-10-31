@@ -85,6 +85,21 @@ class OrderTimeline
         );
     }
 
+    /** EVA and Kasta: built from the normalized row (payment state, waybill and delivery stage); no carrier tracking call. */
+    public function marketplace(array $row, string $paymentType): array
+    {
+        $paid = $row['paymentStatus'] === 'paid' ? $row['createdAt'] : null;
+
+        return $this->build(
+            $row['createdAt'],
+            $this->payment($paid, $paymentType, null, (string) $row['paymentMethod']),
+            ['done' => $row['trackingNumber'] !== null, 'at' => null, 'detail' => $row['trackingNumber']],
+            ['done' => in_array($row['deliveryStatus'], ['in_transit', 'arrived', 'delivered'], true), 'at' => null, 'detail' => null],
+            ['done' => $row['deliveryStatus'] === 'delivered' || $row['statusKey'] === 'completed', 'at' => null, 'detail' => null],
+            in_array($row['statusKey'], ['cancelled', 'refunded'], true), null, false,
+        );
+    }
+
     /** Prom has no payment type field, so only clear payment option wording is classified. */
     private static function promPaymentType(string $method, array $payment): string
     {

@@ -314,7 +314,8 @@
     },
     "orderCancelled": "Заказ отменён",
     "stepDone": "выполнено",
-    "stepPending": "ещё нет"
+    "stepPending": "ещё нет",
+    "sourceUnavailable": "Не удалось загрузить заказы {source}, поэтому их нет в этом списке. Попробуйте ещё раз или попросите Root проверить подключение {source}."
   },
   "loadingRequests": "Загрузка…",
   "overviewData": {
@@ -391,7 +392,8 @@
       "paidShare": "Оплачено {percent}% заказов",
       "unpaid": "Ещё не оплачено: {count}",
       "totalSales": "Общие продажи ({period})"
-    }
+    },
+    "sourceUnavailable": "Не удалось загрузить заказы {source}, поэтому эти показатели их не учитывают."
   },
   "overviewCurrency": "Валюта",
   "overviewBreakdown": "Распределение статусов заказов",

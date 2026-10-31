@@ -2,8 +2,6 @@
 
 namespace App;
 
-use Throwable;
-
 class OrderTable
 {
     /** Exact-match columns; a filter may list several values separated by commas (toggle chips). */
@@ -11,23 +9,12 @@ class OrderTable
 
     public const COLUMNS = ['number', 'customer', 'status', 'paymentMethod', 'shippingMethods', 'paymentStatus', 'source', 'carrier', 'deliveryStatus', 'itemCount', 'total', 'createdAt'];
 
-    public function __construct(private WooCommerceOrders $orders, private PromOrders $prom, private RozetkaOrders $rozetka) {}
+    public function __construct(private OrderSources $sources) {}
 
     /** WooCommerce stays required; an unreachable marketplace is reported in unavailableSources instead of hiding the store. */
     public function listing(array $filters): array
     {
-        $rows = $this->orders->tableRows($filters['search'] ?? '');
-        $unavailable = [];
-        try {
-            $rows = [...$rows, ...$this->prom->tableRows($filters['search'] ?? '')];
-        } catch (Throwable) {
-            $unavailable[] = 'prom';
-        }
-        try {
-            $rows = [...$rows, ...$this->rozetka->tableRows($filters['search'] ?? '')];
-        } catch (Throwable) {
-            $unavailable[] = 'rozetka';
-        }
+        [$rows, $unavailable] = $this->sources->tableRows($filters['search'] ?? '');
 
         return [...$this->listingRows($rows, $filters), 'unavailableSources' => $unavailable];
     }

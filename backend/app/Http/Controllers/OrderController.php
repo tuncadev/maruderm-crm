@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\EvaOrders;
 use App\IntegrationStatus;
+use App\KastaOrders;
 use App\OrderInsights;
 use App\OrderOverview;
 use App\OrderReport;
@@ -124,6 +126,28 @@ class OrderController extends Controller
         $this->authorizeReader($request);
         try {
             $order = $orders->find($orderId);
+        } catch (Throwable) {
+            return response()->json(['code' => 'orders_unavailable'], 503);
+        }
+
+        return $order ? response()->json($order) : response()->json(['code' => 'order_not_found'], 404);
+    }
+
+    public function showEva(Request $request, string $orderId, EvaOrders $orders): JsonResponse
+    {
+        return $this->marketplaceOrder($request, fn (): ?array => $orders->find($orderId));
+    }
+
+    public function showKasta(Request $request, string $orderId, KastaOrders $orders): JsonResponse
+    {
+        return $this->marketplaceOrder($request, fn (): ?array => $orders->find($orderId));
+    }
+
+    private function marketplaceOrder(Request $request, callable $find): JsonResponse
+    {
+        $this->authorizeReader($request);
+        try {
+            $order = $find();
         } catch (Throwable) {
             return response()->json(['code' => 'orders_unavailable'], 503);
         }

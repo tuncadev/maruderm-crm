@@ -21,6 +21,8 @@
 @if (report()) { <p [class]="ui.faint + ' mt-3'">{{ range().current }} · {{ text().comparedWith.replace('{range}', range().previous) }}</p> }
 @if (report()?.unavailableSources?.includes('prom')) { <p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ admin().overviewData.promUnavailable }}</p> }
 @if (report()?.unavailableSources?.includes('rozetka')) { <p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ admin().overviewData.rozetkaUnavailable }}</p> }
+@if (report()?.unavailableSources?.includes('eva')) { <p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ admin().overviewData.sourceUnavailable.replaceAll('{source}', 'EVA') }}</p> }
+@if (report()?.unavailableSources?.includes('kasta')) { <p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ admin().overviewData.sourceUnavailable.replaceAll('{source}', 'Kasta') }}</p> }
 @if (failed()) { <div [class]="ui.error" role="alert">{{ text().unavailable }} <button type="button" [class]="ui.small + ' ms-2'" (click)="load()">{{ admin().liveOrders.retry }}</button></div> }
 
 <div class="mt-6" [attr.aria-busy]="loading()">
