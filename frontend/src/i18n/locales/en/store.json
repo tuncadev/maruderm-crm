@@ -43,6 +43,8 @@
     },
     "general": "Order source",
     "orderSource": "Source name shown on store orders",
+    "lowStockThreshold": "Low stock threshold",
+    "lowStockHint": "Products at this many units or fewer (but not zero) show as low stock on the overview. Default: 2.",
     "apiVersion": "API version",
     "sync": "Catalog sync",
     "syncHint": "Choose what the CRM reads from the store catalog.",

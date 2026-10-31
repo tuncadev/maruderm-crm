@@ -43,6 +43,8 @@
     },
     "general": "Sipariş kaynağı",
     "orderSource": "Mağaza siparişlerinde gösterilen kaynak adı",
+    "lowStockThreshold": "Düşük stok eşiği",
+    "lowStockHint": "Bu adet veya daha az (ama sıfır değil) olan ürünler genel bakışta azalan stok olarak gösterilir. Varsayılan: 2.",
     "apiVersion": "API sürümü",
     "sync": "Katalog eşitleme",
     "syncHint": "CRM'in mağaza katalogundan neleri okuyacağını seçin.",

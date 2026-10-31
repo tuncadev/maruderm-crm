@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\OrderInsights;
 use App\OrderOverview;
 use App\OrderTable;
 use App\PromOrders;
@@ -52,6 +53,21 @@ class OrderController extends Controller
         ]);
         try {
             return response()->json($overview->get($data['period'] ?? 'week', $data['from'] ?? null, $data['to'] ?? null));
+        } catch (Throwable) {
+            return response()->json(['code' => 'overview_unavailable'], 503);
+        }
+    }
+
+    /** Extra overview figures (sources, previous period, payments, products, cities, deliveries, stuck orders, heatmap, health). */
+    public function insights(Request $request, OrderInsights $insights): JsonResponse
+    {
+        $this->authorizeReader($request);
+        $data = $request->validate([
+            'period' => ['sometimes', Rule::in(['week', 'month'])],
+            'currency' => ['sometimes', 'regex:/^[A-Z]{3}$/'],
+        ]);
+        try {
+            return response()->json($insights->get($data['period'] ?? 'week', $data['currency'] ?? 'UAH'));
         } catch (Throwable) {
             return response()->json(['code' => 'overview_unavailable'], 503);
         }

@@ -6,6 +6,9 @@ use Throwable;
 
 class OrderTable
 {
+    /** Exact-match columns; a filter may list several values separated by commas (toggle chips). */
+    private const CHOICES = ['status', 'paymentStatus', 'source', 'carrier', 'deliveryStatus'];
+
     public const COLUMNS = ['number', 'customer', 'status', 'paymentMethod', 'shippingMethods', 'paymentStatus', 'source', 'carrier', 'deliveryStatus', 'itemCount', 'total', 'createdAt'];
 
     public function __construct(private WooCommerceOrders $orders, private PromOrders $prom, private RozetkaOrders $rozetka) {}
@@ -32,6 +35,7 @@ class OrderTable
     public function listingRows(array $rows, array $filters): array
     {
         $statuses = OrderStatuses::options($rows);
+        $counts = $this->counts($rows);
         $rows = array_values(array_filter($rows, function (array $row) use ($filters): bool {
             if (! empty($filters['statuses']) && ! in_array($row['status'], $filters['statuses'], true)) {
                 return false;
@@ -39,8 +43,8 @@ class OrderTable
             foreach ($filters['columns'] ?? [] as $column => $query) {
                 $value = $row[$column];
                 $value = is_array($value) ? implode(', ', $value) : (string) $value;
-                $matches = in_array($column, ['status', 'paymentStatus', 'source', 'carrier', 'deliveryStatus'], true)
-                    ? $value === $query : mb_stripos($value, $query ?? '') !== false;
+                $matches = in_array($column, self::CHOICES, true)
+                    ? in_array($value, explode(',', (string) $query), true) : mb_stripos($value, $query ?? '') !== false;
                 if ($query !== null && $query !== '' && ! $matches) {
                     return false;
                 }
@@ -65,8 +69,22 @@ class OrderTable
         $page = min((int) ($filters['page'] ?? 1), $last);
 
         return [
-            'orders' => array_slice($rows, ($page - 1) * $size, $size), 'statuses' => $statuses,
+            'orders' => array_slice($rows, ($page - 1) * $size, $size), 'statuses' => $statuses, 'counts' => $counts,
             'page' => $page, 'perPage' => $size, 'total' => $total, 'lastPage' => $last,
         ];
+    }
+
+    /** Orders per stage, source, carrier and payment state among the search results, shown on the filter chips. */
+    private function counts(array $rows): array
+    {
+        $counts = ['statusKey' => [], 'source' => [], 'carrier' => [], 'paymentStatus' => []];
+        foreach ($rows as $row) {
+            foreach (array_keys($counts) as $column) {
+                $key = (string) ($row[$column] ?? '');
+                $counts[$column][$key] = ($counts[$column][$key] ?? 0) + 1;
+            }
+        }
+
+        return $counts;
     }
 }

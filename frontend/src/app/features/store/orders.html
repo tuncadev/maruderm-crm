@@ -3,15 +3,7 @@
   <button type="button" [class]="ui.secondary" [disabled]="loading()" (click)="load(page())"><crm-icon name="refresh" class="size-4" />{{ live().refresh }}</button>
 </div>
 
-<div class="mt-6 border-b border-zinc-200 dark:border-zinc-800">
-  <div class="-mb-px flex gap-6 overflow-x-auto text-sm font-medium" role="group" [attr.aria-label]="copy().ordersPage.tabsLabel">
-    @for (key of tabs; track key) {
-      <button type="button" [attr.aria-pressed]="tab() === key" (click)="selectTab(key)" class="inline-flex min-h-10 items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-1 pb-3 text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 aria-pressed:border-blue-600 aria-pressed:text-blue-700 dark:text-zinc-400 dark:hover:text-white dark:aria-pressed:border-blue-400 dark:aria-pressed:text-blue-300 dark:focus-visible:outline-blue-400">{{ copy().ordersPage.tabs[key] }}</button>
-    }
-  </div>
-</div>
-
-<section [class]="ui.card + ' mt-4 overflow-hidden'">
+<section [class]="ui.card + ' mt-6 overflow-hidden'">
   <form class="flex flex-col gap-3 border-b border-zinc-200 p-4 sm:flex-row sm:items-center dark:border-zinc-800" role="search" (ngSubmit)="load(1)">
     <div class="relative flex-1">
       <span class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-zinc-500 dark:text-zinc-400"><crm-icon name="search" class="size-4" /></span>
@@ -19,39 +11,52 @@
       <input id="order-search" name="search" type="search" maxlength="100" [(ngModel)]="search" [placeholder]="copy().ordersPage.searchPlaceholder" [class]="ui.field + ' ps-9'">
     </div>
     <button type="submit" [class]="ui.secondary">{{ copy().ordersPage.search }}</button>
+    <button #filtersButton type="button" [class]="ui.secondary" [attr.aria-expanded]="filtersOpen()" aria-controls="order-filters" (click)="toggleFilters()"><crm-icon name="sliders" class="size-4" />{{ live().filtersToggle }}@if (pickedCount()) { <span class="inline-flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 text-xs font-semibold text-white tabular-nums dark:bg-blue-500">{{ pickedCount() }}</span> }<crm-icon name="chevronDown" [class]="'size-4 transition-transform ' + (filtersOpen() ? 'rotate-180' : '')" /></button>
     <span class="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"><crm-icon name="lock" class="size-3" />{{ live().readOnly }}</span>
   </form>
-  <div class="grid grid-cols-1 gap-3 border-b border-zinc-200 p-4 sm:grid-cols-2 lg:grid-cols-6 lg:items-end dark:border-zinc-800" role="group" [attr.aria-label]="live().filters">
-    <div><label for="filter-status" [class]="ui.label">{{ copy().orders.status }}</label>
-      <select id="filter-status" [class]="ui.field" [(ngModel)]="filters.status" (ngModelChange)="filterStatus()"><option value="">{{ live().any }}</option>@for (stage of stages(); track stage.key) { <option [value]="stage.key">{{ status(stage.key) }}</option> }</select></div>
-    <div><label for="filter-payment" [class]="ui.label">{{ live().paymentState }}</label>
-      <select id="filter-payment" [class]="ui.field" [(ngModel)]="filters.payment" (ngModelChange)="load(1)"><option value="">{{ live().any }}</option>@for (state of payments; track state) { <option [value]="state">{{ payment(state) }}</option> }</select></div>
-    <div><label for="filter-source" [class]="ui.label">{{ live().channel }}</label>
-      <select id="filter-source" [class]="ui.field" [(ngModel)]="filters.source" (ngModelChange)="load(1)"><option value="">{{ live().any }}</option>@for (key of sources; track key) { <option [value]="key">{{ source(key) }}</option> }</select></div>
-    <div><label for="filter-carrier" [class]="ui.label">{{ live().carrier }}</label>
-      <select id="filter-carrier" [class]="ui.field" [(ngModel)]="filters.carrier" (ngModelChange)="load(1)"><option value="">{{ live().any }}</option>@for (key of carriers; track key) { <option [value]="key">{{ carrier(key) }}</option> }</select></div>
-    <div><label for="filter-sort" [class]="ui.label">{{ live().sortBy }}</label>
-      <select id="filter-sort" [class]="ui.field" [(ngModel)]="filters.sort" (ngModelChange)="load(1)">@for (key of sorts; track key) { <option [value]="key">{{ live().sorts[key] }}</option> }</select></div>
-    <div><button type="button" [class]="ui.secondary + ' w-full'" [disabled]="!activeFilters()" (click)="clearFilters()"><crm-icon name="x" class="size-4" />{{ live().clearFilters }}</button></div>
+  @if (filtersShown()) {
+  <div class="space-y-2.5 border-b border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950/40 in-[.crm-glass]:bg-white/20 dark:in-[.crm-glass]:bg-zinc-950/20" id="order-filters" role="group" [attr.aria-label]="live().filters">
+    @for (group of visibleGroups(); track group.key) {
+      <div class="flex flex-wrap items-center gap-1.5" role="group" [attr.aria-labelledby]="'chips-' + group.key">
+        <span [id]="'chips-' + group.key" [class]="'me-1 inline-flex min-w-28 items-center gap-1.5 text-xs font-semibold uppercase tracking-wide ' + (group.active ? 'text-green-800 dark:text-green-300' : 'text-zinc-600 dark:text-zinc-400')"><crm-icon [name]="group.icon" class="size-3.5" />{{ group.label }}</span>
+        @for (chip of group.chips; track chip.value) {
+          <button type="button" [attr.aria-pressed]="chip.on" (click)="toggle(group.key, chip.value)" [class]="chipClass(chip)">
+            @if (chip.on) { <crm-icon name="check" class="size-3" /> } @else if (chip.logo) { <img [src]="chip.logo" alt="" class="size-4 shrink-0 rounded-sm bg-white object-contain" /> } @else if (chip.dot) { <span class="size-2 rounded-full" [class]="chip.dot" aria-hidden="true"></span> }
+            {{ chip.label }}<span class="tabular-nums opacity-80" aria-hidden="true">· {{ chip.count }}</span><span class="sr-only">({{ chip.count }})</span>
+          </button>
+        }
+      </div>
+    }
   </div>
+  }
   @if (promMissing() && !error()) { <p class="m-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ live().promUnavailable }}</p> }
   @if (rozetkaMissing() && !error()) { <p class="m-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ live().rozetkaUnavailable }}</p> }
   @if (error()) { <div class="p-4" role="alert"><p [class]="ui.error + ' my-0'">{{ error() }}</p><button type="button" [class]="ui.secondary + ' mt-3'" (click)="load(page())">{{ live().retry }}</button></div> }
+  <div class="relative">
+  @if (loading() && rows().length) { <div class="absolute inset-0 z-10 flex items-start justify-center bg-white/60 pt-16 dark:bg-zinc-900/60" role="status"><span class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-700"><svg class="size-5 animate-spin text-blue-600 dark:text-blue-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25" /><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg>{{ live().loading }}</span></div> }
   <div [class]="ui.tableWrap" [attr.aria-busy]="loading()"><table crmTable [class]="ui.table + ' border-separate border-spacing-y-1.5'">
     <thead><tr>
-      <th scope="col" [class]="ui.th">{{ live().channel }}</th><th scope="col" [class]="ui.th">{{ copy().orders.order }}</th><th scope="col" [class]="ui.th">{{ copy().orders.customer }}</th><th scope="col" [class]="ui.th">{{ copy().orders.status }}</th>
-      <th scope="col" [class]="ui.th">{{ live().paymentState }}</th><th scope="col" [class]="ui.th">{{ live().carrier }}</th><th scope="col" [class]="ui.thEnd">{{ copy().ordersPage.items }}</th><th scope="col" [class]="ui.thEnd">{{ copy().orders.total }}</th><th scope="col" [class]="ui.thEnd">{{ live().actions }}</th>
+      @for (column of columns(); track column.key) {
+        <th scope="col" [class]="column.end ? ui.thEnd : ui.th" [attr.aria-sort]="column.sort ? ariaSort(column.sort) : null">
+          @if (column.sort; as key) {
+            <button type="button" (click)="sortBy(key)" [class]="'group inline-flex min-h-6 items-center gap-1 rounded-sm font-semibold hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:hover:text-blue-300 dark:focus-visible:outline-blue-400 ' + (sort().column === key ? 'text-blue-700 dark:text-blue-300' : '')">
+              {{ column.label }}
+              <crm-icon name="chevronDown" [class]="'size-3.5 transition-transform ' + (sort().column === key ? (sort().direction === 'asc' ? 'rotate-180' : '') : 'opacity-0 group-hover:opacity-60 group-focus-visible:opacity-60')" />
+            </button>
+          } @else { {{ column.label }} }
+        </th>
+      }
     </tr></thead>
     <tbody>
       @for (order of rows(); track order.source + order.id) {
         <tr>
-          <td [class]="ui.td + ' text-zinc-700 dark:text-zinc-300 ' + rowEdge(order.source, 'first')"><button type="button" class="flex items-center gap-1.5 rounded-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400" [attr.aria-label]="source(order.source) + ' · ' + copy().ordersPage.orderNumber.replace('{number}', order.number)" (click)="open(order, $event)">
+          <td [class]="ui.td + ' text-zinc-700 dark:text-zinc-300 ' + rowEdge(order.source, 'first')"><button type="button" class="flex items-center gap-1.5 rounded-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400" [attr.aria-label]="source(order.source) + ' · ' + copy().ordersPage.orderNumber.replace('{number}', order.number)" [attr.aria-expanded]="isOpen(order)" (click)="open(order)">
               @if (sourceLogo(order.source); as logo) {
                 @if (logo.site) { <img [src]="logo.light" alt="" class="h-8 w-24 shrink-0 object-contain object-left brightness-0 dark:invert" (error)="siteLogoFailed.set(true)" /> }
                 @else { <img [src]="logo.light" alt="" class="h-8 w-24 shrink-0 object-contain object-left dark:hidden" /><img [src]="logo.dark" alt="" class="hidden h-8 w-24 shrink-0 object-contain object-left dark:block" /> }
               }
               <span aria-hidden="true" [class]="sourceLogo(order.source) ? 'sr-only' : ''">{{ source(order.source) }}</span></button></td>
-          <td [class]="ui.td + ' ' + rowEdge(order.source, 'middle')"><button type="button" class="rounded-sm font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-400" (click)="open(order, $event)">#{{ order.number }}</button><span class="block text-xs text-zinc-600 dark:text-zinc-400">{{ date(order.createdAt) }}</span></td>
+          <td [class]="ui.td + ' ' + rowEdge(order.source, 'middle')"><button type="button" class="rounded-sm font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-400" [attr.aria-expanded]="isOpen(order)" (click)="open(order)">#{{ order.number }}</button><span class="block text-xs text-zinc-600 dark:text-zinc-400">{{ date(order.createdAt) }}</span></td>
           <td [class]="ui.td + ' ' + rowEdge(order.source, 'middle')"><span class="block font-medium">{{ order.customer || live().guest }}</span><span class="block text-xs text-zinc-600 dark:text-zinc-400">{{ order.city }}</span></td>
           <td [class]="ui.td + ' ' + rowEdge(order.source, 'middle')"><crm-tone-badge [label]="status(order.statusKey)" [tone]="orderTones[order.statusTone]" /></td>
           <td [class]="ui.td + ' ' + rowEdge(order.source, 'middle')"><crm-tone-badge [label]="payment(order.paymentStatus)" [tone]="paymentTones[order.paymentStatus]" [dot]="false" /><span class="block pt-1 text-xs text-zinc-600 dark:text-zinc-400">{{ order.paymentMethod }}</span></td>
@@ -67,48 +72,32 @@
           <td [class]="ui.tdEnd + ' ' + rowEdge(order.source, 'middle')">{{ order.itemCount }}</td>
           <td [class]="ui.tdEnd + ' font-semibold ' + rowEdge(order.source, 'middle')">{{ price(order.total, order.currency) }}</td>
           <td [class]="ui.tdEnd + ' ' + rowEdge(order.source, 'last')"><span class="inline-flex items-center justify-end gap-1">
-            <button type="button" [class]="ui.close" [attr.aria-label]="copy().ordersPage.openOrder.replace('{number}', order.number)" [title]="live().viewDetails" (click)="open(order, $event)"><crm-icon name="eye" class="size-4" /></button>
+            <button type="button" [class]="ui.close" [attr.aria-expanded]="isOpen(order)" [attr.aria-controls]="'order-details-' + order.source + '-' + order.id" [attr.aria-label]="copy().ordersPage.openOrder.replace('{number}', order.number)" [title]="live().viewDetails" (click)="open(order)"><crm-icon name="chevronDown" [class]="'size-4 transition-transform ' + (isOpen(order) ? 'rotate-180' : '')" /></button>
             @if (order.adminUrl) { <a [href]="order.adminUrl" target="_blank" rel="noopener noreferrer" [class]="ui.close" [attr.aria-label]="live().openInSource.replace('{source}', source(order.source)).replace('{number}', order.number)" [title]="live().openInSource.replace('{source}', source(order.source)).replace('{number}', order.number)"><crm-icon name="external" class="size-4" /></a> }
           </span></td>
         </tr>
-      } @empty {
-        <tr><td colspan="9" [class]="ui.td + ' py-12 text-center text-zinc-600 dark:text-zinc-400'">{{ loading() ? live().loading : live().empty }}</td></tr>
-      }
-    </tbody>
-  </table></div>
-  <p class="sr-only" role="status" aria-live="polite">{{ copied() ? live().copied : '' }}</p>
-  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 px-4 py-3 text-sm dark:border-zinc-800">
-    <span class="text-zinc-600 dark:text-zinc-400">{{ live().matching }}: <b class="text-zinc-900 dark:text-zinc-100">{{ total() }}</b></span>
-    <nav class="flex items-center gap-2" [attr.aria-label]="copy().pagination">
-      <button type="button" [class]="ui.small" [disabled]="page() <= 1 || loading()" (click)="load(page() - 1)">{{ live().previous }}</button>
-      <span class="tabular-nums">{{ page() }} / {{ lastPage() }}</span>
-      <button type="button" [class]="ui.small" [disabled]="page() >= lastPage() || loading()" (click)="load(page() + 1)">{{ live().next }}</button>
-    </nav>
-  </div>
-</section>
-
-@if (selected(); as order) {
-  <div [class]="ui.backdrop" aria-hidden="true" (click)="close()"></div>
-  <div [class]="ui.drawer + ' ' + drawerTone(order.source).edge" role="dialog" aria-modal="true" aria-labelledby="order-title" (keydown.escape)="close()">
-    <div class="sticky top-0 z-10 border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"><div class="flex items-center justify-between gap-3 px-5 py-4" [class]="drawerTone(order.source).tint">
-      <div class="flex min-w-0 flex-col items-start gap-3">
-        @if (sourceLogo(order.source); as logo) {
-          @if (logo.site) { <img [src]="logo.light" [alt]="source(order.source)" class="h-16 w-auto max-w-full shrink-0 brightness-0 dark:invert" (error)="siteLogoFailed.set(true)" /> }
-          @else { <img [src]="logo.light" [alt]="source(order.source)" class="h-16 w-auto max-w-full shrink-0 dark:hidden" /><img [src]="logo.dark" [alt]="source(order.source)" class="hidden h-8 w-24 shrink-0 object-contain object-left dark:block" /> }
-        }
-        <div class="min-w-0"><p class="text-xs text-zinc-600 dark:text-zinc-400">{{ date(order.createdAt) }}</p><h2 id="order-title" class="text-lg font-semibold">{{ copy().ordersPage.orderNumber.replace('{number}', order.number) }}</h2></div>
-      </div>
-      <button #drawerClose type="button" [class]="ui.close" [attr.aria-label]="copy().close" (click)="close()"><crm-icon name="x" /></button>
-    </div></div>
-    <div class="space-y-6 p-5" [attr.aria-busy]="detailLoading()">
+        @if (isOpen(order) && selected(); as order) {
+          <tr [id]="'order-details-' + order.source + '-' + order.id"><td colspan="9" [class]="'p-0 ' + rowEdge(order.source, 'first') + ' rounded-e-lg'">
+            <div class="space-y-5 p-5" [class]="detailTint(order.source)" [attr.aria-busy]="detailLoading()" role="region" [attr.aria-label]="copy().ordersPage.orderNumber.replace('{number}', order.number)">
       <div class="flex flex-wrap gap-2"><crm-tone-badge [label]="status(order.statusKey)" [tone]="orderTones[order.statusTone]" /><span class="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"><crm-icon name="lock" class="size-3" />{{ live().readOnly }}</span></div>
       @if (detailError()) { <p [class]="ui.error + ' my-0'" role="alert">{{ detailError() }}</p> }
       @if (detailLoading()) { <p role="status" [class]="ui.muted">{{ live().loading }}</p> }
       @else if (!detailError()) {
+        <div class="grid gap-6 lg:grid-cols-3">
+        <div class="space-y-4">
         <div class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
           <p class="font-semibold">{{ name(order.billing) || order.customer || live().guest }}</p>
           @if (order.billing.email) { <p class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300"><crm-icon name="mail" class="size-4 text-zinc-500" />{{ order.billing.email }}</p> }
           @if (order.billing.phone) { <p class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300"><crm-icon name="phone" class="size-4 text-zinc-500" />{{ order.billing.phone }}</p> }
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div><h3 class="mb-1 text-sm font-semibold">{{ live().billing }}</h3>
+            <dl class="space-y-1.5 text-sm">
+              <div><dt class="sr-only">{{ live().paymentType }}</dt><dd class="text-zinc-800 dark:text-zinc-200">{{ order.paymentMethod || '—' }}</dd></div>
+              <div><dt class="sr-only">{{ live().paymentState }}</dt><dd><crm-tone-badge [label]="payment(order.paymentStatus)" [tone]="paymentTones[order.paymentStatus]" [dot]="false" />@if (order.paidAt) { <span [class]="'block pt-1 text-sm font-medium ' + (order.paymentStatus === 'paid' ? 'text-green-700 dark:text-green-300' : 'text-zinc-700 dark:text-zinc-200')">{{ date(order.paidAt) }}</span> }</dd></div>
+            </dl></div>
+          <div><h3 class="mb-1 text-sm font-semibold">{{ live().shipping }}</h3>@if (name(order.shipping)) { <p class="text-sm">{{ name(order.shipping) }}</p> }@for (line of lines(order.shipping); track $index) { <p class="text-sm text-zinc-700 dark:text-zinc-300">{{ line }}</p> }@for (method of order.shippingMethods; track $index) { <p [class]="ui.faint">{{ method }}</p> }</div>
+        </div>
         </div>
         <div>
           <h3 class="mb-2 text-sm font-semibold">{{ copy().ordersPage.lines }}</h3>
@@ -140,11 +129,24 @@
             }
           </ol>
         </div>
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div><h3 class="mb-1 text-sm font-semibold">{{ live().billing }}</h3>@for (line of lines(order.billing); track $index) { <p class="text-sm text-zinc-700 dark:text-zinc-300">{{ line }}</p> } @empty { <p [class]="ui.faint">—</p> }</div>
-          <div><h3 class="mb-1 text-sm font-semibold">{{ live().shipping }}</h3>@if (name(order.shipping)) { <p class="text-sm">{{ name(order.shipping) }}</p> }@for (line of lines(order.shipping); track $index) { <p class="text-sm text-zinc-700 dark:text-zinc-300">{{ line }}</p> }@for (method of order.shippingMethods; track $index) { <p [class]="ui.faint">{{ method }}</p> }</div>
         </div>
       }
-    </div>
+            </div>
+          </td></tr>
+        }
+      } @empty {
+        <tr><td colspan="9" [class]="ui.td + ' py-12 text-center text-zinc-600 dark:text-zinc-400'">@if (loading()) { <span role="status"><span class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-700"><svg class="size-5 animate-spin text-blue-600 dark:text-blue-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25" /><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg>{{ live().loading }}</span></span> } @else { {{ live().empty }} }</td></tr>
+      }
+    </tbody>
+  </table></div>
   </div>
-}
+  <p class="sr-only" role="status" aria-live="polite">{{ copied() ? live().copied : '' }}</p>
+  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 px-4 py-3 text-sm dark:border-zinc-800">
+    <span class="text-zinc-600 dark:text-zinc-400">{{ live().matching }}: <b class="text-zinc-900 dark:text-zinc-100">{{ total() }}</b></span>
+    <nav class="flex items-center gap-2" [attr.aria-label]="copy().pagination">
+      <button type="button" [class]="ui.small" [disabled]="page() <= 1 || loading()" (click)="load(page() - 1)">{{ live().previous }}</button>
+      <span class="tabular-nums">{{ page() }} / {{ lastPage() }}</span>
+      <button type="button" [class]="ui.small" [disabled]="page() >= lastPage() || loading()" (click)="load(page() + 1)">{{ live().next }}</button>
+    </nav>
+  </div>
+</section>

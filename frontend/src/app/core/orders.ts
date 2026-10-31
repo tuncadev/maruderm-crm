@@ -24,7 +24,9 @@ export interface OrderDetails extends OrderSummary {
   lines: { id: number; name: string; sku: string; quantity: number; subtotal: string; total: string; tax: string; image?: string | null }[];
 }
 export interface OrderStep { key: 'received' | 'payment' | 'ttn' | 'delivering' | 'delivered'; state: string | null; done: boolean; at: string | null; detail: string | null; }
-export interface OrderPage { orders: OrderRow[]; statuses: StatusOption[]; page: number; perPage: number; total: number; lastPage: number; unavailableSources?: string[]; }
+/** Orders per filter value among the search results, keyed by row field. */
+export interface OrderCounts { statusKey: Record<string, number>; source: Record<string, number>; carrier: Record<string, number>; paymentStatus: Record<string, number>; }
+export interface OrderPage { orders: OrderRow[]; statuses: StatusOption[]; counts?: OrderCounts; page: number; perPage: number; total: number; lastPage: number; unavailableSources?: string[]; }
 export interface OverviewGroup {
   currency: string; orderCount: number; orderValue: string; averageValue: string; paidCount: number;
   awaitingPayment: number; readyToShip: number; failed: number;
@@ -58,6 +60,13 @@ export class OrdersApi {
     return this.http.get<OrderDetails>(`${this.base}/${path}`).pipe(catchError(error => this.fail(error)));
   }
 
+  insights(period: 'week' | 'month', currency: string) {
+    const params = new HttpParams().set('period', period).set('currency', currency);
+    return this.http.get<OrderInsights>(`${this.base}/insights`, { params }).pipe(catchError(error => this.fail(error)));
+  }
+  stockAlerts() {
+    return this.http.get<StockAlerts>('/api/v1/products/stock-alerts').pipe(catchError(error => this.fail(error)));
+  }
   overview(period: 'week' | 'month' | 'custom', from?: string, to?: string) {
     let params = new HttpParams().set('period', period);
     if (period === 'custom' && from && to) params = params.set('from', from).set('to', to);
@@ -76,6 +85,24 @@ export class OrdersApi {
 export type OverviewPeriod = 'week' | 'month';
 
 // Per-screen loader for the live overview: one currency group at a time, newest request wins.
+/** Extra overview figures from GET /orders/insights; money values are 4-decimal strings in `currency`. */
+export interface OrderInsights {
+  currency: string;
+  current: { count: number; value: string }; previous: { count: number; value: string };
+  sources: { source: string; count: number; value: string }[];
+  payments: { method: string; count: number }[];
+  products: { name: string; sku: string; quantity: number; orders: number }[];
+  cities: { city: string; count: number }[];
+  deliveries: Record<string, number>;
+  stuck: { count: number; orders: { source: string; id: number; number: string; customer: string; days: number; reason: 'unpaid' | 'unshipped' }[] };
+  heatmap: number[][];
+  health: { key: 'woocommerce' | 'prom' | 'rozetka' | 'nova_poshta'; state: 'connected' | 'partial' | 'untested' | 'disabled' | 'rejected' }[];
+  unavailableSources: string[];
+}
+export interface LowStockProduct { id: number; name: string; sku: string; stockStatus: string; stockQuantity: number | null; }
+/** Low stock uses the CRM threshold from Root › WooCommerce settings; out of stock includes backorders. */
+export interface StockAlerts { threshold: number; lowStock: LowStockProduct[]; outOfStock: LowStockProduct[]; }
+
 export class OverviewLoader {
   readonly data = signal<OrderOverview | null>(null);
   readonly loading = signal(false);

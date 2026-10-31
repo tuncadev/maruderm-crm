@@ -28,6 +28,17 @@ class ProductController extends Controller
         }
     }
 
+    /** Low-stock and out-of-stock products for the overview. */
+    public function stockAlerts(Request $request, WooCommerceCatalog $catalog): JsonResponse
+    {
+        $this->authorizeReader($request);
+        try {
+            return response()->json($catalog->stockAlerts());
+        } catch (Throwable) {
+            return response()->json(['code' => 'catalog_unavailable'], 503);
+        }
+    }
+
     public function show(Request $request, int $productId, WooCommerceCatalog $catalog): JsonResponse
     {
         $this->authorizeReader($request);

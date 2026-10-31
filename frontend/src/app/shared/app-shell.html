@@ -1,6 +1,6 @@
 <a href="#main" (click)="focusMain($event)" class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-blue-700 focus:px-4 focus:py-2 focus:text-white">{{ rootCopy().skip }}</a>
 
-<header class="fixed top-0 z-40 w-full border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90 in-[.crm-root]:bg-white/30 in-[.crm-root]:backdrop-blur-md dark:in-[.crm-root]:bg-zinc-900/30">
+<header class="fixed top-0 z-40 w-full border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90 in-[.crm-glass]:bg-white/30 in-[.crm-glass]:backdrop-blur-md dark:in-[.crm-glass]:bg-zinc-900/30">
   <div class="flex h-16 items-center gap-3 px-3 lg:px-5">
     <button #menuButton type="button" [class]="ui.iconButton + ' lg:hidden'" aria-controls="sidebar" [attr.aria-expanded]="sidebarOpen()" (click)="openSidebar()">
       <span class="sr-only">{{ copy().shell.openNavigation }}</span><crm-icon name="menu" />
@@ -36,10 +36,10 @@
           <crm-icon name="globe" /><span class="hidden uppercase sm:inline">{{ locale.language() }}</span>
         </button>
         @if (menu() === 'language') {
-          <ul id="language-menu" class="absolute end-0 z-50 mt-1 w-44 rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-lg dark:border-zinc-700 dark:bg-zinc-800 in-[.crm-root]:bg-white/90 in-[.crm-root]:backdrop-blur-md dark:in-[.crm-root]:bg-zinc-800/90" (click)="$event.stopPropagation()">
+          <ul id="language-menu" class="absolute end-0 z-50 mt-1 w-44 rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-lg dark:border-zinc-700 dark:bg-zinc-800 in-[.crm-glass]:bg-white/90 in-[.crm-glass]:backdrop-blur-md dark:in-[.crm-glass]:bg-zinc-800/90" (click)="$event.stopPropagation()">
             @for (language of locale.locales; track language.code) {
               <li><button type="button" [lang]="language.code" class="flex min-h-10 w-full items-center justify-between px-4 py-2 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 aria-[current=true]:bg-blue-50 aria-[current=true]:font-medium aria-[current=true]:text-blue-700 dark:hover:bg-zinc-700 dark:aria-[current=true]:bg-blue-950 dark:aria-[current=true]:text-blue-300" [attr.aria-current]="locale.language() === language.code ? 'true' : null" (click)="setLanguage(language.code)">{{ language.name }}
-                @if (locale.language() === language.code) { <crm-icon name="check" class="size-4" /> } @else { <span class="text-xs uppercase text-zinc-500 dark:text-zinc-400 in-[.crm-root]:text-zinc-600 dark:in-[.crm-root]:text-zinc-400">{{ language.code }}</span> }
+                @if (locale.language() === language.code) { <crm-icon name="check" class="size-4" /> } @else { <span class="text-xs uppercase text-zinc-500 dark:text-zinc-400 in-[.crm-glass]:text-zinc-600 dark:in-[.crm-glass]:text-zinc-400">{{ language.code }}</span> }
               </button></li>
             }
           </ul>
@@ -54,11 +54,11 @@
         <button type="button" class="ms-1 flex min-h-10 items-center gap-2 rounded-lg p-1 pe-2 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:hover:bg-zinc-800 dark:focus-visible:outline-blue-400" aria-haspopup="true" [attr.aria-expanded]="menu() === 'account'" aria-controls="account-menu" [attr.aria-label]="copy().shell.accountMenu" (click)="toggleMenu('account', $event)">
           @if (auth.user()?.avatarUrl) { <img [src]="auth.user()!.avatarUrl!" alt="" [class]="ui.avatarFrame + ' w-7'"> }
           @else { <span [class]="ui.avatarFrame + ' w-7'" aria-hidden="true">{{ auth.initials() }}</span> }
-          <span class="hidden text-start text-sm leading-tight md:block"><crm-user-label [text]="auth.user()?.username" [roles]="auth.user()?.roles" /><span class="block text-xs text-zinc-500 dark:text-zinc-400 in-[.crm-root]:text-zinc-600 dark:in-[.crm-root]:text-zinc-400">{{ teamName() }}</span></span>
+          <span class="hidden text-start text-sm leading-tight md:block"><crm-user-label [text]="auth.user()?.username" [roles]="auth.user()?.roles" /><span class="block text-xs text-zinc-500 dark:text-zinc-400 in-[.crm-glass]:text-zinc-600 dark:in-[.crm-glass]:text-zinc-400">{{ teamName() }}</span></span>
           <crm-icon name="chevronDown" class="hidden size-4 text-zinc-500 md:block dark:text-zinc-400" />
         </button>
         @if (menu() === 'account') {
-          <div id="account-menu" class="absolute end-0 z-50 mt-1 w-56 rounded-lg border border-zinc-200 bg-white shadow-lg dark:border-zinc-700 dark:bg-zinc-800 in-[.crm-root]:bg-white/90 in-[.crm-root]:backdrop-blur-md dark:in-[.crm-root]:bg-zinc-800/90" (click)="$event.stopPropagation()">
+          <div id="account-menu" class="absolute end-0 z-50 mt-1 w-56 rounded-lg border border-zinc-200 bg-white shadow-lg dark:border-zinc-700 dark:bg-zinc-800 in-[.crm-glass]:bg-white/90 in-[.crm-glass]:backdrop-blur-md dark:in-[.crm-glass]:bg-zinc-800/90" (click)="$event.stopPropagation()">
             <div class="px-4 py-3 text-sm"><div class="truncate font-medium">{{ auth.user()?.name }}</div><div class="truncate text-zinc-600 dark:text-zinc-400">{{ auth.user()?.email }}</div></div>
             <ul class="border-t border-zinc-100 py-1 text-sm dark:border-zinc-700">
               <li><a routerLink="/profile" class="flex min-h-10 items-center gap-2 px-4 py-2 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 dark:hover:bg-zinc-700"><crm-icon name="user" class="size-4" />{{ copy().shell.myProfile }}</a></li>
@@ -79,10 +79,10 @@
 </header>
 
 @if (sidebarOpen()) { <div [class]="ui.backdrop + ' z-20 lg:hidden'" aria-hidden="true" (click)="closeSidebar()"></div> }
-<aside #sidebar id="sidebar" tabindex="-1" class="fixed start-0 top-0 z-30 h-screen w-64 border-e border-zinc-200 pt-16 transition-transform focus:outline-none lg:visible lg:translate-x-0 dark:border-zinc-800" [class]="(sidebarOpen() ? 'translate-x-0' : 'max-lg:invisible -translate-x-full') + (isRoot() ? ' bg-white/30 backdrop-blur-md dark:bg-zinc-900/30' : ' bg-white dark:bg-zinc-900')" [attr.aria-label]="rootCopy().navigation">
+<aside #sidebar id="sidebar" tabindex="-1" class="fixed start-0 top-0 z-30 h-screen w-64 border-e border-zinc-200 pt-16 transition-transform focus:outline-none lg:visible lg:translate-x-0 dark:border-zinc-800" [class]="(sidebarOpen() ? 'translate-x-0' : 'max-lg:invisible -translate-x-full') + ((isRoot() || isAdministrator()) ? ' bg-white/30 backdrop-blur-md dark:bg-zinc-900/30' : ' bg-white dark:bg-zinc-900')" [attr.aria-label]="rootCopy().navigation">
   <div class="flex h-full flex-col overflow-y-auto px-3 py-4">
     @for (group of groups(); track $index; let firstGroup = $first) {
-      @if (group.label) { <p class="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 in-[.crm-root]:text-zinc-600 dark:in-[.crm-root]:text-zinc-400" [class.mt-6]="!firstGroup">{{ copy().navGroups[group.label] }}</p> }
+      @if (group.label) { <p class="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 in-[.crm-glass]:text-zinc-600 dark:in-[.crm-glass]:text-zinc-400" [class.mt-6]="!firstGroup">{{ copy().navGroups[group.label] }}</p> }
       <ul class="space-y-0.5 text-sm font-medium">
         @for (item of group.items; track item.key; let firstItem = $first) {
           <li>
@@ -122,6 +122,7 @@
 
 <!-- Root-only decorative backdrop, kept faint so data stays readable. -->
 @if (isRoot()) { <img class="pointer-events-none fixed inset-0 -z-10 size-full object-cover opacity-20 select-none dark:opacity-15" src="/assets/branding/brand-bg.webp" alt="" aria-hidden="true"> }
+@if (isAdministrator()) { <img class="pointer-events-none fixed inset-0 -z-10 size-full object-cover opacity-20 select-none dark:opacity-15" src="/assets/branding/admin-bg.webp" alt="" aria-hidden="true"> }
 
 <main id="main" tabindex="-1" class="block px-4 pb-16 pt-24 focus:outline-none lg:ms-64 lg:px-8">
   @if (logoutError()) { <p role="alert" [class]="ui.page + ' ' + ui.error">{{ rootCopy().logoutError }}</p> }

@@ -27,7 +27,8 @@ type Menu = 'language' | 'account' | null;
   templateUrl: './app-shell.html',
   host: {
     class: 'isolate block min-h-svh overflow-x-hidden bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100',
-    '[class.crm-root]': 'isRoot()',
+    // Root and Administrator use translucent glass surfaces over their background image.
+    '[class.crm-glass]': 'isRoot() || isAdministrator()',
     '(document:click)': 'menu.set(null)',
     '(document:keydown.escape)': 'escape()',
   },
@@ -48,6 +49,7 @@ export class AppShell {
   protected readonly common = computed(() => TRANSLATIONS[this.locale.language()].common);
   protected readonly rootCopy = computed(() => TRANSLATIONS[this.locale.language()].root);
   protected readonly isRoot = this.auth.isRoot;
+  protected readonly isAdministrator = computed(() => !this.isRoot() && this.auth.primaryRole() === 'administrator');
   protected readonly groups = computed(() => this.isRoot() ? ROOT_NAV : staffNav(this.auth.primaryRole()));
   protected readonly teamName = computed(() => {
     const team = this.auth.user()?.teams[0];

@@ -29,6 +29,47 @@ class WooCommerceCatalog
             'total' => (int) $response->header('X-WP-Total'), 'lastPage' => max(1, (int) $response->header('X-WP-TotalPages'))];
     }
 
+    /**
+     * Published products split into low stock (managed, above zero and at or below the CRM threshold from
+     * Root › WooCommerce settings) and out of stock (out, on backorder, or managed at zero); cached for five minutes.
+     *
+     * @return array{threshold: int, lowStock: array, outOfStock: array}
+     */
+    public function stockAlerts(): array
+    {
+        $threshold = (int) (WooCommerceSettings::record()->settings['low_stock_threshold'] ?? WooCommerceSettings::LOW_STOCK_DEFAULT);
+
+        return Cache::remember('woocommerce.stock-alerts.'.$threshold.'.'.hash('sha256', (string) $this->client->credentials()['url']), 300, function () use ($threshold): array {
+            $low = $out = [];
+            for ($page = 1; $page <= 10; $page++) {
+                $response = $this->client->get('products', ['page' => $page, 'per_page' => 100, 'status' => 'publish',
+                    '_fields' => 'id,name,sku,stock_status,manage_stock,stock_quantity']);
+                $data = $response->json();
+                if (! is_array($data) || ! array_is_list($data)) {
+                    throw new RuntimeException('Invalid product collection.');
+                }
+                foreach ($data as $row) {
+                    $quantity = isset($row['stock_quantity']) ? (int) $row['stock_quantity'] : null;
+                    $status = (string) ($row['stock_status'] ?? '');
+                    $managed = (bool) ($row['manage_stock'] ?? false) && $quantity !== null;
+                    $item = ['id' => (int) $row['id'], 'name' => (string) ($row['name'] ?? ''), 'sku' => (string) ($row['sku'] ?? ''),
+                        'stockStatus' => $status, 'stockQuantity' => $quantity];
+                    if ($status === 'outofstock' || $status === 'onbackorder' || ($managed && $quantity <= 0)) {
+                        $out[] = $item;
+                    } elseif ($managed && $quantity <= $threshold) {
+                        $low[] = $item;
+                    }
+                }
+                if ($page >= max(1, (int) $response->header('X-WP-TotalPages'))) {
+                    break;
+                }
+            }
+            usort($low, fn (array $a, array $b): int => $a['stockQuantity'] <=> $b['stockQuantity']);
+
+            return ['threshold' => $threshold, 'lowStock' => $low, 'outOfStock' => $out];
+        });
+    }
+
     public function find(int $id): ?array
     {
         $response = $this->client->get('products/'.$id, ['_fields' => self::FIELDS], true);

@@ -6,38 +6,23 @@ import { firstValueFrom } from 'rxjs';
 import { Branding } from '../../core/branding';
 import { INTEGRATION_BRANDS } from '../../shared/integration-brands';
 import { LocaleService } from '../../core/locale';
-import { OrdersApi, type OrderAddress, type OrderDetails, type OrderRow, type OrderStep, type StatusOption } from '../../core/orders';
+import { OrdersApi, type OrderAddress, type OrderCounts, type OrderDetails, type OrderRow, type OrderStep, type StatusOption } from '../../core/orders';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 import { Icon, type IconName } from '../../shared/icon';
 import { CrmTable } from '../../shared/table';
 import { ORDER_TONES, PAYMENT_TONES, ToneBadge } from '../../shared/tone-badge';
-import { UI } from '../../shared/ui';
+import { DOTS, TONES, UI } from '../../shared/ui';
 import { orderDate, orderMoney } from '../../shared/order-format';
 
-type Tab = 'all' | 'todo' | 'pay' | 'ship' | 'done';
-// Rozetka stage ids per tab, mirroring backend OrderStatuses::ROZETKA.
-const rozetka = (ids: number[]): string[] => ids.map(id => `rozetka-${id}`);
-// WooCommerce/KeyCRM/Prom.ua/Rozetka slugs behind each design tab (see backend OrderStatuses).
-const TAB_STATUSES: Record<Tab, readonly string[]> = {
-  all: [],
-  todo: ['keycrm-new', 'keycrm-1', 'confirmed', 'keycrm-2', 'processing', 'prom-pending', 'prom-received',
-    ...rozetka([1, 7, 26, 47, 48, 52, 53, 54, 70, 79, 2, 15, 27, 46, 61, 80, 81])],
-  pay: ['pending', 'wait-prepayment', 'keycrm-4', 'on-hold', 'keycrm-20', 'prom-paid', ...rozetka([55])],
-  ship: ['ttn-created', 'keycrm-8', 'ready-to-send', 'keycrm-9', 'departing', 'keycrm-10',
-    ...rozetka([3, 4, 5, 56, 57, 58, 59, 60, 62, 63, 64, 65, 66, 67, 69, 73, 74, 76, 78, 82])],
-  done: ['completed', 'keycrm-12', 'prom-delivered', ...rozetka([6, 68, 86, 87, 92])],
-};
 const SOURCES: Record<string, string> = { prom: 'Prom.ua', rozetka: 'Rozetka', epicentr: 'Epicentr' };
 // Owner-supplied wordmarks with light/dark variants; the store uses only the WordPress site logo (see sourceLogo).
 const SOURCE_LOGOS: Record<string, { light: string; dark: string }> = {
   prom: { light: '/assets/integrations/prom-wordmark.png', dark: '/assets/integrations/prom-wordmark-dark.png' },
   rozetka: { light: '/assets/integrations/rozetka-wordmark.png', dark: '/assets/integrations/rozetka-wordmark-dark.png' },
 };
-// Order drawer branding per source: a translucent brand left edge and a very faint brand tint behind the header.
-const DRAWER_TONES: Record<string, { edge: string; tint: string }> = {
-  woocommerce: { edge: 'border-s-4 border-s-white/60', tint: 'bg-white/5' },
-  prom: { edge: 'border-s-4 border-s-violet-600/60 dark:border-s-violet-400/60', tint: 'bg-violet-600/5 dark:bg-violet-400/10' },
-  rozetka: { edge: 'border-s-4 border-s-green-600/60 dark:border-s-green-500/60', tint: 'bg-green-600/5 dark:bg-green-500/10' },
+// Expanded order details per source: a very faint brand tint behind the details (edge comes from rowEdge).
+const DETAIL_TINTS: Record<string, string> = {
+  woocommerce: 'bg-white/5', prom: 'bg-violet-600/5 dark:bg-violet-400/10', rozetka: 'bg-green-600/5 dark:bg-green-500/10',
 };
 const CARRIER_LOGOS: Record<string, string> = {
   nova_poshta: '/assets/integrations/nova-poshta.png', ukrposhta: '/assets/integrations/ukrposhta.png', meest: '/assets/integrations/meest.png', rozetka: '/assets/integrations/rozetka.png',
@@ -53,10 +38,21 @@ const DELIVERY_ICONS: Record<string, { icon: IconName; tone: string }> = {
 };
 // Order step icons; each step's label is always written out next to it.
 const STEP_ICONS: Record<OrderStep['key'], IconName> = { received: 'cart', payment: 'card', ttn: 'receipt', delivering: 'truck', delivered: 'check' };
-const SORTS = { newest: ['createdAt', 'desc'], oldest: ['createdAt', 'asc'], totalDesc: ['total', 'desc'], totalAsc: ['total', 'asc'] } as const;
-type Sort = keyof typeof SORTS;
+// Pressed filter chips take the provider's brand colour; complete literal classes for the Tailwind source scan.
+const SOURCE_CHIPS: Record<string, string> = {
+  woocommerce: 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900', prom: INTEGRATION_BRANDS.prom.band, rozetka: INTEGRATION_BRANDS.rozetka.band,
+};
+const CARRIER_CHIPS: Record<string, string> = {
+  nova_poshta: INTEGRATION_BRANDS.nova_poshta.band, ukrposhta: 'bg-amber-400 text-zinc-950', meest: 'bg-blue-800 text-white', rozetka: INTEGRATION_BRANDS.rozetka.band,
+};
+const PLAIN_CHIP = 'bg-zinc-700 text-white dark:bg-zinc-200 dark:text-zinc-900';
+type ChipGroup = 'status' | 'source' | 'carrier' | 'payment';
+interface Chip { value: string; label: string; count: number; on: boolean; pressed: string; logo?: string; dot?: string; }
+// Text columns start A→Z; dates and numbers start with the largest first, as in a WordPress list table.
+type SortColumn = 'source' | 'createdAt' | 'customer' | 'paymentStatus' | 'carrier' | 'itemCount' | 'total';
+const DESC_FIRST: readonly SortColumn[] = ['createdAt', 'itemCount', 'total'];
 
-// Live, read-only WooCommerce and Prom.ua orders with design tabs, search, pagination and a details drawer.
+// Live, read-only store and marketplace orders with filter chips, sortable headers, pagination and expandable order details.
 @Component({
   selector: 'crm-orders',
   imports: [FormsModule, Icon, CrmTable, ToneBadge],
@@ -69,8 +65,6 @@ export class Orders {
   protected readonly ui = UI;
   protected readonly orderTones = ORDER_TONES;
   protected readonly paymentTones = PAYMENT_TONES;
-  protected readonly tabs: readonly Tab[] = ['all', 'todo', 'pay', 'ship', 'done'];
-  protected readonly sorts = Object.keys(SORTS) as Sort[];
   protected readonly carriers = ['nova_poshta', 'ukrposhta', 'meest', 'rozetka', 'pickup', 'courier', 'other'] as const;
   protected readonly sources = ['woocommerce', 'prom', 'rozetka'] as const;
   protected readonly payments = ['paid', 'unrecorded', 'refunded'] as const;
@@ -85,10 +79,12 @@ export class Orders {
   protected readonly statusOptions = signal<StatusOption[]>([]);
   /** One choice per CRM stage; several store/marketplace slugs can share a stage. */
   protected readonly stages = computed(() => [...new Map(this.statusOptions().map(option => [option.key, option])).values()]);
-  protected filters = { status: '', payment: '', source: '', carrier: '', sort: 'newest' as Sort };
+  /** Toggle chips: an empty group means every value is shown. */
+  protected readonly picked = signal<Record<ChipGroup, readonly string[]>>({ status: [], source: [], carrier: [], payment: [] });
+  protected readonly counts = signal<OrderCounts>({ statusKey: {}, source: {}, carrier: {}, paymentStatus: {} });
+  protected readonly sort = signal<{ column: SortColumn; direction: 'asc' | 'desc' }>({ column: 'createdAt', direction: 'desc' });
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].atelier);
   protected readonly live = computed(() => TRANSLATIONS[this.locale.language()].administrator.liveOrders);
-  protected readonly tab = signal<Tab>('all');
   protected readonly rows = signal<OrderRow[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
@@ -97,13 +93,13 @@ export class Orders {
   protected readonly total = signal(0);
   protected readonly promMissing = signal(false);
   protected readonly rozetkaMissing = signal(false);
-  protected readonly selected = signal<OrderDetails | null>(null);
+  /** Details carry the list row's payment state, which the detail endpoints do not return. */
+  protected readonly selected = signal<(OrderDetails & Pick<OrderRow, 'paymentStatus'>) | null>(null);
   protected readonly detailLoading = signal(false);
   protected readonly detailError = signal('');
   protected search = '';
   private request = 0;
-  private opener: HTMLElement | null = null;
-  private readonly drawerClose = viewChild<ElementRef<HTMLButtonElement>>('drawerClose');
+  private readonly filtersButton = viewChild<ElementRef<HTMLButtonElement>>('filtersButton');
 
   private readonly branding = inject(Branding);
   /** Set when the WordPress site logo fails to load; the store then shows its site name as text. */
@@ -112,7 +108,6 @@ export class Orders {
   constructor() {
     const document = inject(DOCUMENT);
     effect(() => { document.title = `${this.copy().nav.orders} | ${this.branding.name()} CRM`; });
-    effect(() => this.drawerClose()?.nativeElement.focus());
     void this.load();
   }
 
@@ -139,7 +134,7 @@ export class Orders {
     const line = brand?.line ?? 'border-y-zinc-200 dark:border-y-zinc-800';
     return `border-y ${line}` + (cell === 'first' ? ` rounded-s-lg border-s-4 ${brand?.card ?? 'border-s-zinc-300 dark:border-s-zinc-600'}` : cell === 'last' ? ' rounded-e-lg' : '');
   }
-  protected drawerTone(source: string): { edge: string; tint: string } { return DRAWER_TONES[source] ?? { edge: '', tint: '' }; }
+  protected detailTint(source: string): string { return DETAIL_TINTS[source] ?? ''; }
   protected carrierLogo(key: string): string | null { return CARRIER_LOGOS[key] ?? null; }
   protected carrier(key: string): string { return this.live().carriers[key as keyof ReturnType<typeof this.live>['carriers']] ?? key; }
   protected delivery(key: string): string { return this.live().deliveryStatuses[key as keyof ReturnType<typeof this.live>['deliveryStatuses']] ?? key; }
@@ -147,10 +142,67 @@ export class Orders {
     try { await navigator.clipboard.writeText(value); this.copied.set(value); setTimeout(() => { if (this.copied() === value) this.copied.set(null); }, 2000); }
     catch { this.copied.set(null); }
   }
-  protected activeFilters(): boolean { return !!(this.filters.status || this.filters.payment || this.filters.source || this.filters.carrier) || this.filters.sort !== 'newest'; }
-  protected clearFilters(): void { this.filters = { status: '', payment: '', source: '', carrier: '', sort: 'newest' }; void this.load(1); }
-  /** A chosen stage replaces the tab's preset statuses, so the two never silently contradict. */
-  protected filterStatus(): void { if (this.filters.status) this.tab.set('all'); void this.load(1); }
+  /** The chip panel starts closed. Closed with chips on, it keeps every category that has one on; turning off the last one hides it. */
+  protected readonly filtersOpen = signal(false);
+  protected readonly pickedCount = computed(() => Object.values(this.picked()).reduce((sum, values) => sum + values.length, 0));
+  protected readonly filtersShown = computed(() => this.filtersOpen() || this.pickedCount() > 0);
+  protected toggleFilters(): void { this.filtersOpen.update(open => !open); }
+  protected readonly visibleGroups = computed(() => this.filtersOpen() ? this.chipGroups()
+    : this.chipGroups().filter(group => group.active));
+  /** Clicking a chip adds or removes its value; clicking it again clears that filter. */
+  protected toggle(group: ChipGroup, value: string): void {
+    const current = this.picked()[group];
+    this.picked.set({ ...this.picked(), [group]: current.includes(value) ? current.filter(item => item !== value) : [...current, value] });
+    // A category that disappears (closed panel, or the last chip) returns focus to the Filters button instead of losing it.
+    if (!this.pickedCount()) this.filtersOpen.set(false);
+    if (!this.filtersOpen() && !this.picked()[group].length) this.filtersButton()?.nativeElement.focus();
+    void this.load(1);
+  }
+  protected readonly chipGroups = computed(() => {
+    const live = this.live(), picked = this.picked(), counts = this.counts();
+    const chip = (group: ChipGroup, value: string, label: string, count: number, pressed: string, extra: Partial<Chip> = {}): Chip =>
+      ({ value, label, count, pressed, on: picked[group].includes(value), ...extra });
+    // A category heading turns green, like a completed timeline step, while any of its chips is on.
+    return ([
+      { key: 'status' as const, icon: 'sliders' as IconName, label: this.copy().orders.status, chips: this.stages().map(stage => {
+        const tone = ORDER_TONES[stage.tone];
+        return chip('status', stage.key, this.status(stage.key), counts.statusKey[stage.key] ?? 0, TONES[tone], { dot: DOTS[tone] });
+      }) },
+      { key: 'source' as const, icon: 'globe' as IconName, label: live.channel, chips: this.sources.map(key =>
+        chip('source', key, this.source(key), counts.source[key] ?? 0, SOURCE_CHIPS[key], { logo: key === 'woocommerce' ? undefined : INTEGRATION_BRANDS[key].logo })) },
+      { key: 'carrier' as const, icon: 'truck' as IconName, label: live.carrier, chips: this.carriers.map(key =>
+        chip('carrier', key, this.carrier(key), counts.carrier[key] ?? 0, CARRIER_CHIPS[key] ?? PLAIN_CHIP, { logo: CARRIER_LOGOS[key], dot: CARRIER_LOGOS[key] ? undefined : DOTS.zinc })) },
+      { key: 'payment' as const, icon: 'card' as IconName, label: live.paymentState, chips: this.payments.map(state => {
+        const tone = PAYMENT_TONES[state];
+        return chip('payment', state, this.payment(state), counts.paymentStatus[state] ?? 0, TONES[tone], { dot: DOTS[tone] });
+      }) },
+    ]).map(group => ({ ...group, active: picked[group.key].length > 0 }));
+  });
+  /** Pressed chips are filled and show a check mark, so the state never relies on colour alone. */
+  protected chipClass(chip: Chip): string {
+    const base = 'inline-flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400 ';
+    return base + (chip.on ? `border-transparent ${chip.pressed}`
+      : 'border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:bg-zinc-800');
+  }
+  protected readonly columns = computed(() => {
+    const copy = this.copy(), live = this.live();
+    const column = (key: string, label: string, sort?: SortColumn, end = false) => ({ key, label, sort, end });
+    return [
+      column('source', live.channel, 'source'), column('order', copy.orders.order, 'createdAt'), column('customer', copy.orders.customer, 'customer'),
+      column('status', copy.orders.status), column('payment', live.paymentState, 'paymentStatus'), column('carrier', live.carrier, 'carrier'),
+      column('items', copy.ordersPage.items, 'itemCount', true), column('total', copy.orders.total, 'total', true), column('actions', live.actions, undefined, true),
+    ];
+  });
+  /** Clicking the sorted header flips its direction; another header starts in its natural direction. */
+  protected sortBy(column: SortColumn): void {
+    const current = this.sort();
+    this.sort.set(current.column === column ? { column, direction: current.direction === 'asc' ? 'desc' : 'asc' } : { column, direction: DESC_FIRST.includes(column) ? 'desc' : 'asc' });
+    void this.load(1);
+  }
+  protected ariaSort(column: SortColumn): 'ascending' | 'descending' | 'none' {
+    const current = this.sort();
+    return current.column !== column ? 'none' : current.direction === 'asc' ? 'ascending' : 'descending';
+  }
   protected price(value: string, currency: string): string { return orderMoney(value, currency, this.locale.language()); }
   protected date(value: string | null): string { return orderDate(value, this.locale.language()); }
   protected name(address: OrderAddress): string { return [address.first_name, address.last_name].filter(Boolean).join(' '); }
@@ -161,20 +213,15 @@ export class Orders {
 
   protected nonZero(value: string): boolean { return Number(value) !== 0; }
 
-  protected selectTab(tab: Tab): void {
-    this.tab.set(tab);
-    this.filters.status = '';
-    void this.load(1);
-  }
-
   protected async load(page = 1): Promise<void> {
     const current = ++this.request;
     this.loading.set(true);
     this.error.set('');
     try {
-      const statuses = this.filters.status ? this.statusOptions().filter(option => option.key === this.filters.status).map(option => option.slug) : TAB_STATUSES[this.tab()];
-      const [sort, direction] = SORTS[this.filters.sort];
-      const columns = { paymentStatus: this.filters.payment, source: this.filters.source, carrier: this.filters.carrier };
+      const picked = this.picked();
+      const statuses = picked.status.length ? this.statusOptions().filter(option => picked.status.includes(option.key)).map(option => option.slug) : [];
+      const columns = { paymentStatus: picked.payment.join(','), source: picked.source.join(','), carrier: picked.carrier.join(',') };
+      const { column: sort, direction } = this.sort();
       const data = await firstValueFrom(this.api.list({ page, search: this.search, statuses, columns, sort, direction }));
       if (current !== this.request) return;
       this.rows.set(data.orders);
@@ -182,6 +229,7 @@ export class Orders {
       this.lastPage.set(data.lastPage);
       this.total.set(data.total);
       this.statusOptions.set(data.statuses);
+      if (data.counts) this.counts.set(data.counts);
       this.promMissing.set(!!data.unavailableSources?.includes('prom'));
       this.rozetkaMissing.set(!!data.unavailableSources?.includes('rozetka'));
     } catch (e) {
@@ -191,25 +239,30 @@ export class Orders {
     }
   }
 
-  protected async open(order: OrderRow, event: Event): Promise<void> {
-    this.opener = event.currentTarget as HTMLElement;
+  protected isOpen(order: OrderRow): boolean {
+    const open = this.selected();
+    return !!open && open.source === order.source && open.id === order.id;
+  }
+
+  /** Expands the order's details under its row; clicking an open order folds it again. */
+  protected async open(order: OrderRow): Promise<void> {
+    if (this.isOpen(order)) { this.close(); return; }
     this.detailError.set('');
     this.detailLoading.set(true);
     this.selected.set({ ...order, billing: {}, shipping: {}, paidAt: null, shippingTotal: '0', taxTotal: '0', discountTotal: '0', lines: [] });
     try {
-      // The list row's source brands the drawer even when a detail response omits it.
-      this.selected.set({ ...await firstValueFrom(this.api.get(order)), source: order.source });
+      // The list row's source brands the details even when a detail response omits it.
+      const details = await firstValueFrom(this.api.get(order));
+      if (this.isOpen(order)) this.selected.set({ ...details, source: order.source, paymentStatus: order.paymentStatus });
     } catch (e) {
-      this.detailError.set(e instanceof HttpErrorResponse && e.status === 404 ? this.live().notFound : this.message(e));
+      if (this.isOpen(order)) this.detailError.set(e instanceof HttpErrorResponse && e.status === 404 ? this.live().notFound : this.message(e));
     } finally {
-      this.detailLoading.set(false);
+      // A slower response for an order that was folded or replaced leaves the current one alone.
+      if (this.isOpen(order)) this.detailLoading.set(false);
     }
   }
 
-  protected close(): void {
-    this.selected.set(null);
-    this.opener?.focus();
-  }
+  protected close(): void { this.selected.set(null); }
 
   private message(error: unknown): string {
     const copy = this.live();

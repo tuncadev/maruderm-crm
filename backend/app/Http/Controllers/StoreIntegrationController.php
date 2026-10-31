@@ -37,6 +37,7 @@ class StoreIntegrationController extends Controller
             'settings' => ['required', 'array'],
             'settings.order_source' => ['nullable', 'string', 'max:60'],
             'settings.api_version' => ['required', Rule::in(['wc/v3'])],
+            'settings.low_stock_threshold' => ['sometimes', 'integer', 'min:1', 'max:1000'],
             'settings.sync' => ['required', 'array:'.implode(',', WooCommerceSettings::SYNC)],
             'settings.sync.*' => ['boolean'],
             'settings.webhooks' => ['required', 'array:'.implode(',', WooCommerceSettings::WEBHOOKS)],
