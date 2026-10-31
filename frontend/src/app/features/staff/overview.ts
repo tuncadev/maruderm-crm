@@ -5,7 +5,8 @@ import { firstValueFrom } from 'rxjs';
 import { Auth } from '../../core/auth';
 import { Branding } from '../../core/branding';
 import { LocaleService } from '../../core/locale';
-import { OrdersApi, OverviewLoader, type OrderSummary, type OverviewPeriod } from '../../core/orders';
+import { OrdersApi, OverviewLoader, type LowStockProduct, type OrderInsights, type OrderSummary, type OverviewPeriod } from '../../core/orders';
+import { INTEGRATION_BRANDS } from '../../shared/integration-brands';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 import { greeting, longDate } from '../../shared/dates';
 import { Icon, type IconName } from '../../shared/icon';
@@ -16,18 +17,25 @@ import { ORDER_TONES, ToneBadge } from '../../shared/tone-badge';
 import { DOTS, TONES, UI, type Tone } from '../../shared/ui';
 
 type Kpi = 'orderValue' | 'orderCount' | 'averageValue' | 'paidOrders';
-type Panel = Kpi | 'sales' | 'attention' | 'recent' | 'breakdown';
+type Insight = 'compare' | 'sources' | 'payments' | 'products' | 'lowStock' | 'cities' | 'deliveries' | 'stuck' | 'health' | 'heatmap';
+type Panel = Kpi | 'sales' | 'attention' | 'recent' | 'breakdown' | Insight;
 const KPIS: readonly Kpi[] = ['orderValue', 'orderCount', 'averageValue', 'paidOrders'];
-const PANELS: readonly Panel[] = [...KPIS, 'sales', 'attention', 'recent', 'breakdown'];
+const INSIGHTS: readonly Insight[] = ['compare', 'sources', 'payments', 'products', 'lowStock', 'cities', 'deliveries', 'stuck', 'health', 'heatmap'];
+const PANELS: readonly Panel[] = [...KPIS, 'sales', 'attention', 'recent', 'breakdown', ...INSIGHTS];
 // Owner-drawn fixed layout on five columns: five squares, then 2/5 + 3/5, 3/5 + 2/5, and 2/5 + 1/5 + 2/5.
 // Any panel fits any slot and takes that slot's size; an empty slot shows a glass placeholder.
 const SQUARE = 'lg:col-span-1 lg:aspect-square', ONE = 'lg:col-span-1', TWO = 'sm:col-span-2 lg:col-span-2', THREE = 'sm:col-span-2 lg:col-span-3';
 const SLOTS: readonly string[] = [SQUARE, SQUARE, SQUARE, SQUARE, SQUARE, TWO, THREE, THREE, TWO, TWO, ONE, TWO];
 const WIDTHS: readonly number[] = [1, 1, 1, 1, 1, 2, 3, 3, 2, 2, 1, 2];
 // Narrowest slot (in fifths) each panel still reads well in: the sales chart needs 3/5, the orders table 2/5.
-const MIN_WIDTH: Record<Panel, number> = { orderValue: 1, orderCount: 1, averageValue: 1, paidOrders: 1, attention: 1, breakdown: 1, recent: 2, sales: 3 };
+const MIN_WIDTH: Record<Panel, number> = {
+  orderValue: 1, orderCount: 1, averageValue: 1, paidOrders: 1, attention: 1, breakdown: 1, recent: 2, sales: 3,
+  compare: 1, sources: 1, payments: 1, products: 1, lowStock: 1, cities: 1, deliveries: 1, stuck: 1, health: 1, heatmap: 3,
+};
 type Slots = (Panel | null)[];
-const DEFAULT_SLOTS: Slots = ['orderValue', 'orderCount', 'averageValue', 'paidOrders', null, 'attention', 'sales', 'recent', 'breakdown', null, null, null];
+// Twelve slots hold more than enough for the default view; other panels are switched on in Screen options.
+const DEFAULT_SLOTS: Slots = ['orderValue', 'orderCount', 'averageValue', 'paidOrders', 'compare', 'attention', 'sales', 'recent', 'breakdown', 'stuck', 'health', 'lowStock'];
+const STATE_DOTS: Record<string, string> = { connected: 'bg-green-500', partial: 'bg-amber-500', untested: 'bg-zinc-400', disabled: 'bg-zinc-400', rejected: 'bg-red-500' };
 
 // Live store overview for Administrator, built from the WooCommerce overview and recent orders.
 // Panels move between fixed slots (drag handle, or the move buttons for keyboard users) and are hidden from
@@ -62,6 +70,13 @@ export class StaffOverview {
   protected readonly dragging = signal<Panel | null>(null);
   protected readonly dropTarget = signal<number | null>(null);
   protected readonly announcement = signal('');
+  protected readonly insights = signal<OrderInsights | null>(null);
+  protected readonly insightsFailed = signal(false);
+  protected readonly lowStock = signal<LowStockProduct[] | null>(null);
+  protected readonly lowStockFailed = signal(false);
+  protected readonly stateDots = STATE_DOTS;
+  protected readonly branding = inject(Branding);
+  private insightsRequest = 0;
   protected readonly recent = signal<OrderSummary[]>([]);
   protected readonly recentFailed = signal(false);
   protected readonly group = this.overview.group;
@@ -100,17 +115,47 @@ export class StaffOverview {
 
   constructor() {
     const document = inject(DOCUMENT);
-    const branding = inject(Branding);
-    effect(() => { document.title = `${this.copy().nav.overview} | ${branding.name()} CRM`; });
+    effect(() => { document.title = `${this.copy().nav.overview} | ${this.branding.name()} CRM`; });
     void this.overview.load();
     void this.loadRecent();
+    void this.loadLowStock();
+    // Insights follow the chosen period and currency of the overview.
+    effect(() => { void this.loadInsights(this.overview.period(), this.group()?.currency || 'UAH'); });
     effect(() => { const id = this.auth.user()?.id; if (id) this.slots.set(this.readSlots(id)); });
   }
 
   protected title(panel: Panel): string {
     const copy = this.copy().overview;
-    return this.kpi(panel)?.label ?? { sales: copy.salesTitle, attention: copy.attention, recent: copy.recentOrders, breakdown: copy.breakdown }[panel as Exclude<Panel, Kpi>];
+    const insight = this.data().insights;
+    return this.kpi(panel)?.label ?? { sales: copy.salesTitle, attention: copy.attention, recent: copy.recentOrders, breakdown: copy.breakdown,
+      compare: insight.compare, sources: insight.sources, payments: insight.payments, products: insight.products, lowStock: insight.lowStock,
+      cities: insight.cities, deliveries: insight.deliveries, stuck: insight.stuck, health: insight.health, heatmap: insight.heatmap }[panel as Exclude<Panel, Kpi>];
   }
+  /** Screen options can switch a panel on only while a free slot wide enough for it exists. */
+  protected canShow(panel: Panel): boolean { return this.slots().some((item, index) => !item && this.fits(panel, index)); }
+  /** Percentage change from the previous period; null when there is nothing to compare with. */
+  protected readonly change = computed(() => {
+    const data = this.insights();
+    const before = Number(data?.previous.value ?? 0), now = Number(data?.current.value ?? 0);
+    return data && before > 0 ? Math.round(((now - before) / before) * 100) : null;
+  });
+  protected sourceName(key: string): string { return key === 'woocommerce' ? this.branding.name() : ({ prom: 'Prom.ua', rozetka: 'Rozetka', nova_poshta: 'Nova Poshta' } as Record<string, string>)[key] ?? key; }
+  protected sourceLogo(key: string): string | null { return key in INTEGRATION_BRANDS ? INTEGRATION_BRANDS[key as keyof typeof INTEGRATION_BRANDS].logo : null; }
+  /** Brand fill for a source's bar (store in neutral zinc, as the store has no single brand colour here). */
+  protected sourceBar(key: string): string { return key === 'prom' || key === 'rozetka' ? INTEGRATION_BRANDS[key].band : 'bg-zinc-500'; }
+  protected stateLabel(state: string): string { return (this.copy().states as Record<string, string>)[state] ?? state; }
+  protected deliveryLabel(key: string): string { return (this.live().deliveryStatuses as Record<string, string>)[key] ?? key; }
+  protected readonly deliveries = computed(() => Object.entries(this.insights()?.deliveries ?? {}).map(([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count));
+  /** Bar width relative to the largest item in the list. */
+  protected bar(value: number, values: number[]): string { const top = Math.max(...values, 0); return (top ? Math.max(4, Math.round((value / top) * 100)) : 0) + '%'; }
+  protected readonly heatMax = computed(() => Math.max(1, ...(this.insights()?.heatmap.flat() ?? [0])));
+  /** Five opacity steps of one hue; every cell also has a text label, so colour is never the only cue. */
+  protected heatClass(count: number): string {
+    const step = count ? Math.ceil((count / this.heatMax()) * 4) : 0;
+    return ['bg-zinc-200/60 dark:bg-zinc-800/60', 'bg-teal-600/25', 'bg-teal-600/50', 'bg-teal-600/75', 'bg-teal-600'][step];
+  }
+  protected dayLabel(index: number): string { return this.data().insights.days[(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const)[index]]; }
+  protected readonly hours = Array.from({ length: 24 }, (_, hour) => hour);
   /** Hiding empties the panel's slot; showing it again fills the first empty slot. */
   protected setVisible(panel: Panel, visible: boolean): void {
     const slots = this.slots().map(item => item === panel ? null : item);
@@ -193,6 +238,20 @@ export class StaffOverview {
   protected share(count: number): string {
     const total = this.group()?.orderCount || 0;
     return (total ? Math.max(2, Math.round((count / total) * 100)) : 0) + '%';
+  }
+
+  private async loadInsights(period: 'week' | 'month', currency: string): Promise<void> {
+    const current = ++this.insightsRequest;
+    try {
+      const data = await firstValueFrom(this.orders.insights(period, currency));
+      if (current === this.insightsRequest) { this.insights.set(data); this.insightsFailed.set(false); }
+    } catch {
+      if (current === this.insightsRequest) this.insightsFailed.set(true);
+    }
+  }
+
+  private async loadLowStock(): Promise<void> {
+    try { this.lowStock.set((await firstValueFrom(this.orders.lowStock())).products); } catch { this.lowStockFailed.set(true); }
   }
 
   private async loadRecent(): Promise<void> {

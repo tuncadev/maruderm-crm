@@ -35,12 +35,14 @@ Route::prefix('api/v1')->group(function (): void {
         Route::middleware(['can:orders.view', 'throttle:60,1'])->group(function (): void {
             Route::get('orders', [OrderController::class, 'index']);
             Route::get('orders/overview', [OrderController::class, 'overview']);
+            Route::get('orders/insights', [OrderController::class, 'insights']);
             Route::get('orders/{orderId}', [OrderController::class, 'show'])->whereNumber('orderId');
             Route::get('orders/rozetka/{orderId}', [OrderController::class, 'showRozetka'])->whereNumber('orderId');
             Route::get('orders/prom/{connectionId}/{orderId}', [OrderController::class, 'showProm'])->whereNumber(['connectionId', 'orderId']);
         });
         Route::middleware(['can:catalog.view', 'throttle:60,1'])->group(function (): void {
             Route::get('products', [ProductController::class, 'index']);
+            Route::get('products/low-stock', [ProductController::class, 'lowStock']);
             Route::get('products/{productId}', [ProductController::class, 'show'])->whereNumber('productId');
         });
         Route::get('my-teams', [TeamController::class, 'mine']);

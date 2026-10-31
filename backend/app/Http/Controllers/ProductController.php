@@ -28,6 +28,17 @@ class ProductController extends Controller
         }
     }
 
+    /** Products that are out of stock, on backorder, or at five units or fewer. */
+    public function lowStock(Request $request, WooCommerceCatalog $catalog): JsonResponse
+    {
+        $this->authorizeReader($request);
+        try {
+            return response()->json(['products' => $catalog->lowStock()]);
+        } catch (Throwable) {
+            return response()->json(['code' => 'catalog_unavailable'], 503);
+        }
+    }
+
     public function show(Request $request, int $productId, WooCommerceCatalog $catalog): JsonResponse
     {
         $this->authorizeReader($request);

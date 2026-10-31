@@ -20,11 +20,12 @@
     <p class="mb-3 text-sm font-semibold" aria-hidden="true">{{ data().showPanels }}</p>
     <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
       @for (panel of panels; track panel) {
-        <label class="inline-flex min-h-6 items-center gap-2 text-sm"><input type="checkbox" class="size-4 rounded border-zinc-500 text-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" [checked]="!hidden().includes(panel)" (change)="setVisible(panel, $any($event.target).checked)">{{ title(panel) }}</label>
+        <label class="inline-flex min-h-6 items-center gap-2 text-sm"><input type="checkbox" class="size-4 rounded border-zinc-500 text-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" [checked]="!hidden().includes(panel)" [disabled]="hidden().includes(panel) && !canShow(panel)" [attr.aria-describedby]="hidden().includes(panel) && !canShow(panel) ? 'no-slot-hint' : null" (change)="setVisible(panel, $any($event.target).checked)"><span [class.opacity-60]="hidden().includes(panel) && !canShow(panel)">{{ title(panel) }}</span></label>
       }
       <button type="button" [class]="ui.small + ' ms-auto'" (click)="resetLayout()"><crm-icon name="refresh" class="size-3.5" />{{ data().resetLayout }}</button>
     </div>
     <p [class]="ui.faint + ' mt-3'">{{ data().layoutHint }}</p>
+    <p id="no-slot-hint" [class]="ui.faint + ' mt-1'">{{ data().insights.noSlot }}</p>
   </fieldset>
 }
 @if (overview.data()?.unavailableSources?.includes('prom')) { <p class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ data().promUnavailable }}</p> }
@@ -95,7 +96,126 @@
             </ul>
           </section>
           }
-          @default {
+          @case ('compare') {
+          <section [class]="ui.card + ' h-full p-5'" [attr.aria-label]="title('compare')"><h2 [class]="ui.h2">{{ title('compare') }}</h2><p [class]="ui.muted">{{ data().selectedPeriod }}</p>
+            @if (insightsFailed()) { <p [class]="ui.muted + ' mt-4'">{{ data().unavailable }}</p> } @else if (!insights()) { <p [class]="ui.muted + ' mt-4'">{{ live().loading }}</p> } @else {
+              @let now = insights()!;
+              <p class="mt-3 text-3xl font-semibold tracking-tight">{{ money(now.current.value, now.currency) }}</p>
+              @if (change() !== null) { <p class="mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-sm font-semibold" [class]="change()! >= 0 ? 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200' : 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200'">{{ change()! >= 0 ? '▲' : '▼' }} {{ change()! >= 0 ? '+' : '' }}{{ change() }}%</p> }
+              <p class="mt-2 text-sm text-zinc-700 dark:text-zinc-300">{{ data().insights.previous.replace('{value}', money(now.previous.value, now.currency)) }}</p>
+            }
+          </section>
+        }
+        @case ('sources') {
+          <section [class]="ui.card + ' h-full p-5'" [attr.aria-label]="title('sources')"><h2 [class]="ui.h2">{{ title('sources') }}</h2><p [class]="ui.muted">{{ data().selectedPeriod }}</p>
+            @if (insightsFailed()) { <p [class]="ui.muted + ' mt-4'">{{ data().unavailable }}</p> } @else if (!insights()) { <p [class]="ui.muted + ' mt-4'">{{ live().loading }}</p> } @else {
+              <ul class="mt-4 space-y-3">
+                @for (item of insights()!.sources; track item.source) {
+                  <li><div class="mb-1 flex items-center justify-between gap-2 text-sm"><span class="flex min-w-0 items-center gap-2">@if (sourceLogo(item.source); as logo) { <img [src]="logo" alt="" class="size-5 shrink-0 rounded-sm bg-white object-contain" /> }<span class="truncate">{{ sourceName(item.source) }}</span></span><span class="font-medium tabular-nums">{{ item.count }}</span></div>
+                    <div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-700"><div class="h-2 w-(--bar-size) rounded-full" [class]="sourceBar(item.source)" [style.--bar-size]="bar(item.count, insights()!.sources.map(s => s.count))"></div></div>
+                    <p [class]="ui.faint + ' mt-1'">{{ money(item.value, insights()!.currency) }}</p></li>
+                } @empty { <li [class]="ui.muted">{{ data().empty }}</li> }
+              </ul>
+            }
+          </section>
+        }
+        @case ('payments') {
+          <section [class]="ui.card + ' h-full p-5'" [attr.aria-label]="title('payments')"><h2 [class]="ui.h2">{{ title('payments') }}</h2><p [class]="ui.muted">{{ data().selectedPeriod }}</p>
+            @if (insightsFailed()) { <p [class]="ui.muted + ' mt-4'">{{ data().unavailable }}</p> } @else if (!insights()) { <p [class]="ui.muted + ' mt-4'">{{ live().loading }}</p> } @else {
+              <ul class="mt-4 space-y-3">
+                @for (item of insights()!.payments; track item.method) {
+                  <li><div class="mb-1 flex justify-between gap-2 text-sm"><span class="truncate">{{ item.method }}</span><span class="font-medium tabular-nums">{{ item.count }}</span></div><div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-700"><div class="h-2 w-(--bar-size) rounded-full bg-teal-600" [style.--bar-size]="bar(item.count, insights()!.payments.map(p => p.count))"></div></div></li>
+                } @empty { <li [class]="ui.muted">{{ data().empty }}</li> }
+              </ul>
+            }
+          </section>
+        }
+        @case ('products') {
+          <section [class]="ui.card + ' h-full p-5'" [attr.aria-label]="title('products')"><h2 [class]="ui.h2">{{ title('products') }}</h2><p [class]="ui.muted">{{ data().selectedPeriod }}</p>
+            @if (insightsFailed()) { <p [class]="ui.muted + ' mt-4'">{{ data().unavailable }}</p> } @else if (!insights()) { <p [class]="ui.muted + ' mt-4'">{{ live().loading }}</p> } @else {
+              <ol class="mt-4 space-y-2">
+                @for (item of insights()!.products; track item.sku + item.name; let i = $index) {
+                  <li class="flex items-center gap-3 text-sm"><span class="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-xs font-semibold dark:bg-zinc-800">{{ i + 1 }}</span><span class="min-w-0 flex-1"><span class="block truncate font-medium">{{ item.name }}</span>@if (item.sku) { <span class="block truncate text-xs text-zinc-600 dark:text-zinc-400">{{ item.sku }}</span> }</span><span class="shrink-0 font-semibold tabular-nums">{{ data().insights.pieces.replace('{count}', number(item.quantity)) }}</span></li>
+                } @empty { <li [class]="ui.muted">{{ data().empty }}</li> }
+              </ol>
+            }
+          </section>
+        }
+        @case ('lowStock') {
+          <section [class]="ui.card + ' h-full p-5'" [attr.aria-label]="title('lowStock')"><h2 [class]="ui.h2">{{ title('lowStock') }}</h2><p [class]="ui.muted">{{ data().insights.lowStockHint }}</p>
+            @if (lowStockFailed()) { <p [class]="ui.muted + ' mt-4'">{{ data().unavailable }}</p> } @else if (!lowStock()) { <p [class]="ui.muted + ' mt-4'">{{ live().loading }}</p> } @else {
+              <ul class="mt-4 space-y-2">
+                @for (item of lowStock()!.slice(0, 6); track item.id) {
+                  <li class="flex items-center justify-between gap-3 text-sm"><span class="min-w-0 truncate">{{ item.name }}</span><span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold" [class]="item.stockStatus === 'outofstock' || item.stockQuantity === 0 ? 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200'">{{ item.stockStatus === 'outofstock' ? data().insights.outOfStock : item.stockStatus === 'onbackorder' ? data().insights.backorder : data().insights.left.replace('{count}', number(item.stockQuantity ?? 0)) }}</span></li>
+                } @empty { <li [class]="ui.muted">{{ data().insights.stockOk }}</li> }
+              </ul>
+              @if (lowStock()!.length > 6) { <a routerLink="/dashboard/products" [class]="ui.link + ' mt-3 inline-block text-sm'">{{ data().insights.more.replace('{count}', number(lowStock()!.length - 6)) }}</a> }
+            }
+          </section>
+        }
+        @case ('cities') {
+          <section [class]="ui.card + ' h-full p-5'" [attr.aria-label]="title('cities')"><h2 [class]="ui.h2">{{ title('cities') }}</h2><p [class]="ui.muted">{{ data().selectedPeriod }}</p>
+            @if (insightsFailed()) { <p [class]="ui.muted + ' mt-4'">{{ data().unavailable }}</p> } @else if (!insights()) { <p [class]="ui.muted + ' mt-4'">{{ live().loading }}</p> } @else {
+              <ol class="mt-4 space-y-2">
+                @for (item of insights()!.cities; track item.city; let i = $index) {
+                  <li class="flex items-center gap-3 text-sm"><span class="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-xs font-semibold dark:bg-zinc-800">{{ i + 1 }}</span><span class="min-w-0 flex-1 truncate">{{ item.city }}</span><span class="font-semibold tabular-nums">{{ item.count }}</span></li>
+                } @empty { <li [class]="ui.muted">{{ data().empty }}</li> }
+              </ol>
+            }
+          </section>
+        }
+        @case ('deliveries') {
+          <section [class]="ui.card + ' h-full p-5'" [attr.aria-label]="title('deliveries')"><h2 [class]="ui.h2">{{ title('deliveries') }}</h2><p [class]="ui.muted">{{ data().selectedPeriod }}</p>
+            @if (insightsFailed()) { <p [class]="ui.muted + ' mt-4'">{{ data().unavailable }}</p> } @else if (!insights()) { <p [class]="ui.muted + ' mt-4'">{{ live().loading }}</p> } @else {
+              <ul class="mt-4 space-y-2">
+                @for (item of deliveries(); track item.key) {
+                  <li class="flex items-center justify-between gap-2 text-sm"><span>{{ deliveryLabel(item.key) }}</span><span class="font-semibold tabular-nums">{{ item.count }}</span></li>
+                } @empty { <li [class]="ui.muted">{{ data().empty }}</li> }
+              </ul>
+            }
+          </section>
+        }
+        @case ('stuck') {
+          <section [class]="ui.card + ' h-full p-5'" [attr.aria-label]="title('stuck')"><h2 [class]="ui.h2">{{ title('stuck') }}</h2><p [class]="ui.muted">{{ data().insights.stuckHint }}</p>
+            @if (insightsFailed()) { <p [class]="ui.muted + ' mt-4'">{{ data().unavailable }}</p> } @else if (!insights()) { <p [class]="ui.muted + ' mt-4'">{{ live().loading }}</p> } @else {
+              <p class="mt-3 text-3xl font-semibold tracking-tight" [class.text-red-700]="insights()!.stuck.count" [class.dark:text-red-300]="insights()!.stuck.count">{{ insights()!.stuck.count }}</p>
+              <ul class="mt-3 space-y-2">
+                @for (item of insights()!.stuck.orders; track item.source + item.id) {
+                  <li class="flex items-center justify-between gap-2 text-sm"><span class="min-w-0 truncate"><span class="font-medium">#{{ item.number }}</span> {{ item.customer }}</span><span class="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-200">{{ (item.reason === 'unpaid' ? data().insights.unpaid : data().insights.unshipped).replace('{days}', number(item.days)) }}</span></li>
+                }
+              </ul>
+              @if (insights()!.stuck.count) { <a routerLink="/dashboard/orders" [class]="ui.link + ' mt-3 inline-block text-sm'">{{ copy().overview.viewAll }}</a> }
+            }
+          </section>
+        }
+        @case ('health') {
+          <section [class]="ui.card + ' h-full p-5'" [attr.aria-label]="title('health')"><h2 [class]="ui.h2">{{ title('health') }}</h2><p [class]="ui.muted">{{ data().insights.healthHint }}</p>
+            @if (insightsFailed()) { <p [class]="ui.muted + ' mt-4'">{{ data().unavailable }}</p> } @else if (!insights()) { <p [class]="ui.muted + ' mt-4'">{{ live().loading }}</p> } @else {
+              <ul class="mt-4 space-y-2.5">
+                @for (item of insights()!.health; track item.key) {
+                  <li class="flex items-center gap-2 text-sm">@if (sourceLogo(item.key); as logo) { <img [src]="logo" alt="" class="size-5 shrink-0 rounded-sm bg-white object-contain" /> }<span class="min-w-0 flex-1 truncate">{{ sourceName(item.key) }}</span><span class="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium"><span class="size-2 rounded-full" [class]="stateDots[item.state]" aria-hidden="true"></span>{{ stateLabel(item.state) }}</span></li>
+                }
+              </ul>
+            }
+          </section>
+        }
+        @case ('heatmap') {
+          <section [class]="ui.card + ' h-full p-5'" [attr.aria-label]="title('heatmap')"><h2 [class]="ui.h2">{{ title('heatmap') }}</h2><p [class]="ui.muted">{{ data().insights.heatmapHint }}</p>
+            @if (insightsFailed()) { <p [class]="ui.muted + ' mt-4'">{{ data().unavailable }}</p> } @else if (!insights()) { <p [class]="ui.muted + ' mt-4'">{{ live().loading }}</p> } @else {
+              <div class="mt-4 overflow-x-auto"><table class="w-full border-separate border-spacing-0.5 text-xs">
+                <thead><tr><th scope="col"><span class="sr-only">{{ data().insights.weekday }}</span></th>@for (hour of hours; track hour) { <th scope="col" class="font-normal text-zinc-600 dark:text-zinc-400">@if (hour % 3 === 0) { {{ hour }} } @else { <span class="sr-only">{{ hour }}</span> }</th> }</tr></thead>
+                <tbody>
+                  @for (row of insights()!.heatmap; track $index; let day = $index) {
+                    <tr><th scope="row" class="pe-1 text-start font-medium text-zinc-700 dark:text-zinc-300">{{ dayLabel(day) }}</th>
+                      @for (count of row; track $index; let hour = $index) { <td class="h-5 min-w-4 rounded-sm" [class]="heatClass(count)" [title]="dayLabel(day) + ' ' + hour + ':00 · ' + count"><span class="sr-only">{{ count }}</span></td> }
+                    </tr>
+                  }
+                </tbody>
+              </table></div>
+            }
+          </section>
+        }
+        @default {
             @if (kpi(panel); as kpi) {
             <div [class]="ui.card + ' h-full p-5'">
               <div class="flex items-center justify-between"><p class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{{ kpi.label }}</p><span [class]="ui.iconTile"><crm-icon [name]="kpi.icon" /></span></div>

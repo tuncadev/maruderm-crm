@@ -29,6 +29,36 @@ class WooCommerceCatalog
             'total' => (int) $response->header('X-WP-Total'), 'lastPage' => max(1, (int) $response->header('X-WP-TotalPages'))];
     }
 
+    /** Simple and variable products whose stock is out, on backorder or at the threshold; cached for five minutes. */
+    public function lowStock(int $threshold = 5): array
+    {
+        return Cache::remember('woocommerce.low-stock.'.hash('sha256', (string) $this->client->credentials()['url']), 300, function () use ($threshold): array {
+            $items = [];
+            for ($page = 1; $page <= 10; $page++) {
+                $response = $this->client->get('products', ['page' => $page, 'per_page' => 100, 'status' => 'publish',
+                    '_fields' => 'id,name,sku,stock_status,manage_stock,stock_quantity']);
+                $data = $response->json();
+                if (! is_array($data) || ! array_is_list($data)) {
+                    throw new RuntimeException('Invalid product collection.');
+                }
+                foreach ($data as $row) {
+                    $quantity = isset($row['stock_quantity']) ? (int) $row['stock_quantity'] : null;
+                    $status = (string) ($row['stock_status'] ?? '');
+                    if ($status === 'outofstock' || $status === 'onbackorder' || (($row['manage_stock'] ?? false) && $quantity !== null && $quantity <= $threshold)) {
+                        $items[] = ['id' => (int) $row['id'], 'name' => (string) ($row['name'] ?? ''), 'sku' => (string) ($row['sku'] ?? ''),
+                            'stockStatus' => $status, 'stockQuantity' => $quantity];
+                    }
+                }
+                if ($page >= max(1, (int) $response->header('X-WP-TotalPages'))) {
+                    break;
+                }
+            }
+            usort($items, fn (array $a, array $b): int => ($a['stockQuantity'] ?? -1) <=> ($b['stockQuantity'] ?? -1));
+
+            return $items;
+        });
+    }
+
     public function find(int $id): ?array
     {
         $response = $this->client->get('products/'.$id, ['_fields' => self::FIELDS], true);
