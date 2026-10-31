@@ -4,7 +4,6 @@ namespace App;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
-use Throwable;
 
 /**
  * Administrator Reports over any date range, built from the normalized order-table rows of every source
@@ -19,7 +18,7 @@ class OrderReport
     /** Stage keys that count as lost sales in the cancellation rate. */
     private const LOST = ['cancelled', 'failed', 'refunded'];
 
-    public function __construct(private WooCommerceOrders $orders, private PromOrders $prom, private RozetkaOrders $rozetka) {}
+    public function __construct(private OrderRows $source) {}
 
     public function get(string $from, string $to, string $currency): array
     {
@@ -30,11 +29,11 @@ class OrderReport
         $days = (int) round($start->diffInDays($end->startOfDay())) + 1;
         $previousStart = $start->subDays($days);
         $previousEnd = $start->subSecond();
-        $identity = hash('sha256', (string) config('services.woocommerce.url').'|'.$this->prom->identity().'|'.$this->rozetka->identity());
+        $identity = $this->source->identity();
 
         return Cache::remember("order-report.$identity.$currency.".$start->toDateString().'.'.$end->toDateString(), 60,
             function () use ($start, $end, $previousStart, $previousEnd, $days, $currency, $now): array {
-                [$rows, $unavailable] = $this->rows();
+                [$rows, $unavailable] = $this->source->all();
                 $current = $this->emptyTotals();
                 $previous = $this->emptyTotals();
                 $daily = $previousDaily = array_fill(0, $days, 0);
@@ -128,25 +127,6 @@ class OrderReport
                     'unavailableSources' => $unavailable,
                 ];
             });
-    }
-
-    /** @return array{0: array, 1: string[]} store rows are required; marketplaces may be unavailable. */
-    private function rows(): array
-    {
-        $rows = $this->orders->tableRows('');
-        $unavailable = [];
-        foreach (['prom' => $this->prom, 'rozetka' => $this->rozetka] as $source => $reader) {
-            if ($reader->identity() === '') {
-                continue;
-            }
-            try {
-                $rows = [...$rows, ...$reader->tableRows('')];
-            } catch (Throwable) {
-                $unavailable[] = $source;
-            }
-        }
-
-        return [$rows, $unavailable];
     }
 
     /** @return array{orders: int, sales: int, units: int, items: int, paid: int, lost: int} */

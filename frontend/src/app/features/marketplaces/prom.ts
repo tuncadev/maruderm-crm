@@ -8,7 +8,7 @@ import { MarketplacesApi, type MarketConnection, type MarketConnectionInput, typ
 import { LocaleService } from '../../core/locale';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 
-@Component({selector:'crm-prom-settings',imports:[FormsModule,RouterLink],templateUrl:'./prom.html',host: { class: 'mx-auto block max-w-7xl text-zinc-900 dark:text-zinc-100' }})
+@Component({selector:'crm-prom-settings',imports:[FormsModule,RouterLink],templateUrl:'./prom.html',host: { class: 'block w-full text-zinc-900 dark:text-zinc-100' }})
 export class PromSettings implements OnDestroy {
   private readonly api=inject(MarketplacesApi);private readonly locale=inject(LocaleService);private readonly document=inject(DOCUMENT);private readonly injector=inject(Injector);
   protected readonly copy=computed(()=>TRANSLATIONS[this.locale.language()].marketplace);

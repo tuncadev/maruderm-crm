@@ -21,7 +21,7 @@ import { UserLabel } from '../../shared/user-label';
   selector: 'crm-staff-team',
   imports: [RouterLink, Icon, RoleBadge, CrmTable, ToneBadge, UserLabel],
   templateUrl: './team.html',
-  host: { class: 'mx-auto block max-w-7xl' },
+  host: { class: 'block w-full' },
 })
 export class StaffTeam {
   protected readonly auth = inject(Auth);

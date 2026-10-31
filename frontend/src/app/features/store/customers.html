@@ -1,0 +1,178 @@
+<h1 [class]="ui.h1">{{ copy().nav.customers }}</h1><p [class]="ui.muted">{{ text().intro }}</p>
+@if (data()?.unavailableSources?.includes('prom')) { <p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ admin().overviewData.promUnavailable }}</p> }
+@if (data()?.unavailableSources?.includes('rozetka')) { <p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ admin().overviewData.rozetkaUnavailable }}</p> }
+@if (failed()) { <div [class]="ui.error" role="alert">{{ text().unavailable }} <button type="button" [class]="ui.small + ' ms-2'" (click)="load()">{{ admin().liveOrders.retry }}</button></div> }
+@if (!data() && loading()) { <p [class]="ui.muted + ' mt-6'" role="status">{{ text().loading }}</p> }
+
+@if (data(); as page) {
+  <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+    @for (kpi of kpis(); track kpi.key) {
+      <li [class]="ui.card + ' flex flex-col p-5'">
+        <div class="flex items-center justify-between gap-2"><p [class]="ui.muted">{{ kpi.label }}</p><span [class]="ui.iconTile + ' size-8'" aria-hidden="true"><crm-icon [name]="kpi.icon" class="size-4" /></span></div>
+        <p class="mt-2 text-2xl font-semibold tracking-tight tabular-nums">{{ kpi.value }}</p>
+        @if (kpi.change !== undefined && kpi.change !== null) {
+          <p class="mt-1 inline-flex items-center gap-1 text-xs font-medium" [class]="kpi.change >= 0 ? 'text-green-800 dark:text-green-400' : 'text-red-700 dark:text-red-400'"><crm-icon [name]="kpi.change >= 0 ? 'arrowUp' : 'arrowDown'" class="size-3.5" />{{ text().change.replace('{change}', (kpi.change > 0 ? '+' : '') + number(kpi.change) + '%') }}</p>
+        }
+        <p [class]="ui.faint + ' mt-auto pt-2'">{{ kpi.detail }}</p>
+      </li>
+    }
+  </ul>
+
+  <div class="mt-4 grid gap-4 lg:grid-cols-5">
+    <section [class]="ui.card + ' p-5 lg:col-span-3'" aria-labelledby="customers-months">
+      <h2 id="customers-months" [class]="ui.h2">{{ text().months }}</h2><p [class]="ui.muted">{{ text().monthsHint }}</p>
+      <div class="mt-3 flex flex-wrap gap-4 text-xs text-zinc-600 dark:text-zinc-400" aria-hidden="true">
+        <span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-green-600"></span>{{ text().newCustomers }}</span>
+        <span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-blue-600 dark:bg-blue-500"></span>{{ text().returningCustomers }}</span>
+      </div>
+      <ol class="mt-4 flex h-44 items-end gap-1.5 sm:gap-2">
+        @for (item of page.months; track item.month) {
+          <li class="flex h-full min-w-0 flex-1 flex-col items-center gap-1" [attr.aria-label]="text().monthLabel.replace('{month}', month(item.month)).replace('{new}', number(item.new)).replace('{returning}', number(item.returning))">
+            <span class="flex w-full flex-1 flex-col-reverse" aria-hidden="true">
+              <span class="block h-(--bar-size) w-full rounded-b-sm bg-green-600" [style.--bar-size]="height(item.new)"></span>
+              <span class="block h-(--bar-size) w-full rounded-t-sm bg-blue-600 dark:bg-blue-500" [style.--bar-size]="height(item.returning)"></span>
+            </span>
+            <span class="text-xs text-zinc-600 dark:text-zinc-400" aria-hidden="true">{{ month(item.month) }}</span>
+          </li>
+        }
+      </ol>
+    </section>
+    <section [class]="ui.card + ' p-5 lg:col-span-2'" aria-labelledby="customers-top">
+      <h2 id="customers-top" [class]="ui.h2">{{ text().top }}</h2><p [class]="ui.muted">{{ text().topHint }}</p>
+      <ol class="mt-4 space-y-2">
+        @for (item of page.top; track item.id; let i = $index) {
+          <li><button type="button" class="flex w-full items-center gap-3 rounded-lg p-1 text-start text-sm hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-blue-600 dark:hover:bg-zinc-800 dark:focus-visible:outline-blue-400" (click)="open(item, $event)">
+            <span class="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-xs font-semibold dark:bg-zinc-800">{{ i + 1 }}</span>
+            <span class="min-w-0 flex-1"><span class="block truncate font-medium">{{ item.name || text().unnamed }}</span><span class="block text-xs text-zinc-600 dark:text-zinc-400">{{ text().ordersCount.replace('{count}', number(item.purchases)) }}</span></span>
+            <span class="shrink-0 font-semibold tabular-nums">{{ money(item.spend) }}</span></button></li>
+        } @empty { <li [class]="ui.muted">{{ text().empty }}</li> }
+      </ol>
+    </section>
+  </div>
+
+  <div class="mt-4 grid gap-4 lg:grid-cols-3">
+    <section [class]="ui.card + ' p-5'" aria-labelledby="customers-segments">
+      <h2 id="customers-segments" [class]="ui.h2">{{ text().segmentsTitle }}</h2><p [class]="ui.muted">{{ text().segmentsHint.replace('{amount}', money(page.totals.vipThreshold)) }}</p>
+      <ul class="mt-4 space-y-3">
+        @for (segment of segments; track segment) {
+          <li><div class="mb-1 flex items-center justify-between gap-2 text-sm"><crm-tone-badge [label]="segmentLabel(segment)" [tone]="segmentTones[segment]" /><span class="font-medium tabular-nums">{{ number(page.segments[segment]) }}</span></div>
+            <p [class]="ui.faint">{{ text().segmentRules[segment] }}</p></li>
+        }
+      </ul>
+    </section>
+    <section [class]="ui.card + ' p-5'" aria-labelledby="customers-channels">
+      <h2 id="customers-channels" [class]="ui.h2">{{ text().channels }}</h2><p [class]="ui.muted">{{ text().channelsHint }}</p>
+      <ul class="mt-4 space-y-3">
+        @for (item of page.sources; track item.source) {
+          <li><div class="mb-1 flex items-center justify-between gap-2 text-sm"><span class="flex min-w-0 items-center gap-2">@if (sourceLogo(item.source); as logo) { <img [src]="logo" alt="" class="size-5 shrink-0 rounded-sm bg-white object-contain" /> }<span class="truncate">{{ sourceName(item.source) }}</span></span><span class="font-medium tabular-nums">{{ number(item.count) }}</span></div>
+            <div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-700"><div class="h-2 w-(--bar-size) rounded-full bg-blue-600 dark:bg-blue-500" [style.--bar-size]="bar(item.count, counts(page.sources))"></div></div></li>
+        } @empty { <li [class]="ui.muted">{{ text().empty }}</li> }
+      </ul>
+    </section>
+    <section [class]="ui.card + ' p-5'" aria-labelledby="customers-cities">
+      <h2 id="customers-cities" [class]="ui.h2">{{ text().cities }}</h2><p [class]="ui.muted">{{ text().citiesHint }}</p>
+      <ul class="mt-4 space-y-3">
+        @for (item of page.cities; track item.city) {
+          <li><div class="mb-1 flex justify-between gap-2 text-sm"><span class="truncate">{{ item.city }}</span><span class="font-medium tabular-nums">{{ number(item.count) }}</span></div>
+            <div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-700"><div class="h-2 w-(--bar-size) rounded-full bg-teal-600" [style.--bar-size]="bar(item.count, counts(page.cities))"></div></div></li>
+        } @empty { <li [class]="ui.muted">{{ text().empty }}</li> }
+      </ul>
+    </section>
+  </div>
+
+  <section [class]="ui.card + ' relative mt-4 overflow-hidden'" aria-labelledby="customers-list">
+    <div class="flex flex-wrap items-end gap-3 border-b border-zinc-200 p-4 dark:border-zinc-800">
+      <h2 id="customers-list" class="sr-only">{{ text().list }}</h2>
+      <div class="min-w-56 flex-1"><label [class]="ui.label" for="customer-search">{{ text().search }}</label><input id="customer-search" type="search" [class]="ui.field" [placeholder]="text().searchPlaceholder" [value]="query().search" (input)="search($any($event.target).value)"></div>
+      <div><label [class]="ui.label" for="customer-source">{{ text().channel }}</label>
+        <select id="customer-source" [class]="ui.field + ' w-auto'" [value]="query().source" (change)="update({ source: $any($event.target).value })">
+          <option value="">{{ text().allChannels }}</option>
+          @for (source of sources; track source) { <option [value]="source">{{ sourceName(source) }}</option> }
+        </select></div>
+    </div>
+    <div class="flex flex-wrap gap-2 border-b border-zinc-200 p-4 dark:border-zinc-800" role="group" [attr.aria-label]="text().segment">
+      <button type="button" [class]="ui.chip" [attr.aria-pressed]="query().segment === ''" (click)="update({ segment: '' })">{{ text().all }} <span class="tabular-nums">{{ number(page.totals.customers) }}</span></button>
+      @for (segment of segments; track segment) { <button type="button" [class]="ui.chip" [attr.aria-pressed]="query().segment === segment" (click)="update({ segment })">{{ segmentLabel(segment) }} <span class="tabular-nums">{{ number(page.segments[segment]) }}</span></button> }
+    </div>
+    <div [class]="ui.tableWrap" [attr.aria-busy]="loading()"><table crmTable [class]="ui.table">
+      <thead><tr>
+        @for (column of columns(); track column.label) {
+          <th scope="col" [class]="column.end ? ui.thEnd : ui.th" [attr.aria-sort]="column.key ? ariaSort(column.key) : null">
+            @if (column.key) {
+              <button type="button" (click)="sortBy(column.key)" [class]="'group inline-flex min-h-6 items-center gap-1 rounded-sm font-semibold hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:hover:text-blue-300 dark:focus-visible:outline-blue-400 ' + (query().sort === column.key ? 'text-blue-700 dark:text-blue-300' : '')">
+                {{ column.label }}<crm-icon name="chevronDown" [class]="'size-3.5 transition-transform ' + (query().sort === column.key ? (query().direction === 'asc' ? 'rotate-180' : '') : 'opacity-0 group-hover:opacity-60 group-focus-visible:opacity-60')" />
+              </button>
+            } @else { {{ column.label }} }
+          </th>
+        }
+      </tr></thead>
+      <tbody>
+        @for (customer of page.customers; track customer.id) {
+          <tr>
+            <td [class]="ui.td"><button type="button" class="rounded-sm text-start font-medium text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-400 dark:focus-visible:outline-blue-400" (click)="open(customer, $event)">{{ customer.name || text().unnamed }}</button>
+              <span class="block text-xs text-zinc-600 dark:text-zinc-400">{{ customer.phone || customer.email }}</span></td>
+            <td [class]="ui.td">{{ customer.city || '—' }}</td>
+            <td [class]="ui.td"><span class="flex items-center gap-1">@for (source of customer.sources; track source) { @if (sourceLogo(source); as logo) { <img [src]="logo" [alt]="sourceName(source)" [title]="sourceName(source)" class="size-5 rounded-sm bg-white object-contain" /> } @else { <span class="text-xs">{{ sourceName(source) }}</span> } }</span></td>
+            <td [class]="ui.td"><crm-tone-badge [label]="segmentLabel(customer.segment)" [tone]="segmentTones[customer.segment]" [dot]="false" /></td>
+            <td [class]="ui.tdEnd">{{ number(customer.orders) }}</td>
+            <td [class]="ui.tdEnd + ' font-medium'">{{ money(customer.spend) }}</td>
+            <td [class]="ui.td + ' whitespace-nowrap text-zinc-600 dark:text-zinc-400'">{{ date(customer.first) }}</td>
+            <td [class]="ui.td + ' whitespace-nowrap text-zinc-600 dark:text-zinc-400'">{{ date(customer.last) }}</td>
+          </tr>
+        } @empty { <tr><td colspan="8" [class]="ui.td + ' ' + ui.muted">{{ loading() ? text().loading : text().noMatch }}</td></tr> }
+      </tbody>
+    </table></div>
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 px-4 py-3 text-sm dark:border-zinc-800">
+      <span class="text-zinc-600 dark:text-zinc-400">{{ admin().liveOrders.matching }}: <b class="text-zinc-900 dark:text-zinc-100">{{ number(page.total) }}</b></span>
+      <nav class="flex items-center gap-2" [attr.aria-label]="copy().pagination">
+        <button type="button" [class]="ui.small" [disabled]="page.page <= 1 || loading()" (click)="load(page.page - 1)">{{ admin().liveOrders.previous }}</button>
+        <span class="tabular-nums">{{ page.page }} / {{ page.lastPage }}</span>
+        <button type="button" [class]="ui.small" [disabled]="page.page >= page.lastPage || loading()" (click)="load(page.page + 1)">{{ admin().liveOrders.next }}</button>
+      </nav>
+    </div>
+  </section>
+  <p [class]="ui.faint + ' mt-4'">{{ text().basis }}</p>
+}
+
+@if (selected() || detailLoading() || detailError()) {
+  <div [class]="ui.backdrop" aria-hidden="true" (click)="close()"></div>
+  <div [class]="ui.drawer" role="dialog" aria-modal="true" aria-labelledby="customer-title" (keydown.escape)="close()">
+    <div class="flex items-start gap-3 border-b border-zinc-200 p-5 dark:border-zinc-800">
+      <div class="min-w-0 flex-1"><h2 id="customer-title" class="text-lg font-semibold">{{ selected()?.name || (detailLoading() ? text().loading : text().unnamed) }}</h2>
+        @if (selected(); as customer) { <p class="mt-1"><crm-tone-badge [label]="segmentLabel(customer.segment)" [tone]="segmentTones[customer.segment]" [dot]="false" /></p> }</div>
+      <button #drawerClose type="button" [class]="ui.close" [attr.aria-label]="text().closeDetails" (click)="close()"><crm-icon name="x" /></button>
+    </div>
+    <div class="space-y-6 p-5">
+      @if (detailError()) { <p role="alert" [class]="ui.error">{{ text().unavailable }}</p> }
+      @if (selected(); as customer) {
+        <dl class="grid grid-cols-2 gap-4 text-sm">
+          <div><dt [class]="ui.faint">{{ text().phone }}</dt><dd class="break-words font-medium">@if (customer.phone) { <a [class]="ui.link" [href]="'tel:' + customer.phone">{{ customer.phone }}</a> } @else { — }</dd></div>
+          <div><dt [class]="ui.faint">{{ text().email }}</dt><dd class="break-words font-medium">@if (customer.email) { <a [class]="ui.link" [href]="'mailto:' + customer.email">{{ customer.email }}</a> } @else { — }</dd></div>
+          <div><dt [class]="ui.faint">{{ text().city }}</dt><dd class="font-medium">{{ customer.city || '—' }}</dd></div>
+          <div><dt [class]="ui.faint">{{ text().channel }}</dt><dd class="font-medium">{{ channels(customer.sources) }}</dd></div>
+          <div><dt [class]="ui.faint">{{ text().spend }}</dt><dd class="text-lg font-semibold tabular-nums">{{ money(customer.spend) }}</dd></div>
+          <div><dt [class]="ui.faint">{{ text().averageOrder }}</dt><dd class="text-lg font-semibold tabular-nums">{{ average(customer) }}</dd></div>
+          <div><dt [class]="ui.faint">{{ text().firstOrder }}</dt><dd class="font-medium">{{ date(customer.first) }}</dd></div>
+          <div><dt [class]="ui.faint">{{ text().lastOrder }}</dt><dd class="font-medium">{{ date(customer.last) }}</dd></div>
+        </dl>
+        @if (customer.products.length) {
+          <section aria-labelledby="customer-products"><h3 id="customer-products" [class]="ui.h2">{{ text().favourites }}</h3>
+            <ul class="mt-3 space-y-2 text-sm">
+              @for (item of customer.products; track item.sku + item.name) { <li class="flex justify-between gap-3"><span class="min-w-0"><span class="block truncate">{{ item.name }}</span>@if (item.sku) { <span class="block text-xs text-zinc-600 dark:text-zinc-400">{{ item.sku }}</span> }</span><span class="shrink-0 font-medium tabular-nums">{{ text().pieces.replace('{count}', number(item.quantity)) }}</span></li> }
+            </ul></section>
+        }
+        <section aria-labelledby="customer-orders"><h3 id="customer-orders" [class]="ui.h2">{{ text().orderHistory.replace('{count}', number(customer.orders.length)) }}</h3>
+          <ul class="mt-3 divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
+            @for (order of customer.orders; track order.source + order.id) {
+              <li class="flex items-center gap-3 py-2">
+                @if (sourceLogo(order.source); as logo) { <img [src]="logo" [alt]="sourceName(order.source)" class="size-5 shrink-0 rounded-sm bg-white object-contain" /> }
+                <span class="min-w-0 flex-1"><span class="block font-medium">#{{ order.number }}</span><span class="block text-xs text-zinc-600 dark:text-zinc-400">{{ date(order.createdAt) }} · {{ text().items.replace('{count}', number(order.itemCount)) }}</span></span>
+                <crm-tone-badge [label]="status(order.statusKey)" [tone]="orderTones[order.statusTone] || 'zinc'" />
+                <span class="w-24 shrink-0 text-end font-medium tabular-nums">{{ money(order.total, order.currency) }}</span>
+              </li>
+            }
+          </ul></section>
+      }
+    </div>
+  </div>
+}

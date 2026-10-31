@@ -27,7 +27,7 @@ import { greeting, longDate } from '../../shared/dates';
   selector: 'crm-root-home',
   imports: [RouterLink, Icon, RoleBadge, SalesChart, ToneBadge, UserLabel, CrmTable],
   templateUrl: './home.html',
-  host: { class: 'mx-auto block max-w-7xl' },
+  host: { class: 'block w-full' },
 })
 export class RootHome {
   private readonly people = inject(PeopleApi);

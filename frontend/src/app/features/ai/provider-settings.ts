@@ -8,7 +8,7 @@ import { AiIntegrationsApi, type AiIntegration, type AiProvider, type AiSettings
 import { LocaleService } from '../../core/locale';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 
-@Component({ selector: 'crm-ai-provider-settings', imports: [FormsModule, RouterLink], templateUrl: './provider-settings.html', host: { class: 'mx-auto block max-w-7xl text-zinc-900 dark:text-zinc-100' } })
+@Component({ selector: 'crm-ai-provider-settings', imports: [FormsModule, RouterLink], templateUrl: './provider-settings.html', host: { class: 'block w-full text-zinc-900 dark:text-zinc-100' } })
 export class AiProviderSettings implements OnInit, OnDestroy {
   readonly provider = input.required<AiProvider>();
   private readonly api = inject(AiIntegrationsApi);

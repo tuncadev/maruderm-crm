@@ -5,6 +5,7 @@ use App\Http\Controllers\AiChatController;
 use App\Http\Controllers\AiIntegrationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AvatarController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\MarketplaceConnectionController;
 use App\Http\Controllers\MarketplaceController;
 use App\Http\Controllers\MarketplaceResourceController;
@@ -41,6 +42,10 @@ Route::prefix('api/v1')->group(function (): void {
             Route::get('orders/{orderId}', [OrderController::class, 'show'])->whereNumber('orderId');
             Route::get('orders/rozetka/{orderId}', [OrderController::class, 'showRozetka'])->whereNumber('orderId');
             Route::get('orders/prom/{connectionId}/{orderId}', [OrderController::class, 'showProm'])->whereNumber(['connectionId', 'orderId']);
+        });
+        Route::middleware(['can:customers.view', 'throttle:60,1'])->group(function (): void {
+            Route::get('customers', [CustomerController::class, 'index']);
+            Route::get('customers/{customerId}', [CustomerController::class, 'show'])->where('customerId', '[a-f0-9]{16}');
         });
         Route::middleware(['can:catalog.view', 'throttle:60,1'])->group(function (): void {
             Route::get('products', [ProductController::class, 'index']);

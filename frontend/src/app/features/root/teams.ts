@@ -10,7 +10,7 @@ import { TeamApi, type CrmTeam } from '../../core/teams';
 import { Icon } from '../../shared/icon';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 
-@Component({ selector: 'crm-teams', imports: [RoleBadge, Icon, RouterLink], templateUrl: './teams.html', host: { class: 'mx-auto block max-w-7xl' } })
+@Component({ selector: 'crm-teams', imports: [RoleBadge, Icon, RouterLink], templateUrl: './teams.html', host: { class: 'block w-full' } })
 export class Teams {
   protected readonly roles = STAFF_ROLES;
   private readonly locale = inject(LocaleService);

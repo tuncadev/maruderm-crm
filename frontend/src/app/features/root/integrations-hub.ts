@@ -14,7 +14,7 @@ import { DOTS, UI } from '../../shared/ui';
 @Component({
   selector: 'crm-integrations-hub',
   imports: [RouterLink, Icon],
-  host: { class: 'mx-auto block max-w-7xl' },
+  host: { class: 'block w-full' },
   template: `
     <nav [class]="ui.crumb" [attr.aria-label]="copy().breadcrumb">{{ copy().navGroups.administration }} / {{ copy().nav.integrations }}</nav>
     <h1 [class]="ui.h1">{{ copy().nav.integrations }}</h1>

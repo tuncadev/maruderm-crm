@@ -21,7 +21,7 @@ const TYPES = ['simple', 'variable', 'grouped', 'external'] as const;
   selector: 'crm-products',
   imports: [FormsModule, Icon, CrmTable, ToneBadge],
   templateUrl: './products.html',
-  host: { class: 'mx-auto block max-w-7xl' },
+  host: { class: 'block w-full' },
 })
 export class Products {
   private readonly api = inject(StoreApi);
