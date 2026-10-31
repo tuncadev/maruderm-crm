@@ -93,7 +93,8 @@ export class Orders {
   protected readonly total = signal(0);
   protected readonly promMissing = signal(false);
   protected readonly rozetkaMissing = signal(false);
-  protected readonly selected = signal<OrderDetails | null>(null);
+  /** Details carry the list row's payment state, which the detail endpoints do not return. */
+  protected readonly selected = signal<(OrderDetails & Pick<OrderRow, 'paymentStatus'>) | null>(null);
   protected readonly detailLoading = signal(false);
   protected readonly detailError = signal('');
   protected search = '';
@@ -252,7 +253,7 @@ export class Orders {
     try {
       // The list row's source brands the details even when a detail response omits it.
       const details = await firstValueFrom(this.api.get(order));
-      if (this.isOpen(order)) this.selected.set({ ...details, source: order.source });
+      if (this.isOpen(order)) this.selected.set({ ...details, source: order.source, paymentStatus: order.paymentStatus });
     } catch (e) {
       if (this.isOpen(order)) this.detailError.set(e instanceof HttpErrorResponse && e.status === 404 ? this.live().notFound : this.message(e));
     } finally {

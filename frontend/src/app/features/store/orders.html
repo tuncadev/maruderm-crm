@@ -91,7 +91,11 @@
           @if (order.billing.phone) { <p class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300"><crm-icon name="phone" class="size-4 text-zinc-500" />{{ order.billing.phone }}</p> }
         </div>
         <div class="grid gap-4 sm:grid-cols-2">
-          <div><h3 class="mb-1 text-sm font-semibold">{{ live().billing }}</h3>@for (line of lines(order.billing); track $index) { <p class="text-sm text-zinc-700 dark:text-zinc-300">{{ line }}</p> } @empty { <p [class]="ui.faint">—</p> }</div>
+          <div><h3 class="mb-1 text-sm font-semibold">{{ live().billing }}</h3>
+            <dl class="space-y-1.5 text-sm">
+              <div><dt class="text-xs text-zinc-600 dark:text-zinc-400">{{ live().paymentType }}</dt><dd class="text-zinc-800 dark:text-zinc-200">{{ order.paymentMethod || '—' }}</dd></div>
+              <div><dt class="text-xs text-zinc-600 dark:text-zinc-400">{{ live().paymentState }}</dt><dd class="pt-0.5"><crm-tone-badge [label]="payment(order.paymentStatus)" [tone]="paymentTones[order.paymentStatus]" [dot]="false" />@if (order.paidAt) { <span class="block pt-0.5 text-xs text-zinc-600 dark:text-zinc-400">{{ date(order.paidAt) }}</span> }</dd></div>
+            </dl></div>
           <div><h3 class="mb-1 text-sm font-semibold">{{ live().shipping }}</h3>@if (name(order.shipping)) { <p class="text-sm">{{ name(order.shipping) }}</p> }@for (line of lines(order.shipping); track $index) { <p class="text-sm text-zinc-700 dark:text-zinc-300">{{ line }}</p> }@for (method of order.shippingMethods; track $index) { <p [class]="ui.faint">{{ method }}</p> }</div>
         </div>
         </div>
