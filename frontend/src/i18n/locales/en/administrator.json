@@ -378,7 +378,8 @@
       },
       "outOfStockHint": "Out of stock or on backorder",
       "noneOut": "Nothing is out of stock."
-    }
+    },
+    "hidePanel": "Hide {panel}"
   },
   "overviewCurrency": "Currency",
   "overviewBreakdown": "Order status breakdown",

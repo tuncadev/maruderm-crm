@@ -378,7 +378,8 @@
       },
       "outOfStockHint": "Немає в наявності або під замовлення",
       "noneOut": "Усе є в наявності."
-    }
+    },
+    "hidePanel": "Приховати «{panel}»"
   },
   "overviewCurrency": "Валюта",
   "overviewBreakdown": "Розподіл статусів замовлень",

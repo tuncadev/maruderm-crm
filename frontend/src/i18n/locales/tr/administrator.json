@@ -378,7 +378,8 @@
       },
       "outOfStockHint": "Stokta yok veya ön siparişte",
       "noneOut": "Stokta olmayan ürün yok."
-    }
+    },
+    "hidePanel": "{panel} panelini gizle"
   },
   "overviewCurrency": "Para birimi",
   "overviewBreakdown": "Sipariş durumu dağılımı",
