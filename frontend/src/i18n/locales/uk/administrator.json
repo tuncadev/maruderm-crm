@@ -273,7 +273,6 @@
     "carrier": "Служба доставки",
     "deliveryStatus": "Статус доставки",
     "actions": "Дії",
-    "clearFilters": "Скинути фільтри",
     "viewDetails": "Переглянути деталі",
     "openInSource": "Відкрити замовлення {number} у {source}",
     "notTracked": "Джерело не передає статус доставки",

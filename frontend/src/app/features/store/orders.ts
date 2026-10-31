@@ -14,19 +14,6 @@ import { ORDER_TONES, PAYMENT_TONES, ToneBadge } from '../../shared/tone-badge';
 import { DOTS, TONES, UI } from '../../shared/ui';
 import { orderDate, orderMoney } from '../../shared/order-format';
 
-type Tab = 'all' | 'todo' | 'pay' | 'ship' | 'done';
-// Rozetka stage ids per tab, mirroring backend OrderStatuses::ROZETKA.
-const rozetka = (ids: number[]): string[] => ids.map(id => `rozetka-${id}`);
-// WooCommerce/KeyCRM/Prom.ua/Rozetka slugs behind each design tab (see backend OrderStatuses).
-const TAB_STATUSES: Record<Tab, readonly string[]> = {
-  all: [],
-  todo: ['keycrm-new', 'keycrm-1', 'confirmed', 'keycrm-2', 'processing', 'prom-pending', 'prom-received',
-    ...rozetka([1, 7, 26, 47, 48, 52, 53, 54, 70, 79, 2, 15, 27, 46, 61, 80, 81])],
-  pay: ['pending', 'wait-prepayment', 'keycrm-4', 'on-hold', 'keycrm-20', 'prom-paid', ...rozetka([55])],
-  ship: ['ttn-created', 'keycrm-8', 'ready-to-send', 'keycrm-9', 'departing', 'keycrm-10',
-    ...rozetka([3, 4, 5, 56, 57, 58, 59, 60, 62, 63, 64, 65, 66, 67, 69, 73, 74, 76, 78, 82])],
-  done: ['completed', 'keycrm-12', 'prom-delivered', ...rozetka([6, 68, 86, 87, 92])],
-};
 const SOURCES: Record<string, string> = { prom: 'Prom.ua', rozetka: 'Rozetka', epicentr: 'Epicentr' };
 // Owner-supplied wordmarks with light/dark variants; the store uses only the WordPress site logo (see sourceLogo).
 const SOURCE_LOGOS: Record<string, { light: string; dark: string }> = {
@@ -80,7 +67,6 @@ export class Orders {
   protected readonly ui = UI;
   protected readonly orderTones = ORDER_TONES;
   protected readonly paymentTones = PAYMENT_TONES;
-  protected readonly tabs: readonly Tab[] = ['all', 'todo', 'pay', 'ship', 'done'];
   protected readonly carriers = ['nova_poshta', 'ukrposhta', 'meest', 'rozetka', 'pickup', 'courier', 'other'] as const;
   protected readonly sources = ['woocommerce', 'prom', 'rozetka'] as const;
   protected readonly payments = ['paid', 'unrecorded', 'refunded'] as const;
@@ -101,7 +87,6 @@ export class Orders {
   protected readonly sort = signal<{ column: SortColumn; direction: 'asc' | 'desc' }>({ column: 'createdAt', direction: 'desc' });
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].atelier);
   protected readonly live = computed(() => TRANSLATIONS[this.locale.language()].administrator.liveOrders);
-  protected readonly tab = signal<Tab>('all');
   protected readonly rows = signal<OrderRow[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
@@ -160,13 +145,10 @@ export class Orders {
     try { await navigator.clipboard.writeText(value); this.copied.set(value); setTimeout(() => { if (this.copied() === value) this.copied.set(null); }, 2000); }
     catch { this.copied.set(null); }
   }
-  protected activeFilters(): boolean { return Object.values(this.picked()).some(values => values.length > 0); }
-  protected clearFilters(): void { this.picked.set({ status: [], source: [], carrier: [], payment: [] }); void this.load(1); }
-  /** Clicking a chip adds or removes its value; picked stages replace the tab's preset statuses so the two never contradict. */
+  /** Clicking a chip adds or removes its value; clicking it again clears that filter. */
   protected toggle(group: ChipGroup, value: string): void {
     const current = this.picked()[group];
     this.picked.set({ ...this.picked(), [group]: current.includes(value) ? current.filter(item => item !== value) : [...current, value] });
-    if (group === 'status' && this.picked().status.length) this.tab.set('all');
     void this.load(1);
   }
   protected readonly chipGroups = computed(() => {
@@ -223,19 +205,13 @@ export class Orders {
 
   protected nonZero(value: string): boolean { return Number(value) !== 0; }
 
-  protected selectTab(tab: Tab): void {
-    this.tab.set(tab);
-    this.picked.set({ ...this.picked(), status: [] });
-    void this.load(1);
-  }
-
   protected async load(page = 1): Promise<void> {
     const current = ++this.request;
     this.loading.set(true);
     this.error.set('');
     try {
       const picked = this.picked();
-      const statuses = picked.status.length ? this.statusOptions().filter(option => picked.status.includes(option.key)).map(option => option.slug) : TAB_STATUSES[this.tab()];
+      const statuses = picked.status.length ? this.statusOptions().filter(option => picked.status.includes(option.key)).map(option => option.slug) : [];
       const columns = { paymentStatus: picked.payment.join(','), source: picked.source.join(','), carrier: picked.carrier.join(',') };
       const { column: sort, direction } = this.sort();
       const data = await firstValueFrom(this.api.list({ page, search: this.search, statuses, columns, sort, direction }));

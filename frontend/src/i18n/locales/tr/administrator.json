@@ -273,7 +273,6 @@
     "carrier": "Kargo firması",
     "deliveryStatus": "Teslimat durumu",
     "actions": "İşlemler",
-    "clearFilters": "Filtreleri temizle",
     "viewDetails": "Ayrıntıları görüntüle",
     "openInSource": "{number} numaralı siparişi {source} içinde aç",
     "notTracked": "Kaynak teslimat durumu sağlamıyor",

@@ -296,14 +296,6 @@
   },
   "ordersPage": {
     "intro": "Review orders, payments and fulfilment in one place.",
-    "tabsLabel": "Order groups",
-    "tabs": {
-      "all": "All",
-      "todo": "To prepare",
-      "pay": "Payment follow-up",
-      "ship": "Shipping",
-      "done": "Completed"
-    },
     "search": "Search orders",
     "searchPlaceholder": "Search order number, customer or email",
     "items": "Items",

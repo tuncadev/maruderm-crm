@@ -296,14 +296,6 @@
   },
   "ordersPage": {
     "intro": "Siparişleri, ödemeleri ve teslimatı tek yerden inceleyin.",
-    "tabsLabel": "Sipariş grupları",
-    "tabs": {
-      "all": "Tümü",
-      "todo": "Hazırlanacak",
-      "pay": "Ödeme takibi",
-      "ship": "Gönderim",
-      "done": "Tamamlanan"
-    },
     "search": "Sipariş ara",
     "searchPlaceholder": "Sipariş numarası, müşteri veya e-posta",
     "items": "Ürünler",

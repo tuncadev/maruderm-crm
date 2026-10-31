@@ -273,7 +273,6 @@
     "carrier": "Delivery service",
     "deliveryStatus": "Delivery status",
     "actions": "Actions",
-    "clearFilters": "Clear filters",
     "viewDetails": "View details",
     "openInSource": "Open order {number} in {source}",
     "notTracked": "No delivery status from the source",
