@@ -6,11 +6,11 @@ import { Auth } from '../../core/auth';
 import { Branding } from '../../core/branding';
 import { LocaleService } from '../../core/locale';
 import { OrdersApi, OverviewLoader, type OrderInsights, type StockAlerts, type OrderSummary, type OverviewPeriod } from '../../core/orders';
-import { INTEGRATION_BRANDS } from '../../shared/integration-brands';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 import { greeting, longDate } from '../../shared/dates';
 import { Icon, type IconName } from '../../shared/icon';
 import { orderDate, orderMoney } from '../../shared/order-format';
+import { sourceBar, sourceLogo, sourceName } from '../../shared/order-sources';
 import { SalesChart } from '../../shared/sales-chart';
 import { CrmTable } from '../../shared/table';
 import { ORDER_TONES, ToneBadge } from '../../shared/tone-badge';
@@ -177,10 +177,9 @@ export class StaffOverview {
     const before = Number(data?.previous.value ?? 0), now = Number(data?.current.value ?? 0);
     return data && before > 0 ? Math.round(((now - before) / before) * 100) : null;
   });
-  protected sourceName(key: string): string { return key === 'woocommerce' ? this.branding.name() : ({ prom: 'Prom.ua', rozetka: 'Rozetka', nova_poshta: 'Nova Poshta' } as Record<string, string>)[key] ?? key; }
-  protected sourceLogo(key: string): string | null { return key in INTEGRATION_BRANDS ? INTEGRATION_BRANDS[key as keyof typeof INTEGRATION_BRANDS].logo : null; }
-  /** Brand fill for a source's bar (store in neutral zinc, as the store has no single brand colour here). */
-  protected sourceBar(key: string): string { return key === 'prom' || key === 'rozetka' ? INTEGRATION_BRANDS[key].band : 'bg-zinc-500'; }
+  protected sourceName(key: string): string { return sourceName(key, this.branding.name()); }
+  protected readonly sourceLogo = sourceLogo;
+  protected readonly sourceBar = sourceBar;
   protected stateLabel(state: string): string { return (this.copy().states as Record<string, string>)[state] ?? state; }
   protected deliveryLabel(key: string): string { return (this.live().deliveryStatuses as Record<string, string>)[key] ?? key; }
   protected readonly deliveries = computed(() => Object.entries(this.insights()?.deliveries ?? {}).map(([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count));

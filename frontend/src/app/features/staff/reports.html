@@ -1,0 +1,144 @@
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div><h1 [class]="ui.h1">{{ copy().nav.reports }}</h1><p [class]="ui.muted">{{ text().intro }}</p></div>
+  <div class="flex flex-wrap items-center gap-2">
+    <div [class]="ui.segmented" role="group" [attr.aria-label]="text().period">
+      @for (value of presets; track value) { <button type="button" [class]="ui.segment" [attr.aria-pressed]="preset() === value" (click)="choose(value)">{{ text().presets[value] }}</button> }
+    </div>
+    @if ((report()?.currencies?.length || 0) > 1) {
+      <label class="sr-only" for="report-currency">{{ text().currency }}</label>
+      <select id="report-currency" [class]="ui.field + ' w-auto py-1.5'" [value]="currency()" (change)="setCurrency($any($event.target).value)">
+        @for (item of report()!.currencies; track item) { <option [value]="item">{{ item }}</option> }
+      </select>
+    }
+  </div>
+</div>
+<form class="mt-4 flex flex-wrap items-end gap-3" [attr.aria-label]="admin().customRange" (submit)="$event.preventDefault(); applyRange(fromInput.value, toInput.value)">
+  <div><label [class]="ui.label" for="report-from">{{ admin().rangeFrom }}</label><input #fromInput id="report-from" type="date" [class]="ui.field + ' w-auto py-1.5'" [value]="from()" [max]="today" [attr.aria-invalid]="!!rangeError()" [attr.aria-describedby]="rangeError() ? 'report-range-error' : null"></div>
+  <div><label [class]="ui.label" for="report-to">{{ admin().rangeTo }}</label><input #toInput id="report-to" type="date" [class]="ui.field + ' w-auto py-1.5'" [value]="to()" [max]="today" [attr.aria-invalid]="!!rangeError()" [attr.aria-describedby]="rangeError() ? 'report-range-error' : null"></div>
+  <button type="submit" [class]="ui.secondary">{{ admin().rangeApply }}</button>
+  @if (rangeError()) { <p id="report-range-error" class="w-full text-sm text-red-700 dark:text-red-400" role="alert">{{ rangeError() }}</p> }
+</form>
+@if (report()) { <p [class]="ui.faint + ' mt-3'">{{ range().current }} · {{ text().comparedWith.replace('{range}', range().previous) }}</p> }
+@if (report()?.unavailableSources?.includes('prom')) { <p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ admin().overviewData.promUnavailable }}</p> }
+@if (report()?.unavailableSources?.includes('rozetka')) { <p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ admin().overviewData.rozetkaUnavailable }}</p> }
+@if (failed()) { <div [class]="ui.error" role="alert">{{ text().unavailable }} <button type="button" [class]="ui.small + ' ms-2'" (click)="load()">{{ admin().liveOrders.retry }}</button></div> }
+
+<div class="mt-6" [attr.aria-busy]="loading()">
+  @if (!report()) {
+    @if (loading()) { <p [class]="ui.muted" role="status">{{ text().loading }}</p> }
+  } @else {
+    @let data = report()!;
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      @for (kpi of kpis(); track kpi.key) {
+        <li [class]="ui.card + ' flex flex-col p-5'">
+          <div class="flex items-center justify-between gap-2"><p [class]="ui.muted">{{ kpi.label }}</p><span [class]="ui.iconTile + ' size-8'" aria-hidden="true"><crm-icon [name]="kpi.icon" class="size-4" /></span></div>
+          <p class="mt-2 text-2xl font-semibold tracking-tight tabular-nums">{{ kpi.value }}</p>
+          @if (kpi.change !== null) {
+            <p class="mt-1 inline-flex items-center gap-1 text-xs font-medium" [class]="kpi.change >= 0 ? 'text-green-800 dark:text-green-400' : 'text-red-700 dark:text-red-400'">
+              <crm-icon [name]="kpi.change >= 0 ? 'arrowUp' : 'arrowDown'" class="size-3.5" />{{ text().change.replace('{change}', changeLabel(kpi.change)) }}</p>
+          } @else if (kpi.key !== 'paid' && kpi.key !== 'lost') { <p [class]="ui.faint + ' mt-1'">{{ text().noPrevious }}</p> }
+          <p [class]="ui.faint + ' mt-auto pt-2'">{{ kpi.detail }}</p>
+        </li>
+      }
+    </ul>
+
+    <section [class]="ui.card + ' mt-4 p-5'" aria-labelledby="report-sales">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div><h2 id="report-sales" [class]="ui.h2">{{ text().salesTitle }}</h2><p [class]="ui.muted">{{ text().salesHint }}</p></div>
+        <p class="text-2xl font-semibold tracking-tight tabular-nums">{{ money(data.current.value) }}</p>
+      </div>
+      @if (chart().current.length > 1) {
+        <crm-sales-chart class="mt-4" [days]="chart().days" [current]="chart().current" [previous]="chart().previous" [label]="text().salesChartLabel.replace('{current}', money(data.current.value)).replace('{previous}', money(data.previous.value))" [currentLabel]="text().thisPeriod" [previousLabel]="text().previousPeriod" />
+      } @else { <p [class]="ui.muted + ' mt-6'">{{ text().singleDay }}</p> }
+      <p [class]="ui.faint + ' mt-3'">{{ admin().overviewData.basis }}</p>
+    </section>
+
+    <div class="mt-4 grid gap-4 lg:grid-cols-5">
+      <section [class]="ui.card + ' overflow-hidden lg:col-span-3'" aria-labelledby="report-channels">
+        <div class="p-5 pb-3"><h2 id="report-channels" [class]="ui.h2">{{ text().channels }}</h2><p [class]="ui.muted">{{ text().channelsHint }}</p></div>
+        <div [class]="ui.tableWrap"><table crmTable [class]="ui.table">
+          <thead><tr><th scope="col" [class]="ui.th">{{ text().channel }}</th><th scope="col" [class]="ui.thEnd">{{ text().orders }}</th><th scope="col" [class]="ui.thEnd">{{ text().sales }}</th><th scope="col" [class]="ui.thEnd">{{ text().averageOrder }}</th><th scope="col" [class]="ui.th + ' min-w-32'">{{ text().share }}</th></tr></thead>
+          <tbody>
+            @for (item of data.sources; track item.source) {
+              <tr><th scope="row" [class]="ui.td + ' text-start font-medium'"><span class="flex items-center gap-2">@if (sourceLogo(item.source); as logo) { <img [src]="logo" alt="" class="size-5 shrink-0 rounded-sm bg-white object-contain" /> }{{ sourceName(item.source) }}</span></th>
+                <td [class]="ui.tdEnd">{{ number(item.count) }}</td><td [class]="ui.tdEnd + ' font-medium'">{{ money(item.value) }}</td><td [class]="ui.tdEnd">{{ average(item.value, item.count) }}</td>
+                <td [class]="ui.td"><span class="flex items-center gap-2"><span class="h-2 flex-1 rounded-full bg-zinc-200 dark:bg-zinc-700"><span class="block h-2 w-(--bar-size) rounded-full" [class]="sourceBar(item.source)" [style.--bar-size]="share(item.value)"></span></span><span class="w-10 text-end text-xs tabular-nums">{{ share(item.value) }}</span></span></td></tr>
+            } @empty { <tr><td colspan="5" [class]="ui.td + ' ' + ui.muted">{{ text().empty }}</td></tr> }
+          </tbody>
+        </table></div>
+      </section>
+
+      <section [class]="ui.card + ' p-5 lg:col-span-2'" aria-labelledby="report-statuses">
+        <h2 id="report-statuses" [class]="ui.h2">{{ text().statuses }}</h2><p [class]="ui.muted">{{ text().statusesHint }}</p>
+        <ul class="mt-4 space-y-3">
+          @for (item of data.statuses; track item.key) {
+            <li><div class="mb-1 flex items-center justify-between gap-2 text-sm"><crm-tone-badge [label]="status(item.key)" [tone]="orderTones[item.tone] || 'zinc'" /><span class="font-medium tabular-nums">{{ number(item.count) }}</span></div>
+              <div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-700"><div class="h-2 w-(--bar-size) rounded-full bg-blue-600 dark:bg-blue-500" [style.--bar-size]="bar(item.count, data.statuses.map(s => s.count))"></div></div></li>
+          } @empty { <li [class]="ui.muted">{{ text().empty }}</li> }
+        </ul>
+      </section>
+    </div>
+
+    <section [class]="ui.card + ' mt-4 overflow-hidden'" aria-labelledby="report-products">
+      <div class="p-5 pb-3"><h2 id="report-products" [class]="ui.h2">{{ text().products }}</h2><p [class]="ui.muted">{{ text().productsHint }}</p></div>
+      <div [class]="ui.tableWrap"><table crmTable [class]="ui.table">
+        <thead><tr><th scope="col" [class]="ui.th + ' w-12'">#</th><th scope="col" [class]="ui.th">{{ text().product }}</th><th scope="col" [class]="ui.thEnd">{{ text().quantity }}</th><th scope="col" [class]="ui.thEnd">{{ text().orders }}</th><th scope="col" [class]="ui.thEnd">{{ text().revenue }}</th><th scope="col" [class]="ui.th + ' min-w-32'">{{ text().share }}</th></tr></thead>
+        <tbody>
+          @for (item of data.products; track item.sku + item.name; let i = $index) {
+            <tr><td [class]="ui.td + ' tabular-nums'">{{ i + 1 }}</td><th scope="row" [class]="ui.td + ' text-start'"><span class="block font-medium">{{ item.name }}</span>@if (item.sku) { <span class="block text-xs font-normal text-zinc-600 dark:text-zinc-400">{{ item.sku }}</span> }</th>
+              <td [class]="ui.tdEnd">{{ text().pieces.replace('{count}', number(item.quantity)) }}</td><td [class]="ui.tdEnd">{{ number(item.orders) }}</td><td [class]="ui.tdEnd + ' font-medium'">{{ money(item.value) }}</td>
+              <td [class]="ui.td"><span class="flex items-center gap-2"><span class="h-2 flex-1 rounded-full bg-zinc-200 dark:bg-zinc-700"><span class="block h-2 w-(--bar-size) rounded-full bg-teal-600" [style.--bar-size]="bar(item.value, values(data.products))"></span></span><span class="w-10 text-end text-xs tabular-nums">{{ share(item.value) }}</span></span></td></tr>
+          } @empty { <tr><td colspan="6" [class]="ui.td + ' ' + ui.muted">{{ text().empty }}</td></tr> }
+        </tbody>
+      </table></div>
+    </section>
+
+    <div class="mt-4 grid gap-4 lg:grid-cols-2">
+      <section [class]="ui.card + ' overflow-hidden'" aria-labelledby="report-payments">
+        <div class="p-5 pb-3"><h2 id="report-payments" [class]="ui.h2">{{ text().payments }}</h2><p [class]="ui.muted">{{ text().paymentsHint }}</p></div>
+        <div [class]="ui.tableWrap"><table crmTable [class]="ui.table">
+          <thead><tr><th scope="col" [class]="ui.th">{{ text().method }}</th><th scope="col" [class]="ui.thEnd">{{ text().orders }}</th><th scope="col" [class]="ui.thEnd">{{ text().sales }}</th><th scope="col" [class]="ui.thEnd">{{ text().share }}</th></tr></thead>
+          <tbody>
+            @for (item of data.payments; track item.method) { <tr><th scope="row" [class]="ui.td + ' text-start font-medium'">{{ item.method }}</th><td [class]="ui.tdEnd">{{ number(item.count) }}</td><td [class]="ui.tdEnd">{{ money(item.value) }}</td><td [class]="ui.tdEnd">{{ share(item.value) }}</td></tr> }
+            @empty { <tr><td colspan="4" [class]="ui.td + ' ' + ui.muted">{{ text().empty }}</td></tr> }
+          </tbody>
+        </table></div>
+      </section>
+      <section [class]="ui.card + ' overflow-hidden'" aria-labelledby="report-cities">
+        <div class="p-5 pb-3"><h2 id="report-cities" [class]="ui.h2">{{ text().cities }}</h2><p [class]="ui.muted">{{ text().citiesHint }}</p></div>
+        <div [class]="ui.tableWrap"><table crmTable [class]="ui.table">
+          <thead><tr><th scope="col" [class]="ui.th">{{ text().city }}</th><th scope="col" [class]="ui.thEnd">{{ text().orders }}</th><th scope="col" [class]="ui.thEnd">{{ text().sales }}</th><th scope="col" [class]="ui.thEnd">{{ text().averageOrder }}</th></tr></thead>
+          <tbody>
+            @for (item of data.cities; track item.city) { <tr><th scope="row" [class]="ui.td + ' text-start font-medium'">{{ item.city }}</th><td [class]="ui.tdEnd">{{ number(item.count) }}</td><td [class]="ui.tdEnd">{{ money(item.value) }}</td><td [class]="ui.tdEnd">{{ average(item.value, item.count) }}</td></tr> }
+            @empty { <tr><td colspan="4" [class]="ui.td + ' ' + ui.muted">{{ text().empty }}</td></tr> }
+          </tbody>
+        </table></div>
+      </section>
+    </div>
+
+    <div class="mt-4 grid gap-4 lg:grid-cols-5">
+      <section [class]="ui.card + ' p-5 lg:col-span-3'" aria-labelledby="report-weekdays">
+        <h2 id="report-weekdays" [class]="ui.h2">{{ text().weekdays }}</h2><p [class]="ui.muted">{{ text().weekdaysHint }}</p>
+        <ul class="mt-4 space-y-2">
+          @for (day of weekdays(); track $index) {
+            <li class="flex items-center gap-3 text-sm"><span class="w-12 shrink-0 font-medium">{{ day.label }}</span>
+              <span class="h-2 flex-1 rounded-full bg-zinc-200 dark:bg-zinc-700"><span class="block h-2 w-(--bar-size) rounded-full bg-blue-600 dark:bg-blue-500" [style.--bar-size]="bar(day.value, values(weekdays()))"></span></span>
+              <span class="shrink-0 text-end tabular-nums">{{ money(day.value) }} <span class="text-xs text-zinc-600 dark:text-zinc-400">· {{ text().ordersCount.replace('{count}', number(day.count)) }}</span></span></li>
+          }
+        </ul>
+      </section>
+      <section [class]="ui.card + ' flex flex-col p-5 lg:col-span-2'" aria-labelledby="report-customers">
+        <h2 id="report-customers" [class]="ui.h2">{{ text().customers }}</h2><p [class]="ui.muted">{{ text().customersHint }}</p>
+        <dl class="mt-4 grid grid-cols-2 gap-4">
+          <div><dt [class]="ui.faint">{{ text().named }}</dt><dd class="mt-1 text-2xl font-semibold tabular-nums">{{ number(data.customers.named) }}</dd></div>
+          <div><dt [class]="ui.faint">{{ text().returning }}</dt><dd class="mt-1 text-2xl font-semibold tabular-nums">{{ number(data.customers.returning) }}</dd></div>
+        </dl>
+        <div class="mt-auto pt-4">
+          <div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-700" role="img" [attr.aria-label]="text().returningShare.replace('{percent}', number(returningShare()))"><div class="h-2 w-(--bar-size) rounded-full bg-green-600" [style.--bar-size]="returningShare() + '%'"></div></div>
+          <p class="mt-2 text-xs text-zinc-700 dark:text-zinc-300">{{ text().returningShare.replace('{percent}', number(returningShare())) }}</p>
+        </div>
+      </section>
+    </div>
+    <p [class]="ui.faint + ' mt-4'">{{ text().basis }}</p>
+  }
+</div>

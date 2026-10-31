@@ -37,6 +37,7 @@ Route::prefix('api/v1')->group(function (): void {
             Route::get('orders', [OrderController::class, 'index']);
             Route::get('orders/overview', [OrderController::class, 'overview']);
             Route::get('orders/insights', [OrderController::class, 'insights']);
+            Route::get('orders/report', [OrderController::class, 'report']);
             Route::get('orders/{orderId}', [OrderController::class, 'show'])->whereNumber('orderId');
             Route::get('orders/rozetka/{orderId}', [OrderController::class, 'showRozetka'])->whereNumber('orderId');
             Route::get('orders/prom/{connectionId}/{orderId}', [OrderController::class, 'showProm'])->whereNumber(['connectionId', 'orderId']);

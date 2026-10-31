@@ -8,9 +8,8 @@ import { CrmTable } from '../../shared/table';
 import { ToneBadge } from '../../shared/tone-badge';
 import { UI, TONES } from '../../shared/ui';
 import { UserLabel } from '../../shared/user-label';
-import { SalesChart } from '../../shared/sales-chart';
 import {
-  money, SAMPLE_AUDIT, SAMPLE_SALES, SAMPLE_CUSTOMERS, SAMPLE_PRODUCTS, SEGMENT_TONES, stockPercent, stockState, STOCK_BARS, STOCK_TONES, type Segment,
+  money, SAMPLE_AUDIT, SAMPLE_CUSTOMERS, SEGMENT_TONES, stockPercent, stockState, STOCK_BARS, STOCK_TONES, type Segment,
 } from '../../shared/sample-data';
 
 // Static design screens for modules that are not connected yet. Every one is labelled as sample data.
@@ -20,7 +19,7 @@ abstract class SamplePage {
   protected readonly ui = UI;
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].atelier);
   protected price(value: number): string { return money(value, this.locale.language()); }
-  protected title(key: 'customers' | 'products' | 'audit' | 'reports'): void {
+  protected title(key: 'customers' | 'products' | 'audit'): void {
     const document = inject(DOCUMENT);
     const branding = inject(Branding);
     effect(() => { document.title = `${this.copy().nav[key]} | ${branding.name()} CRM`; });
@@ -79,26 +78,4 @@ export class SampleAudit extends SamplePage {
   protected readonly entries = SAMPLE_AUDIT;
   protected readonly tones = TONES;
   constructor() { super(); this.title('audit'); }
-}
-
-@Component({
-  selector: 'crm-sample-reports', imports: [CrmTable, SalesChart], host: { class: 'mx-auto block max-w-7xl' },
-  template: `
-    <h1 [class]="ui.h1">{{ copy().nav.reports }}</h1><p [class]="ui.muted">{{ copy().reports.intro }}</p>${SAMPLE_NOTE}
-    <section [class]="ui.card + ' mt-6 p-5'" aria-labelledby="report-sales">
-      <h2 id="report-sales" [class]="ui.h2">{{ copy().overview.salesTitle }}</h2><p [class]="ui.muted">{{ copy().overview.salesHint }}</p>
-      <crm-sales-chart class="mt-4" [days]="sales.days" [current]="sales.current" [previous]="sales.previous" [label]="copy().overview.salesChartLabel" [currentLabel]="copy().overview.thisPeriod" [previousLabel]="copy().overview.previousPeriod" />
-    </section>
-    <section [class]="ui.card + ' mt-4 overflow-hidden'" aria-labelledby="report-products">
-      <h2 id="report-products" [class]="ui.h2 + ' p-5 pb-3'">{{ copy().reports.topProducts }}</h2>
-      <div [class]="ui.tableWrap"><table crmTable [class]="ui.table">
-        <thead><tr><th scope="col" [class]="ui.th">{{ copy().products.product }}</th><th scope="col" [class]="ui.th">{{ copy().products.category }}</th><th scope="col" [class]="ui.thEnd">{{ copy().reports.sold }}</th><th scope="col" [class]="ui.thEnd">{{ copy().reports.revenue }}</th></tr></thead>
-        <tbody>@for (product of top; track product.sku) { <tr><td [class]="ui.td + ' font-medium'">{{ product.name }}</td><td [class]="ui.td">{{ product.category }}</td><td [class]="ui.tdEnd">{{ product.sold }}</td><td [class]="ui.tdEnd + ' font-medium'">{{ price(product.sold * product.price) }}</td></tr> }</tbody>
-      </table></div>
-    </section>`,
-})
-export class SampleReports extends SamplePage {
-  protected readonly sales = SAMPLE_SALES;
-  protected readonly top = [...SAMPLE_PRODUCTS].sort((a, b) => b.sold * b.price - a.sold * a.price).slice(0, 5);
-  constructor() { super(); this.title('reports'); }
 }

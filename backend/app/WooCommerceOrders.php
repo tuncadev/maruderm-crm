@@ -138,7 +138,7 @@ class WooCommerceOrders
                     'adminUrl' => WooCommerceClient::validUrl($store) ? $store.'/wp-admin/admin.php?page=wc-orders&action=edit&id='.(int) ($order['id'] ?? 0) : null,
                     'products' => array_values(array_map(fn ($line) => [
                         'name' => (string) ($line['name'] ?? ''), 'sku' => (string) ($line['sku'] ?? ''),
-                        'quantity' => (int) ($line['quantity'] ?? 0),
+                        'quantity' => (int) ($line['quantity'] ?? 0), 'total' => (string) ($line['total'] ?? '0'),
                     ], $order['line_items'] ?? [])),
                 ];
             }

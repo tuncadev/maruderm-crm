@@ -147,6 +147,7 @@ class RozetkaOrders
         $products = array_map(fn (array $purchase): array => [
             'name' => (string) ($purchase['item']['name_ua'] ?? $purchase['item_name'] ?? ''), 'sku' => (string) ($purchase['item']['article'] ?? ''),
             'quantity' => $this->quantity($purchase['quantity'] ?? 0),
+            'total' => $this->decimal($purchase['cost_with_discount'] ?? $purchase['cost'] ?? 0),
         ], $this->purchases($order));
         $tracking = $this->trackingNumber($order['ttn'] ?? null);
 

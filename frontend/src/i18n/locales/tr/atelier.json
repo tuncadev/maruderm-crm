@@ -329,11 +329,5 @@
     "orderNumber": "Sipariş #{number}",
     "lines": "Sipariş ürünleri",
     "timeline": "Sipariş zaman çizelgesi"
-  },
-  "reports": {
-    "intro": "Satış ve ürün performansı raporları.",
-    "topProducts": "En çok satan ürünler",
-    "sold": "Satılan",
-    "revenue": "Sipariş tutarı"
   }
 }

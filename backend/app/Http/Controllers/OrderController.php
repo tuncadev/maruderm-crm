@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\IntegrationStatus;
 use App\OrderInsights;
 use App\OrderOverview;
+use App\OrderReport;
 use App\OrderTable;
 use App\PromOrders;
 use App\RoleName;
@@ -71,6 +72,26 @@ class OrderController extends Controller
             return response()->json($insights->get($data['period'] ?? 'week', $data['currency'] ?? 'UAH'));
         } catch (Throwable) {
             return response()->json(['code' => 'overview_unavailable'], 503);
+        }
+    }
+
+    /** Administrator Reports over a date range of up to a year, compared with the range of the same length before it. */
+    public function report(Request $request, OrderReport $report): JsonResponse
+    {
+        $this->authorizeReader($request);
+        $today = CarbonImmutable::now('Europe/Kyiv')->toDateString();
+        $data = $request->validate([
+            'from' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:'.$today],
+            'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from', 'before_or_equal:'.$today],
+            'currency' => ['sometimes', 'regex:/^[A-Z]{3}$/'],
+        ]);
+        if (CarbonImmutable::parse($data['from'])->diffInDays(CarbonImmutable::parse($data['to'])) > 365) {
+            return response()->json(['code' => 'range_too_long'], 422);
+        }
+        try {
+            return response()->json($report->get($data['from'], $data['to'], $data['currency'] ?? 'UAH'));
+        } catch (Throwable) {
+            return response()->json(['code' => 'report_unavailable'], 503);
         }
     }
 
