@@ -17,6 +17,9 @@ class WooCommerceSettings
 
     public const DELIVERY_TYPES = ['nova_poshta', 'ukrposhta', 'courier', 'pickup', 'other'];
 
+    /** Owner request 2026-10-31: stock at or below this many units (but above zero) counts as low stock. */
+    public const LOW_STOCK_DEFAULT = 2;
+
     public const BANK_FIELDS = ['account_name', 'bank_name', 'account_number', 'iban', 'bic', 'country_code'];
 
     public function __construct(private readonly WooCommerceClient $client) {}
@@ -28,7 +31,7 @@ class WooCommerceSettings
 
     public static function defaults(): array
     {
-        return ['order_source' => '', 'api_version' => 'wc/v3', 'sync' => array_fill_keys(self::SYNC, true),
+        return ['order_source' => '', 'api_version' => 'wc/v3', 'low_stock_threshold' => self::LOW_STOCK_DEFAULT, 'sync' => array_fill_keys(self::SYNC, true),
             'webhooks' => array_fill_keys(self::WEBHOOKS, false), 'payment_methods' => [], 'delivery_methods' => []];
     }
 

@@ -355,11 +355,11 @@
       "heatmap": "When customers order",
       "previous": "Previous period: {value}",
       "pieces": "{count} pcs",
-      "lowStockHint": "Out of stock or 5 units and fewer",
+      "lowStockHint": "{count} units or fewer left",
       "outOfStock": "Out of stock",
       "backorder": "On backorder",
       "left": "{count} left",
-      "stockOk": "Everything is in stock.",
+      "stockOk": "No products are running low.",
       "more": "{count} more in Products",
       "stuckHint": "Unpaid for over 3 days, or paid with no waybill after 2 days",
       "unpaid": "Unpaid {days} d",
@@ -375,7 +375,9 @@
         "fri": "Fri",
         "sat": "Sat",
         "sun": "Sun"
-      }
+      },
+      "outOfStockHint": "Out of stock or on backorder",
+      "noneOut": "Nothing is out of stock."
     }
   },
   "overviewCurrency": "Currency",

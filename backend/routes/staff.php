@@ -42,7 +42,7 @@ Route::prefix('api/v1')->group(function (): void {
         });
         Route::middleware(['can:catalog.view', 'throttle:60,1'])->group(function (): void {
             Route::get('products', [ProductController::class, 'index']);
-            Route::get('products/low-stock', [ProductController::class, 'lowStock']);
+            Route::get('products/stock-alerts', [ProductController::class, 'stockAlerts']);
             Route::get('products/{productId}', [ProductController::class, 'show'])->whereNumber('productId');
         });
         Route::get('my-teams', [TeamController::class, 'mine']);

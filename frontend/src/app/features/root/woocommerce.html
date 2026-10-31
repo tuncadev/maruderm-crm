@@ -58,6 +58,7 @@
         <div class="mt-4 grid gap-5 sm:grid-cols-2">
           <div><label for="woo-source" [class]="ui.label">{{ copy().orderSource }}</label><input id="woo-source" name="order_source" maxlength="60" [class]="ui.field" [(ngModel)]="f.settings.order_source" (ngModelChange)="changed()" /></div>
           <div><label for="woo-version" [class]="ui.label">{{ copy().apiVersion }}</label><select id="woo-version" name="api_version" [class]="ui.field" [(ngModel)]="f.settings.api_version" (ngModelChange)="changed()"><option value="wc/v3">wc/v3</option></select></div>
+          <div><label for="woo-low-stock" [class]="ui.label">{{ copy().lowStockThreshold }}</label><input id="woo-low-stock" name="low_stock_threshold" type="number" inputmode="numeric" min="1" max="1000" aria-describedby="woo-low-stock-hint" [class]="ui.field" [(ngModel)]="f.settings.low_stock_threshold" (ngModelChange)="changed()" /><p id="woo-low-stock-hint" [class]="ui.faint + ' mt-1'">{{ copy().lowStockHint }}</p></div>
         </div>
       </section>
 

@@ -48,7 +48,7 @@ class OrderInsightsTest extends TestCase
     public function test_insights_and_low_stock_are_private_and_specialists_are_denied(): void
     {
         $this->getJson('/api/v1/orders/insights')->assertUnauthorized();
-        $this->getJson('/api/v1/products/low-stock')->assertUnauthorized();
+        $this->getJson('/api/v1/products/stock-alerts')->assertUnauthorized();
         $this->signIn(RoleName::Manager);
         $this->getJson('/api/v1/orders/insights')->assertForbidden();
         Http::assertNothingSent();
@@ -70,5 +70,19 @@ class OrderInsightsTest extends TestCase
             ->assertJsonPath('payments.0.method', 'Cash on delivery')
             ->assertJsonPath('stuck.count', 1)->assertJsonPath('stuck.orders.0.reason', 'unpaid')
             ->assertJsonPath('heatmap.1.11', 1);
+    }
+
+    public function test_stock_alerts_split_low_from_out_of_stock_at_the_default_threshold(): void
+    {
+        $this->signIn();
+        Http::fake(['*' => Http::response([
+            ['id' => 1, 'name' => 'Two left', 'sku' => 'A', 'stock_status' => 'instock', 'manage_stock' => true, 'stock_quantity' => 2],
+            ['id' => 2, 'name' => 'Plenty', 'sku' => 'B', 'stock_status' => 'instock', 'manage_stock' => true, 'stock_quantity' => 3],
+            ['id' => 3, 'name' => 'Gone', 'sku' => 'C', 'stock_status' => 'outofstock', 'manage_stock' => true, 'stock_quantity' => 0],
+        ], 200, ['X-WP-TotalPages' => 1])]);
+
+        $this->getJson('/api/v1/products/stock-alerts')->assertOk()->assertJsonPath('threshold', 2)
+            ->assertJsonCount(1, 'lowStock')->assertJsonPath('lowStock.0.name', 'Two left')
+            ->assertJsonCount(1, 'outOfStock')->assertJsonPath('outOfStock.0.name', 'Gone');
     }
 }

@@ -355,11 +355,11 @@
       "heatmap": "Müşteriler ne zaman sipariş veriyor",
       "previous": "Önceki dönem: {value}",
       "pieces": "{count} adet",
-      "lowStockHint": "Stokta yok veya 5 adet ve altı",
+      "lowStockHint": "{count} adet veya daha az kaldı",
       "outOfStock": "Stokta yok",
       "backorder": "Ön siparişte",
       "left": "{count} kaldı",
-      "stockOk": "Her şey stokta.",
+      "stockOk": "Azalan ürün yok.",
       "more": "Ürünler'de {count} tane daha",
       "stuckHint": "3 günden uzun süredir ödenmemiş veya 2 gündür irsaliyesiz ödenmiş",
       "unpaid": "{days} gün ödenmedi",
@@ -375,7 +375,9 @@
         "fri": "Cum",
         "sat": "Cmt",
         "sun": "Paz"
-      }
+      },
+      "outOfStockHint": "Stokta yok veya ön siparişte",
+      "noneOut": "Stokta olmayan ürün yok."
     }
   },
   "overviewCurrency": "Para birimi",

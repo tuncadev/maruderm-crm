@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { Auth } from '../../core/auth';
 import { Branding } from '../../core/branding';
 import { LocaleService } from '../../core/locale';
-import { OrdersApi, OverviewLoader, type LowStockProduct, type OrderInsights, type OrderSummary, type OverviewPeriod } from '../../core/orders';
+import { OrdersApi, OverviewLoader, type OrderInsights, type StockAlerts, type OrderSummary, type OverviewPeriod } from '../../core/orders';
 import { INTEGRATION_BRANDS } from '../../shared/integration-brands';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 import { greeting, longDate } from '../../shared/dates';
@@ -17,10 +17,10 @@ import { ORDER_TONES, ToneBadge } from '../../shared/tone-badge';
 import { DOTS, TONES, UI, type Tone } from '../../shared/ui';
 
 type Kpi = 'orderValue' | 'orderCount' | 'averageValue' | 'paidOrders';
-type Insight = 'compare' | 'sources' | 'payments' | 'products' | 'lowStock' | 'cities' | 'deliveries' | 'stuck' | 'health' | 'heatmap';
+type Insight = 'compare' | 'sources' | 'payments' | 'products' | 'lowStock' | 'outOfStock' | 'cities' | 'deliveries' | 'stuck' | 'health' | 'heatmap';
 type Panel = Kpi | 'sales' | 'attention' | 'recent' | 'breakdown' | Insight;
 const KPIS: readonly Kpi[] = ['orderValue', 'orderCount', 'averageValue', 'paidOrders'];
-const INSIGHTS: readonly Insight[] = ['compare', 'sources', 'payments', 'products', 'lowStock', 'cities', 'deliveries', 'stuck', 'health', 'heatmap'];
+const INSIGHTS: readonly Insight[] = ['compare', 'sources', 'payments', 'products', 'lowStock', 'outOfStock', 'cities', 'deliveries', 'stuck', 'health', 'heatmap'];
 const PANELS: readonly Panel[] = [...KPIS, 'sales', 'attention', 'recent', 'breakdown', ...INSIGHTS];
 // Owner-drawn fixed layout on five columns: five squares, then 2/5 + 3/5, 3/5 + 2/5, and 2/5 + 1/5 + 2/5.
 // Any panel fits any slot and takes that slot's size; an empty slot shows a glass placeholder.
@@ -34,7 +34,7 @@ const rowSpans = (row: readonly number[]): string[] => row.map(width => width ==
 // Narrowest slot (in fifths) each panel still reads well in: the sales chart needs 3/5, the orders table 2/5.
 const MIN_WIDTH: Record<Panel, number> = {
   orderValue: 1, orderCount: 1, averageValue: 1, paidOrders: 1, attention: 1, breakdown: 1, recent: 2, sales: 3,
-  compare: 1, sources: 1, payments: 1, products: 1, lowStock: 1, cities: 1, deliveries: 1, stuck: 1, health: 1, heatmap: 3,
+  compare: 1, sources: 1, payments: 1, products: 1, lowStock: 1, outOfStock: 1, cities: 1, deliveries: 1, stuck: 1, health: 1, heatmap: 3,
 };
 type Slots = (Panel | null)[];
 // Twelve slots hold more than enough for the default view; other panels are switched on in Screen options.
@@ -80,8 +80,8 @@ export class StaffOverview {
   protected readonly announcement = signal('');
   protected readonly insights = signal<OrderInsights | null>(null);
   protected readonly insightsFailed = signal(false);
-  protected readonly lowStock = signal<LowStockProduct[] | null>(null);
-  protected readonly lowStockFailed = signal(false);
+  protected readonly stock = signal<StockAlerts | null>(null);
+  protected readonly stockFailed = signal(false);
   protected readonly stateDots = STATE_DOTS;
   protected readonly branding = inject(Branding);
   private insightsRequest = 0;
@@ -126,7 +126,7 @@ export class StaffOverview {
     effect(() => { document.title = `${this.copy().nav.overview} | ${this.branding.name()} CRM`; });
     void this.overview.load();
     void this.loadRecent();
-    void this.loadLowStock();
+    void this.loadStock();
     // Insights follow the chosen period and currency of the overview.
     effect(() => { void this.loadInsights(this.overview.period(), this.group()?.currency || 'UAH'); });
     effect(() => { const id = this.auth.user()?.id; if (id) this.load(id); });
@@ -136,7 +136,7 @@ export class StaffOverview {
     const copy = this.copy().overview;
     const insight = this.data().insights;
     return this.kpi(panel)?.label ?? { sales: copy.salesTitle, attention: copy.attention, recent: copy.recentOrders, breakdown: copy.breakdown,
-      compare: insight.compare, sources: insight.sources, payments: insight.payments, products: insight.products, lowStock: insight.lowStock,
+      compare: insight.compare, sources: insight.sources, payments: insight.payments, products: insight.products, lowStock: insight.lowStock, outOfStock: insight.outOfStock,
       cities: insight.cities, deliveries: insight.deliveries, stuck: insight.stuck, health: insight.health, heatmap: insight.heatmap }[panel as Exclude<Panel, Kpi>];
   }
   /** Percentage change from the previous period; null when there is nothing to compare with. */
@@ -279,8 +279,8 @@ export class StaffOverview {
     }
   }
 
-  private async loadLowStock(): Promise<void> {
-    try { this.lowStock.set((await firstValueFrom(this.orders.lowStock())).products); } catch { this.lowStockFailed.set(true); }
+  private async loadStock(): Promise<void> {
+    try { this.stock.set(await firstValueFrom(this.orders.stockAlerts())); } catch { this.stockFailed.set(true); }
   }
 
   private async loadRecent(): Promise<void> {

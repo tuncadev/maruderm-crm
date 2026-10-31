@@ -141,14 +141,26 @@
           </section>
         }
         @case ('lowStock') {
-          <section [class]="ui.card + ' h-full p-5'" [attr.aria-label]="title('lowStock')"><h2 [class]="ui.h2">{{ title('lowStock') }}</h2><p [class]="ui.muted">{{ data().insights.lowStockHint }}</p>
-            @if (lowStockFailed()) { <p [class]="ui.muted + ' mt-4'">{{ data().unavailable }}</p> } @else if (!lowStock()) { <p [class]="ui.muted + ' mt-4'">{{ live().loading }}</p> } @else {
+          <section [class]="ui.card + ' h-full p-5'" [attr.aria-label]="title('lowStock')"><h2 [class]="ui.h2">{{ title('lowStock') }}</h2><p [class]="ui.muted">{{ data().insights.lowStockHint.replace('{count}', number(stock()?.threshold ?? 2)) }}</p>
+            @if (stockFailed()) { <p [class]="ui.muted + ' mt-4'">{{ data().unavailable }}</p> } @else if (!stock()) { <p [class]="ui.muted + ' mt-4'">{{ live().loading }}</p> } @else {
               <ul class="mt-4 space-y-2">
-                @for (item of lowStock()!.slice(0, 6); track item.id) {
-                  <li class="flex items-center justify-between gap-3 text-sm"><span class="min-w-0 truncate">{{ item.name }}</span><span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold" [class]="item.stockStatus === 'outofstock' || item.stockQuantity === 0 ? 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200'">{{ item.stockStatus === 'outofstock' ? data().insights.outOfStock : item.stockStatus === 'onbackorder' ? data().insights.backorder : data().insights.left.replace('{count}', number(item.stockQuantity ?? 0)) }}</span></li>
+                @for (item of stock()!.lowStock.slice(0, 6); track item.id) {
+                  <li class="flex items-center justify-between gap-3 text-sm"><span class="min-w-0 truncate">{{ item.name }}</span><span class="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-200">{{ data().insights.left.replace('{count}', number(item.stockQuantity ?? 0)) }}</span></li>
                 } @empty { <li [class]="ui.muted">{{ data().insights.stockOk }}</li> }
               </ul>
-              @if (lowStock()!.length > 6) { <a routerLink="/dashboard/products" [class]="ui.link + ' mt-3 inline-block text-sm'">{{ data().insights.more.replace('{count}', number(lowStock()!.length - 6)) }}</a> }
+              @if (stock()!.lowStock.length > 6) { <a routerLink="/dashboard/products" [class]="ui.link + ' mt-3 inline-block text-sm'">{{ data().insights.more.replace('{count}', number(stock()!.lowStock.length - 6)) }}</a> }
+            }
+          </section>
+        }
+        @case ('outOfStock') {
+          <section [class]="ui.card + ' h-full p-5'" [attr.aria-label]="title('outOfStock')"><h2 [class]="ui.h2">{{ title('outOfStock') }}</h2><p [class]="ui.muted">{{ data().insights.outOfStockHint }}</p>
+            @if (stockFailed()) { <p [class]="ui.muted + ' mt-4'">{{ data().unavailable }}</p> } @else if (!stock()) { <p [class]="ui.muted + ' mt-4'">{{ live().loading }}</p> } @else {
+              <ul class="mt-4 space-y-2">
+                @for (item of stock()!.outOfStock.slice(0, 6); track item.id) {
+                  <li class="flex items-center justify-between gap-3 text-sm"><span class="min-w-0 truncate">{{ item.name }}</span><span class="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800 dark:bg-red-950 dark:text-red-200">{{ item.stockStatus === 'onbackorder' ? data().insights.backorder : data().insights.outOfStock }}</span></li>
+                } @empty { <li [class]="ui.muted">{{ data().insights.noneOut }}</li> }
+              </ul>
+              @if (stock()!.outOfStock.length > 6) { <a routerLink="/dashboard/products" [class]="ui.link + ' mt-3 inline-block text-sm'">{{ data().insights.more.replace('{count}', number(stock()!.outOfStock.length - 6)) }}</a> }
             }
           </section>
         }

@@ -64,8 +64,8 @@ export class OrdersApi {
     const params = new HttpParams().set('period', period).set('currency', currency);
     return this.http.get<OrderInsights>(`${this.base}/insights`, { params }).pipe(catchError(error => this.fail(error)));
   }
-  lowStock() {
-    return this.http.get<{ products: LowStockProduct[] }>('/api/v1/products/low-stock').pipe(catchError(error => this.fail(error)));
+  stockAlerts() {
+    return this.http.get<StockAlerts>('/api/v1/products/stock-alerts').pipe(catchError(error => this.fail(error)));
   }
   overview(period: 'week' | 'month' | 'custom', from?: string, to?: string) {
     let params = new HttpParams().set('period', period);
@@ -100,6 +100,8 @@ export interface OrderInsights {
   unavailableSources: string[];
 }
 export interface LowStockProduct { id: number; name: string; sku: string; stockStatus: string; stockQuantity: number | null; }
+/** Low stock uses the CRM threshold from Root › WooCommerce settings; out of stock includes backorders. */
+export interface StockAlerts { threshold: number; lowStock: LowStockProduct[]; outOfStock: LowStockProduct[]; }
 
 export class OverviewLoader {
   readonly data = signal<OrderOverview | null>(null);

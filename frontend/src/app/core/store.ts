@@ -16,7 +16,7 @@ export type DeliveryType = typeof DELIVERY_TYPES[number];
 export type BankAccount = Record<typeof BANK_FIELDS[number], string>;
 
 export interface StoreSettingsValues {
-  order_source: string; api_version: 'wc/v3';
+  order_source: string; api_version: 'wc/v3'; low_stock_threshold?: number;
   sync: Record<SyncItem, boolean>; webhooks: Record<WebhookItem, boolean>;
   payment_methods: Record<string, PaymentType>; delivery_methods: Record<string, DeliveryType>;
 }
