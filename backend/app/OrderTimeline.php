@@ -19,11 +19,13 @@ class OrderTimeline
     public function woocommerce(array $order, string $statusKey, string $paymentType): array
     {
         $paid = $this->date($order['date_paid_gmt'] ?? null, true);
+        // A completed cash-on-delivery order means the courier collected the cash, even without a payment date.
+        $codAt = $paid === null && $paymentType === 'cash_on_delivery' && $statusKey === 'completed' ? 'collected' : null;
         $shipped = in_array($statusKey, ['shipment-created', 'ready-to-send', 'in-transit', 'completed'], true);
 
         return $this->build(
             $this->date($order['date_created_gmt'] ?? null, true),
-            $this->payment($paid, $paymentType, null, (string) ($order['payment_method_title'] ?? '')),
+            $this->payment($paid, $paymentType, $codAt, (string) ($order['payment_method_title'] ?? '')),
             ['done' => $shipped, 'at' => null, 'detail' => null],
             ['done' => in_array($statusKey, ['in-transit', 'completed'], true), 'at' => null, 'detail' => null],
             ['done' => $statusKey === 'completed', 'at' => $this->date($order['date_completed_gmt'] ?? null, true), 'detail' => null],
@@ -66,18 +68,13 @@ class OrderTimeline
     /** Rozetka order: its payment record, waybill and stage-derived delivery progress (no carrier tracking call). */
     public function rozetka(array $order, ?string $trackingNumber, string $statusKey, ?string $deliveryStatus, ?string $paidAt): array
     {
-        $type = (string) ($order['payment']['payment_type'] ?? $order['payment_type'] ?? '');
         $method = (string) ($order['payment']['payment_method_name'] ?? '');
-        $paymentType = match (true) {
-            $type === 'cash' || str_contains($type, 'cod') => 'cash_on_delivery',
-            $type === '' => 'other',
-            str_contains($type, 'invoice') || str_contains($type, 'bank') => 'bank_transfer',
-            default => 'card',
-        };
+        $paymentType = self::rozetkaPaymentType($order);
+        $codAt = $paidAt === null && $paymentType === 'cash_on_delivery' && $statusKey === 'completed' ? 'collected' : null;
 
         return $this->build(
             $this->date($order['created'] ?? null),
-            $this->payment($paidAt, $paymentType, null, $method),
+            $this->payment($paidAt, $paymentType, $codAt, $method),
             ['done' => $trackingNumber !== null, 'at' => null, 'detail' => $trackingNumber],
             ['done' => in_array($deliveryStatus, ['in_transit', 'arrived', 'delivered'], true), 'at' => null, 'detail' => null],
             ['done' => $deliveryStatus === 'delivered', 'at' => null, 'detail' => null],
@@ -100,6 +97,26 @@ class OrderTimeline
             ['done' => $row['deliveryStatus'] === 'delivered' || $row['statusKey'] === 'completed', 'at' => null, 'detail' => null],
             in_array($row['statusKey'], ['cancelled', 'refunded'], true), null, false,
         );
+    }
+
+    public static function rozetkaPaymentType(array $order): string
+    {
+        $type = (string) ($order['payment']['payment_type'] ?? $order['payment_type'] ?? '');
+
+        return match (true) {
+            $type === 'cash' || str_contains($type, 'cod') => 'cash_on_delivery',
+            $type === '' => 'other',
+            str_contains($type, 'invoice') || str_contains($type, 'bank') => 'bank_transfer',
+            default => 'card',
+        };
+    }
+
+    /** WooCommerce payment type from Root's payment-method mapping; the stock "cod" gateway is cash on delivery. */
+    public static function wooPaymentType(array $order): string
+    {
+        $method = (string) ($order['payment_method'] ?? '');
+
+        return (string) ((WooCommerceSettings::record()->settings['payment_methods'] ?? [])[$method] ?? ($method === 'cod' ? 'cash_on_delivery' : 'other'));
     }
 
     /** Prom has no payment type field, so only clear payment option wording is classified. */
