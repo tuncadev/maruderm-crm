@@ -15,7 +15,7 @@
     <span class="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"><crm-icon name="lock" class="size-3" />{{ live().readOnly }}</span>
   </form>
   @if (filtersShown()) {
-  <div class="space-y-2.5 border-b border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950/40" id="order-filters" role="group" [attr.aria-label]="live().filters">
+  <div class="space-y-2.5 border-b border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950/40 in-[.crm-glass]:bg-white/20 dark:in-[.crm-glass]:bg-zinc-950/20" id="order-filters" role="group" [attr.aria-label]="live().filters">
     @for (group of visibleGroups(); track group.key) {
       <div class="flex flex-wrap items-center gap-1.5" role="group" [attr.aria-labelledby]="'chips-' + group.key">
         <span [id]="'chips-' + group.key" [class]="'me-1 inline-flex min-w-28 items-center gap-1.5 text-xs font-semibold uppercase tracking-wide ' + (group.active ? 'text-green-800 dark:text-green-300' : 'text-zinc-600 dark:text-zinc-400')"><crm-icon [name]="group.icon" class="size-3.5" />{{ group.label }}</span>
