@@ -161,9 +161,9 @@ class RozetkaOrders implements MarketplaceOrders
             'itemCount' => array_sum(array_column($products, 'quantity')),
             'paymentMethod' => (string) ($order['payment']['payment_method_name'] ?? ''),
             'shippingMethods' => isset($delivery['delivery_service_name']) ? [(string) $delivery['delivery_service_name']] : [],
-            // Rozetka never records cash collected on delivery, so a completed cash-on-delivery order counts as paid.
+            // Rozetka never records cash on delivery or transfers to the seller's account; completed ones count as paid.
             'paymentStatus' => $this->paidAt($order) !== null
-                || ($status['key'] === 'completed' && OrderTimeline::rozetkaPaymentType($order) === 'cash_on_delivery') ? 'paid' : 'unrecorded',
+                || ($status['key'] === 'completed' && OrderTimeline::settlesOnCompletion(OrderTimeline::rozetkaPaymentType($order))) ? 'paid' : 'unrecorded',
             'source' => 'rozetka', 'products' => $products,
             'carrier' => OrderDelivery::rozetkaCarrier($delivery), 'deliveryStatus' => OrderDelivery::rozetkaStatus($order['status'], $tracking),
             'trackingNumber' => $tracking, 'adminUrl' => null,

@@ -129,9 +129,9 @@ class WooCommerceOrders
                     'contact' => ['email' => (string) ($order['billing']['email'] ?? ''), 'phone' => (string) ($order['billing']['phone'] ?? '')],
                     'paymentMethod' => (string) ($order['payment_method_title'] ?? ''),
                     'shippingMethods' => array_values(array_map(fn ($line) => (string) ($line['method_title'] ?? ''), $order['shipping_lines'] ?? [])),
-                    // A completed cash-on-delivery order (e.g. closed in KeyCRM) has no payment date, but the cash was collected.
+                    // A completed cash-on-delivery or bank-transfer order (e.g. closed in KeyCRM) has no payment date, but was paid.
                     'paymentStatus' => $stage === 'refunded' ? 'refunded' : (! empty($order['date_paid_gmt']) || $stage === 'paid'
-                        || ($stage === 'completed' && OrderTimeline::wooPaymentType($order) === 'cash_on_delivery') ? 'paid' : 'unrecorded'),
+                        || ($stage === 'completed' && OrderTimeline::settlesOnCompletion(OrderTimeline::wooPaymentType($order))) ? 'paid' : 'unrecorded'),
                     'source' => $source,
                     'carrier' => OrderDelivery::wooCarrier($order['shipping_lines'] ?? [], $mapping),
                     'deliveryStatus' => OrderDelivery::wooStatus($stage),

@@ -258,16 +258,17 @@ class WooCommerceOrdersTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_completed_cash_on_delivery_counts_as_paid_without_a_payment_date(): void
+    public function test_completed_cash_on_delivery_and_bank_transfer_count_as_paid_without_a_payment_date(): void
     {
         $this->reader();
         Http::fake(['store.example.test/*' => Http::response([
             [...$this->order(), 'id' => 1, 'number' => '1', 'status' => 'completed', 'payment_method' => 'cod'],
             [...$this->order(), 'id' => 2, 'number' => '2', 'status' => 'completed', 'payment_method' => 'bacs'],
             [...$this->order(), 'id' => 3, 'number' => '3', 'status' => 'processing', 'payment_method' => 'cod'],
+            [...$this->order(), 'id' => 4, 'number' => '4', 'status' => 'completed', 'payment_method' => 'stripe'],
         ])]);
         $this->getJson('/api/v1/orders?table=1&sort=number&direction=asc')->assertOk()
-            ->assertJsonPath('orders.0.paymentStatus', 'paid')->assertJsonPath('orders.1.paymentStatus', 'unrecorded')
-            ->assertJsonPath('orders.2.paymentStatus', 'unrecorded');
+            ->assertJsonPath('orders.0.paymentStatus', 'paid')->assertJsonPath('orders.1.paymentStatus', 'paid')
+            ->assertJsonPath('orders.2.paymentStatus', 'unrecorded')->assertJsonPath('orders.3.paymentStatus', 'unrecorded');
     }
 }
