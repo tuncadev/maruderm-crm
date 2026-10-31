@@ -11,12 +11,12 @@
       <input id="order-search" name="search" type="search" maxlength="100" [(ngModel)]="search" [placeholder]="copy().ordersPage.searchPlaceholder" [class]="ui.field + ' ps-9'">
     </div>
     <button type="submit" [class]="ui.secondary">{{ copy().ordersPage.search }}</button>
-    <button #filtersButton type="button" [class]="ui.secondary" [attr.aria-expanded]="filtersShown()" aria-controls="order-filters" (click)="toggleFilters()"><crm-icon name="sliders" class="size-4" />{{ live().filtersToggle }}@if (pickedCount()) { <span class="inline-flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 text-xs font-semibold text-white tabular-nums dark:bg-blue-500">{{ pickedCount() }}</span> }<crm-icon name="chevronDown" [class]="'size-4 transition-transform ' + (filtersShown() ? 'rotate-180' : '')" /></button>
+    <button #filtersButton type="button" [class]="ui.secondary" [attr.aria-expanded]="filtersOpen()" aria-controls="order-filters" (click)="toggleFilters()"><crm-icon name="sliders" class="size-4" />{{ live().filtersToggle }}@if (pickedCount()) { <span class="inline-flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 text-xs font-semibold text-white tabular-nums dark:bg-blue-500">{{ pickedCount() }}</span> }<crm-icon name="chevronDown" [class]="'size-4 transition-transform ' + (filtersOpen() ? 'rotate-180' : '')" /></button>
     <span class="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"><crm-icon name="lock" class="size-3" />{{ live().readOnly }}</span>
   </form>
   @if (filtersShown()) {
   <div class="space-y-2.5 border-b border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950/40" id="order-filters" role="group" [attr.aria-label]="live().filters">
-    @for (group of chipGroups(); track group.key) {
+    @for (group of visibleGroups(); track group.key) {
       <div class="flex flex-wrap items-center gap-1.5" role="group" [attr.aria-labelledby]="'chips-' + group.key">
         <span [id]="'chips-' + group.key" [class]="'me-1 inline-flex min-w-28 items-center gap-1.5 text-xs font-semibold uppercase tracking-wide ' + (group.active ? 'text-green-800 dark:text-green-300' : 'text-zinc-600 dark:text-zinc-400')"><crm-icon [name]="group.icon" class="size-3.5" />{{ group.label }}</span>
         @for (chip of group.chips; track chip.value) {
