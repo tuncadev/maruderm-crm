@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Auth } from '../../core/auth';
@@ -98,12 +98,44 @@ export class StaffOverview {
     const group = this.group();
     const currency = group?.currency || '';
     const items: Record<Kpi, { label: string; value: string; icon: IconName }> = {
-      orderValue: { label: this.data().orderValue, value: this.money(group?.orderValue ?? 0, currency), icon: 'trend' },
+      orderValue: { label: this.data().kpi.totalSales.replace('{period}', this.copy().overview.periods[this.overview.period() === 'month' ? 'month' : 'week']), value: this.money(group?.orderValue ?? 0, currency), icon: 'trend' },
       orderCount: { label: this.data().orderCount, value: this.number(group?.orderCount ?? 0), icon: 'cart' },
       averageValue: { label: this.data().averageValue, value: this.money(group?.averageValue ?? 0, currency), icon: 'receipt' },
       paidOrders: { label: this.data().paidOrders, value: this.number(group?.paidCount ?? 0), icon: 'card' },
     };
     return items;
+  });
+  /** Percentage change of a figure against the previous period of the same length; null without a base to compare. */
+  protected trend(panel: Panel): number | null {
+    const data = this.insights();
+    if (!data) return null;
+    const average = (side: { count: number; value: string }) => side.count ? Number(side.value) / side.count : 0;
+    const [now, before] = panel === 'orderValue' ? [Number(data.current.value), Number(data.previous.value)]
+      : panel === 'orderCount' ? [data.current.count, data.previous.count]
+      : panel === 'averageValue' ? [average(data.current), average(data.previous)] : [0, 0];
+    return before > 0 ? Math.round(((now - before) / before) * 100) : null;
+  }
+  /** Daily order value as an SVG polyline in a 100 × 32 box, for the order value sparkline. */
+  protected readonly spark = computed(() => {
+    const values = (this.group()?.daily ?? []).map(point => Number(point.value));
+    if (values.length < 2) return '';
+    const top = Math.max(...values, 1);
+    return values.map((value, index) => `${(index / (values.length - 1)) * 100},${30 - (value / top) * 28}`).join(' ');
+  });
+  protected readonly bestDay = computed(() => {
+    const daily = this.group()?.daily ?? [];
+    const best = daily.reduce<{ date: string; value: string } | null>((top, point) => !top || Number(point.value) > Number(top.value) ? point : top, null);
+    if (!best || !Number(best.value)) return null;
+    const format = new Intl.DateTimeFormat(this.locale.language(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    return { day: format.format(new Date(best.date + 'T12:00:00Z')), value: best.value };
+  });
+  protected readonly todayValue = computed(() => this.group()?.daily.at(-1)?.value ?? '0');
+  /** Average order value per source, from the insights of the same period and currency. */
+  protected readonly sourceAverages = computed(() => (this.insights()?.sources ?? []).filter(item => item.count && Number(item.value))
+    .map(item => ({ source: item.source, count: item.count, average: Number(item.value) / item.count })));
+  protected readonly paidShare = computed(() => {
+    const group = this.group();
+    return group?.orderCount ? Math.round((group.paidCount / group.orderCount) * 100) : 0;
   });
   protected kpi(panel: Panel) { return (KPIS as readonly string[]).includes(panel) ? this.kpis()[panel as Kpi] : null; }
   protected readonly attention = computed(() => {
@@ -178,6 +210,9 @@ export class StaffOverview {
     }
     this.save(slots, rows);
   }
+  /** The panel's own close button; focus moves to Screen options, where the panel can be switched back on. */
+  protected hidePanel(panel: Panel): void { this.setVisible(panel, false); this.optionsButton()?.nativeElement.focus(); }
+  private readonly optionsButton = viewChild<ElementRef<HTMLButtonElement>>('optionsButton');
   protected resetLayout(): void { this.save([...DEFAULT_SLOTS], []); }
   /** Moves a panel to the nearest earlier or later slot where the swap fits, swapping with whatever is there. */
   protected move(index: number, step: -1 | 1): void { const to = this.nextSlot(index, step); if (to !== null) this.place(index, to); }

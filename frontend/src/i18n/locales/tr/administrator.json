@@ -378,6 +378,19 @@
       },
       "outOfStockHint": "Stokta yok veya ön siparişte",
       "noneOut": "Stokta olmayan ürün yok."
+    },
+    "hidePanel": "{panel} panelini gizle",
+    "kpi": {
+      "vsPrevious": "önceki döneme göre",
+      "valueHint": "İptal edilmeyen ve başarısız olmayan siparişlerin toplamı",
+      "today": "Bugün",
+      "bestDay": "En iyi gün · {day}",
+      "averageHint": "Sipariş değeri ÷ {count} sipariş",
+      "bySource": "Kaynağa göre ortalama",
+      "countHint": "Dönemdeki tüm siparişler, kaynağa göre",
+      "paidShare": "Siparişlerin %{percent}'i ödendi",
+      "unpaid": "{count} henüz ödenmedi",
+      "totalSales": "Toplam satış ({period})"
     }
   },
   "overviewCurrency": "Para birimi",
