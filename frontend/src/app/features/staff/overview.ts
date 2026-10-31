@@ -23,6 +23,9 @@ const PANELS: readonly Panel[] = [...KPIS, 'sales', 'attention', 'recent', 'brea
 // Any panel fits any slot and takes that slot's size; an empty slot shows a glass placeholder.
 const SQUARE = 'lg:col-span-1 lg:aspect-square', ONE = 'lg:col-span-1', TWO = 'sm:col-span-2 lg:col-span-2', THREE = 'sm:col-span-2 lg:col-span-3';
 const SLOTS: readonly string[] = [SQUARE, SQUARE, SQUARE, SQUARE, SQUARE, TWO, THREE, THREE, TWO, TWO, ONE, TWO];
+const WIDTHS: readonly number[] = [1, 1, 1, 1, 1, 2, 3, 3, 2, 2, 1, 2];
+// Narrowest slot (in fifths) each panel still reads well in: the sales chart needs 3/5, lists and tables 2/5.
+const MIN_WIDTH: Record<Panel, number> = { orderValue: 1, orderCount: 1, averageValue: 1, paidOrders: 1, attention: 2, breakdown: 2, recent: 2, sales: 3 };
 type Slots = (Panel | null)[];
 const DEFAULT_SLOTS: Slots = ['orderValue', 'orderCount', 'averageValue', 'paidOrders', null, 'attention', 'sales', 'recent', 'breakdown', null, null, null];
 
@@ -111,12 +114,30 @@ export class StaffOverview {
   /** Hiding empties the panel's slot; showing it again fills the first empty slot. */
   protected setVisible(panel: Panel, visible: boolean): void {
     const slots = this.slots().map(item => item === panel ? null : item);
-    if (visible) { const free = slots.indexOf(null); if (free < 0) return; slots[free] = panel; }
+    if (visible) { const free = slots.findIndex((item, index) => !item && this.fits(panel, index)); if (free < 0) return; slots[free] = panel; }
     this.save(slots);
   }
   protected resetLayout(): void { this.save([...DEFAULT_SLOTS]); }
-  /** Moves a panel to the previous or next slot, swapping with whatever is there. */
-  protected move(index: number, step: -1 | 1): void { this.place(index, index + step); }
+  /** Moves a panel to the nearest earlier or later slot where the swap fits, swapping with whatever is there. */
+  protected move(index: number, step: -1 | 1): void { const to = this.nextSlot(index, step); if (to !== null) this.place(index, to); }
+  protected nextSlot(index: number, step: -1 | 1): number | null {
+    for (let to = index + step; to >= 0 && to < WIDTHS.length; to += step) if (this.canPlace(index, to)) return to;
+    return null;
+  }
+  protected fits(panel: Panel | null, index: number): boolean { return !panel || MIN_WIDTH[panel] <= WIDTHS[index]; }
+  /** A swap is allowed only when both panels fit their new slots. */
+  protected canPlace(from: number, to: number): boolean {
+    const slots = this.slots();
+    return from !== to && this.fits(slots[from], to) && this.fits(slots[to], from);
+  }
+  /** While dragging, the hovered slot that cannot take the swap names the panel that does not fit. */
+  protected blocked(index: number): string | null {
+    const moving = this.dragging();
+    if (!moving || this.dropTarget() !== index) return null;
+    const from = this.slots().indexOf(moving), other = this.slots()[index];
+    if (!this.fits(moving, index)) return this.title(moving);
+    return other && !this.fits(other, from) ? this.title(other) : null;
+  }
   protected dragStart(index: number, event: DragEvent): void {
     this.dragging.set(this.slots()[index]);
     event.dataTransfer?.setData('text/plain', String(index));
@@ -124,13 +145,14 @@ export class StaffOverview {
   }
   protected dragOver(index: number, event: DragEvent): void {
     if (!this.dragging()) return;
-    event.preventDefault();
     this.dropTarget.set(index);
+    // Only slots that can take the swap accept the drop; others show the red "does not fit" state.
+    if (this.canPlace(this.slots().indexOf(this.dragging()!), index)) event.preventDefault();
   }
   protected drop(index: number, event: DragEvent): void {
     event.preventDefault();
     const moving = this.dragging();
-    if (moving) this.place(this.slots().indexOf(moving), index);
+    if (moving && this.canPlace(this.slots().indexOf(moving), index)) this.place(this.slots().indexOf(moving), index);
     this.dragEnd();
   }
   protected dragEnd(): void { this.dragging.set(null); this.dropTarget.set(null); this.armed.set(null); }
@@ -138,7 +160,7 @@ export class StaffOverview {
   private place(from: number, to: number): void {
     const slots = [...this.slots()];
     const panel = slots[from];
-    if (!panel || from === to || to < 0 || to >= slots.length) return;
+    if (!panel || to < 0 || to >= slots.length || !this.canPlace(from, to)) return;
     [slots[from], slots[to]] = [slots[to], panel];
     this.save(slots);
     this.announcement.set(this.data().panelMoved.replace('{panel}', this.title(panel)).replace('{position}', String(to + 1)));
@@ -149,7 +171,8 @@ export class StaffOverview {
       const saved: unknown = JSON.parse(localStorage.getItem(this.storageKey(id)) || 'null');
       if (!Array.isArray(saved) || saved.length !== SLOTS.length) return [...DEFAULT_SLOTS];
       const seen = new Set<Panel>();
-      return saved.map(item => PANELS.includes(item) && !seen.has(item) ? (seen.add(item), item as Panel) : null);
+      const slots = saved.map(item => PANELS.includes(item) && !seen.has(item) ? (seen.add(item), item as Panel) : null);
+      return slots.every((panel, index) => this.fits(panel, index)) ? slots : [...DEFAULT_SLOTS];
     } catch {
       return [...DEFAULT_SLOTS];
     }

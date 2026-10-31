@@ -340,7 +340,8 @@
     "dragPanel": "{panel} panelini taşımak için sürükleyin",
     "moveUp": "{panel} panelini önceki yuvaya taşı",
     "moveDown": "{panel} panelini sonraki yuvaya taşı",
-    "panelMoved": "{panel} {position}. yuvaya taşındı"
+    "panelMoved": "{panel} {position}. yuvaya taşındı",
+    "noFit": "{panel} buraya sığmıyor"
   },
   "overviewCurrency": "Para birimi",
   "overviewBreakdown": "Sipariş durumu dağılımı",

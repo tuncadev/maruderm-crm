@@ -340,7 +340,8 @@
     "dragPanel": "Drag to move {panel}",
     "moveUp": "Move {panel} to the previous slot",
     "moveDown": "Move {panel} to the next slot",
-    "panelMoved": "{panel} moved to slot {position}"
+    "panelMoved": "{panel} moved to slot {position}",
+    "noFit": "{panel} doesn't fit here"
   },
   "overviewCurrency": "Currency",
   "overviewBreakdown": "Order status breakdown",

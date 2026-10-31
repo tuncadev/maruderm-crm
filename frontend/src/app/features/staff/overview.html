@@ -33,15 +33,16 @@
 
 <p class="sr-only" role="status" aria-live="polite">{{ announcement() }}</p>
 <div class="mt-8 grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-5" [attr.aria-busy]="overview.loading()">
-  @for (panel of slots(); track $index; let index = $index, first = $first, last = $last) {
-    <div [class]="spans[index] + ' rounded-xl' + (dropTarget() === index && dragging() !== panel ? ' outline-2 outline-offset-4 outline-dashed outline-blue-600 dark:outline-blue-400' : '')"
+  @for (panel of slots(); track $index; let index = $index) {
+    <div [class]="spans[index] + ' relative rounded-xl' + (dropTarget() === index && dragging() !== panel ? (blocked(index) ? ' outline-2 outline-offset-4 outline-red-600 dark:outline-red-400' : ' outline-2 outline-offset-4 outline-dashed outline-blue-600 dark:outline-blue-400') : '')"
       (dragover)="dragOver(index, $event)" (dragleave)="dropTarget.set(null)" (drop)="drop(index, $event)">
+      @if (blocked(index); as name) { <p class="pointer-events-none absolute inset-x-2 top-1/2 z-20 -translate-y-1/2 rounded-lg border border-red-600 bg-red-50 p-2 text-center text-sm font-medium text-red-800 shadow-sm dark:border-red-400 dark:bg-red-950 dark:text-red-200" role="status"><crm-icon name="alert" class="me-1 size-4 align-text-bottom" />{{ data().noFit.replace('{panel}', name) }}</p> }
       @if (panel) {
         <div class="relative h-full" [class.opacity-50]="dragging() === panel" [attr.draggable]="armed() === panel" (dragstart)="dragStart(index, $event)" (dragend)="dragEnd()">
           <div class="absolute -top-4 end-4 z-10 flex items-center gap-0.5 rounded-full border border-zinc-300 bg-white px-1 py-0.5 text-zinc-600 shadow-sm dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
             <span class="inline-flex size-6 cursor-grab items-center justify-center rounded-full hover:bg-zinc-100 active:cursor-grabbing dark:hover:bg-zinc-700" [title]="data().dragPanel.replace('{panel}', title(panel))" (pointerdown)="armed.set(panel)" (pointerup)="armed.set(null)"><crm-icon name="grip" class="size-4" /></span>
-            <button type="button" class="inline-flex size-6 items-center justify-center rounded-full hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-40 dark:hover:bg-zinc-700 dark:focus-visible:outline-blue-400" [disabled]="first" [attr.aria-label]="data().moveUp.replace('{panel}', title(panel))" [title]="data().moveUp.replace('{panel}', title(panel))" (click)="move(index, -1)"><crm-icon name="chevron" class="size-4 rotate-180" /></button>
-            <button type="button" class="inline-flex size-6 items-center justify-center rounded-full hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-40 dark:hover:bg-zinc-700 dark:focus-visible:outline-blue-400" [disabled]="last" [attr.aria-label]="data().moveDown.replace('{panel}', title(panel))" [title]="data().moveDown.replace('{panel}', title(panel))" (click)="move(index, 1)"><crm-icon name="chevron" class="size-4" /></button>
+            <button type="button" class="inline-flex size-6 items-center justify-center rounded-full hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-40 dark:hover:bg-zinc-700 dark:focus-visible:outline-blue-400" [disabled]="nextSlot(index, -1) === null" [attr.aria-label]="data().moveUp.replace('{panel}', title(panel))" [title]="data().moveUp.replace('{panel}', title(panel))" (click)="move(index, -1)"><crm-icon name="chevron" class="size-4 rotate-180" /></button>
+            <button type="button" class="inline-flex size-6 items-center justify-center rounded-full hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-40 dark:hover:bg-zinc-700 dark:focus-visible:outline-blue-400" [disabled]="nextSlot(index, 1) === null" [attr.aria-label]="data().moveDown.replace('{panel}', title(panel))" [title]="data().moveDown.replace('{panel}', title(panel))" (click)="move(index, 1)"><crm-icon name="chevron" class="size-4" /></button>
           </div>
         @switch (panel) {
           @case ('sales') {

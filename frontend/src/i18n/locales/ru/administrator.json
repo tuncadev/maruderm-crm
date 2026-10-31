@@ -340,7 +340,8 @@
     "dragPanel": "Перетащите, чтобы переместить «{panel}»",
     "moveUp": "Переместить «{panel}» на предыдущее место",
     "moveDown": "Переместить «{panel}» на следующее место",
-    "panelMoved": "«{panel}» перемещена на место {position}"
+    "panelMoved": "«{panel}» перемещена на место {position}",
+    "noFit": "«{panel}» сюда не помещается"
   },
   "overviewCurrency": "Валюта",
   "overviewBreakdown": "Распределение статусов заказов",
