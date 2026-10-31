@@ -20,11 +20,9 @@ const SOURCE_LOGOS: Record<string, { light: string; dark: string }> = {
   prom: { light: '/assets/integrations/prom-wordmark.png', dark: '/assets/integrations/prom-wordmark-dark.png' },
   rozetka: { light: '/assets/integrations/rozetka-wordmark.png', dark: '/assets/integrations/rozetka-wordmark-dark.png' },
 };
-// Order drawer branding per source: a translucent brand left edge and a very faint brand tint behind the header.
-const DRAWER_TONES: Record<string, { edge: string; tint: string }> = {
-  woocommerce: { edge: 'border-s-4 border-s-white/60', tint: 'bg-white/5' },
-  prom: { edge: 'border-s-4 border-s-violet-600/60 dark:border-s-violet-400/60', tint: 'bg-violet-600/5 dark:bg-violet-400/10' },
-  rozetka: { edge: 'border-s-4 border-s-green-600/60 dark:border-s-green-500/60', tint: 'bg-green-600/5 dark:bg-green-500/10' },
+// Expanded order details per source: a very faint brand tint behind the details (edge comes from rowEdge).
+const DETAIL_TINTS: Record<string, string> = {
+  woocommerce: 'bg-white/5', prom: 'bg-violet-600/5 dark:bg-violet-400/10', rozetka: 'bg-green-600/5 dark:bg-green-500/10',
 };
 const CARRIER_LOGOS: Record<string, string> = {
   nova_poshta: '/assets/integrations/nova-poshta.png', ukrposhta: '/assets/integrations/ukrposhta.png', meest: '/assets/integrations/meest.png', rozetka: '/assets/integrations/rozetka.png',
@@ -100,9 +98,7 @@ export class Orders {
   protected readonly detailError = signal('');
   protected search = '';
   private request = 0;
-  private opener: HTMLElement | null = null;
   private readonly filtersButton = viewChild<ElementRef<HTMLButtonElement>>('filtersButton');
-  private readonly drawerClose = viewChild<ElementRef<HTMLButtonElement>>('drawerClose');
 
   private readonly branding = inject(Branding);
   /** Set when the WordPress site logo fails to load; the store then shows its site name as text. */
@@ -111,7 +107,6 @@ export class Orders {
   constructor() {
     const document = inject(DOCUMENT);
     effect(() => { document.title = `${this.copy().nav.orders} | ${this.branding.name()} CRM`; });
-    effect(() => this.drawerClose()?.nativeElement.focus());
     void this.load();
   }
 
@@ -138,7 +133,7 @@ export class Orders {
     const line = brand?.line ?? 'border-y-zinc-200 dark:border-y-zinc-800';
     return `border-y ${line}` + (cell === 'first' ? ` rounded-s-lg border-s-4 ${brand?.card ?? 'border-s-zinc-300 dark:border-s-zinc-600'}` : cell === 'last' ? ' rounded-e-lg' : '');
   }
-  protected drawerTone(source: string): { edge: string; tint: string } { return DRAWER_TONES[source] ?? { edge: '', tint: '' }; }
+  protected detailTint(source: string): string { return DETAIL_TINTS[source] ?? ''; }
   protected carrierLogo(key: string): string | null { return CARRIER_LOGOS[key] ?? null; }
   protected carrier(key: string): string { return this.live().carriers[key as keyof ReturnType<typeof this.live>['carriers']] ?? key; }
   protected delivery(key: string): string { return this.live().deliveryStatuses[key as keyof ReturnType<typeof this.live>['deliveryStatuses']] ?? key; }
@@ -243,25 +238,30 @@ export class Orders {
     }
   }
 
-  protected async open(order: OrderRow, event: Event): Promise<void> {
-    this.opener = event.currentTarget as HTMLElement;
+  protected isOpen(order: OrderRow): boolean {
+    const open = this.selected();
+    return !!open && open.source === order.source && open.id === order.id;
+  }
+
+  /** Expands the order's details under its row; clicking an open order folds it again. */
+  protected async open(order: OrderRow): Promise<void> {
+    if (this.isOpen(order)) { this.close(); return; }
     this.detailError.set('');
     this.detailLoading.set(true);
     this.selected.set({ ...order, billing: {}, shipping: {}, paidAt: null, shippingTotal: '0', taxTotal: '0', discountTotal: '0', lines: [] });
     try {
-      // The list row's source brands the drawer even when a detail response omits it.
-      this.selected.set({ ...await firstValueFrom(this.api.get(order)), source: order.source });
+      // The list row's source brands the details even when a detail response omits it.
+      const details = await firstValueFrom(this.api.get(order));
+      if (this.isOpen(order)) this.selected.set({ ...details, source: order.source });
     } catch (e) {
-      this.detailError.set(e instanceof HttpErrorResponse && e.status === 404 ? this.live().notFound : this.message(e));
+      if (this.isOpen(order)) this.detailError.set(e instanceof HttpErrorResponse && e.status === 404 ? this.live().notFound : this.message(e));
     } finally {
-      this.detailLoading.set(false);
+      // A slower response for an order that was folded or replaced leaves the current one alone.
+      if (this.isOpen(order)) this.detailLoading.set(false);
     }
   }
 
-  protected close(): void {
-    this.selected.set(null);
-    this.opener?.focus();
-  }
+  protected close(): void { this.selected.set(null); }
 
   private message(error: unknown): string {
     const copy = this.live();
