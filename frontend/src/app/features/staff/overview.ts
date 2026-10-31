@@ -24,8 +24,8 @@ const PANELS: readonly Panel[] = [...KPIS, 'sales', 'attention', 'recent', 'brea
 const SQUARE = 'lg:col-span-1 lg:aspect-square', ONE = 'lg:col-span-1', TWO = 'sm:col-span-2 lg:col-span-2', THREE = 'sm:col-span-2 lg:col-span-3';
 const SLOTS: readonly string[] = [SQUARE, SQUARE, SQUARE, SQUARE, SQUARE, TWO, THREE, THREE, TWO, TWO, ONE, TWO];
 const WIDTHS: readonly number[] = [1, 1, 1, 1, 1, 2, 3, 3, 2, 2, 1, 2];
-// Narrowest slot (in fifths) each panel still reads well in: the sales chart needs 3/5, lists and tables 2/5.
-const MIN_WIDTH: Record<Panel, number> = { orderValue: 1, orderCount: 1, averageValue: 1, paidOrders: 1, attention: 2, breakdown: 2, recent: 2, sales: 3 };
+// Narrowest slot (in fifths) each panel still reads well in: the sales chart needs 3/5, the orders table 2/5.
+const MIN_WIDTH: Record<Panel, number> = { orderValue: 1, orderCount: 1, averageValue: 1, paidOrders: 1, attention: 1, breakdown: 1, recent: 2, sales: 3 };
 type Slots = (Panel | null)[];
 const DEFAULT_SLOTS: Slots = ['orderValue', 'orderCount', 'averageValue', 'paidOrders', null, 'attention', 'sales', 'recent', 'breakdown', null, null, null];
 
