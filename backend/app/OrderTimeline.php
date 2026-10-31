@@ -117,7 +117,8 @@ class OrderTimeline
         return match (true) {
             $type === 'cash' || str_contains($type, 'cod') => 'cash_on_delivery',
             $type === '' => 'other',
-            str_contains($type, 'invoice') || str_contains($type, 'bank') => 'bank_transfer',
+            // Rozetka sends "no_cash" for "Оплата на рахунок продавця" (transfer to the seller's account).
+            $type === 'no_cash' || str_contains($type, 'invoice') || str_contains($type, 'bank') => 'bank_transfer',
             default => 'card',
         };
     }

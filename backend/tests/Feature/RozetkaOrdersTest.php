@@ -97,7 +97,7 @@ class RozetkaOrdersTest extends TestCase
         $unpaid = ['status_payment' => null];
         $this->fake([2 => [
             $this->order(['id' => 1, ...$unpaid, 'payment' => ['payment_method_name' => 'Cash', 'payment_type' => 'cash']]),
-            $this->order(['id' => 2, ...$unpaid, 'payment' => ['payment_method_name' => 'Invoice', 'payment_type' => 'invoice']]),
+            $this->order(['id' => 2, ...$unpaid, 'payment' => ['payment_method_name' => 'Оплата на рахунок продавця', 'payment_type' => 'no_cash']]),
             $this->order(['id' => 3, ...$unpaid]),
         ]]);
         $this->getJson('/api/v1/orders?table=1&sort=number&direction=asc')->assertOk()
