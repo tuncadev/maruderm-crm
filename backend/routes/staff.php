@@ -6,6 +6,7 @@ use App\Http\Controllers\AiIntegrationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\KeyMarketplaceController;
 use App\Http\Controllers\MarketplaceConnectionController;
 use App\Http\Controllers\MarketplaceController;
 use App\Http\Controllers\MarketplaceResourceController;
@@ -73,6 +74,11 @@ Route::prefix('api/v1')->group(function (): void {
                 Route::get('/', [RozetkaIntegrationController::class, 'show']);
                 Route::put('/', [RozetkaIntegrationController::class, 'save'])->middleware('throttle:20,1');
                 Route::post('test', [RozetkaIntegrationController::class, 'test'])->middleware('throttle:5,1');
+            });
+            Route::prefix('marketplace-integrations/{provider}')->whereIn('provider', ['eva', 'kasta'])->group(function (): void {
+                Route::get('/', [KeyMarketplaceController::class, 'show']);
+                Route::put('/', [KeyMarketplaceController::class, 'save'])->middleware('throttle:20,1');
+                Route::post('test', [KeyMarketplaceController::class, 'test'])->middleware('throttle:5,1');
             });
             Route::prefix('marketplace-integrations/prom')->group(function (): void {
                 Route::get('/', [MarketplaceController::class, 'show']);

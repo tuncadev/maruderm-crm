@@ -2,6 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AiIntegrationsApi, type AiIntegration, type AiProvider } from './ai-integrations';
 import { MarketplacesApi, type PromProfile } from './marketplaces';
+import { KeyMarketplacesApi, type KeyMarketplaceIntegration } from './key-marketplaces';
 import { RozetkaApi, type RozetkaIntegration } from './rozetka';
 import { ShippingApi, type NovaPoshtaIntegration } from './shipping';
 import { StoreApi, type StoreIntegration } from './store';
@@ -24,20 +25,20 @@ export class ConnectionsHealth {
   private readonly store = inject(StoreApi);
   private readonly shipping = inject(ShippingApi);
   private readonly rozetka = inject(RozetkaApi);
+  private readonly keyed = inject(KeyMarketplacesApi);
   readonly items = signal<ConnectionHealth[]>([]);
   readonly failed = signal(false);
   private loading?: Promise<void>;
 
   load(): Promise<void> {
-    this.loading ??= Promise.allSettled([firstValueFrom(this.ai.list()), firstValueFrom(this.prom.get()), firstValueFrom(this.store.settings()), firstValueFrom(this.shipping.settings()), firstValueFrom(this.rozetka.settings())]).then(([ai, prom, store, shipping, rozetka]) => {
-      this.failed.set([ai, prom, store, shipping, rozetka].some(result => result.status === 'rejected'));
+    this.loading ??= Promise.allSettled([firstValueFrom(this.ai.list()), firstValueFrom(this.prom.get()), firstValueFrom(this.store.settings()), firstValueFrom(this.shipping.settings()), firstValueFrom(this.rozetka.settings()), firstValueFrom(this.keyed.settings('eva')), firstValueFrom(this.keyed.settings('kasta'))]).then(([ai, prom, store, shipping, rozetka, eva, kasta]) => {
+      this.failed.set([ai, prom, store, shipping, rozetka, eva, kasta].some(result => result.status === 'rejected'));
       this.items.set([
         ...(store.status === 'fulfilled' ? [this.fromStore(store.value)] : []),
         ...(prom.status === 'fulfilled' ? [this.fromProm(prom.value)] : []),
         ...(rozetka.status === 'fulfilled' ? [this.fromRozetka(rozetka.value)] : []),
-        // Owner request 2026-10-31: EVA and Kasta settings pages are in design preview; no stored connection yet.
-        { key: 'kasta', name: 'Kasta', kind: 'marketplace', state: 'disabled', route: '/root/marketplace-integrations/kasta' },
-        { key: 'eva', name: 'EVA', kind: 'marketplace', state: 'disabled', route: '/root/marketplace-integrations/eva' },
+        ...(kasta.status === 'fulfilled' ? [this.fromKeyed(kasta.value, 'Kasta')] : []),
+        ...(eva.status === 'fulfilled' ? [this.fromKeyed(eva.value, 'EVA')] : []),
         ...(shipping.status === 'fulfilled' ? [this.fromShipping(shipping.value)] : []),
         ...(ai.status === 'fulfilled' ? ai.value.map(item => this.fromAi(item)) : []),
       ]);
@@ -72,6 +73,13 @@ export class ConnectionsHealth {
       : item.status === 'connected' ? 'connected' : item.status === 'partial' ? 'partial'
       : item.status === 'not_tested' ? 'untested' : 'rejected';
     return { key: 'rozetka', name: 'Rozetka', kind: 'marketplace', state, route: '/root/marketplace-integrations/rozetka' };
+  }
+
+  private fromKeyed(item: KeyMarketplaceIntegration, name: string): ConnectionHealth {
+    const state: ConnectionState = !item.hasSecret || (item.usesUsername && !item.username) ? 'disabled'
+      : item.status === 'connected' ? 'connected' : item.status === 'partial' ? 'partial'
+      : item.status === 'not_tested' ? 'untested' : 'rejected';
+    return { key: item.provider, name, kind: 'marketplace', state, route: `/root/marketplace-integrations/${item.provider}` };
   }
 
   private fromProm(profile: PromProfile): ConnectionHealth {

@@ -5,10 +5,10 @@ import { LocaleService } from '../core/locale';
 import { OrdersApi, type SourceKey, type SourceStatus } from '../core/orders';
 import { TRANSLATIONS } from '../../i18n/catalog';
 
-type PlannedKey = 'kasta' | 'eva' | 'meest' | 'ukrposhta' | 'checkbox' | 'vchasno';
+type PlannedKey = 'meest' | 'ukrposhta' | 'checkbox' | 'vchasno';
 type CardKey = SourceKey | PlannedKey;
 type Category = 'marketplace' | 'delivery' | 'finance';
-// Owner request 2026-10-31: grouped under small category labels; planned sources (Kasta, EVA, Meest, Ukrposhta,
+// Owner request 2026-10-31: grouped under small category labels; planned sources (Meest, Ukrposhta,
 // Checkbox, Vchasno) are shown gray as not available yet.
 const CATEGORIES: { key: Category; items: CardKey[] }[] = [
   { key: 'marketplace', items: ['woocommerce', 'prom', 'rozetka', 'kasta', 'eva'] },
@@ -18,11 +18,10 @@ const CATEGORIES: { key: Category; items: CardKey[] }[] = [
 const NAMES: Record<CardKey, string> = {
   woocommerce: 'WooCommerce', prom: 'Prom.ua', rozetka: 'Rozetka', nova_poshta: 'Nova Poshta', kasta: 'Kasta', eva: 'EVA', meest: 'Meest', ukrposhta: 'Ukrposhta', checkbox: 'Checkbox', vchasno: 'Vchasno',
 };
-// EVA and Kasta have Root settings pages before they report a stored status.
-const PLANNED_ROUTES: Partial<Record<PlannedKey, string>> = { kasta: '/root/marketplace-integrations/kasta', eva: '/root/marketplace-integrations/eva' };
 const ROUTES: Record<SourceKey, string> = {
   woocommerce: '/root/integrations/woocommerce', prom: '/root/marketplace-integrations/prom',
-  rozetka: '/root/marketplace-integrations/rozetka', nova_poshta: '/root/integrations/nova-poshta',
+  rozetka: '/root/marketplace-integrations/rozetka', eva: '/root/marketplace-integrations/eva',
+  kasta: '/root/marketplace-integrations/kasta', nova_poshta: '/root/integrations/nova-poshta',
 };
 // Owner colours (2026-10-31): green connected, brown issue, red not connected, gray disabled.
 type Level = 'connected' | 'issue' | 'down' | 'disabled' | 'unavailable';
@@ -109,7 +108,7 @@ export class SourceStatusCards {
       const item = items.find(entry => entry.key === key);
       const current: Level = item ? level(item) : 'unavailable';
       return {
-        key, name: NAMES[key], logo: LOGOS[key], route: item ? ROUTES[item.key] : PLANNED_ROUTES[key as PlannedKey] ?? null, planned: !item,
+        key, name: NAMES[key], logo: LOGOS[key], route: item ? ROUTES[item.key] : null, planned: !item,
         dot: LEVEL_DOTS[current], state: copy.states[current],
         // Owner request 2026-10-31: gray cards carry a small "Request connection" line.
         request: current === 'disabled' || current === 'unavailable',
