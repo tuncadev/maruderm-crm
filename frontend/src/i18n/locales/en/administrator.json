@@ -270,21 +270,13 @@
     "promUnavailable": "Prom.ua orders could not be loaded, so they are missing from this list. Try again or ask Root to check the Prom.ua connection.",
     "rozetkaUnavailable": "Rozetka orders could not be loaded, so they are missing from this list. Try again or ask Root to check the Rozetka connection.",
     "filters": "Order filters",
-    "any": "All",
     "carrier": "Delivery service",
     "deliveryStatus": "Delivery status",
     "actions": "Actions",
-    "sortBy": "Sort by",
     "clearFilters": "Clear filters",
     "viewDetails": "View details",
     "openInSource": "Open order {number} in {source}",
     "notTracked": "No delivery status from the source",
-    "sorts": {
-      "newest": "Newest first",
-      "oldest": "Oldest first",
-      "totalDesc": "Total: high to low",
-      "totalAsc": "Total: low to high"
-    },
     "carriers": {
       "nova_poshta": "Nova Poshta",
       "ukrposhta": "Ukrposhta",

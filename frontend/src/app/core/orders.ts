@@ -24,7 +24,9 @@ export interface OrderDetails extends OrderSummary {
   lines: { id: number; name: string; sku: string; quantity: number; subtotal: string; total: string; tax: string; image?: string | null }[];
 }
 export interface OrderStep { key: 'received' | 'payment' | 'ttn' | 'delivering' | 'delivered'; state: string | null; done: boolean; at: string | null; detail: string | null; }
-export interface OrderPage { orders: OrderRow[]; statuses: StatusOption[]; page: number; perPage: number; total: number; lastPage: number; unavailableSources?: string[]; }
+/** Orders per filter value among the search results, keyed by row field. */
+export interface OrderCounts { statusKey: Record<string, number>; source: Record<string, number>; carrier: Record<string, number>; paymentStatus: Record<string, number>; }
+export interface OrderPage { orders: OrderRow[]; statuses: StatusOption[]; counts?: OrderCounts; page: number; perPage: number; total: number; lastPage: number; unavailableSources?: string[]; }
 export interface OverviewGroup {
   currency: string; orderCount: number; orderValue: string; averageValue: string; paidCount: number;
   awaitingPayment: number; readyToShip: number; failed: number;

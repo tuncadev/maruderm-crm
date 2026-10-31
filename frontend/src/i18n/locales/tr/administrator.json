@@ -270,21 +270,13 @@
     "promUnavailable": "Prom.ua siparişleri yüklenemedi, bu yüzden bu listede yer almıyor. Tekrar deneyin veya Root’tan Prom.ua bağlantısını kontrol etmesini isteyin.",
     "rozetkaUnavailable": "Rozetka siparişleri yüklenemedi, bu yüzden bu listede yer almıyor. Tekrar deneyin veya Root'tan Rozetka bağlantısını kontrol etmesini isteyin.",
     "filters": "Sipariş filtreleri",
-    "any": "Tümü",
     "carrier": "Kargo firması",
     "deliveryStatus": "Teslimat durumu",
     "actions": "İşlemler",
-    "sortBy": "Sırala",
     "clearFilters": "Filtreleri temizle",
     "viewDetails": "Ayrıntıları görüntüle",
     "openInSource": "{number} numaralı siparişi {source} içinde aç",
     "notTracked": "Kaynak teslimat durumu sağlamıyor",
-    "sorts": {
-      "newest": "Önce en yeni",
-      "oldest": "Önce en eski",
-      "totalDesc": "Tutar: yüksekten düşüğe",
-      "totalAsc": "Tutar: düşükten yükseğe"
-    },
     "carriers": {
       "nova_poshta": "Nova Poshta",
       "ukrposhta": "Ukrposhta",
