@@ -146,20 +146,20 @@ export class Orders {
     try { await navigator.clipboard.writeText(value); this.copied.set(value); setTimeout(() => { if (this.copied() === value) this.copied.set(null); }, 2000); }
     catch { this.copied.set(null); }
   }
-  /** The chip panel starts closed. Closed with chips on, it keeps only those chips; turning off the last one hides it. */
+  /** The chip panel starts closed. Closed with chips on, it keeps every category that has one on; turning off the last one hides it. */
   protected readonly filtersOpen = signal(false);
   protected readonly pickedCount = computed(() => Object.values(this.picked()).reduce((sum, values) => sum + values.length, 0));
   protected readonly filtersShown = computed(() => this.filtersOpen() || this.pickedCount() > 0);
   protected toggleFilters(): void { this.filtersOpen.update(open => !open); }
   protected readonly visibleGroups = computed(() => this.filtersOpen() ? this.chipGroups()
-    : this.chipGroups().filter(group => group.active).map(group => ({ ...group, chips: group.chips.filter(chip => chip.on) })));
+    : this.chipGroups().filter(group => group.active));
   /** Clicking a chip adds or removes its value; clicking it again clears that filter. */
   protected toggle(group: ChipGroup, value: string): void {
     const current = this.picked()[group];
     this.picked.set({ ...this.picked(), [group]: current.includes(value) ? current.filter(item => item !== value) : [...current, value] });
-    // A chip that disappears (closed panel, or the last chip) returns focus to the Filters button instead of losing it.
+    // A category that disappears (closed panel, or the last chip) returns focus to the Filters button instead of losing it.
     if (!this.pickedCount()) this.filtersOpen.set(false);
-    if (!this.filtersOpen()) this.filtersButton()?.nativeElement.focus();
+    if (!this.filtersOpen() && !this.picked()[group].length) this.filtersButton()?.nativeElement.focus();
     void this.load(1);
   }
   protected readonly chipGroups = computed(() => {
