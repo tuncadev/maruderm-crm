@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Auth } from '../../core/auth';
@@ -178,6 +178,9 @@ export class StaffOverview {
     }
     this.save(slots, rows);
   }
+  /** The panel's own close button; focus moves to Screen options, where the panel can be switched back on. */
+  protected hidePanel(panel: Panel): void { this.setVisible(panel, false); this.optionsButton()?.nativeElement.focus(); }
+  private readonly optionsButton = viewChild<ElementRef<HTMLButtonElement>>('optionsButton');
   protected resetLayout(): void { this.save([...DEFAULT_SLOTS], []); }
   /** Moves a panel to the nearest earlier or later slot where the swap fits, swapping with whatever is there. */
   protected move(index: number, step: -1 | 1): void { const to = this.nextSlot(index, step); if (to !== null) this.place(index, to); }
