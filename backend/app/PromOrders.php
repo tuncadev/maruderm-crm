@@ -160,7 +160,7 @@ class PromOrders
         [$total, $currency] = $this->money($order['full_price'] ?? $order['price'] ?? null);
         $products = array_values(array_map(fn (array $product): array => [
             'name' => (string) ($product['name'] ?? ''), 'sku' => (string) ($product['sku'] ?? ''),
-            'quantity' => $this->quantity($product['quantity'] ?? 0),
+            'quantity' => $this->quantity($product['quantity'] ?? 0), 'total' => $this->lineTotal($product['total_price'] ?? null),
         ], $order['products']));
 
         return [
@@ -205,6 +205,16 @@ class PromOrders
      * Prom returns totals as display strings such as "1 870 грн" or "685,50 грн". Only that exact
      * hryvnia shape is accepted; anything else fails the Prom collection instead of guessing a value.
      */
+    /** A line amount for reports; an unrecognised one counts as zero instead of failing the whole order list. */
+    private function lineTotal(mixed $value): string
+    {
+        try {
+            return $this->money($value)[0];
+        } catch (RuntimeException) {
+            return '0';
+        }
+    }
+
     private function money(mixed $value): array
     {
         if (! is_string($value) || ! preg_match('/^(\d{1,3}(?:[ \x{00A0}\x{202F}]\d{3})*|\d+)(?:[.,](\d{1,2}))?[ \x{00A0}]?грн\.?$/uD', trim($value), $parts)) {

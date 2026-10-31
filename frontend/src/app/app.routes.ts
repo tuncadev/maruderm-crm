@@ -59,7 +59,7 @@ export const routes: Routes = [
       { path: 'orders', canMatch: [administrator], loadComponent: orders },
       { path: 'customers', canMatch: [administrator], loadComponent: () => samples().then(m => m.SampleCustomers) },
       { path: 'products', canMatch: [administrator], loadComponent: products },
-      { path: 'reports', canMatch: [administrator], loadComponent: () => samples().then(m => m.SampleReports) },
+      { path: 'reports', canMatch: [administrator], loadComponent: () => import('./features/staff/reports').then(m => m.StaffReports) },
       { path: '**', redirectTo: '' },
     ],
   },

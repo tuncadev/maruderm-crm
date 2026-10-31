@@ -8,6 +8,8 @@ Earlier dashboard refinement (owner request 2026-10-29): use the stock Tailwind 
 
 - Username refinement (2026-10-29): displayed usernames use their own canonical role badge foreground color in day/night modes, with an aria-hidden `me-1 h-1.5 w-1.5 rounded-full bg-current` dot before the text. Derive text utilities from the shared badge variants through roleTextClasses; no duplicate color palette. Apply through shared UserLabel and the standalone identity renderer. Page themes remain neutral; editable field values stay ordinary inputs.
 
+- Administrator Reports (2026-10-31): `/dashboard/reports` is live, read-only data from `OrderReport` (`GET /api/v1/orders/report?from&to&currency`, at most one year, compared with the previous range of equal length) over the same WooCommerce/Prom/Rozetka table rows as the Overview. Product revenue uses order-line totals after discounts; repeat customers are matched by name per channel. Do not relabel it as sample data.
+
 - Administrator glass shell (owner request 2026-10-31): Administrator uses Root's translucent glass surfaces (`crm-glass` host class, `in-[.crm-glass]:` variants) over `assets/branding/admin-bg.webp`; Root keeps `brand-bg.webp`. Only the surfaces and background change, not the palette.
 
 - Integration brand cards (owner request 2026-10-30): Root › Integrations groups providers under AI, Marketplace, Delivery, Payment and Fiscal headers. Each card shows the provider logo (`frontend/public/assets/integrations/`) and its brand colour from `shared/integration-brands.ts` (standard Tailwind shades, white text at 4.5:1 or better). This is a narrow exception like the role badges, not permission to restore per-role page palettes.

@@ -304,11 +304,5 @@
     "orderNumber": "Order #{number}",
     "lines": "Order items",
     "timeline": "Order timeline"
-  },
-  "reports": {
-    "intro": "Sales and product performance reports.",
-    "topProducts": "Top products",
-    "sold": "Sold",
-    "revenue": "Order value"
   }
 }

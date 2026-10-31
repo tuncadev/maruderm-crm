@@ -64,6 +64,10 @@ export class OrdersApi {
     const params = new HttpParams().set('period', period).set('currency', currency);
     return this.http.get<OrderInsights>(`${this.base}/insights`, { params }).pipe(catchError(error => this.fail(error)));
   }
+  report(from: string, to: string, currency: string) {
+    const params = new HttpParams().set('from', from).set('to', to).set('currency', currency);
+    return this.http.get<OrderReport>(`${this.base}/report`, { params }).pipe(catchError(error => this.fail(error)));
+  }
   stockAlerts() {
     return this.http.get<StockAlerts>('/api/v1/products/stock-alerts').pipe(catchError(error => this.fail(error)));
   }
@@ -97,6 +101,21 @@ export interface OrderInsights {
   stuck: { count: number; orders: { source: string; id: number; number: string; customer: string; days: number; reason: 'unpaid' | 'unshipped' }[] };
   heatmap: number[][];
   health: { key: 'woocommerce' | 'prom' | 'rozetka' | 'nova_poshta'; state: 'connected' | 'partial' | 'untested' | 'disabled' | 'rejected' }[];
+  unavailableSources: string[];
+}
+/** Administrator Reports from GET /orders/report; money values are 4-decimal strings in `currency`. */
+export interface ReportTotals { orders: number; sales: number; value: string; average: string; items: number; paid: number; lost: number; }
+export interface OrderReport {
+  from: string; until: string; days: number; previousFrom: string; previousUntil: string; timezone: string; updatedAt: string;
+  currency: string; currencies: string[]; current: ReportTotals; previous: ReportTotals;
+  daily: { date: string; value: string; previous: string }[];
+  sources: { source: string; count: number; items: number; value: string }[];
+  products: { name: string; sku: string; quantity: number; orders: number; value: string }[];
+  statuses: { key: string; tone: StatusTone; count: number }[];
+  payments: { method: string; count: number; value: string }[];
+  cities: { city: string; count: number; value: string }[];
+  weekdays: { count: number; value: string }[];
+  customers: { named: number; returning: number };
   unavailableSources: string[];
 }
 export interface LowStockProduct { id: number; name: string; sku: string; stockStatus: string; stockQuantity: number | null; }
