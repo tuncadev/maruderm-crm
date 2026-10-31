@@ -16,6 +16,7 @@ use App\WooCommerceOrders;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Throwable;
 
@@ -148,7 +149,10 @@ class OrderController extends Controller
         $this->authorizeReader($request);
         try {
             $order = $find();
-        } catch (Throwable) {
+        } catch (Throwable $error) {
+            // Logged without the order data: the exception class, message and line show what broke.
+            Log::warning('Marketplace order detail failed', ['path' => $request->path(), 'error' => $error::class, 'message' => $error->getMessage(), 'at' => basename($error->getFile()).':'.$error->getLine()]);
+
             return response()->json(['code' => 'orders_unavailable'], 503);
         }
 

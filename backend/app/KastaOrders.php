@@ -50,7 +50,7 @@ class KastaOrders implements MarketplaceOrders
             return null;
         }
         $order = collect($this->settings->get($item, '/api/orders/list?order_id[]='.rawurlencode($id))['items'] ?? [])
-            ->first(fn ($order): bool => is_array($order) && (string) ($order['id'] ?? '') === $id);
+            ->first(fn ($order): bool => is_array($order) && MarketplaceRows::text($order['id'] ?? null) === $id);
         if (! $order) {
             return null;
         }
@@ -59,11 +59,11 @@ class KastaOrders implements MarketplaceOrders
         $address = is_array($order['shipping_address'] ?? null) ? $order['shipping_address'] : [];
 
         return [...$row, ...app(OrderTimeline::class)->marketplace($row, ($order['requested_payment_method'] ?? '') === 'cod' ? 'cash_on_delivery' : 'card'),
-            'billing' => array_filter(['first_name' => (string) ($client['first_name'] ?? ''), 'last_name' => (string) ($client['last_name'] ?? ''),
-                'phone' => (string) ($client['phone'] ?? ''), 'email' => (string) ($address['email'] ?? '')]),
-            'shipping' => array_filter(['first_name' => (string) ($address['first_name'] ?? ''), 'last_name' => (string) ($address['last_name'] ?? ''),
-                'phone' => (string) ($address['phone'] ?? ''), 'city' => $row['city'],
-                'address_1' => trim(implode(' ', array_filter([(string) ($address['warehouse']['name'] ?? ''), (string) ($address['warehouse']['number'] ?? '')])))]),
+            'billing' => array_filter(['first_name' => MarketplaceRows::text($client['first_name'] ?? null), 'last_name' => MarketplaceRows::text($client['last_name'] ?? null),
+                'phone' => MarketplaceRows::text($client['phone'] ?? null), 'email' => MarketplaceRows::text($address['email'] ?? null)]),
+            'shipping' => array_filter(['first_name' => MarketplaceRows::text($address['first_name'] ?? null), 'last_name' => MarketplaceRows::text($address['last_name'] ?? null),
+                'phone' => MarketplaceRows::text($address['phone'] ?? null), 'city' => $row['city'],
+                'address_1' => trim(implode(' ', array_filter([MarketplaceRows::text($address['warehouse']['name'] ?? null), MarketplaceRows::text($address['warehouse']['number'] ?? null)])))]),
             'paidAt' => $this->paidAt($order),
             'shippingTotal' => MarketplaceRows::decimal($order['delivery_properties']['cost'] ?? 0), 'taxTotal' => '0',
             'discountTotal' => MarketplaceRows::decimal(max(0, $this->sum($order, 'new_price') - $this->sum($order, 'paid_price'))),
@@ -126,22 +126,22 @@ class KastaOrders implements MarketplaceOrders
         $client = is_array($order['client'] ?? null) ? $order['client'] : [];
         $delivery = is_array($order['delivery_properties'] ?? null) ? $order['delivery_properties'] : [];
         $products = array_map(fn (array $line): array => [
-            'name' => trim(implode(' ', array_filter([(string) ($line['brand'] ?? ''), (string) ($line['kind'] ?? '')]))),
-            'sku' => (string) ($line['supplier_code'] ?? ''), 'quantity' => MarketplaceRows::quantity($line['quantity'] ?? 0),
+            'name' => trim(implode(' ', array_filter([MarketplaceRows::text($line['brand'] ?? null), MarketplaceRows::text($line['kind'] ?? null)]))),
+            'sku' => MarketplaceRows::text($line['supplier_code'] ?? null), 'quantity' => MarketplaceRows::quantity($line['quantity'] ?? 0),
             'total' => MarketplaceRows::decimal((float) MarketplaceRows::decimal($line['paid_price'] ?? 0) * (float) ($line['quantity'] ?? 0)),
         ], $this->lines($order));
         $tracking = OrderDelivery::trackingNumber($delivery['declaration_number'] ?? null);
-        $carrierType = (string) ($delivery['type'] ?? '');
+        $carrierType = MarketplaceRows::text($delivery['type'] ?? null);
 
         return [
             'statusKey' => $status['key'], 'statusTone' => $status['tone'],
             'id' => (string) $order['id'], 'number' => (string) $order['id'], 'status' => $slug,
             'currency' => 'UAH', 'total' => MarketplaceRows::decimal($this->sum($order, 'paid_price')),
             'createdAt' => MarketplaceRows::date($created),
-            'customer' => trim(implode(' ', array_filter([(string) ($client['last_name'] ?? ''), (string) ($client['first_name'] ?? '')]))),
-            'city' => (string) ($order['shipping_address']['city']['name'] ?? ''),
+            'customer' => trim(implode(' ', array_filter([MarketplaceRows::text($client['last_name'] ?? null), MarketplaceRows::text($client['first_name'] ?? null)]))),
+            'city' => MarketplaceRows::text($order['shipping_address']['city']['name'] ?? null),
             'itemCount' => array_sum(array_column($products, 'quantity')),
-            'paymentMethod' => (string) ($order['requested_payment_method'] ?? ''),
+            'paymentMethod' => MarketplaceRows::text($order['requested_payment_method'] ?? null),
             'shippingMethods' => $carrierType !== '' ? [$carrierType] : [],
             'paymentStatus' => $this->paidAt($order) !== null ? 'paid' : 'unrecorded',
             'source' => 'kasta', 'products' => $products,
@@ -155,7 +155,7 @@ class KastaOrders implements MarketplaceOrders
                 default => null,
             },
             'trackingNumber' => $tracking, 'adminUrl' => null,
-            'contact' => ['email' => (string) ($order['shipping_address']['email'] ?? ''), 'phone' => (string) ($client['phone'] ?? '')],
+            'contact' => ['email' => MarketplaceRows::text($order['shipping_address']['email'] ?? null), 'phone' => MarketplaceRows::text($client['phone'] ?? null)],
         ];
     }
 

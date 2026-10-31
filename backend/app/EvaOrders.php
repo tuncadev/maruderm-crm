@@ -52,21 +52,25 @@ class EvaOrders implements MarketplaceOrders
         if (! $item || ! preg_match('/^[\w-]{1,40}$/D', $id)) {
             return null;
         }
-        $order = $this->settings->get($item, '/orders/'.rawurlencode($id))['data'] ?? null;
-        if (! is_array($order) || (string) ($order['id'] ?? '') !== $id) {
+        // The list already holds each order merged with its detail (the same data the table shows); read EVA only for an order not in it.
+        $order = collect($this->collect())->first(fn (array $order): bool => $order['id'] === $id)
+            ?? ($this->settings->get($item, '/orders/'.rawurlencode($id))['data'] ?? null);
+        if (! is_array($order) || MarketplaceRows::text($order['id'] ?? null) !== $id) {
             return null;
         }
         $row = $this->row($order);
         $customer = is_array($order['customer'] ?? null) ? $order['customer'] : [];
         $recipient = is_array($order['recipient'] ?? null) ? $order['recipient'] : (is_array($order['shipping']['recipient'] ?? null) ? $order['shipping']['recipient'] : []);
+        $shippingPrice = $order['shipping']['price'] ?? null;
 
         return [...$row, ...app(OrderTimeline::class)->marketplace($row, $this->paymentType($order)),
-            'billing' => array_filter(['first_name' => (string) ($customer['first_name'] ?? ''), 'last_name' => (string) ($customer['last_name'] ?? ''),
-                'email' => (string) ($customer['email'] ?? ''), 'phone' => (string) ($customer['phone'] ?? '')]),
-            'shipping' => array_filter(['first_name' => (string) ($recipient['first_name'] ?? ''), 'last_name' => (string) ($recipient['last_name'] ?? ''),
-                'phone' => (string) ($recipient['phone'] ?? ''), 'city' => $row['city'], 'address_1' => $this->address($order)]),
+            'billing' => array_filter(['first_name' => MarketplaceRows::text($customer['first_name'] ?? null), 'last_name' => MarketplaceRows::text($customer['last_name'] ?? null),
+                'email' => MarketplaceRows::text($customer['email'] ?? null), 'phone' => MarketplaceRows::text($customer['phone'] ?? null)]),
+            'shipping' => array_filter(['first_name' => MarketplaceRows::text($recipient['first_name'] ?? null), 'last_name' => MarketplaceRows::text($recipient['last_name'] ?? null),
+                'phone' => MarketplaceRows::text($recipient['phone'] ?? null), 'city' => $row['city'], 'address_1' => $this->address($order)]),
             'paidAt' => $row['paymentStatus'] === 'paid' ? $row['createdAt'] : null,
-            'shippingTotal' => MarketplaceRows::decimal($order['shipping']['price'] ?? 0), 'taxTotal' => '0', 'discountTotal' => '0',
+            'shippingTotal' => is_numeric($shippingPrice) && (float) $shippingPrice >= 0 ? MarketplaceRows::decimal($shippingPrice) : '0.00',
+            'taxTotal' => '0', 'discountTotal' => '0',
             'lines' => array_map(fn (array $line, int $index): array => [...$line, 'id' => $index, 'subtotal' => $line['total'], 'tax' => '0', 'image' => null],
                 $row['products'], array_keys($row['products'])),
         ];
@@ -137,12 +141,12 @@ class EvaOrders implements MarketplaceOrders
         $customer = is_array($order['customer'] ?? null) ? $order['customer'] : [];
         $items = is_array($order['items'] ?? null) && array_is_list($order['items']) ? array_filter($order['items'], 'is_array') : [];
         $products = array_values(array_map(fn (array $line): array => [
-            'name' => (string) ($line['name'] ?? ''), 'sku' => (string) ($line['article'] ?? ''),
+            'name' => MarketplaceRows::text($line['name'] ?? null), 'sku' => MarketplaceRows::text($line['article'] ?? null),
             'quantity' => MarketplaceRows::quantity($line['quantity'] ?? 0),
             'total' => MarketplaceRows::decimal((float) MarketplaceRows::decimal($line['price'] ?? 0) * (float) ($line['quantity'] ?? 0)),
         ], $items));
         $tracking = OrderDelivery::trackingNumber($order['tracking_number'] ?? null);
-        $method = (string) ($order['shipping']['method'] ?? '');
+        $method = MarketplaceRows::text($order['shipping']['method'] ?? null);
         $payment = is_array($order['payment'] ?? null) ? $order['payment'] : [];
 
         return [
@@ -150,10 +154,10 @@ class EvaOrders implements MarketplaceOrders
             'id' => $order['id'], 'number' => $order['id'], 'status' => $slug,
             'currency' => 'UAH', 'total' => MarketplaceRows::decimal($order['price'] ?? null),
             'createdAt' => MarketplaceRows::date($order['created']),
-            'customer' => trim(implode(' ', array_filter([(string) ($customer['last_name'] ?? ''), (string) ($customer['first_name'] ?? '')]))),
+            'customer' => trim(implode(' ', array_filter([MarketplaceRows::text($customer['last_name'] ?? null), MarketplaceRows::text($customer['first_name'] ?? null)]))),
             'city' => $this->city($order),
             'itemCount' => array_sum(array_column($products, 'quantity')),
-            'paymentMethod' => (string) ($payment['method'] ?? ''),
+            'paymentMethod' => MarketplaceRows::text($payment['method'] ?? null),
             'shippingMethods' => $method !== '' ? [$method] : [],
             // Card payments (LiqPay) are paid once EVA authorizes them; cash on delivery stays unrecorded.
             'paymentStatus' => ($payment['status'] ?? '') === 'authorized' && ($payment['method'] ?? '') !== 'cash_on_delivery' ? 'paid' : 'unrecorded',
@@ -163,31 +167,30 @@ class EvaOrders implements MarketplaceOrders
                 $code === 7 => 'delivered', $code === 5 => 'in_transit', $tracking !== null => 'label_created', default => null,
             },
             'trackingNumber' => $tracking, 'adminUrl' => null,
-            'contact' => ['email' => (string) ($customer['email'] ?? ''), 'phone' => (string) ($customer['phone'] ?? '')],
+            'contact' => ['email' => MarketplaceRows::text($customer['email'] ?? null), 'phone' => MarketplaceRows::text($customer['phone'] ?? null)],
         ];
     }
 
     private function city(array $order): string
     {
         $address = $order['shipping']['address'] ?? null;
-        $city = is_array($address) ? ($address['city'] ?? $address['city_name'] ?? '') : '';
 
-        return is_array($city) ? (string) ($city['name'] ?? '') : (string) $city;
+        return is_array($address) ? MarketplaceRows::text($address['city'] ?? $address['city_name'] ?? null) : '';
     }
 
     private function address(array $order): string
     {
         $address = $order['shipping']['address'] ?? null;
-        if (is_string($address)) {
-            return $address;
+        if (! is_array($address)) {
+            return MarketplaceRows::text($address);
         }
 
-        return is_array($address) ? (string) ($address['warehouse'] ?? $address['warehouse_name'] ?? $address['street'] ?? '') : '';
+        return MarketplaceRows::text($address['warehouse'] ?? $address['warehouse_name'] ?? $address['address'] ?? $address['street'] ?? null);
     }
 
     private function paymentType(array $order): string
     {
-        return match ((string) ($order['payment']['method'] ?? '')) {
+        return match (MarketplaceRows::text($order['payment']['method'] ?? null)) {
             'cash_on_delivery' => 'cash_on_delivery', '' => 'other', default => 'card',
         };
     }

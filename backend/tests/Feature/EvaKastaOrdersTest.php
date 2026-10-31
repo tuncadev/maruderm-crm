@@ -74,6 +74,29 @@ class EvaKastaOrdersTest extends TestCase
             || ($request->method() === 'POST' && ! str_ends_with($request->url(), '/token')));
     }
 
+    public function test_eva_detail_uses_the_listed_order_when_the_detail_lacks_list_fields(): void
+    {
+        $this->connect();
+        $created = now()->subDay()->toIso8601String();
+        $eva = ['id' => '8-083147915', 'status' => 7, 'created' => $created, 'updated' => $created, 'price' => '850.00',
+            'customer' => ['first_name' => 'Ivan', 'last_name' => 'Buyer'], 'payment' => ['method' => 'cash_on_delivery', 'status' => 'pending']];
+        // The live detail carries shipping objects and lines but not every list field.
+        $detail = ['id' => '8-083147915', 'tracking_number' => '20450000000001',
+            'shipping' => ['method' => 'novaposhta_warehouse', 'price' => null, 'address' => ['city' => ['name' => 'Київ'], 'warehouse' => ['name' => 'Відділення 5']]],
+            'items' => [['article' => '8682397031465', 'name' => 'Serum', 'quantity' => 2, 'price' => '425.00']]];
+        Http::fake([
+            'store.example.test/*' => Http::response([], 200, ['X-WP-TotalPages' => 1]),
+            'merchant-api.eva.ua/api/v1/token' => Http::response(['success' => true, 'data' => ['access' => 'fixture-token']]),
+            'merchant-api.eva.ua/api/v1/orders?*' => Http::response(['success' => true, 'data' => [$eva], 'pagination' => ['count' => 1]]),
+            'merchant-api.eva.ua/api/v1/orders/8-083147915' => Http::response(['success' => true, 'data' => $detail]),
+            'hub.kasta.ua/api/orders/list*' => Http::response(['items' => [], 'cursor' => null, 'remains' => 0]),
+        ]);
+        $this->getJson('/api/v1/orders/eva/8-083147915')->assertOk()
+            ->assertJsonPath('total', '850.00')->assertJsonPath('city', 'Київ')
+            ->assertJsonPath('shipping.address_1', 'Відділення 5')->assertJsonPath('shippingTotal', '0.00')
+            ->assertJsonPath('lines.0.name', 'Serum');
+    }
+
     public function test_unconfigured_marketplaces_are_hidden_and_never_called(): void
     {
         $this->fake();
