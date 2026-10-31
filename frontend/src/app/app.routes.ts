@@ -8,7 +8,12 @@ const samples = () => import('./features/store/sample-pages');
 const orders = () => import('./features/store/orders').then(m => m.Orders);
 const products = () => import('./features/store/products').then(m => m.Products);
 // Store pages are Administrator-only in the staff workspace; the API also enforces this.
-const administrator = () => inject(Auth).primaryRole() === 'administrator';
+// canMatch runs before the parent's staffGuard, so on a fresh load or refresh the session must be restored first.
+const administrator = async () => {
+  const auth = inject(Auth);
+  try { await auth.restore(); } catch { return false; }
+  return auth.primaryRole() === 'administrator';
+};
 
 export const routes: Routes = [
   {
