@@ -19,10 +19,35 @@
     "myTeams": "My teams",
     "connections": "Connections",
     "connectionsFailed": "Connection status could not be loaded.",
-    "manage": "Manage",
-    "wooConnected": "WooCommerce connected",
-    "wooReadOnly": "Read only · orders come from the store",
-    "manageConnections": "View connections"
+    "manage": "Manage"
+  },
+  "sources": {
+    "title": "Data sources",
+    "loading": "Loading…",
+    "failed": "Status could not be loaded.",
+    "states": {
+      "connected": "Connected",
+      "issue": "Issue",
+      "down": "Not connected",
+      "disabled": "Disabled",
+      "unavailable": "Not available yet"
+    },
+    "reasons": {
+      "verified": "Test passed",
+      "partial": "Partial access",
+      "rejected": "Key rejected",
+      "unavailable": "Unreachable",
+      "permissions": "Missing permissions",
+      "rate_limited": "Rate limited",
+      "not_tested": "No test yet",
+      "not_configured": "Not set up"
+    },
+    "categories": {
+      "marketplace": "Marketplace",
+      "delivery": "Delivery",
+      "finance": "Finance"
+    },
+    "requestConnection": "Request connection"
   },
   "nav": {
     "dashboard": "Dashboard",

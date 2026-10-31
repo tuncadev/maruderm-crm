@@ -46,6 +46,10 @@ export class OrdersApi {
   private readonly router = inject(Router);
   private readonly base = '/api/v1/orders';
 
+  sources() {
+    return this.http.get<{ items: SourceStatus[] }>(`${this.base}/sources`).pipe(catchError(error => this.fail(error)));
+  }
+
   list(query: OrderQuery = {}) {
     let params = new HttpParams().set('table', 1).set('page', query.page || 1).set('per_page', query.perPage || 20);
     if (query.search?.trim()) params = params.set('search', query.search.trim());
@@ -132,4 +136,12 @@ export class OverviewLoader {
       if (current === this.revision) this.loading.set(false);
     }
   }
+}
+
+/** Sidebar status cards from GET /orders/sources: the last stored connection test of each order source. */
+export type SourceKey = 'woocommerce' | 'prom' | 'rozetka' | 'nova_poshta';
+export interface SourceStatus {
+  key: SourceKey; state: 'online' | 'error' | 'unchecked' | 'off';
+  reason: 'verified' | 'partial' | 'rejected' | 'unavailable' | 'permissions' | 'rate_limited' | 'not_tested' | 'not_configured';
+  checkedAt: string | null;
 }

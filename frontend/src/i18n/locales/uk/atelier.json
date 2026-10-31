@@ -19,10 +19,35 @@
     "myTeams": "Мої команди",
     "connections": "Підключення",
     "connectionsFailed": "Не вдалося завантажити стан підключень.",
-    "manage": "Керувати",
-    "wooConnected": "WooCommerce підключено",
-    "wooReadOnly": "Лише читання · замовлення надходять із магазину",
-    "manageConnections": "Переглянути підключення"
+    "manage": "Керувати"
+  },
+  "sources": {
+    "title": "Джерела даних",
+    "loading": "Завантаження…",
+    "failed": "Не вдалося завантажити статус.",
+    "states": {
+      "connected": "Підключено",
+      "issue": "Проблема",
+      "down": "Не підключено",
+      "disabled": "Вимкнено",
+      "unavailable": "Поки недоступно"
+    },
+    "reasons": {
+      "verified": "Перевірку пройдено",
+      "partial": "Частковий доступ",
+      "rejected": "Ключ відхилено",
+      "unavailable": "Недоступно",
+      "permissions": "Бракує дозволів",
+      "rate_limited": "Ліміт запитів",
+      "not_tested": "Ще не перевірено",
+      "not_configured": "Не налаштовано"
+    },
+    "categories": {
+      "marketplace": "Маркетплейси",
+      "delivery": "Доставка",
+      "finance": "Фінанси"
+    },
+    "requestConnection": "Запросити підключення"
   },
   "nav": {
     "dashboard": "Панель",
