@@ -33,6 +33,7 @@ Route::prefix('api/v1')->group(function (): void {
     Route::middleware(['auth', ActiveStaff::class])->group(function (): void {
         Route::get('auth/user', [AuthController::class, 'current']);
         Route::middleware(['can:orders.view', 'throttle:60,1'])->group(function (): void {
+            Route::get('orders/sources', [OrderController::class, 'sources']);
             Route::get('orders', [OrderController::class, 'index']);
             Route::get('orders/overview', [OrderController::class, 'overview']);
             Route::get('orders/insights', [OrderController::class, 'insights']);

@@ -14,16 +14,16 @@ import { TRANSLATIONS } from '../../i18n/catalog';
 import { AiDock } from './ai-dock';
 import { Icon } from './icon';
 import { RoleBadge } from './role-badge';
-import { DOTS, UI } from './ui';
+import { SourceStatusCards } from './source-status';
+import { UI } from './ui';
 import { UserLabel } from './user-label';
-import { CONNECTION_TONES } from './tone-badge';
 
 type Menu = 'language' | 'account' | null;
 
 // Shared Atelier shell: Root gets the administration layout, every other role the store layout.
 @Component({
   selector: 'crm-app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, AiDock, Icon, RoleBadge, UserLabel],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, AiDock, Icon, RoleBadge, SourceStatusCards, UserLabel],
   templateUrl: './app-shell.html',
   host: {
     class: 'isolate block min-h-svh overflow-x-hidden bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100',
@@ -38,8 +38,6 @@ export class AppShell {
   private readonly router = inject(Router);
   private readonly people = inject(PeopleApi);
   protected readonly ui = UI;
-  protected readonly dots = DOTS;
-  protected readonly connectionTones = CONNECTION_TONES;
   protected readonly appearance = inject(Appearance);
   protected readonly auth = inject(Auth);
   protected readonly branding = inject(Branding);

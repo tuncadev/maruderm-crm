@@ -19,10 +19,35 @@
     "myTeams": "Мои команды",
     "connections": "Подключения",
     "connectionsFailed": "Не удалось загрузить состояние подключений.",
-    "manage": "Управлять",
-    "wooConnected": "WooCommerce подключён",
-    "wooReadOnly": "Только чтение · заказы поступают из магазина",
-    "manageConnections": "Посмотреть подключения"
+    "manage": "Управлять"
+  },
+  "sources": {
+    "title": "Источники данных",
+    "loading": "Загрузка…",
+    "failed": "Не удалось загрузить статус.",
+    "states": {
+      "connected": "Подключено",
+      "issue": "Проблема",
+      "down": "Не подключено",
+      "disabled": "Отключено",
+      "unavailable": "Пока недоступно"
+    },
+    "reasons": {
+      "verified": "Проверка пройдена",
+      "partial": "Частичный доступ",
+      "rejected": "Ключ отклонён",
+      "unavailable": "Недоступно",
+      "permissions": "Не хватает прав",
+      "rate_limited": "Лимит запросов",
+      "not_tested": "Ещё не проверено",
+      "not_configured": "Не настроено"
+    },
+    "categories": {
+      "marketplace": "Маркетплейсы",
+      "delivery": "Доставка",
+      "finance": "Финансы"
+    },
+    "requestConnection": "Запросить подключение"
   },
   "nav": {
     "dashboard": "Панель",

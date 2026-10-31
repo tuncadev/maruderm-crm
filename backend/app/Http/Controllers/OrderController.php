@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\IntegrationStatus;
 use App\OrderInsights;
 use App\OrderOverview;
 use App\OrderTable;
@@ -107,6 +108,14 @@ class OrderController extends Controller
         }
 
         return $order ? response()->json($order) : response()->json(['code' => 'order_not_found'], 404);
+    }
+
+    /** Last stored connection test of every order source, for the sidebar status cards. */
+    public function sources(Request $request, IntegrationStatus $status): JsonResponse
+    {
+        $this->authorizeReader($request);
+
+        return response()->json(['items' => $status->all()]);
     }
 
     private function authorizeReader(Request $request): void

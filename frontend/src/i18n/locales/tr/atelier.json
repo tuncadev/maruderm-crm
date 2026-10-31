@@ -19,10 +19,35 @@
     "myTeams": "Ekiplerim",
     "connections": "Bağlantılar",
     "connectionsFailed": "Bağlantı durumu yüklenemedi.",
-    "manage": "Yönet",
-    "wooConnected": "WooCommerce bağlı",
-    "wooReadOnly": "Salt okunur · siparişler mağazadan gelir",
-    "manageConnections": "Bağlantıları görüntüle"
+    "manage": "Yönet"
+  },
+  "sources": {
+    "title": "Veri kaynakları",
+    "loading": "Yükleniyor…",
+    "failed": "Durum yüklenemedi.",
+    "states": {
+      "connected": "Bağlı",
+      "issue": "Sorun var",
+      "down": "Bağlı değil",
+      "disabled": "Devre dışı",
+      "unavailable": "Henüz kullanılamıyor"
+    },
+    "reasons": {
+      "verified": "Test başarılı",
+      "partial": "Kısmi erişim",
+      "rejected": "Anahtar reddedildi",
+      "unavailable": "Erişilemiyor",
+      "permissions": "İzinler eksik",
+      "rate_limited": "İstek sınırı",
+      "not_tested": "Henüz test yok",
+      "not_configured": "Kurulmadı"
+    },
+    "categories": {
+      "marketplace": "Pazaryeri",
+      "delivery": "Teslimat",
+      "finance": "Finans"
+    },
+    "requestConnection": "Bağlantı talep et"
   },
   "nav": {
     "dashboard": "Panel",
