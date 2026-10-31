@@ -20,12 +20,11 @@
     <p class="mb-3 text-sm font-semibold" aria-hidden="true">{{ data().showPanels }}</p>
     <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
       @for (panel of panels; track panel) {
-        <label class="inline-flex min-h-6 items-center gap-2 text-sm"><input type="checkbox" class="size-4 rounded border-zinc-500 text-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" [checked]="!hidden().includes(panel)" [disabled]="hidden().includes(panel) && !canShow(panel)" [attr.aria-describedby]="hidden().includes(panel) && !canShow(panel) ? 'no-slot-hint' : null" (change)="setVisible(panel, $any($event.target).checked)"><span [class.opacity-60]="hidden().includes(panel) && !canShow(panel)">{{ title(panel) }}</span></label>
+        <label class="inline-flex min-h-6 items-center gap-2 text-sm"><input type="checkbox" class="size-4 rounded border-zinc-500 text-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" [checked]="!hidden().includes(panel)" (change)="setVisible(panel, $any($event.target).checked)">{{ title(panel) }}</label>
       }
       <button type="button" [class]="ui.small + ' ms-auto'" (click)="resetLayout()"><crm-icon name="refresh" class="size-3.5" />{{ data().resetLayout }}</button>
     </div>
     <p [class]="ui.faint + ' mt-3'">{{ data().layoutHint }}</p>
-    <p id="no-slot-hint" [class]="ui.faint + ' mt-1'">{{ data().insights.noSlot }}</p>
   </fieldset>
 }
 @if (overview.data()?.unavailableSources?.includes('prom')) { <p class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ data().promUnavailable }}</p> }
@@ -35,7 +34,7 @@
 <p class="sr-only" role="status" aria-live="polite">{{ announcement() }}</p>
 <div class="mt-8 grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-5" [attr.aria-busy]="overview.loading()">
   @for (panel of slots(); track $index; let index = $index) {
-    <div [class]="spans[index] + ' relative rounded-xl' + (dropTarget() === index && dragging() !== panel ? (blocked(index) ? ' outline-2 outline-offset-4 outline-red-600 dark:outline-red-400' : ' outline-2 outline-offset-4 outline-dashed outline-blue-600 dark:outline-blue-400') : '')"
+    <div [class]="spans()[index] + ' relative rounded-xl' + (dropTarget() === index && dragging() !== panel ? (blocked(index) ? ' outline-2 outline-offset-4 outline-red-600 dark:outline-red-400' : ' outline-2 outline-offset-4 outline-dashed outline-blue-600 dark:outline-blue-400') : '')"
       (dragover)="dragOver(index, $event)" (dragleave)="dropTarget.set(null)" (drop)="drop(index, $event)">
       @if (blocked(index); as name) { <p class="pointer-events-none absolute inset-x-2 top-1/2 z-20 -translate-y-1/2 rounded-lg border border-red-600 bg-red-50 p-2 text-center text-sm font-medium text-red-800 shadow-sm dark:border-red-400 dark:bg-red-950 dark:text-red-200" role="status"><crm-icon name="alert" class="me-1 size-4 align-text-bottom" />{{ data().noFit.replace('{panel}', name) }}</p> }
       @if (panel) {

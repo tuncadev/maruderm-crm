@@ -25,8 +25,12 @@ const PANELS: readonly Panel[] = [...KPIS, 'sales', 'attention', 'recent', 'brea
 // Owner-drawn fixed layout on five columns: five squares, then 2/5 + 3/5, 3/5 + 2/5, and 2/5 + 1/5 + 2/5.
 // Any panel fits any slot and takes that slot's size; an empty slot shows a glass placeholder.
 const SQUARE = 'lg:col-span-1 lg:aspect-square', ONE = 'lg:col-span-1', TWO = 'sm:col-span-2 lg:col-span-2', THREE = 'sm:col-span-2 lg:col-span-3';
-const SLOTS: readonly string[] = [SQUARE, SQUARE, SQUARE, SQUARE, SQUARE, TWO, THREE, THREE, TWO, TWO, ONE, TWO];
-const WIDTHS: readonly number[] = [1, 1, 1, 1, 1, 2, 3, 3, 2, 2, 1, 2];
+const BASE_ROWS: readonly (readonly number[])[] = [[1, 1, 1, 1, 1], [2, 3], [3, 2], [2, 1, 2]];
+// Owner request 2026-10-31: when no free slot fits a panel being switched on, a row is added after the
+// layout in the same patterns, picked by the panel's minimum width (1/5 → five squares, 2/5 → 2/5 + 3/5, 3/5 → 3/5 + 2/5).
+const EXTRA_ROWS: Record<number, number[]> = { 1: [1, 1, 1, 1, 1], 2: [2, 3], 3: [3, 2] };
+/** Slot classes for a row: a row of five is square; widths map to fifths of the grid. */
+const rowSpans = (row: readonly number[]): string[] => row.map(width => width === 1 ? (row.length === 5 ? SQUARE : ONE) : width === 2 ? TWO : THREE);
 // Narrowest slot (in fifths) each panel still reads well in: the sales chart needs 3/5, the orders table 2/5.
 const MIN_WIDTH: Record<Panel, number> = {
   orderValue: 1, orderCount: 1, averageValue: 1, paidOrders: 1, attention: 1, breakdown: 1, recent: 2, sales: 3,
@@ -62,7 +66,11 @@ export class StaffOverview {
   protected readonly today = computed(() => longDate(this.locale.language()));
   protected readonly hello = computed(() => greeting(this.copy().greetings, this.auth.user()?.name.split(' ')[0] || this.auth.user()?.username || ''));
   protected readonly panels = PANELS;
-  protected readonly spans = SLOTS;
+  /** Rows added after the base layout; trailing ones are dropped again once they are empty. */
+  protected readonly extraRows = signal<number[][]>([]);
+  private readonly rows = computed(() => [...BASE_ROWS, ...this.extraRows()]);
+  protected readonly spans = computed(() => this.rows().flatMap(rowSpans));
+  private readonly widths = computed(() => this.rows().flat());
   protected readonly slots = signal<Slots>([...DEFAULT_SLOTS]);
   protected readonly hidden = computed(() => PANELS.filter(panel => !this.slots().includes(panel)));
   protected readonly optionsOpen = signal(false);
@@ -121,7 +129,7 @@ export class StaffOverview {
     void this.loadLowStock();
     // Insights follow the chosen period and currency of the overview.
     effect(() => { void this.loadInsights(this.overview.period(), this.group()?.currency || 'UAH'); });
-    effect(() => { const id = this.auth.user()?.id; if (id) this.slots.set(this.readSlots(id)); });
+    effect(() => { const id = this.auth.user()?.id; if (id) this.load(id); });
   }
 
   protected title(panel: Panel): string {
@@ -131,8 +139,6 @@ export class StaffOverview {
       compare: insight.compare, sources: insight.sources, payments: insight.payments, products: insight.products, lowStock: insight.lowStock,
       cities: insight.cities, deliveries: insight.deliveries, stuck: insight.stuck, health: insight.health, heatmap: insight.heatmap }[panel as Exclude<Panel, Kpi>];
   }
-  /** Screen options can switch a panel on only while a free slot wide enough for it exists. */
-  protected canShow(panel: Panel): boolean { return this.slots().some((item, index) => !item && this.fits(panel, index)); }
   /** Percentage change from the previous period; null when there is nothing to compare with. */
   protected readonly change = computed(() => {
     const data = this.insights();
@@ -156,20 +162,30 @@ export class StaffOverview {
   }
   protected dayLabel(index: number): string { return this.data().insights.days[(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const)[index]]; }
   protected readonly hours = Array.from({ length: 24 }, (_, hour) => hour);
-  /** Hiding empties the panel's slot; showing it again fills the first empty slot. */
+  /** Hiding empties the panel's slot; showing it fills the first empty slot that fits, or a new row when none does. */
   protected setVisible(panel: Panel, visible: boolean): void {
     const slots = this.slots().map(item => item === panel ? null : item);
-    if (visible) { const free = slots.findIndex((item, index) => !item && this.fits(panel, index)); if (free < 0) return; slots[free] = panel; }
-    this.save(slots);
+    let rows = this.extraRows();
+    if (visible) {
+      let free = slots.findIndex((item, index) => !item && this.fits(panel, index));
+      if (free < 0) {
+        const row = EXTRA_ROWS[MIN_WIDTH[panel]];
+        free = slots.length + row.findIndex(width => width >= MIN_WIDTH[panel]);
+        rows = [...rows, row];
+        slots.push(...row.map(() => null));
+      }
+      slots[free] = panel;
+    }
+    this.save(slots, rows);
   }
-  protected resetLayout(): void { this.save([...DEFAULT_SLOTS]); }
+  protected resetLayout(): void { this.save([...DEFAULT_SLOTS], []); }
   /** Moves a panel to the nearest earlier or later slot where the swap fits, swapping with whatever is there. */
   protected move(index: number, step: -1 | 1): void { const to = this.nextSlot(index, step); if (to !== null) this.place(index, to); }
   protected nextSlot(index: number, step: -1 | 1): number | null {
-    for (let to = index + step; to >= 0 && to < WIDTHS.length; to += step) if (this.canPlace(index, to)) return to;
+    for (let to = index + step; to >= 0 && to < this.widths().length; to += step) if (this.canPlace(index, to)) return to;
     return null;
   }
-  protected fits(panel: Panel | null, index: number): boolean { return !panel || MIN_WIDTH[panel] <= WIDTHS[index]; }
+  protected fits(panel: Panel | null, index: number): boolean { return !panel || MIN_WIDTH[panel] <= this.widths()[index]; }
   /** A swap is allowed only when both panels fit their new slots. */
   protected canPlace(from: number, to: number): boolean {
     const slots = this.slots();
@@ -207,25 +223,38 @@ export class StaffOverview {
     const panel = slots[from];
     if (!panel || to < 0 || to >= slots.length || !this.canPlace(from, to)) return;
     [slots[from], slots[to]] = [slots[to], panel];
-    this.save(slots);
+    this.save(slots, this.extraRows());
     this.announcement.set(this.data().panelMoved.replace('{panel}', this.title(panel)).replace('{position}', String(to + 1)));
   }
   private storageKey(id: number): string { return `crm.overview.slots.${id}`; }
-  private readSlots(id: number): Slots {
+  /** Saved as { rows, slots }; the earlier plain twelve-slot array is still read. Anything invalid falls back to the default. */
+  private load(id: number): void {
     try {
       const saved: unknown = JSON.parse(localStorage.getItem(this.storageKey(id)) || 'null');
-      if (!Array.isArray(saved) || saved.length !== SLOTS.length) return [...DEFAULT_SLOTS];
+      const record = Array.isArray(saved) ? { rows: [], slots: saved } : saved as { rows?: unknown; slots?: unknown } | null;
+      const rows = Array.isArray(record?.rows) ? record.rows.filter((row): row is number[] => Object.values(EXTRA_ROWS).some(pattern => JSON.stringify(pattern) === JSON.stringify(row))) : [];
+      const widths = [...BASE_ROWS, ...rows].flat();
+      if (!Array.isArray(record?.slots) || record.slots.length !== widths.length) { this.applyDefault(); return; }
       const seen = new Set<Panel>();
-      const slots = saved.map(item => PANELS.includes(item) && !seen.has(item) ? (seen.add(item), item as Panel) : null);
-      return slots.every((panel, index) => this.fits(panel, index)) ? slots : [...DEFAULT_SLOTS];
+      const slots = record.slots.map(item => PANELS.includes(item) && !seen.has(item) ? (seen.add(item), item as Panel) : null);
+      if (!slots.every((panel, index) => !panel || MIN_WIDTH[panel] <= widths[index])) { this.applyDefault(); return; }
+      this.extraRows.set(rows);
+      this.slots.set(slots);
     } catch {
-      return [...DEFAULT_SLOTS];
+      this.applyDefault();
     }
   }
-  private save(slots: Slots): void {
-    this.slots.set(slots);
+  private applyDefault(): void { this.extraRows.set([]); this.slots.set([...DEFAULT_SLOTS]); }
+  private save(slots: Slots, rows: number[][]): void {
+    // Drop trailing added rows that no longer hold a panel; the base layout always stays.
+    const kept = [...rows];
+    let length = slots.length;
+    while (kept.length && slots.slice(length - kept[kept.length - 1].length, length).every(item => !item)) length -= kept.pop()!.length;
+    const trimmed = slots.slice(0, length);
+    this.extraRows.set(kept);
+    this.slots.set(trimmed);
     const id = this.auth.user()?.id;
-    try { if (id) localStorage.setItem(this.storageKey(id), JSON.stringify(slots)); } catch { /* storage unavailable: the layout lasts for this visit */ }
+    try { if (id) localStorage.setItem(this.storageKey(id), JSON.stringify({ rows: kept, slots: trimmed })); } catch { /* storage unavailable: the layout lasts for this visit */ }
   }
 
   protected status(key: string): string {
