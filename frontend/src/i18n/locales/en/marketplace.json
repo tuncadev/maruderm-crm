@@ -145,5 +145,64 @@
     "conflict": "These settings were changed elsewhere. Reload the page and try again.",
     "validationError": "Some values are not valid. Check the fields.",
     "requestError": "The settings could not be saved. Try again."
+  },
+  "keyed": {
+    "connection": "API connection",
+    "apiKey": "API key",
+    "apiUrl": "API address",
+    "security": "Credentials are encrypted on the server and never shown again after saving. The CRM only reads from the marketplace.",
+    "test": "Test connection",
+    "testHint": "Save the key first, then run the test.",
+    "saveFirst": "Save your changes before testing.",
+    "save": "Save settings",
+    "statuses": {
+      "not_connected": "Not connected",
+      "not_tested": "Not tested",
+      "connected": "Connected",
+      "partial": "Partial",
+      "rejected": "Rejected",
+      "unavailable": "Unavailable"
+    },
+    "checks": {
+      "login": "Sign in",
+      "orders": "Orders (read)",
+      "products": "Products (read)"
+    },
+    "scopeTitle": "What the CRM will do",
+    "scope": {
+      "orders": "Read new and updated orders for the Orders and Overview pages.",
+      "products": "Read product names, prices and stock to match order lines.",
+      "readOnly": "Never change orders, products, prices or shipments on the marketplace."
+    },
+    "username": "Login",
+    "password": "Password",
+    "savedPassword": "Password saved",
+    "savedKey": "API key saved",
+    "replace": "Replace",
+    "documentation": "API documentation",
+    "removeCredentials": "Remove saved credentials",
+    "credentialsRemoved": "Credentials removed.",
+    "lastChecked": "Last checked {date}",
+    "saved": "Settings saved.",
+    "testComplete": "Connection test finished:",
+    "checkStates": {
+      "available": "Available",
+      "rejected": "Rejected",
+      "unavailable": "Unavailable"
+    },
+    "conflict": "These settings were changed elsewhere. Reload the page and try again.",
+    "validationError": "Some values are not valid. Check the fields.",
+    "requestError": "The settings could not be saved. Try again."
+  },
+  "eva": {
+    "title": "EVA",
+    "intro": "Seller account used to read EVA marketplace orders. The CRM only reads from EVA and never changes orders, products or shipments.",
+    "usernameHint": "The login you use for the EVA seller cabinet.",
+    "secretHint": "The EVA seller cabinet password. It is only sent to EVA when signing in."
+  },
+  "kasta": {
+    "title": "Kasta",
+    "intro": "Supplier account used to read Kasta orders. The CRM only reads from Kasta and never changes orders, products or shipments.",
+    "secretHint": "The API key from Kasta Hub › Settings › API."
   }
 }

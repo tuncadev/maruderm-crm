@@ -145,5 +145,64 @@
     "conflict": "Bu ayarlar başka bir yerde değiştirildi. Sayfayı yenileyip tekrar deneyin.",
     "validationError": "Bazı değerler geçersiz. Alanları kontrol edin.",
     "requestError": "Ayarlar kaydedilemedi. Tekrar deneyin."
+  },
+  "keyed": {
+    "connection": "API bağlantısı",
+    "apiKey": "API anahtarı",
+    "apiUrl": "API adresi",
+    "security": "Giriş bilgileri sunucuda şifrelenir ve kaydedildikten sonra bir daha gösterilmez. CRM pazaryerinden yalnızca okuma yapar.",
+    "test": "Bağlantıyı test et",
+    "testHint": "Önce anahtarı kaydedin, sonra testi çalıştırın.",
+    "saveFirst": "Test etmeden önce değişikliklerinizi kaydedin.",
+    "save": "Ayarları kaydet",
+    "statuses": {
+      "not_connected": "Bağlı değil",
+      "not_tested": "Test edilmedi",
+      "connected": "Bağlı",
+      "partial": "Kısmi",
+      "rejected": "Reddedildi",
+      "unavailable": "Kullanılamıyor"
+    },
+    "checks": {
+      "login": "Oturum açma",
+      "orders": "Siparişler (okuma)",
+      "products": "Ürünler (okuma)"
+    },
+    "scopeTitle": "CRM ne yapacak",
+    "scope": {
+      "orders": "Siparişler ve Genel Bakış sayfaları için yeni ve güncellenen siparişleri okur.",
+      "products": "Sipariş satırlarını eşleştirmek için ürün adlarını, fiyatlarını ve stoklarını okur.",
+      "readOnly": "Pazaryerindeki siparişleri, ürünleri, fiyatları veya gönderileri asla değiştirmez."
+    },
+    "username": "Kullanıcı adı",
+    "password": "Parola",
+    "savedPassword": "Parola kaydedildi",
+    "savedKey": "API anahtarı kaydedildi",
+    "replace": "Değiştir",
+    "documentation": "API belgeleri",
+    "removeCredentials": "Kayıtlı giriş bilgilerini kaldır",
+    "credentialsRemoved": "Giriş bilgileri kaldırıldı.",
+    "lastChecked": "Son kontrol {date}",
+    "saved": "Ayarlar kaydedildi.",
+    "testComplete": "Bağlantı testi tamamlandı:",
+    "checkStates": {
+      "available": "Kullanılabilir",
+      "rejected": "Reddedildi",
+      "unavailable": "Kullanılamıyor"
+    },
+    "conflict": "Bu ayarlar başka bir yerde değiştirildi. Sayfayı yenileyip tekrar deneyin.",
+    "validationError": "Bazı değerler geçersiz. Alanları kontrol edin.",
+    "requestError": "Ayarlar kaydedilemedi. Tekrar deneyin."
+  },
+  "eva": {
+    "title": "EVA",
+    "intro": "EVA pazaryeri siparişlerini okumak için kullanılan satıcı hesabı. CRM EVA’dan yalnızca okuma yapar; siparişleri, ürünleri veya gönderileri asla değiştirmez.",
+    "usernameHint": "EVA satıcı paneline girişte kullandığınız kullanıcı adı.",
+    "secretHint": "EVA satıcı paneli parolası. Yalnızca oturum açarken EVA’ya gönderilir."
+  },
+  "kasta": {
+    "title": "Kasta",
+    "intro": "Kasta siparişlerini okumak için kullanılan tedarikçi hesabı. CRM Kasta’dan yalnızca okuma yapar; siparişleri, ürünleri veya gönderileri asla değiştirmez.",
+    "secretHint": "Kasta Hub › Ayarlar › API bölümündeki API anahtarı."
   }
 }

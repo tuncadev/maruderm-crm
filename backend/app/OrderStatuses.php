@@ -23,6 +23,17 @@ class OrderStatuses
         'prom-paid' => ['paid', 'paid'], 'prom-delivered' => ['completed', 'success'],
         'prom-canceled' => ['cancelled', 'cancelled'], 'prom-cancelled' => ['cancelled', 'cancelled'],
         'prom-draft' => ['checkout-draft', 'neutral'],
+        // EVA Merchant API status ids, prefixed by EvaOrders.
+        'eva-1' => ['new', 'pending'], 'eva-11' => ['confirmed', 'processing'], 'eva-12' => ['shipment-created', 'processing'],
+        'eva-5' => ['in-transit', 'shipped'], 'eva-7' => ['completed', 'success'],
+        'eva-9' => ['cancelled', 'cancelled'], 'eva-10' => ['cancelled', 'cancelled'],
+        // Kasta Hub status types (latest status of the order), prefixed by KastaOrders.
+        'kasta-Created' => ['new', 'pending'], 'kasta-PaymentReceived' => ['paid', 'paid'],
+        'kasta-ConfirmedBySupplier' => ['confirmed', 'processing'], 'kasta-Packed' => ['ready-to-send', 'processing'],
+        'kasta-AnnouncedForDelivery' => ['shipment-created', 'processing'], 'kasta-SentToDelivery' => ['in-transit', 'shipped'],
+        'kasta-AtLocation' => ['in-transit', 'shipped'], 'kasta-Delivered' => ['completed', 'success'],
+        'kasta-MoneySettleSuccess' => ['completed', 'success'], 'kasta-Cancelled' => ['cancelled', 'cancelled'],
+        'kasta-CancellationRequested' => ['cancelled', 'cancelled'], 'kasta-Refunded' => ['refunded', 'refunded'],
     ];
 
     /**
@@ -42,7 +53,12 @@ class OrderStatuses
 
     public static function describe(string $slug): array
     {
-        [$key, $tone] = self::MAP[$slug] ?? (preg_match('/^rozetka-(\d+)$/D', $slug, $id) ? self::rozetka((int) $id[1]) : [$slug, 'neutral']);
+        [$key, $tone] = self::MAP[$slug] ?? match (true) {
+            (bool) preg_match('/^rozetka-(\d+)$/D', $slug, $id) => self::rozetka((int) $id[1]),
+            // Kasta returns and money refunds (Return*, MoneyRefund*) count as refunded.
+            (bool) preg_match('/^kasta-(Return|MoneyRefund)/', $slug) => ['refunded', 'refunded'],
+            default => [$slug, 'neutral'],
+        };
 
         return ['slug' => $slug, 'key' => $key, 'tone' => $tone];
     }

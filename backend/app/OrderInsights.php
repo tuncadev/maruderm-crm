@@ -4,7 +4,6 @@ namespace App;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
-use Throwable;
 
 /**
  * Extra Administrator overview figures built from the normalized order-table rows of every source:
@@ -20,7 +19,7 @@ class OrderInsights
 
     private const OPEN_TONES = ['pending', 'processing', 'paid', 'neutral'];
 
-    public function __construct(private WooCommerceOrders $orders, private PromOrders $prom, private RozetkaOrders $rozetka) {}
+    public function __construct(private OrderSources $sources) {}
 
     public function get(string $period, string $currency): array
     {
@@ -30,10 +29,10 @@ class OrderInsights
         $start = $now->startOfDay()->subDays($days - 1);
         $previousStart = $start->subDays($days);
         $previousEnd = $start->subSecond();
-        $identity = hash('sha256', (string) config('services.woocommerce.url').'|'.$this->prom->identity().'|'.$this->rozetka->identity());
+        $identity = $this->sources->identity();
 
         return Cache::remember("order-insights.$identity.$period.$currency.".$start->toDateString(), 60, function () use ($start, $now, $previousStart, $previousEnd, $currency): array {
-            [$rows, $unavailable] = $this->rows();
+            [$rows, $unavailable] = $this->sources->tableRows('');
             $current = $previous = ['count' => 0, 'units' => 0];
             $sources = $payments = $products = $cities = $deliveries = [];
             $heatmap = array_fill(0, 7, array_fill(0, 24, 0));
@@ -98,25 +97,6 @@ class OrderInsights
         });
     }
 
-    /** @return array{0: array, 1: string[]} store rows are required; marketplaces may be unavailable. */
-    private function rows(): array
-    {
-        $rows = $this->orders->tableRows('');
-        $unavailable = [];
-        foreach (['prom' => $this->prom, 'rozetka' => $this->rozetka] as $source => $reader) {
-            if ($reader->identity() === '') {
-                continue;
-            }
-            try {
-                $rows = [...$rows, ...$reader->tableRows('')];
-            } catch (Throwable) {
-                $unavailable[] = $source;
-            }
-        }
-
-        return [$rows, $unavailable];
-    }
-
     /** Unpaid for more than three days, or paid and still without a waybill after two days. */
     private function collectStuck(array &$stuck, array $row, CarbonImmutable $created, CarbonImmutable $now): void
     {
@@ -139,8 +119,8 @@ class OrderInsights
 
         return [
             ['key' => 'woocommerce', 'state' => 'connected'],
-            ['key' => 'prom', 'state' => $marketplace('prom', $this->prom->identity())],
-            ['key' => 'rozetka', 'state' => $marketplace('rozetka', $this->rozetka->identity())],
+            ...array_map(fn (string $key, MarketplaceOrders $reader): array => ['key' => $key, 'state' => $marketplace($key, $reader->identity())],
+                array_keys($this->sources->marketplaces()), $this->sources->marketplaces()),
             ['key' => 'nova_poshta', 'state' => $shipping->getRawOriginal('api_key') === null ? 'disabled'
                 : match ($shipping->status) {
                     'connected' => 'connected', 'rejected' => 'rejected', 'partial' => 'partial', default => 'untested'

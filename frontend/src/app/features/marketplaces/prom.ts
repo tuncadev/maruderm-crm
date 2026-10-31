@@ -5,12 +5,13 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { MarketplacesApi, type MarketConnection, type MarketConnectionInput, type MarketResource, type PromProfile } from '../../core/marketplaces';
+import { ConnectionsHealth } from '../../core/connections';
 import { LocaleService } from '../../core/locale';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 
 @Component({selector:'crm-prom-settings',imports:[FormsModule,RouterLink],templateUrl:'./prom.html',host: { class: 'block w-full text-zinc-900 dark:text-zinc-100' }})
 export class PromSettings implements OnDestroy {
-  private readonly api=inject(MarketplacesApi);private readonly locale=inject(LocaleService);private readonly document=inject(DOCUMENT);private readonly injector=inject(Injector);
+  private readonly api=inject(MarketplacesApi);private readonly locale=inject(LocaleService);private readonly document=inject(DOCUMENT);private readonly injector=inject(Injector);private readonly connections=inject(ConnectionsHealth);
   protected readonly copy=computed(()=>TRANSLATIONS[this.locale.language()].marketplace);
   protected readonly data=signal<PromProfile|null>(null);protected readonly section=signal('connections');protected readonly loading=signal(true);protected readonly busy=signal(false);
   protected readonly error=signal('');protected readonly notice=signal('');protected readonly selected=signal<MarketConnection|null>(null);
@@ -44,6 +45,6 @@ export class PromSettings implements OnDestroy {
   protected async upload(){await this.run(async()=>{const body=new FormData();Object.entries(this.reference).forEach(([key,value])=>{if(value)body.append(key,value);});if(this.file)body.append('file',this.file);await firstValueFrom(this.api.resource(body));this.reference={kind:'example',title:'',content:'',source_url:'',version:''};this.file=null;const input=this.document.getElementById('prom-file') as HTMLInputElement|null;if(input)input.value='';await this.reload();this.notice.set(this.copy().draftSaved);});}
   protected async approve(item:MarketResource){await this.run(async()=>{await firstValueFrom(this.api.approve(item.id));await this.reload();this.notice.set(this.copy().approved);});}
   protected async archive(item:MarketResource){await this.run(async()=>{await firstValueFrom(this.api.archive(item.id));await this.reload();this.notice.set(this.copy().archived);});}
-  private async run(action:()=>Promise<void>){this.busy.set(true);this.error.set('');this.notice.set('');try{await action();}catch(e){this.connection.api_key='';this.fail(e);}finally{this.busy.set(false);}}
+  private async run(action:()=>Promise<void>){this.busy.set(true);this.error.set('');this.notice.set('');try{await action();void this.connections.load();}catch(e){this.connection.api_key='';this.fail(e);}finally{this.busy.set(false);}}
   private fail(error:unknown){this.error.set(error instanceof HttpErrorResponse&&error.status===409?this.copy().conflict:error instanceof HttpErrorResponse&&error.status===422?this.copy().validationError:this.copy().requestError);}
 }

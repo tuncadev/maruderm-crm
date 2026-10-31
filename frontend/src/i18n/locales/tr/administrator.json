@@ -314,7 +314,8 @@
     },
     "orderCancelled": "Sipariş iptal edildi",
     "stepDone": "tamamlandı",
-    "stepPending": "henüz değil"
+    "stepPending": "henüz değil",
+    "sourceUnavailable": "{source} siparişleri yüklenemedi, bu yüzden bu listede yer almıyor. Tekrar deneyin veya Root'tan {source} bağlantısını kontrol etmesini isteyin."
   },
   "loadingRequests": "Yükleniyor…",
   "overviewData": {
@@ -391,7 +392,8 @@
       "paidShare": "Siparişlerin %{percent}'i ödendi",
       "unpaid": "{count} henüz ödenmedi",
       "totalSales": "Toplam satış ({period})"
-    }
+    },
+    "sourceUnavailable": "{source} siparişleri yüklenemedi, bu yüzden bu rakamlar onları içermiyor."
   },
   "overviewCurrency": "Para birimi",
   "overviewBreakdown": "Sipariş durumu dağılımı",

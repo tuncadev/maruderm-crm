@@ -1,14 +1,15 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ConnectionsHealth } from '../core/connections';
 import { RouterLink } from '@angular/router';
 import { LocaleService } from '../core/locale';
 import { OrdersApi, type SourceKey, type SourceStatus } from '../core/orders';
 import { TRANSLATIONS } from '../../i18n/catalog';
 
-type PlannedKey = 'kasta' | 'eva' | 'meest' | 'ukrposhta' | 'checkbox' | 'vchasno';
+type PlannedKey = 'meest' | 'ukrposhta' | 'checkbox' | 'vchasno';
 type CardKey = SourceKey | PlannedKey;
 type Category = 'marketplace' | 'delivery' | 'finance';
-// Owner request 2026-10-31: grouped under small category labels; planned sources (Kasta, EVA, Meest, Ukrposhta,
+// Owner request 2026-10-31: grouped under small category labels; planned sources (Meest, Ukrposhta,
 // Checkbox, Vchasno) are shown gray as not available yet.
 const CATEGORIES: { key: Category; items: CardKey[] }[] = [
   { key: 'marketplace', items: ['woocommerce', 'prom', 'rozetka', 'kasta', 'eva'] },
@@ -20,7 +21,8 @@ const NAMES: Record<CardKey, string> = {
 };
 const ROUTES: Record<SourceKey, string> = {
   woocommerce: '/root/integrations/woocommerce', prom: '/root/marketplace-integrations/prom',
-  rozetka: '/root/marketplace-integrations/rozetka', nova_poshta: '/root/integrations/nova-poshta',
+  rozetka: '/root/marketplace-integrations/rozetka', eva: '/root/marketplace-integrations/eva',
+  kasta: '/root/marketplace-integrations/kasta', nova_poshta: '/root/integrations/nova-poshta',
 };
 // Owner colours (2026-10-31): green connected, brown issue, red not connected, gray disabled.
 type Level = 'connected' | 'issue' | 'down' | 'disabled' | 'unavailable';
@@ -120,6 +122,12 @@ export class SourceStatusCards {
   protected readonly card = CARD;
 
   constructor() {
-    inject(OrdersApi).sources().subscribe({ next: data => this.items.set(data.items), error: () => this.failed.set(true) });
+    const orders = inject(OrdersApi);
+    const connections = inject(ConnectionsHealth);
+    // Reload whenever an integration is saved or tested (ConnectionsHealth reloads), so the cards change at once.
+    effect(() => {
+      connections.revision();
+      untracked(() => orders.sources().subscribe({ next: data => { this.items.set(data.items); this.failed.set(false); }, error: () => this.failed.set(true) }));
+    });
   }
 }

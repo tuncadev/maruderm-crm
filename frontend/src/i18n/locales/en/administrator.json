@@ -314,7 +314,8 @@
     },
     "orderCancelled": "Order cancelled",
     "stepDone": "done",
-    "stepPending": "not yet"
+    "stepPending": "not yet",
+    "sourceUnavailable": "{source} orders could not be loaded, so they are missing from this list. Try again or ask Root to check the {source} connection."
   },
   "loadingRequests": "Loading…",
   "overviewData": {
@@ -391,7 +392,8 @@
       "paidShare": "{percent}% of orders are paid",
       "unpaid": "{count} not paid yet",
       "totalSales": "Total sales ({period})"
-    }
+    },
+    "sourceUnavailable": "{source} orders could not be loaded, so these figures leave them out."
   },
   "overviewCurrency": "Currency",
   "overviewBreakdown": "Order status breakdown",

@@ -35,6 +35,12 @@ class IntegrationStatus
             $this->item('woocommerce', $storeConfigured, $store->status, $store->checked_at),
             $this->prom($prom->pluck('status')->all(), $prom->max('checked_at')),
             $this->item('rozetka', $rozetka->getRawOriginal('username') !== null && $rozetka->getRawOriginal('password') !== null, $rozetka->status, $rozetka->checked_at),
+            ...array_map(function (string $provider): array {
+                $settings = KeyMarketplace::for($provider);
+                $item = $settings->record();
+
+                return $this->item($provider, $settings->configured($item), $item->status, $item->checked_at);
+            }, array_keys(KeyMarketplace::PROVIDERS)),
             $this->item('nova_poshta', $shipping->getRawOriginal('api_key') !== null, $shipping->status, $shipping->checked_at),
         ];
     }

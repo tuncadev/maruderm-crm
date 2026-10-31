@@ -29,6 +29,8 @@
 }
 @if (overview.data()?.unavailableSources?.includes('prom')) { <p class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ data().promUnavailable }}</p> }
 @if (overview.data()?.unavailableSources?.includes('rozetka')) { <p class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ data().rozetkaUnavailable }}</p> }
+@if (overview.data()?.unavailableSources?.includes('eva')) { <p class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ data().sourceUnavailable.replaceAll('{source}', 'EVA') }}</p> }
+@if (overview.data()?.unavailableSources?.includes('kasta')) { <p class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ data().sourceUnavailable.replaceAll('{source}', 'Kasta') }}</p> }
 @if (overview.failed()) { <div [class]="ui.error" role="alert">{{ data().unavailable }} <button type="button" [class]="ui.small + ' ms-2'" (click)="overview.load()">{{ live().retry }}</button></div> }
 
 <p class="sr-only" role="status" aria-live="polite">{{ announcement() }}</p>

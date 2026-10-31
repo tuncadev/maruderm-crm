@@ -5,11 +5,10 @@ namespace App;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use RuntimeException;
-use Throwable;
 
 class OrderOverview
 {
-    public function __construct(private WooCommerceOrders $orders, private PromOrders $prom, private RozetkaOrders $rozetka) {}
+    public function __construct(private WooCommerceOrders $orders, private OrderSources $sources) {}
 
     public function get(string $period, ?string $from = null, ?string $to = null): array
     {
@@ -21,7 +20,7 @@ class OrderOverview
             $start = CarbonImmutable::parse($from, 'Europe/Kyiv')->startOfDay();
             $end = CarbonImmutable::parse($to, 'Europe/Kyiv')->endOfDay()->min($now);
         }
-        $identity = hash('sha256', (string) config('services.woocommerce.url').(string) config('services.woocommerce.key').'|'.$this->prom->identity().'|'.$this->rozetka->identity());
+        $identity = $this->sources->identity();
 
         return Cache::remember('order-overview.'.$identity.'.'.$period.'.'.$start->toDateString().'.'.$end->toDateString(), 30, function () use ($period, $start, $end, $now): array {
             $dates = [];
@@ -29,17 +28,8 @@ class OrderOverview
                 $dates[$day->toDateString()] = 0;
             }
             $rows = $this->orders->overviewRows($start->utc()->toIso8601String(), $end->utc()->toIso8601String());
-            $unavailable = [];
-            try {
-                $rows = [...$rows, ...$this->prom->overviewRows($start, $end)];
-            } catch (Throwable) {
-                $unavailable[] = 'prom';
-            }
-            try {
-                $rows = [...$rows, ...$this->rozetka->overviewRows($start, $end)];
-            } catch (Throwable) {
-                $unavailable[] = 'rozetka';
-            }
+            [$marketplaceRows, $unavailable] = $this->sources->marketplaceOverviewRows($start, $end);
+            $rows = [...$rows, ...$marketplaceRows];
             $groups = [];
             foreach ($rows as $row) {
                 if (empty($row['date_created_gmt'])) {
