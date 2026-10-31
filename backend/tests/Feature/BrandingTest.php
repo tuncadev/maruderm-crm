@@ -64,4 +64,20 @@ class BrandingTest extends TestCase
             ->assertExactJson(['name' => 'Bridge store', 'logoUrl' => 'https://wp.example.test/logo.png']);
         Http::assertSent(fn ($request) => $request->hasHeader('X-CRM-Key', str_repeat('k', 40)));
     }
+
+    public function test_branding_falls_back_to_the_public_wordpress_index_without_the_crm_plugins(): void
+    {
+        config(['services.woocommerce.url' => 'https://wp.example.test', 'services.wordpress.crm_key' => str_repeat('k', 40),
+            'services.wordpress.branding_url' => null]);
+        Cache::flush();
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://wp.example.test/wp-json/ecommerce-crm/v1/site' => Http::response(['code' => 'rest_no_route'], 404),
+            'https://wp.example.test/wp-json/' => Http::response(['name' => 'Public store', 'site_logo' => 0,
+                'site_icon_url' => 'https://wp.example.test/uploads/icon.png', 'routes' => ['private' => 'not-forwarded']]),
+        ]);
+
+        $this->getJson('/api/v1/branding')->assertOk()
+            ->assertExactJson(['name' => 'Public store', 'logoUrl' => 'https://wp.example.test/uploads/icon.png']);
+    }
 }
