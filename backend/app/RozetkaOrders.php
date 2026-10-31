@@ -165,6 +165,7 @@ class RozetkaOrders
             'source' => 'rozetka', 'products' => $products,
             'carrier' => OrderDelivery::rozetkaCarrier($delivery), 'deliveryStatus' => OrderDelivery::rozetkaStatus($order['status'], $tracking),
             'trackingNumber' => $tracking, 'adminUrl' => null,
+            'contact' => ['email' => (string) ($order['user']['email'] ?? ''), 'phone' => (string) ($order['user_phone'] ?? '')],
         ];
     }
 

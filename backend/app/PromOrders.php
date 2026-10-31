@@ -177,6 +177,7 @@ class PromOrders
             'carrier' => OrderDelivery::promCarrier($order), 'deliveryStatus' => OrderDelivery::promStatus($order),
             'trackingNumber' => OrderDelivery::trackingNumber($order['delivery_provider_data']['declaration_number'] ?? null),
             'adminUrl' => 'https://my.prom.ua/cms/order/edit/'.$order['id'],
+            'contact' => ['email' => (string) ($order['email'] ?? ''), 'phone' => (string) ($order['phone'] ?? '')],
         ];
     }
 

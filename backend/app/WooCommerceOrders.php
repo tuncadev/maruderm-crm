@@ -126,6 +126,7 @@ class WooCommerceOrders
                     $source = strtolower($order['created_via']);
                 }
                 $rows[] = [...$this->summary($order),
+                    'contact' => ['email' => (string) ($order['billing']['email'] ?? ''), 'phone' => (string) ($order['billing']['phone'] ?? '')],
                     'paymentMethod' => (string) ($order['payment_method_title'] ?? ''),
                     'shippingMethods' => array_values(array_map(fn ($line) => (string) ($line['method_title'] ?? ''), $order['shipping_lines'] ?? [])),
                     'paymentStatus' => $stage === 'refunded' ? 'refunded' : (! empty($order['date_paid_gmt']) || $stage === 'paid' ? 'paid' : 'unrecorded'),

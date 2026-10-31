@@ -252,26 +252,6 @@
     "roles": "Staff roles",
     "requestNote": "Root reviews this request. The person receives a single-use email link to set their password."
   },
-  "customers": {
-    "intro": "Understand your customers and their purchase history.",
-    "total": "Customers in total",
-    "newThisMonth": "+{count} this month",
-    "returning": "Returning customers",
-    "lifetime": "Average lifetime spend",
-    "allChannels": "Across all channels",
-    "segment": "Segment",
-    "all": "All",
-    "location": "Location",
-    "orders": "Orders",
-    "spend": "Total spend",
-    "lastOrder": "Last order"
-  },
-  "segments": {
-    "vip": "VIP",
-    "returning": "Returning",
-    "new": "New",
-    "atRisk": "At risk"
-  },
   "products": {
     "intro": "Catalog from WooCommerce, with available and reserved stock shown separately.",
     "layout": "Layout",

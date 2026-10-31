@@ -5,7 +5,7 @@ import { MarketplacesApi, type PromProfile } from '../../core/marketplaces';
 import { LocaleService } from '../../core/locale';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 
-@Component({selector:'crm-marketplaces',imports:[RouterLink],host: { class: 'mx-auto block max-w-7xl text-zinc-900 dark:text-zinc-100' },template:`
+@Component({selector:'crm-marketplaces',imports:[RouterLink],host: { class: 'block w-full text-zinc-900 dark:text-zinc-100' },template:`
   <div class="prom-surface box-border"><div class="page-heading box-border mt-2 mb-8 mx-0"><h1 class="box-border text-2xl font-medium tracking-tight leading-tight mt-0 mb-3 mx-0">{{copy().title}}</h1><p class="box-border text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 mt-0 mb-4 mx-0">{{copy().intro}}</p></div>
   @if(error()){<p class="feedback error box-border text-sm leading-relaxed text-red-700 dark:text-red-300 mt-0 mb-4 rounded-md bg-zinc-100 dark:bg-zinc-800 wrap-anywhere py-3 px-4 mx-0 border border-solid border-zinc-200 dark:border-zinc-800" role="alert">{{copy().loadError}}</p><button class="secondary box-border text-sm leading-normal min-h-10 min-w-6 rounded-md cursor-pointer bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 py-2 px-3 border border-solid border-zinc-200 dark:border-zinc-800 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:dark:outline-blue-400 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default" (click)="load()">{{copy().retry}}</button>}
   @if(loading()){<p role="status" class="box-border text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 mt-0 mb-4 mx-0">{{copy().loading}}</p>}

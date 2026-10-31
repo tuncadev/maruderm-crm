@@ -1,8 +1,8 @@
 // Literal Tailwind class strings from the approved Atelier design, shared by every screen.
 // Keep each string complete so Tailwind's source scan sees every utility.
 export const UI = {
-  page: 'mx-auto block max-w-7xl',
-  narrowPage: 'mx-auto block max-w-5xl',
+  page: 'block w-full',
+  narrowPage: 'block w-full',
   card: 'rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 in-[.crm-glass]:bg-white/30 in-[.crm-glass]:backdrop-blur-md dark:in-[.crm-glass]:bg-zinc-900/30',
   cardLink: 'block rounded-xl border border-zinc-200 bg-white p-5 hover:border-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700 dark:focus-visible:outline-blue-400 in-[.crm-glass]:bg-white/30 in-[.crm-glass]:backdrop-blur-md dark:in-[.crm-glass]:bg-zinc-900/30',
   h1: 'mt-1 text-2xl font-semibold tracking-tight',

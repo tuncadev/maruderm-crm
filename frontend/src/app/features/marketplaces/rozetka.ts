@@ -22,7 +22,7 @@ const STATUS_TONES: Record<string, Tone> = { connected: 'green', partial: 'amber
   selector: 'crm-rozetka-settings',
   imports: [FormsModule, RouterLink, Icon, ToneBadge],
   templateUrl: './rozetka.html',
-  host: { class: 'mx-auto block max-w-5xl' },
+  host: { class: 'block w-full' },
 })
 export class RozetkaSettings implements OnDestroy {
   private readonly api = inject(RozetkaApi);

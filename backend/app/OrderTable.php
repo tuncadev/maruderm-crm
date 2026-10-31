@@ -69,7 +69,8 @@ class OrderTable
         $page = min((int) ($filters['page'] ?? 1), $last);
 
         return [
-            'orders' => array_slice($rows, ($page - 1) * $size, $size), 'statuses' => $statuses, 'counts' => $counts,
+            // Customer contacts feed the Customers directory only; the order list shows them in each order's details.
+            'orders' => array_map(fn (array $row): array => array_diff_key($row, ['contact' => true]), array_slice($rows, ($page - 1) * $size, $size)), 'statuses' => $statuses, 'counts' => $counts,
             'page' => $page, 'perPage' => $size, 'total' => $total, 'lastPage' => $last,
         ];
     }

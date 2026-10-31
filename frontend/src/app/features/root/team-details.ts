@@ -16,7 +16,7 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
 import { UI } from '../../shared/ui';
 import { ACCOUNT_TONES, ToneBadge } from '../../shared/tone-badge';
 
-@Component({ selector: 'crm-team-details', imports: [CrmTable, UserLabel, RoleBadge, Icon, RouterLink, ToneBadge], templateUrl: './team-details.html', host: { class: 'mx-auto block max-w-7xl' } })
+@Component({ selector: 'crm-team-details', imports: [CrmTable, UserLabel, RoleBadge, Icon, RouterLink, ToneBadge], templateUrl: './team-details.html', host: { class: 'block w-full' } })
 export class TeamDetails {
   private readonly locale = inject(LocaleService);
   protected readonly auth = inject(Auth);

@@ -24,7 +24,7 @@ const STATUS_TONES: Record<string, Tone> = { connected: 'green', partial: 'amber
   selector: 'crm-nova-poshta-settings',
   imports: [FormsModule, RouterLink, Icon, ToneBadge],
   templateUrl: './nova-poshta.html',
-  host: { class: 'mx-auto block max-w-5xl' },
+  host: { class: 'block w-full' },
 })
 export class NovaPoshtaSettings implements OnDestroy {
   private readonly api = inject(ShippingApi);

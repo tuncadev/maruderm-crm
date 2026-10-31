@@ -28,7 +28,7 @@ const shiftDate = (date: string, days: number): string => new Date(Date.parse(da
   selector: 'crm-staff-reports',
   imports: [Icon, SalesChart, CrmTable, ToneBadge],
   templateUrl: './reports.html',
-  host: { class: 'mx-auto block max-w-7xl' },
+  host: { class: 'block w-full' },
 })
 export class StaffReports {
   private readonly locale = inject(LocaleService);

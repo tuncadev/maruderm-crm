@@ -6,6 +6,7 @@ import { Auth } from './core/auth';
 const shell = () => import('./shared/app-shell').then((m) => m.AppShell);
 const samples = () => import('./features/store/sample-pages');
 const orders = () => import('./features/store/orders').then(m => m.Orders);
+const customers = () => import('./features/store/customers').then(m => m.Customers);
 const products = () => import('./features/store/products').then(m => m.Products);
 // Store pages are Administrator-only in the staff workspace; the API also enforces this.
 // canMatch runs before the parent's staffGuard, so on a fresh load or refresh the session must be restored first.
@@ -23,7 +24,7 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', loadComponent: () => import('./features/root/home').then(m => m.RootHome) },
       { path: 'orders', loadComponent: orders },
-      { path: 'customers', loadComponent: () => samples().then(m => m.SampleCustomers) },
+      { path: 'customers', loadComponent: customers },
       { path: 'products', loadComponent: products },
       { path: 'audit', loadComponent: () => samples().then(m => m.SampleAudit) },
       { path: 'integrations', loadComponent: () => import('./features/root/integrations-hub').then(m => m.IntegrationsHub) },
@@ -57,7 +58,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', loadComponent: () => import('./features/staff/team').then(m => m.StaffTeam) },
       { path: 'team', loadComponent: () => import('./features/staff/team').then(m => m.StaffTeam) },
       { path: 'orders', canMatch: [administrator], loadComponent: orders },
-      { path: 'customers', canMatch: [administrator], loadComponent: () => samples().then(m => m.SampleCustomers) },
+      { path: 'customers', canMatch: [administrator], loadComponent: customers },
       { path: 'products', canMatch: [administrator], loadComponent: products },
       { path: 'reports', canMatch: [administrator], loadComponent: () => import('./features/staff/reports').then(m => m.StaffReports) },
       { path: '**', redirectTo: '' },

@@ -6,7 +6,7 @@ import { LocaleService } from '../../core/locale';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 
 @Component({
-  selector: 'crm-ai-integrations', imports: [RouterLink], host: { class: 'mx-auto block max-w-7xl text-zinc-900 dark:text-zinc-100' },
+  selector: 'crm-ai-integrations', imports: [RouterLink], host: { class: 'block w-full text-zinc-900 dark:text-zinc-100' },
   template: `
     <div class="page-heading box-border flex items-center justify-between mt-2 mb-6 mx-0 gap-6 max-md:items-start max-md:flex-col max-md:gap-4"><div class="box-border"><span class="eyebrow box-border block text-blue-700 dark:text-blue-300 text-xs mb-3">{{copy().rootOnly}}</span><h1 class="box-border text-2xl font-medium tracking-tight mt-0 mb-3 mx-0 max-md:text-2xl">{{copy().title}}</h1><p class="box-border text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed mt-0 mb-4 mx-0">{{copy().intro}}</p></div></div>
     <p class="security-note box-border text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed mt-0 mb-6 bg-zinc-100 dark:bg-zinc-800 rounded-md py-3 px-4 mx-0 border border-solid border-zinc-200 dark:border-zinc-800 max-md:py-3 max-md:px-4">{{copy().security}}</p>
