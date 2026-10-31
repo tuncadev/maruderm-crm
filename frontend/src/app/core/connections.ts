@@ -6,7 +6,7 @@ import { RozetkaApi, type RozetkaIntegration } from './rozetka';
 import { ShippingApi, type NovaPoshtaIntegration } from './shipping';
 import { StoreApi, type StoreIntegration } from './store';
 
-export type ConnectionKey = 'woocommerce' | 'prom' | 'rozetka' | 'nova_poshta' | AiProvider;
+export type ConnectionKey = 'woocommerce' | 'prom' | 'rozetka' | 'kasta' | 'eva' | 'nova_poshta' | AiProvider;
 export type ConnectionState = 'connected' | 'partial' | 'untested' | 'disabled' | 'rejected' | 'server';
 export interface ConnectionHealth {
   key: ConnectionKey;
@@ -35,6 +35,9 @@ export class ConnectionsHealth {
         ...(store.status === 'fulfilled' ? [this.fromStore(store.value)] : []),
         ...(prom.status === 'fulfilled' ? [this.fromProm(prom.value)] : []),
         ...(rozetka.status === 'fulfilled' ? [this.fromRozetka(rozetka.value)] : []),
+        // Owner request 2026-10-31: EVA and Kasta settings pages are in design preview; no stored connection yet.
+        { key: 'kasta', name: 'Kasta', kind: 'marketplace', state: 'disabled', route: '/root/marketplace-integrations/kasta' },
+        { key: 'eva', name: 'EVA', kind: 'marketplace', state: 'disabled', route: '/root/marketplace-integrations/eva' },
         ...(shipping.status === 'fulfilled' ? [this.fromShipping(shipping.value)] : []),
         ...(ai.status === 'fulfilled' ? ai.value.map(item => this.fromAi(item)) : []),
       ]);

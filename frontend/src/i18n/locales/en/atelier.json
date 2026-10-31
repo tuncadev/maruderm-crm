@@ -218,7 +218,9 @@
       "anthropic": "Claude API credentials, workspace and default model",
       "gemini": "Gemini Developer API credentials and default model",
       "nova_poshta": "Sender, sender branch and parcel defaults; directory reads only",
-      "rozetka": "Seller API account and order access, read only"
+      "rozetka": "Seller API account and order access, read only",
+      "eva": "Seller API account and order access, read only",
+      "kasta": "Supplier API key and order access, read only"
     },
     "points": {
       "store": {
@@ -259,6 +261,16 @@
         "one": "One encrypted seller login for the Rozetka Seller API.",
         "two": "The connection test signs in and reads one page of orders.",
         "three": "Nothing is ever written to Rozetka from the CRM."
+      },
+      "eva": {
+        "one": "One encrypted API key for the EVA seller account.",
+        "two": "The connection test reads one page of orders.",
+        "three": "Nothing is ever written to EVA from the CRM."
+      },
+      "kasta": {
+        "one": "One encrypted API key for the Kasta supplier account.",
+        "two": "The connection test reads one page of orders.",
+        "three": "Nothing is ever written to Kasta from the CRM."
       }
     }
   },

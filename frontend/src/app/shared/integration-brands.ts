@@ -18,6 +18,8 @@ export const INTEGRATION_BRANDS: Record<ConnectionKey, IntegrationBrand> = {
   woocommerce: { logo: '/assets/integrations/woocommerce.svg', card: 'border-s-purple-700 dark:border-s-purple-500', band: 'bg-purple-700 text-white', line: 'border-y-purple-700/20 dark:border-y-purple-500/30' },
   prom: { logo: '/assets/integrations/prom.svg', card: 'border-s-violet-600 dark:border-s-violet-400', band: 'bg-violet-700 text-white', line: 'border-y-violet-600/20 dark:border-y-violet-400/30' },
   rozetka: { logo: '/assets/integrations/rozetka.png', card: 'border-s-green-600 dark:border-s-green-500', band: 'bg-green-700 text-white', line: 'border-y-green-600/20 dark:border-y-green-500/30' },
+  kasta: { logo: '/assets/integrations/kasta.svg', card: 'border-s-rose-600 dark:border-s-rose-400', band: 'bg-rose-700 text-white', line: 'border-y-rose-600/20 dark:border-y-rose-400/30' },
+  eva: { logo: '/assets/integrations/eva.svg', card: 'border-s-lime-700 dark:border-s-lime-500', band: 'bg-lime-800 text-white', line: 'border-y-lime-700/20 dark:border-y-lime-500/30' },
   nova_poshta: { logo: '/assets/integrations/nova-poshta.png', card: 'border-s-red-600 dark:border-s-red-500', band: 'bg-red-600 text-white' },
   openai: { logo: '/assets/integrations/openai.svg', card: 'border-s-zinc-900 dark:border-s-zinc-100', band: 'bg-zinc-900 text-white' },
   anthropic: { logo: '/assets/integrations/anthropic.svg', card: 'border-s-orange-700 dark:border-s-orange-500', band: 'bg-orange-700 text-white' },

@@ -18,6 +18,8 @@ const CATEGORIES: { key: Category; items: CardKey[] }[] = [
 const NAMES: Record<CardKey, string> = {
   woocommerce: 'WooCommerce', prom: 'Prom.ua', rozetka: 'Rozetka', nova_poshta: 'Nova Poshta', kasta: 'Kasta', eva: 'EVA', meest: 'Meest', ukrposhta: 'Ukrposhta', checkbox: 'Checkbox', vchasno: 'Vchasno',
 };
+// EVA and Kasta have Root settings pages before they report a stored status.
+const PLANNED_ROUTES: Partial<Record<PlannedKey, string>> = { kasta: '/root/marketplace-integrations/kasta', eva: '/root/marketplace-integrations/eva' };
 const ROUTES: Record<SourceKey, string> = {
   woocommerce: '/root/integrations/woocommerce', prom: '/root/marketplace-integrations/prom',
   rozetka: '/root/marketplace-integrations/rozetka', nova_poshta: '/root/integrations/nova-poshta',
@@ -107,7 +109,7 @@ export class SourceStatusCards {
       const item = items.find(entry => entry.key === key);
       const current: Level = item ? level(item) : 'unavailable';
       return {
-        key, name: NAMES[key], logo: LOGOS[key], route: item ? ROUTES[item.key] : null, planned: !item,
+        key, name: NAMES[key], logo: LOGOS[key], route: item ? ROUTES[item.key] : PLANNED_ROUTES[key as PlannedKey] ?? null, planned: !item,
         dot: LEVEL_DOTS[current], state: copy.states[current],
         // Owner request 2026-10-31: gray cards carry a small "Request connection" line.
         request: current === 'disabled' || current === 'unavailable',

@@ -218,7 +218,9 @@
       "anthropic": "Claude API kimlik bilgileri, çalışma alanı ve varsayılan model",
       "gemini": "Gemini Developer API kimlik bilgileri ve varsayılan model",
       "nova_poshta": "Gönderici, gönderim şubesi ve koli varsayılanları; yalnızca dizin okuma",
-      "rozetka": "Seller API hesabı ve sipariş erişimi, yalnızca okuma"
+      "rozetka": "Seller API hesabı ve sipariş erişimi, yalnızca okuma",
+      "eva": "Satıcı API hesabı ve sipariş erişimi, yalnızca okuma",
+      "kasta": "Tedarikçi API anahtarı ve sipariş erişimi, yalnızca okuma"
     },
     "points": {
       "store": {
@@ -259,6 +261,16 @@
         "one": "Rozetka Seller API için tek bir şifrelenmiş satıcı girişi.",
         "two": "Bağlantı testi oturum açar ve bir sayfa sipariş okur.",
         "three": "CRM, Rozetka'ya hiçbir zaman veri yazmaz."
+      },
+      "eva": {
+        "one": "EVA satıcı hesabı için şifrelenmiş tek bir API anahtarı.",
+        "two": "Bağlantı testi bir sayfa sipariş okur.",
+        "three": "CRM, EVA’ya asla bir şey yazmaz."
+      },
+      "kasta": {
+        "one": "Kasta tedarikçi hesabı için şifrelenmiş tek bir API anahtarı.",
+        "two": "Bağlantı testi bir sayfa sipariş okur.",
+        "three": "CRM, Kasta’ya asla bir şey yazmaz."
       }
     }
   },

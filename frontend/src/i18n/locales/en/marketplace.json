@@ -145,5 +145,53 @@
     "conflict": "These settings were changed elsewhere. Reload the page and try again.",
     "validationError": "Some values are not valid. Check the fields.",
     "requestError": "The settings could not be saved. Try again."
+  },
+  "keyed": {
+    "preview": "Design preview",
+    "previewSaved": "Preview only: nothing was saved. Saving is connected after you approve this page.",
+    "connection": "Seller API connection",
+    "apiKey": "API key",
+    "optional": "optional",
+    "accountLabel": "Account name",
+    "accountLabelHint": "Shown in the CRM next to orders from this account.",
+    "apiUrl": "API address",
+    "security": "The API key is encrypted on the server and never shown again after saving. The CRM only reads from the marketplace.",
+    "test": "Test connection",
+    "testHint": "Save the key first, then run the test.",
+    "saveFirst": "Save your changes before testing.",
+    "save": "Save settings",
+    "statuses": {
+      "not_connected": "Not connected",
+      "not_tested": "Not tested"
+    },
+    "checks": {
+      "login": "Sign in",
+      "orders": "Orders (read)",
+      "products": "Products (read)"
+    },
+    "scopeTitle": "What the CRM will do",
+    "scope": {
+      "orders": "Read new and updated orders for the Orders and Overview pages.",
+      "products": "Read product names, prices and stock to match order lines.",
+      "readOnly": "Never change orders, products, prices or shipments on the marketplace."
+    }
+  },
+  "eva": {
+    "title": "EVA",
+    "intro": "Seller account used to read EVA marketplace orders. The CRM only reads from EVA and never changes orders, products or shipments.",
+    "apiKeyHint": "The API token from the EVA seller cabinet › Settings › API.",
+    "sellerId": "Seller ID",
+    "sellerIdHint": "Your shop or seller number in the EVA seller cabinet.",
+    "apiUrl": "Provided by EVA with the API access",
+    "cabinet": "EVA confirms the API address when it grants API access."
+  },
+  "kasta": {
+    "title": "Kasta",
+    "intro": "Supplier account used to read Kasta orders. The CRM only reads from Kasta and never changes orders, products or shipments.",
+    "apiKeyHint": "The API key from Kasta Hub › Settings › API.",
+    "sellerId": "Supplier ID",
+    "sellerIdHint": "Your supplier number in Kasta Hub.",
+    "apiUrl": "https://hub.kasta.ua/api",
+    "cabinet": "Kasta Hub is the supplier cabinet at hub.kasta.ua."
   }
 }

@@ -145,5 +145,53 @@
     "conflict": "Bu ayarlar başka bir yerde değiştirildi. Sayfayı yenileyip tekrar deneyin.",
     "validationError": "Bazı değerler geçersiz. Alanları kontrol edin.",
     "requestError": "Ayarlar kaydedilemedi. Tekrar deneyin."
+  },
+  "keyed": {
+    "preview": "Tasarım önizlemesi",
+    "previewSaved": "Yalnızca önizleme: hiçbir şey kaydedilmedi. Kaydetme, bu sayfayı onayladıktan sonra bağlanacak.",
+    "connection": "Satıcı API bağlantısı",
+    "apiKey": "API anahtarı",
+    "optional": "isteğe bağlı",
+    "accountLabel": "Hesap adı",
+    "accountLabelHint": "CRM’de bu hesaptan gelen siparişlerin yanında gösterilir.",
+    "apiUrl": "API adresi",
+    "security": "API anahtarı sunucuda şifrelenir ve kaydedildikten sonra bir daha gösterilmez. CRM pazaryerinden yalnızca okuma yapar.",
+    "test": "Bağlantıyı test et",
+    "testHint": "Önce anahtarı kaydedin, sonra testi çalıştırın.",
+    "saveFirst": "Test etmeden önce değişikliklerinizi kaydedin.",
+    "save": "Ayarları kaydet",
+    "statuses": {
+      "not_connected": "Bağlı değil",
+      "not_tested": "Test edilmedi"
+    },
+    "checks": {
+      "login": "Oturum açma",
+      "orders": "Siparişler (okuma)",
+      "products": "Ürünler (okuma)"
+    },
+    "scopeTitle": "CRM ne yapacak",
+    "scope": {
+      "orders": "Siparişler ve Genel Bakış sayfaları için yeni ve güncellenen siparişleri okur.",
+      "products": "Sipariş satırlarını eşleştirmek için ürün adlarını, fiyatlarını ve stoklarını okur.",
+      "readOnly": "Pazaryerindeki siparişleri, ürünleri, fiyatları veya gönderileri asla değiştirmez."
+    }
+  },
+  "eva": {
+    "title": "EVA",
+    "intro": "EVA pazaryeri siparişlerini okumak için kullanılan satıcı hesabı. CRM EVA’dan yalnızca okuma yapar; siparişleri, ürünleri veya gönderileri asla değiştirmez.",
+    "apiKeyHint": "EVA satıcı paneli › Ayarlar › API bölümündeki API belirteci.",
+    "sellerId": "Satıcı kimliği",
+    "sellerIdHint": "EVA satıcı panelindeki mağaza veya satıcı numaranız.",
+    "apiUrl": "API erişimiyle birlikte EVA tarafından verilir",
+    "cabinet": "EVA, API erişimi verdiğinde API adresini onaylar."
+  },
+  "kasta": {
+    "title": "Kasta",
+    "intro": "Kasta siparişlerini okumak için kullanılan tedarikçi hesabı. CRM Kasta’dan yalnızca okuma yapar; siparişleri, ürünleri veya gönderileri asla değiştirmez.",
+    "apiKeyHint": "Kasta Hub › Ayarlar › API bölümündeki API anahtarı.",
+    "sellerId": "Tedarikçi kimliği",
+    "sellerIdHint": "Kasta Hub’daki tedarikçi numaranız.",
+    "apiUrl": "https://hub.kasta.ua/api",
+    "cabinet": "Kasta Hub, hub.kasta.ua adresindeki tedarikçi panelidir."
   }
 }
