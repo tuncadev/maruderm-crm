@@ -34,7 +34,10 @@ class BrandingTest extends TestCase
 
     public function test_wordpress_failure_returns_a_safe_response(): void
     {
-        config(['services.wordpress.branding_url' => 'https://wp.example.test/unavailable', 'services.wordpress.crm_key' => null]);
+        config(['services.wordpress.branding_url' => 'https://wp.example.test/unavailable', 'services.wordpress.crm_key' => null,
+            'services.woocommerce.url' => null]);
+        Cache::flush();
+        Http::preventStrayRequests();
         Http::fake(['https://wp.example.test/unavailable' => Http::response('private server detail', 500)]);
 
         $this->getJson('/api/v1/branding')->assertStatus(503)
@@ -43,7 +46,10 @@ class BrandingTest extends TestCase
 
     public function test_missing_logo_allows_the_wordpress_name_to_be_used(): void
     {
-        config(['services.wordpress.branding_url' => 'https://wp.example.test/no-logo', 'services.wordpress.crm_key' => null]);
+        config(['services.wordpress.branding_url' => 'https://wp.example.test/no-logo', 'services.wordpress.crm_key' => null,
+            'services.woocommerce.url' => null]);
+        Cache::flush();
+        Http::preventStrayRequests();
         Http::fake(['https://wp.example.test/no-logo' => Http::response(['name' => 'Another store'])]);
 
         $this->getJson('/api/v1/branding')->assertOk()
