@@ -332,7 +332,17 @@
     "notice": "Overview and Orders use website, Prom.ua and Rozetka data. Other menu pages remain design samples. Metrics use Europe/Kyiv dates and refresh within 30 seconds.",
     "unavailable": "Overview could not be loaded. No sample figures are substituted.",
     "promUnavailable": "Prom.ua orders could not be loaded, so these figures leave them out.",
-    "rozetkaUnavailable": "Rozetka orders could not be loaded, so these figures leave them out."
+    "rozetkaUnavailable": "Rozetka orders could not be loaded, so these figures leave them out.",
+    "screenOptions": "Screen options",
+    "showPanels": "Show on overview",
+    "resetLayout": "Reset layout",
+    "layoutHint": "Drag a panel by its handle, or use its arrow buttons, to change the order. Your layout is saved in this browser.",
+    "keyFigures": "Key figures",
+    "dragPanel": "Drag to move {panel}",
+    "moveUp": "Move {panel} up",
+    "moveDown": "Move {panel} down",
+    "panelMoved": "{panel} moved to position {position}",
+    "allHidden": "All panels are hidden. Turn them back on in Screen options."
   },
   "overviewCurrency": "Currency",
   "overviewBreakdown": "Order status breakdown",

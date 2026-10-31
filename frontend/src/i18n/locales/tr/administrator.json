@@ -332,7 +332,17 @@
     "notice": "Genel bakış ve Siparişler web sitesi, Prom.ua ve Rozetka verilerini kullanır. Diğer menü sayfaları tasarım örneği olarak kalır. Metrikler Europe/Kyiv tarihlerini kullanır ve 30 saniye içinde yenilenir.",
     "unavailable": "Genel bakış yüklenemedi. Örnek rakamlarla değiştirilmez.",
     "promUnavailable": "Prom.ua siparişleri yüklenemedi, bu yüzden bu rakamlar onları içermiyor.",
-    "rozetkaUnavailable": "Rozetka siparişleri yüklenemedi, bu yüzden bu rakamlar onları içermiyor."
+    "rozetkaUnavailable": "Rozetka siparişleri yüklenemedi, bu yüzden bu rakamlar onları içermiyor.",
+    "screenOptions": "Ekran seçenekleri",
+    "showPanels": "Genel bakışta göster",
+    "resetLayout": "Düzeni sıfırla",
+    "layoutHint": "Sırayı değiştirmek için bir paneli tutamacından sürükleyin veya ok düğmelerini kullanın. Düzeniniz bu tarayıcıda kaydedilir.",
+    "keyFigures": "Temel göstergeler",
+    "dragPanel": "{panel} panelini taşımak için sürükleyin",
+    "moveUp": "{panel} panelini yukarı taşı",
+    "moveDown": "{panel} panelini aşağı taşı",
+    "panelMoved": "{panel} {position}. sıraya taşındı",
+    "allHidden": "Tüm paneller gizli. Ekran seçeneklerinden yeniden açın."
   },
   "overviewCurrency": "Para birimi",
   "overviewBreakdown": "Sipariş durumu dağılımı",

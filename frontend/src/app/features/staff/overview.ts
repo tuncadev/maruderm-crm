@@ -15,12 +15,20 @@ import { CrmTable } from '../../shared/table';
 import { ORDER_TONES, ToneBadge } from '../../shared/tone-badge';
 import { DOTS, TONES, UI, type Tone } from '../../shared/ui';
 
+type Panel = 'kpis' | 'sales' | 'attention' | 'recent' | 'breakdown';
+const PANELS: readonly Panel[] = ['kpis', 'sales', 'attention', 'recent', 'breakdown'];
+// Column spans in the three-column grid; grid-flow-dense packs narrow panels into gaps after reordering.
+const SPANS: Record<Panel, string> = { kpis: 'xl:col-span-3', sales: 'xl:col-span-2', attention: '', recent: 'xl:col-span-2', breakdown: '' };
+interface Layout { order: Panel[]; hidden: Panel[]; }
+
 // Live store overview for Administrator, built from the WooCommerce overview and recent orders.
+// Panels can be reordered (drag handle, or the move buttons for keyboard users) and hidden from Screen options,
+// as on a WordPress dashboard; the layout is a per-browser convenience kept in localStorage.
 @Component({
   selector: 'crm-staff-overview',
   imports: [RouterLink, Icon, SalesChart, CrmTable, ToneBadge],
   templateUrl: './overview.html',
-  host: { class: 'mx-auto block max-w-7xl' },
+  host: { class: 'block w-full' },
 })
 export class StaffOverview {
   protected readonly auth = inject(Auth);
@@ -37,6 +45,16 @@ export class StaffOverview {
   protected readonly live = computed(() => TRANSLATIONS[this.locale.language()].administrator.liveOrders);
   protected readonly today = computed(() => longDate(this.locale.language()));
   protected readonly hello = computed(() => greeting(this.copy().greetings, this.auth.user()?.name.split(' ')[0] || this.auth.user()?.username || ''));
+  protected readonly panels = PANELS;
+  protected readonly spans = SPANS;
+  protected readonly layout = signal<Layout>({ order: [...PANELS], hidden: [] });
+  protected readonly hidden = computed(() => this.layout().hidden);
+  protected readonly shown = computed(() => this.layout().order.filter(panel => !this.layout().hidden.includes(panel)));
+  protected readonly optionsOpen = signal(false);
+  protected readonly armed = signal<Panel | null>(null);
+  protected readonly dragging = signal<Panel | null>(null);
+  protected readonly dropTarget = signal<Panel | null>(null);
+  protected readonly announcement = signal('');
   protected readonly recent = signal<OrderSummary[]>([]);
   protected readonly recentFailed = signal(false);
   protected readonly group = this.overview.group;
@@ -78,6 +96,66 @@ export class StaffOverview {
     effect(() => { document.title = `${this.copy().nav.overview} | ${branding.name()} CRM`; });
     void this.overview.load();
     void this.loadRecent();
+    effect(() => { const id = this.auth.user()?.id; if (id) this.layout.set(this.readLayout(id)); });
+  }
+
+  protected title(panel: Panel): string {
+    const copy = this.copy().overview;
+    return { kpis: this.data().keyFigures, sales: copy.salesTitle, attention: copy.attention, recent: copy.recentOrders, breakdown: copy.breakdown }[panel];
+  }
+  protected setVisible(panel: Panel, visible: boolean): void {
+    const hidden = this.layout().hidden.filter(item => item !== panel);
+    this.save({ ...this.layout(), hidden: visible ? hidden : [...hidden, panel] });
+  }
+  protected resetLayout(): void { this.save({ order: [...PANELS], hidden: [] }); }
+  /** Moves a panel one place among the visible panels; hidden panels keep their slots. */
+  protected move(panel: Panel, step: -1 | 1): void {
+    const shown = this.shown();
+    const target = shown[shown.indexOf(panel) + step];
+    if (target) this.place(panel, target, step > 0);
+  }
+  protected dragStart(panel: Panel, event: DragEvent): void {
+    this.dragging.set(panel);
+    event.dataTransfer?.setData('text/plain', panel);
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+  }
+  protected dragOver(panel: Panel, event: DragEvent): void {
+    if (!this.dragging()) return;
+    event.preventDefault();
+    this.dropTarget.set(panel);
+  }
+  protected drop(panel: Panel, event: DragEvent): void {
+    event.preventDefault();
+    const moving = this.dragging();
+    if (moving && moving !== panel) {
+      const order = this.layout().order;
+      this.place(moving, panel, order.indexOf(moving) < order.indexOf(panel));
+    }
+    this.dragEnd();
+  }
+  protected dragEnd(): void { this.dragging.set(null); this.dropTarget.set(null); this.armed.set(null); }
+
+  private place(panel: Panel, target: Panel, after: boolean): void {
+    const order = this.layout().order.filter(item => item !== panel);
+    order.splice(order.indexOf(target) + (after ? 1 : 0), 0, panel);
+    this.save({ ...this.layout(), order });
+    this.announcement.set(this.data().panelMoved.replace('{panel}', this.title(panel)).replace('{position}', String(this.shown().indexOf(panel) + 1)));
+  }
+  private storageKey(id: number): string { return `crm.overview.layout.${id}`; }
+  private readLayout(id: number): Layout {
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.storageKey(id)) || 'null') as Partial<Layout> | null;
+      const known = (list: unknown): Panel[] => Array.isArray(list) ? list.filter((item): item is Panel => PANELS.includes(item)) : [];
+      const order = [...new Set(known(saved?.order))];
+      return { order: [...order, ...PANELS.filter(panel => !order.includes(panel))], hidden: known(saved?.hidden) };
+    } catch {
+      return { order: [...PANELS], hidden: [] };
+    }
+  }
+  private save(layout: Layout): void {
+    this.layout.set(layout);
+    const id = this.auth.user()?.id;
+    try { if (id) localStorage.setItem(this.storageKey(id), JSON.stringify(layout)); } catch { /* storage unavailable: the layout lasts for this visit */ }
   }
 
   protected status(key: string): string {
