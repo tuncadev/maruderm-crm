@@ -137,4 +137,20 @@ class ServiceIntegrationSettingsTest extends TestCase
         Http::assertSent(fn (Request $request) => $request['fiscal'] === ['task' => 18] && $request->hasHeader('Authorization', 'prro-token'));
         Http::assertSentCount(1);
     }
+
+    public function test_checkbox_prefers_the_cashier_pin(): void
+    {
+        $this->actAs();
+        $this->putJson('/api/v1/service-integrations/checkbox', ['credentials' => ['license_key' => 'lic'], 'revision' => 0])->assertOk()->assertJsonPath('configured', false);
+        $this->putJson('/api/v1/service-integrations/checkbox', ['credentials' => ['pin_code' => '1234'], 'revision' => 1])->assertOk()->assertJsonPath('configured', true);
+        Http::fake([
+            'api.checkbox.in.ua/api/v1/cash-registers/info' => Http::response(['id' => 'r']),
+            'api.checkbox.in.ua/api/v1/cashier/signinPinCode' => Http::response(['access_token' => 'jwt']),
+            'api.checkbox.in.ua/api/v1/cashier/me' => Http::response(['id' => 'c']),
+            'api.checkbox.in.ua/api/v1/cashier/signout' => Http::response(null, 205),
+        ]);
+        $this->postJson('/api/v1/service-integrations/checkbox/test')->assertOk()->assertJsonPath('status', 'connected');
+        Http::assertSent(fn (Request $request) => str_ends_with($request->url(), '/cashier/signinPinCode') && $request['pin_code'] === '1234' && $request->hasHeader('X-License-Key', 'lic'));
+        Http::assertNotSent(fn (Request $request) => str_ends_with($request->url(), '/cashier/signin'));
+    }
 }

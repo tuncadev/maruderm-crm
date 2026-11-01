@@ -8,7 +8,7 @@ Wiki: https://wiki.checkbox.ua/uk/api/specification (not reachable from the buil
 | | |
 |---|---|
 | Base URL | `https://api.checkbox.in.ua/api/v1` (env `CHECKBOX_API_BASE_URL`). `api.checkbox.ua` is an alias (unverified). |
-| Credentials | **Cash register license key** (cabinet → Каси → ключ ліцензії), **cashier login + password** (or cashier PIN for AGENT-type registers). The cashier's KEP signing key must be set up in the Checkbox cabinet/agent. |
+| Credentials | **Cash register license key** (cabinet → Каси → ключ ліцензії) plus either the **cashier PIN code** (cabinet → Касири; used by the CRM when set) or the **cashier's own login + password** (not the my.checkbox.ua account). The cashier's KEP signing key must be set up in the Checkbox cabinet/agent. |
 | Sign-in | `POST /cashier/signin` `{"login","password"}` → `access_token` (JWT). PIN: `POST /cashier/signinPinCode` `{"pin_code"}` + `X-License-Key`. |
 | Sign-out | `POST /cashier/signout` (205) |
 | Auth headers | `Authorization: Bearer <access_token>` for cashier calls; `X-License-Key: <license key>` for register calls |
@@ -17,7 +17,7 @@ Wiki: https://wiki.checkbox.ua/uk/api/specification (not reachable from the buil
 
 ## CRM connection test (no fiscal side effect)
 1. `GET /cash-registers/info` with `X-License-Key` → the register (fiscal number, address, `is_test`/offline flags). Checks the license key.
-2. `POST /cashier/signin` → token; `GET /cashier/me` (Bearer) → cashier profile. Checks login/password.
+2. `POST /cashier/signinPinCode` `{"pin_code"}` + `X-License-Key` (or `POST /cashier/signin` `{login,password}`) → token; `GET /cashier/me` (Bearer) → cashier profile. Checks login/password.
 3. `POST /cashier/signout` to drop the token.
 Avoid `go-online`, `go-offline`, `ask-offline-codes`, `ping-tax-service` and anything that opens/closes shifts or creates receipts.
 

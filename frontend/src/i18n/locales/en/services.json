@@ -110,9 +110,13 @@
           "label": "Cash register licence key",
           "hint": "Checkbox cabinet › Cash registers › licence key."
         },
+        "pin_code": {
+          "label": "Cashier PIN code",
+          "hint": "Checkbox cabinet › Cashiers › PIN code. Used with the licence key; fill this or the login and password."
+        },
         "login": {
           "label": "Cashier login",
-          "hint": "The cashier who will issue receipts."
+          "hint": "Only if you don't use a PIN: the cashier's own login (not the cabinet account)."
         },
         "password": {
           "label": "Cashier password",

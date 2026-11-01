@@ -110,9 +110,13 @@
           "label": "Kasa lisans anahtarı",
           "hint": "Checkbox paneli › Kasalar › lisans anahtarı."
         },
+        "pin_code": {
+          "label": "Kasiyer PIN kodu",
+          "hint": "Checkbox paneli › Kasiyerler › PIN kodu. Lisans anahtarıyla kullanılır; bunu veya kullanıcı adı ile parolayı doldurun."
+        },
         "login": {
           "label": "Kasiyer kullanıcı adı",
-          "hint": "Fişleri kesecek kasiyer."
+          "hint": "Yalnızca PIN kullanmıyorsanız: kasiyerin kendi kullanıcı adı (panel hesabı değil)."
         },
         "password": {
           "label": "Kasiyer parolası",
