@@ -35,6 +35,9 @@ class ServiceIntegrationSettingsTest extends TestCase
         $this->actAs(RoleName::Administrator);
         foreach (['meest', 'ukrposhta', 'checkbox', 'vchasno'] as $provider) {
             $this->getJson("/api/v1/service-integrations/$provider")->assertForbidden();
+        }
+        // PUT and test share one per-user rate limit (5 a minute), so two providers cover the writes.
+        foreach (['ukrposhta', 'vchasno'] as $provider) {
             $this->putJson("/api/v1/service-integrations/$provider", ['revision' => 0])->assertForbidden();
             $this->postJson("/api/v1/service-integrations/$provider/test")->assertForbidden();
         }
