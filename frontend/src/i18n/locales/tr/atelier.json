@@ -81,7 +81,8 @@
     "store": "Mağaza",
     "marketplace": "Pazar yeri",
     "ai": "Yapay zekâ sağlayıcısı",
-    "shipping": "Kargo"
+    "shipping": "Kargo",
+    "fiscal": "Yazar kasa"
   },
   "greetings": {
     "morning": "Günaydın, {name}",
@@ -220,7 +221,11 @@
       "nova_poshta": "Gönderici, gönderim şubesi ve koli varsayılanları; yalnızca dizin okuma",
       "rozetka": "Seller API hesabı ve sipariş erişimi, yalnızca okuma",
       "eva": "Satıcı API hesabı ve sipariş erişimi, yalnızca okuma",
-      "kasta": "Tedarikçi API anahtarı ve sipariş erişimi, yalnızca okuma"
+      "kasta": "Tedarikçi API anahtarı ve sipariş erişimi, yalnızca okuma",
+      "meest": "Şubeler, ücretler, koliler ve takip için sözleşme girişi",
+      "ukrposhta": "eCom, takip ve karşı taraf anahtarları",
+      "checkbox": "Mali fişler için kasa lisansı ve kasiyer",
+      "vchasno": "Mali fişler için kasa belirteci"
     },
     "points": {
       "store": {
@@ -242,11 +247,17 @@
         "one": "Kargo API anahtarı sunucuda şifrelenir.",
         "two": "CRM yalnızca göndericileri, şehirleri ve şubeleri okur.",
         "three": "CRM henüz gönderi belgesi (TTN) oluşturmaz."
+      },
+      "fiscal": {
+        "one": "Kimlik bilgileri sunucuda şifrelenir.",
+        "two": "Bağlantı testleri yalnızca durumu okur; mali belge oluşturulmaz.",
+        "three": "Fişler yalnızca sahibin onayından sonra kesilecek."
       }
     },
     "storeSecurity": "Mağaza anahtarları sunucuda şifrelenir. CRM mağazaya yalnızca okuma istekleri gönderir.",
     "keySecurity": "Anahtarlar sunucuda şifrelenir. Kaydedildikten sonra bir daha gösterilmez.",
     "configure": "Yapılandır",
+    "cancel": "İptal",
     "rootManages": "Bağlantı ayarlarını Root yönetir",
     "groups": {
       "ai": "Yapay zekâ entegrasyonları",
@@ -271,6 +282,26 @@
         "one": "Kasta tedarikçi hesabı için şifrelenmiş tek bir API anahtarı.",
         "two": "Bağlantı testi bir sayfa sipariş okur.",
         "three": "CRM, Kasta’ya asla bir şey yazmaz."
+      },
+      "meest": {
+        "one": "Şifreli taşıyıcı kimlik bilgileri, taşıyıcı başına bir hesap.",
+        "two": "Bağlantı testi yalnızca dizinleri okur.",
+        "three": "CRM henüz gönderi oluşturmuyor."
+      },
+      "ukrposhta": {
+        "one": "Şifreli taşıyıcı kimlik bilgileri, taşıyıcı başına bir hesap.",
+        "two": "Bağlantı testi yalnızca dizinleri okur.",
+        "three": "CRM henüz gönderi oluşturmuyor."
+      },
+      "checkbox": {
+        "one": "Kimlik bilgileri sunucuda şifrelenir.",
+        "two": "Bağlantı testleri yalnızca durumu okur; mali belge oluşturulmaz.",
+        "three": "Fişler yalnızca sahibin onayından sonra kesilecek."
+      },
+      "vchasno": {
+        "one": "Kimlik bilgileri sunucuda şifrelenir.",
+        "two": "Bağlantı testleri yalnızca durumu okur; mali belge oluşturulmaz.",
+        "three": "Fişler yalnızca sahibin onayından sonra kesilecek."
       }
     }
   },

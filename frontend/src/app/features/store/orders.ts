@@ -10,7 +10,7 @@ import { OrdersApi, type OrderAddress, type OrderCounts, type OrderDetails, type
 import { TRANSLATIONS } from '../../../i18n/catalog';
 import { Icon, type IconName } from '../../shared/icon';
 import { CrmTable } from '../../shared/table';
-import { ORDER_TONES, PAYMENT_TONES, ToneBadge } from '../../shared/tone-badge';
+import { FISCAL_TONES, ORDER_TONES, PAYMENT_TONES, ToneBadge } from '../../shared/tone-badge';
 import { DOTS, TONES, UI } from '../../shared/ui';
 import { isMarketplace, ORDER_SOURCES } from '../../shared/order-sources';
 import { orderDate, orderMoney } from '../../shared/order-format';
@@ -51,7 +51,7 @@ const CARRIER_CHIPS: Record<string, string> = {
   nova_poshta: INTEGRATION_BRANDS.nova_poshta.band, ukrposhta: 'bg-amber-400 text-zinc-950', meest: 'bg-blue-800 text-white', rozetka: INTEGRATION_BRANDS.rozetka.band,
 };
 const PLAIN_CHIP = 'bg-zinc-700 text-white dark:bg-zinc-200 dark:text-zinc-900';
-type ChipGroup = 'status' | 'source' | 'carrier' | 'payment';
+type ChipGroup = 'status' | 'source' | 'carrier' | 'payment' | 'fiscal';
 interface Chip { value: string; label: string; count: number; on: boolean; pressed: string; logo?: string; dot?: string; }
 // Text columns start A→Z; dates and numbers start with the largest first, as in a WordPress list table.
 type SortColumn = 'source' | 'createdAt' | 'customer' | 'paymentStatus' | 'carrier' | 'itemCount' | 'total';
@@ -70,6 +70,10 @@ export class Orders {
   protected readonly ui = UI;
   protected readonly orderTones = ORDER_TONES;
   protected readonly paymentTones = PAYMENT_TONES;
+  protected readonly fiscalTones = FISCAL_TONES;
+  protected readonly fiscalStates = ['issued', 'probable', 'none'] as const;
+  /** True while Checkbox is connected and returned receipts; the column and its filter hide otherwise. */
+  protected readonly fiscalisation = signal(false);
   protected readonly carriers = ['nova_poshta', 'ukrposhta', 'meest', 'rozetka', 'pickup', 'courier', 'other'] as const;
   protected readonly sources = ORDER_SOURCES;
   protected readonly payments = ['paid', 'unrecorded', 'refunded'] as const;
@@ -85,7 +89,7 @@ export class Orders {
   /** One choice per CRM stage; several store/marketplace slugs can share a stage. */
   protected readonly stages = computed(() => [...new Map(this.statusOptions().map(option => [option.key, option])).values()]);
   /** Toggle chips: an empty group means every value is shown. */
-  protected readonly picked = signal<Record<ChipGroup, readonly string[]>>({ status: [], source: [], carrier: [], payment: [] });
+  protected readonly picked = signal<Record<ChipGroup, readonly string[]>>({ status: [], source: [], carrier: [], payment: [], fiscal: [] });
   protected readonly counts = signal<OrderCounts>({ statusKey: {}, source: {}, carrier: {}, paymentStatus: {} });
   protected readonly sort = signal<{ column: SortColumn; direction: 'asc' | 'desc' }>({ column: 'createdAt', direction: 'desc' });
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].atelier);
@@ -124,6 +128,10 @@ export class Orders {
   protected payment(state: string): string {
     const copy = this.live();
     return state === 'paid' ? copy.payment_paid : state === 'refunded' ? copy.payment_refunded : copy.payment_unrecorded;
+  }
+  protected fiscal(state: string): string {
+    const copy = this.live();
+    return state === 'issued' ? copy.fiscal_issued : state === 'probable' ? copy.fiscal_probable : copy.fiscal_none;
   }
   /** The store is shown by the site's own name (owner request 2026-10-30: no "WooCommerce" label on Orders). */
   protected source(key: string): string { return key === 'woocommerce' ? this.branding.name() : SOURCES[key] || key; }
@@ -182,6 +190,10 @@ export class Orders {
         const tone = PAYMENT_TONES[state];
         return chip('payment', state, this.payment(state), counts.paymentStatus[state] ?? 0, TONES[tone], { dot: DOTS[tone] });
       }) },
+      ...(this.fiscalisation() ? [{ key: 'fiscal' as const, icon: 'receipt' as IconName, label: live.fiscalisation, chips: this.fiscalStates.map(state => {
+        const tone = FISCAL_TONES[state];
+        return chip('fiscal', state, this.fiscal(state), counts.fiscal?.[state] ?? 0, TONES[tone], { dot: DOTS[tone] });
+      }) }] : []),
     ]).map(group => ({ ...group, active: picked[group.key].length > 0 }));
   });
   /** Pressed chips are filled and show a check mark, so the state never relies on colour alone. */
@@ -196,6 +208,7 @@ export class Orders {
     return [
       column('source', live.channel, 'source'), column('order', copy.orders.order, 'createdAt'), column('customer', copy.orders.customer, 'customer'),
       column('status', copy.orders.status), column('payment', live.paymentState, 'paymentStatus'), column('carrier', live.carrier, 'carrier'),
+      ...(this.fiscalisation() ? [column('fiscal', live.fiscalisation)] : []),
       column('items', copy.ordersPage.items, 'itemCount', true), column('total', copy.orders.total, 'total', true), column('actions', live.actions, undefined, true),
     ];
   });
@@ -226,7 +239,7 @@ export class Orders {
     try {
       const picked = this.picked();
       const statuses = picked.status.length ? this.statusOptions().filter(option => picked.status.includes(option.key)).map(option => option.slug) : [];
-      const columns = { paymentStatus: picked.payment.join(','), source: picked.source.join(','), carrier: picked.carrier.join(',') };
+      const columns = { paymentStatus: picked.payment.join(','), source: picked.source.join(','), carrier: picked.carrier.join(','), fiscal: picked.fiscal.join(',') };
       const { column: sort, direction } = this.sort();
       const data = await firstValueFrom(this.api.list({ page, search: this.search, statuses, columns, sort, direction }));
       if (current !== this.request) return;
@@ -236,6 +249,7 @@ export class Orders {
       this.total.set(data.total);
       this.statusOptions.set(data.statuses);
       if (data.counts) this.counts.set(data.counts);
+      this.fiscalisation.set(!!data.fiscalisation);
       this.promMissing.set(!!data.unavailableSources?.includes('prom'));
       this.rozetkaMissing.set(!!data.unavailableSources?.includes('rozetka'));
       this.missing.set(data.unavailableSources ?? []);

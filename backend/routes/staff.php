@@ -15,6 +15,7 @@ use App\Http\Controllers\PasswordLinkController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RozetkaIntegrationController;
+use App\Http\Controllers\ServiceIntegrationController;
 use App\Http\Controllers\ShippingIntegrationController;
 use App\Http\Controllers\StaffRequestController;
 use App\Http\Controllers\StoreIntegrationController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\UserManagementController;
 use App\Http\Middleware\ActiveStaff;
 use App\Http\Resources\StaffUserResource;
 use App\Models\User;
+use App\ServiceIntegrationSettings;
 use Illuminate\Support\Facades\Route;
 
 // Included by web.php so session cookies and Laravel request-forgery protection apply.
@@ -71,6 +73,11 @@ Route::prefix('api/v1')->group(function (): void {
                 Route::get('senders', [ShippingIntegrationController::class, 'senders'])->middleware('throttle:10,1');
                 Route::get('cities', [ShippingIntegrationController::class, 'cities'])->middleware('throttle:60,1');
                 Route::get('warehouses', [ShippingIntegrationController::class, 'warehouses'])->middleware('throttle:60,1');
+            });
+            Route::prefix('service-integrations/{provider}')->whereIn('provider', array_keys(ServiceIntegrationSettings::PROVIDERS))->group(function (): void {
+                Route::get('/', [ServiceIntegrationController::class, 'show']);
+                Route::put('/', [ServiceIntegrationController::class, 'save'])->middleware('throttle:20,1');
+                Route::post('test', [ServiceIntegrationController::class, 'test'])->middleware('throttle:5,1');
             });
             Route::prefix('marketplace-integrations/rozetka')->group(function (): void {
                 Route::get('/', [RozetkaIntegrationController::class, 'show']);

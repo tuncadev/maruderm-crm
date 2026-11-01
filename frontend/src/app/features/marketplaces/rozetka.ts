@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, inject, OnDestroy, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, OnDestroy, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -28,6 +28,8 @@ export class RozetkaSettings implements OnDestroy {
   private readonly api = inject(RozetkaApi);
   private readonly locale = inject(LocaleService);
   private readonly connections = inject(ConnectionsHealth);
+  /** Rendered inside the Integrations hub panel: no page header, plus a Cancel button. */
+  readonly embedded = input(false);
   protected readonly ui = UI;
   protected readonly brand = INTEGRATION_BRANDS.rozetka;
   protected readonly languages = ROZETKA_LANGUAGES;
@@ -45,7 +47,7 @@ export class RozetkaSettings implements OnDestroy {
   constructor() {
     const document = inject(DOCUMENT);
     const branding = inject(Branding);
-    effect(() => { document.title = `${this.copy().title} | ${branding.name()} CRM`; });
+    effect(() => { if (!this.embedded()) document.title = `${this.copy().title} | ${branding.name()} CRM`; });
     void this.load();
   }
 
@@ -59,6 +61,8 @@ export class RozetkaSettings implements OnDestroy {
   protected checkEntries(data: RozetkaIntegration): [string, string][] { return Object.entries(data.checks); }
   protected date(value: string): string { return new Intl.DateTimeFormat(this.locale.language(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)); }
   protected changed(): void { this.dirty.set(true); this.notice.set(''); }
+
+  protected cancel(): void { this.notice.set(''); void this.load(); }
 
   protected async load(): Promise<void> {
     this.loading.set(true);

@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, inject, OnDestroy, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, OnDestroy, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -30,6 +30,8 @@ export class WooCommerceSettings implements OnDestroy {
   private readonly api = inject(StoreApi);
   private readonly locale = inject(LocaleService);
   private readonly connections = inject(ConnectionsHealth);
+  /** Rendered inside the Integrations hub panel: no page header, plus a Cancel button. */
+  readonly embedded = input(false);
   protected readonly ui = UI;
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].store.settings);
   protected readonly atelier = computed(() => TRANSLATIONS[this.locale.language()].atelier);
@@ -52,7 +54,7 @@ export class WooCommerceSettings implements OnDestroy {
   constructor() {
     const document = inject(DOCUMENT);
     const branding = inject(Branding);
-    effect(() => { document.title = `${this.copy().title} | ${branding.name()} CRM`; });
+    effect(() => { if (!this.embedded()) document.title = `${this.copy().title} | ${branding.name()} CRM`; });
     void this.load();
   }
 
@@ -90,6 +92,8 @@ export class WooCommerceSettings implements OnDestroy {
   }
   protected removeAccount(index: number): void { this.form?.bank_accounts.splice(index, 1); this.changed(); }
   protected accountLabel(index: number): string { return this.copy().account.replace('{number}', String(index + 1)); }
+
+  protected cancel(): void { this.notice.set(''); void this.load(); }
 
   protected async load(): Promise<void> {
     this.loading.set(true);

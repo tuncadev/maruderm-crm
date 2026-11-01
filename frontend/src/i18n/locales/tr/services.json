@@ -1,0 +1,138 @@
+{
+  "connection": "API bağlantısı",
+  "apiUrl": "API adresi",
+  "documentation": "API belgeleri",
+  "docsInRepo": "Tam başvuru: CRM deposunda integrations/api-docs/{file}.",
+  "security": "Kimlik bilgileri sunucuda şifrelenir ve gizli değerler kaydedildikten sonra bir daha gösterilmez.",
+  "test": "Bağlantıyı test et",
+  "testHint": "Zorunlu alanları doldurup kaydedin, ardından testi çalıştırın.",
+  "saveFirst": "Test etmeden önce değişikliklerinizi kaydedin.",
+  "save": "Ayarları kaydet",
+  "saved": "Ayarlar kaydedildi.",
+  "testComplete": "Bağlantı testi tamamlandı:",
+  "removeCredentials": "Kayıtlı kimlik bilgilerini kaldır",
+  "credentialsRemoved": "Kimlik bilgileri kaldırıldı.",
+  "lastChecked": "Son kontrol {date}",
+  "replace": "Değiştir",
+  "savedSecret": "Kayıtlı",
+  "required": "Zorunlu",
+  "optional": "İsteğe bağlı",
+  "on": "Açık",
+  "conflict": "Bu ayarlar başka bir yerde değiştirildi. Sayfayı yenileyip tekrar deneyin.",
+  "validationError": "Bazı değerler geçersiz. Alanları kontrol edin.",
+  "requestError": "Ayarlar kaydedilemedi. Tekrar deneyin.",
+  "statuses": {
+    "not_connected": "Bağlı değil",
+    "not_tested": "Test edilmedi",
+    "connected": "Bağlı",
+    "partial": "Kısmi",
+    "rejected": "Reddedildi",
+    "unavailable": "Erişilemiyor"
+  },
+  "checkStates": {
+    "available": "Erişilebilir",
+    "rejected": "Reddedildi",
+    "unavailable": "Erişilemiyor"
+  },
+  "checks": {
+    "login": "Giriş",
+    "directory": "Şube dizini (okuma)",
+    "ecom": "eCom anahtarı",
+    "counterparty": "Karşı taraf belirteci",
+    "tracking": "Takip anahtarı",
+    "license": "Kasa lisansı",
+    "cashier": "Kasiyer girişi",
+    "register": "Kasa durumu"
+  },
+  "scopeTitle": "CRM şu anda ne yapıyor",
+  "scope": {
+    "delivery": {
+      "one": "Kimlik bilgilerini şifreli saklar ve yalnızca okuma amaçlı bağlantı testleri yapar.",
+      "two": "Henüz gönderi oluşturmaz, değiştirmez veya silmez.",
+      "three": "İrsaliye oluşturma ve takip, onayınızdan sonra eklenecek."
+    },
+    "fiscal": {
+      "one": "Kimlik bilgilerini şifreli saklar ve yalnızca okuma amaçlı durum kontrolü yapar.",
+      "two": "Henüz vardiya açmaz veya mali fiş kesmez.",
+      "three": "Mali fişler onayınızdan sonra eklenecek."
+    }
+  },
+  "providers": {
+    "meest": {
+      "title": "Meest",
+      "intro": "Meest Express kurumsal sözleşme API'si. Şubeler, teslimat ücretleri, koliler ve takip için.",
+      "fields": {
+        "username": {
+          "label": "Kullanıcı adı",
+          "hint": "Meest sözleşmenizdeki API kullanıcı adı."
+        },
+        "password": {
+          "label": "Parola",
+          "hint": "Meest sözleşmenizdeki API parolası."
+        },
+        "contract_id": {
+          "label": "Sözleşme kimliği",
+          "hint": "İsteğe bağlı. Koliler ve kayıtlar için gerekecek."
+        }
+      }
+    },
+    "ukrposhta": {
+      "title": "Ukrposhta",
+      "intro": "Ukrposhta e-ticaret API'si. Anahtarları sözleşmeyle birlikte Ukrposhta temsilciniz verir.",
+      "fields": {
+        "ecom_bearer": {
+          "label": "eCom bearer",
+          "hint": "Sözleşme ekindeki PRODUCTION BEARER eCom."
+        },
+        "counterparty_token": {
+          "label": "Karşı taraf belirteci",
+          "hint": "Sözleşme ekindeki PROD_COUNTERPARTY TOKEN."
+        },
+        "tracking_bearer": {
+          "label": "Takip bearer",
+          "hint": "İsteğe bağlı. PRODUCTION BEARER StatusTracking."
+        },
+        "counterparty_uuid": {
+          "label": "Karşı taraf UUID",
+          "hint": "İsteğe bağlı. Gönderici karşı tarafınız."
+        },
+        "sandbox": {
+          "label": "Test ortamı",
+          "hint": "Canlı yerine test anahtarlarını ve dev.ukrposhta.ua adresini kullan."
+        }
+      }
+    },
+    "checkbox": {
+      "title": "Checkbox",
+      "intro": "Checkbox yazılım yazar kasası (PRRO). İleride siparişler için mali fiş kesmek üzere kullanılacak.",
+      "fields": {
+        "license_key": {
+          "label": "Kasa lisans anahtarı",
+          "hint": "Checkbox paneli › Kasalar › lisans anahtarı."
+        },
+        "pin_code": {
+          "label": "Kasiyer PIN kodu",
+          "hint": "Checkbox paneli › Kasiyerler › PIN kodu. Lisans anahtarıyla kullanılır; bunu veya kullanıcı adı ile parolayı doldurun."
+        },
+        "login": {
+          "label": "Kasiyer kullanıcı adı",
+          "hint": "Yalnızca PIN kullanmıyorsanız: kasiyerin kendi kullanıcı adı (panel hesabı değil)."
+        },
+        "password": {
+          "label": "Kasiyer parolası",
+          "hint": "Kasiyerin Checkbox parolası."
+        }
+      }
+    },
+    "vchasno": {
+      "title": "Vchasno",
+      "intro": "Вчасно.Каса bulut yazar kasası (PRRO). İleride siparişler için mali fiş kesmek üzere kullanılacak.",
+      "fields": {
+        "token": {
+          "label": "Kasa belirteci",
+          "hint": "Vchasno.Kasa › kasa ayarları › Token. Yalnızca bir kez gösterilir."
+        }
+      }
+    }
+  }
+}

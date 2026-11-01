@@ -1,6 +1,8 @@
+@if (!embedded()) {
 <nav [class]="ui.crumb" [attr.aria-label]="atelier().breadcrumb"><a routerLink="/root/integrations" [class]="ui.link">{{ atelier().nav.integrations }}</a> / {{ copy().title }}</nav>
 <h1 [class]="ui.h1">{{ copy().title }}</h1>
 <p [class]="ui.muted">{{ copy().intro }}</p>
+}
 @if (error()) { <p role="alert" [class]="ui.error">{{ error() }}</p> }
 <p role="status" aria-live="polite" [class]="notice() ? ui.notice : 'sr-only'">{{ notice() }}</p>
 
@@ -162,6 +164,7 @@
 
       <div class="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t border-zinc-200 bg-white/95 py-4 dark:border-zinc-800 dark:bg-zinc-950/95">
         @if (dirty()) { <span [class]="ui.muted + ' me-auto'">{{ copy().unsaved }}</span> }
+        @if (embedded()) { <button type="button" [class]="ui.secondary" [disabled]="busy()" (click)="cancel()">{{ atelier().integrations.cancel }}</button> }
         <button type="submit" [class]="ui.primary" [disabled]="busy() || !dirty()">{{ copy().save }}</button>
       </div>
     </form>

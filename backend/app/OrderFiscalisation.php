@@ -1,0 +1,117 @@
+<?php
+
+namespace App;
+
+use Carbon\CarbonImmutable;
+use Throwable;
+
+/**
+ * Owner request 2026-11-01: an Orders "Fiscalisation" column matched read-only from Checkbox receipts, because no
+ * system stores the receipt on the order. Each receipt is used once, in this order of confidence:
+ *  1. the order number written in the receipt (order_id, barcode or an item name such as "Order №: 6611") → issued;
+ *  2. the same customer phone or email and the same total, from a day before the order to 14 days after → issued;
+ *  3. the only order with the same total from a day before to 3 days after the receipt → probable.
+ * Other UAH orders inside the receipt window are "none"; older orders and other currencies stay null (unknown).
+ */
+class OrderFiscalisation
+{
+    private const LOOKBACK_DAYS = 120;
+
+    public function __construct(private CheckboxReceipts $receipts) {}
+
+    /** @param list<array> $rows @return list<array> rows with fiscal ('issued'|'probable'|'none'|null) and fiscalCode */
+    public function annotate(array $rows): array
+    {
+        $rows = array_map(fn (array $row): array => [...$row, 'fiscal' => null, 'fiscalCode' => null], $rows);
+        if (! $rows || ! $this->receipts->configured()) {
+            return $rows;
+        }
+        $now = CarbonImmutable::now();
+        $start = $now->subDays(self::LOOKBACK_DAYS)->startOfDay();
+        $dates = array_filter(array_map(fn (array $row): ?CarbonImmutable => $this->date($row), $rows));
+        if (! $dates) {
+            return $rows;
+        }
+        $from = max($start, min($dates)->subDay()->startOfHour());
+        try {
+            $receipts = $this->receipts->between($from, $now->startOfHour()->addHour());
+        } catch (Throwable) {
+            return $rows;
+        }
+
+        return self::match($rows, $receipts, $from);
+    }
+
+    /** Pure matching step, exposed for tests. */
+    public static function match(array $rows, array $receipts, CarbonImmutable $from): array
+    {
+        $eligible = [];
+        foreach ($rows as $index => $row) {
+            $date = self::rowDate($row);
+            if ($date && $date->greaterThanOrEqualTo($from->addDay()) && strtoupper((string) ($row['currency'] ?? 'UAH')) === 'UAH') {
+                $rows[$index]['fiscal'] = 'none';
+                $eligible[$index] = $date;
+            }
+        }
+        $used = [];
+        $assign = function (int $index, int $receipt, string $status) use (&$rows, &$used, $receipts): void {
+            $rows[$index]['fiscal'] = $status;
+            $rows[$index]['fiscalCode'] = $receipts[$receipt]['fiscalCode'] ?: null;
+            $used[$receipt] = true;
+        };
+        $total = fn (array $row): float => round((float) ($row['total'] ?? 0), 2);
+        // 1. Order number written in the receipt.
+        foreach ($receipts as $r => $receipt) {
+            foreach ($eligible as $index => $date) {
+                if ($rows[$index]['fiscal'] === 'none' && in_array((string) ($rows[$index]['number'] ?? ''), $receipt['orderNumbers'], true)) {
+                    $assign($index, $r, 'issued');
+                    break;
+                }
+            }
+        }
+        // 2. Same customer contact and total.
+        foreach ($receipts as $r => $receipt) {
+            if (isset($used[$r]) || (! $receipt['phones'] && ! $receipt['emails'])) {
+                continue;
+            }
+            foreach ($eligible as $index => $date) {
+                $row = $rows[$index];
+                $contact = $row['contact'] ?? [];
+                $samePerson = in_array(CheckboxReceipts::phone((string) ($contact['phone'] ?? '')), $receipt['phones'], true)
+                    || in_array(mb_strtolower(trim((string) ($contact['email'] ?? ''))), $receipt['emails'], true);
+                if ($row['fiscal'] === 'none' && $samePerson && abs($total($row) - $receipt['total']) < 0.01
+                    && $receipt['date']->between($date->subDay(), $date->addDays(14))) {
+                    $assign($index, $r, 'issued');
+                    break;
+                }
+            }
+        }
+        // 3. Only one open order with the same total near the receipt.
+        foreach ($receipts as $r => $receipt) {
+            if (isset($used[$r])) {
+                continue;
+            }
+            $candidates = array_keys(array_filter($eligible, fn (CarbonImmutable $date, int $index): bool => $rows[$index]['fiscal'] === 'none'
+                && abs($total($rows[$index]) - $receipt['total']) < 0.01 && $receipt['date']->between($date->subDay(), $date->addDays(3)), ARRAY_FILTER_USE_BOTH));
+            if (count($candidates) === 1) {
+                $assign($candidates[0], $r, 'probable');
+            }
+        }
+
+        return $rows;
+    }
+
+    private function date(array $row): ?CarbonImmutable
+    {
+        return self::rowDate($row);
+    }
+
+    private static function rowDate(array $row): ?CarbonImmutable
+    {
+        try {
+            return ! empty($row['createdAt']) ? CarbonImmutable::parse((string) $row['createdAt']) : null;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+}

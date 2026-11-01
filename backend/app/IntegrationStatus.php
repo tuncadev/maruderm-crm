@@ -42,6 +42,12 @@ class IntegrationStatus
                 return $this->item($provider, $settings->configured($item), $item->status, $item->checked_at);
             }, array_keys(KeyMarketplace::PROVIDERS)),
             $this->item('nova_poshta', $shipping->getRawOriginal('api_key') !== null, $shipping->status, $shipping->checked_at),
+            ...array_map(function (string $provider): array {
+                $settings = ServiceIntegrationSettings::for($provider);
+                $item = $settings->record();
+
+                return $this->item($provider, $settings->configured($item), $item->status, $item->checked_at);
+            }, array_keys(ServiceIntegrationSettings::PROVIDERS)),
         ];
     }
 

@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { afterNextRender, Injector, Component, computed, effect, inject, signal, OnDestroy } from '@angular/core';
+import { afterNextRender, Injector, Component, computed, effect, inject, input, signal, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -20,7 +20,9 @@ export class PromSettings implements OnDestroy {
   protected docs={api_documentation_url:'',import_documentation_url:'',revision:0};
   protected connection:MarketConnectionInput={client_label:'',seller_id:'',api_key:'',revision:0};
   protected reference={kind:'example',title:'',content:'',source_url:'',version:''};protected file:File|null=null;
-  constructor(){const document=inject(DOCUMENT);effect(()=>{document.title='Prom.ua | '+this.copy().title;});void this.load();}
+  /** Rendered inside the Integrations hub panel: no page header. */
+  readonly embedded=input(false);
+  constructor(){const document=inject(DOCUMENT);effect(()=>{if(!this.embedded())document.title='Prom.ua | '+this.copy().title;});void this.load();}
   ngOnDestroy(){this.connection.api_key='';}
   protected async load(){this.loading.set(true);this.error.set('');try{await this.reload();}catch(e){this.fail(e);}finally{this.loading.set(false);}}
   private async reload(){const d=await firstValueFrom(this.api.get());this.data.set(d);if(!this.docsDirty())this.docs={api_documentation_url:d.apiDocumentationUrl,import_documentation_url:d.importDocumentationUrl,revision:d.revision};}
