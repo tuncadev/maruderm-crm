@@ -87,6 +87,7 @@ class OrderFiscalisationTest extends TestCase
         $result = array_column(OrderFiscalisation::match($rows, $receipts, $from), null, 'number');
 
         $this->assertSame([OrderFiscalisation::SKU_MATCH_STATUS, 'SKU'], [$result['7001']['fiscal'], $result['7001']['fiscalCode']], 'the shared product picks one of two same-total orders');
+        $this->assertSame('2026-10-27T12:00:00+03:00', $result['7001']['fiscalDate']);
         $this->assertSame('none', $result['7002']['fiscal']);
         $this->assertSame('none', $result['7003']['fiscal'], 'a receipt more than 30 days after the order is not matched');
         $this->assertSame('none', $result['7004']['fiscal'], 'orders after the cut-off are left to automatic receipts');

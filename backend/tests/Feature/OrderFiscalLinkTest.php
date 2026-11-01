@@ -46,12 +46,13 @@ class OrderFiscalLinkTest extends TestCase
         $this->checkbox();
         $this->actAs();
         $this->putJson('/api/v1/orders/fiscal-link', ['source' => 'woocommerce', 'order_id' => '6611', 'fiscal_code' => 'FOUND1'])
-            ->assertOk()->assertJson(['fiscal' => 'issued', 'fiscalCode' => 'FOUND1', 'fiscalManual' => true]);
+            ->assertOk()->assertJson(['fiscal' => 'issued', 'fiscalCode' => 'FOUND1', 'fiscalDate' => '2026-10-20T10:00:00+03:00', 'fiscalManual' => true]);
         $this->assertDatabaseHas('order_fiscal_links', ['order_key' => 'woocommerce:6611', 'fiscal_code' => 'FOUND1', 'receipt_total' => '615.00']);
 
         Http::fake(['*/receipts/search*' => Http::response(['results' => []])]);
         $rows = app(OrderFiscalisation::class)->annotate([['source' => 'woocommerce', 'id' => 6611, 'number' => '6611', 'total' => '615.00', 'createdAt' => now()->subDay()->toIso8601String(), 'currency' => 'UAH']]);
         $this->assertSame(['issued', 'FOUND1', true], [$rows[0]['fiscal'], $rows[0]['fiscalCode'], $rows[0]['fiscalManual']]);
+        $this->assertNotNull($rows[0]['fiscalDate']);
 
         $this->deleteJson('/api/v1/orders/fiscal-link', ['source' => 'woocommerce', 'order_id' => '6611'])->assertOk();
         $this->assertDatabaseCount('order_fiscal_links', 0);

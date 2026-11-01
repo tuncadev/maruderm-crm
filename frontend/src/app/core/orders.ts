@@ -14,7 +14,7 @@ export interface OrderRow extends OrderSummary {
   paymentMethod: string; shippingMethods: string[]; paymentStatus: 'paid' | 'refunded' | 'unrecorded'; source: string; account?: number;
   carrier: string; deliveryStatus: string | null; trackingNumber: string | null; adminUrl: string | null;
   /** Checkbox receipt match: null when Checkbox is off or the order is outside the receipt window. */
-  fiscal?: 'issued' | 'probable' | 'none' | null; fiscalCode?: string | null; fiscalManual?: boolean;
+  fiscal?: 'issued' | 'probable' | 'none' | null; fiscalCode?: string | null; fiscalDate?: string | null; fiscalManual?: boolean;
   products: { name: string; sku: string; quantity: number }[];
 }
 export type OrderAddress = Partial<Record<'first_name' | 'last_name' | 'company' | 'address_1' | 'address_2' | 'city' | 'state' | 'postcode' | 'country' | 'email' | 'phone', string>>;
@@ -69,7 +69,7 @@ export class OrdersApi {
 
   /** Attaches a Checkbox receipt by its fiscal code to an order the automatic match missed (CRM data only). */
   linkFiscal(order: Pick<OrderRow, 'id' | 'source' | 'account'>, fiscalCode: string) {
-    return this.http.put<Pick<OrderRow, 'fiscal' | 'fiscalCode' | 'fiscalManual'>>(`${this.base}/fiscal-link`, { ...this.orderRef(order), fiscal_code: fiscalCode })
+    return this.http.put<Pick<OrderRow, 'fiscal' | 'fiscalCode' | 'fiscalDate' | 'fiscalManual'>>(`${this.base}/fiscal-link`, { ...this.orderRef(order), fiscal_code: fiscalCode })
       .pipe(catchError(error => this.fail(error)));
   }
   unlinkFiscal(order: Pick<OrderRow, 'id' | 'source' | 'account'>) {

@@ -229,6 +229,10 @@ export class Orders {
   }
   protected price(value: string, currency: string): string { return orderMoney(value, currency, this.locale.language()); }
   protected date(value: string | null): string { return orderDate(value, this.locale.language()); }
+  /** Owner request 2026-11-01: the receipt date reads 12.10.2026 (Kyiv time) above its fiscal code, in every language. */
+  protected receiptDate(value: string): string {
+    return new Intl.DateTimeFormat('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Kyiv' }).format(new Date(value));
+  }
   protected name(address: OrderAddress): string { return [address.first_name, address.last_name].filter(Boolean).join(' '); }
   protected lines(address: OrderAddress): string[] {
     return [address.company, address.address_1, address.address_2, [address.postcode, address.city].filter(Boolean).join(' '), address.state, address.country]
@@ -305,7 +309,7 @@ export class Orders {
     try {
       await firstValueFrom(this.api.unlinkFiscal(order));
       // The automatic match runs again on the next load; until then the order shows as without a receipt.
-      this.updateRow(order, { fiscal: 'none', fiscalCode: null, fiscalManual: false });
+      this.updateRow(order, { fiscal: 'none', fiscalCode: null, fiscalDate: null, fiscalManual: false });
     } catch {
       this.fiscalError.set(this.live().fiscal_failed);
       this.fiscalEditing.set(this.rowKey(order));
