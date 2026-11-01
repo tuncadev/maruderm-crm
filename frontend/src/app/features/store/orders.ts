@@ -79,6 +79,11 @@ export class Orders {
   protected readonly payments = ['paid', 'unrecorded', 'refunded'] as const;
   protected readonly deliveryIcons = DELIVERY_ICONS;
   protected readonly copied = signal<string | null>(null);
+  /** Order whose manual Checkbox receipt field is open, with its input, save state and error. */
+  protected readonly fiscalEditing = signal<string | null>(null);
+  protected readonly fiscalBusy = signal(false);
+  protected readonly fiscalError = signal('');
+  protected fiscalInput = '';
   protected stepIcon(step: OrderStep): IconName { return STEP_ICONS[step.key]; }
   /** The payment step is named by its state: paid, cash on delivery, or waiting for a bank transfer. */
   protected step(step: OrderStep): string {
@@ -258,6 +263,60 @@ export class Orders {
     } finally {
       if (current === this.request) this.loading.set(false);
     }
+  }
+
+  protected rowKey(order: OrderRow): string { return `${order.source}:${order.account ?? ''}:${order.id}`; }
+
+  /** Owner request 2026-11-01: completed, paid orders without a found receipt can get one by hand. */
+  protected canLinkFiscal(order: OrderRow): boolean {
+    return (order.fiscal === 'none' || order.fiscal == null) && order.statusKey === 'completed' && order.paymentStatus === 'paid';
+  }
+
+  protected startFiscal(order: OrderRow): void {
+    this.fiscalInput = '';
+    this.fiscalError.set('');
+    this.fiscalEditing.set(this.rowKey(order));
+  }
+
+  protected cancelFiscal(): void { this.fiscalEditing.set(null); this.fiscalError.set(''); }
+
+  protected async saveFiscal(order: OrderRow): Promise<void> {
+    const code = this.fiscalInput.trim();
+    if (!code) { this.fiscalError.set(this.live().fiscal_required); return; }
+    this.fiscalBusy.set(true);
+    this.fiscalError.set('');
+    try {
+      const result = await firstValueFrom(this.api.linkFiscal(order, code));
+      this.updateRow(order, result);
+      this.fiscalEditing.set(null);
+    } catch (e) {
+      const status = e instanceof HttpErrorResponse ? e.status : 0;
+      const reason = e instanceof HttpErrorResponse ? (e.error as { code?: string } | null)?.code : undefined;
+      const copy = this.live();
+      this.fiscalError.set(reason === 'receipt_not_found' ? copy.fiscal_notFound : reason === 'receipt_already_linked' ? copy.fiscal_taken
+        : status === 422 ? copy.fiscal_invalid : copy.fiscal_failed);
+    } finally {
+      this.fiscalBusy.set(false);
+    }
+  }
+
+  protected async unlinkFiscal(order: OrderRow): Promise<void> {
+    this.fiscalBusy.set(true);
+    try {
+      await firstValueFrom(this.api.unlinkFiscal(order));
+      // The automatic match runs again on the next load; until then the order shows as without a receipt.
+      this.updateRow(order, { fiscal: 'none', fiscalCode: null, fiscalManual: false });
+    } catch {
+      this.fiscalError.set(this.live().fiscal_failed);
+      this.fiscalEditing.set(this.rowKey(order));
+    } finally {
+      this.fiscalBusy.set(false);
+    }
+  }
+
+  private updateRow(order: OrderRow, change: Partial<OrderRow>): void {
+    const key = this.rowKey(order);
+    this.rows.update(rows => rows.map(row => this.rowKey(row) === key ? { ...row, ...change } : row));
   }
 
   protected isOpen(order: OrderRow): boolean {

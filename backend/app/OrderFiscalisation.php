@@ -2,6 +2,7 @@
 
 namespace App;
 
+use App\Models\OrderFiscalLink;
 use Carbon\CarbonImmutable;
 use Throwable;
 
@@ -12,6 +13,7 @@ use Throwable;
  *  2. the same customer phone or email and the same total, from a day before the order to 14 days after → issued;
  *  3. the only order with the same total from a day before to 3 days after the receipt → probable.
  * Other UAH orders inside the receipt window are "none"; older orders and other currencies stay null (unknown).
+ * A receipt Root or an Administrator attached by hand (order_fiscal_links) wins over every match and is not reused.
  */
 class OrderFiscalisation
 {
@@ -19,11 +21,27 @@ class OrderFiscalisation
 
     public function __construct(private CheckboxReceipts $receipts) {}
 
-    /** @param list<array> $rows @return list<array> rows with fiscal ('issued'|'probable'|'none'|null) and fiscalCode */
+    /** The stable reference a manual link stores: source, Prom account and the source's order id. */
+    public static function orderKey(string $source, string $id, ?int $account = null): string
+    {
+        return $source.':'.($account ? $account.'/' : '').$id;
+    }
+
+    /** @param list<array> $rows @return list<array> rows with fiscal ('issued'|'probable'|'none'|null), fiscalCode and fiscalManual */
     public function annotate(array $rows): array
     {
-        $rows = array_map(fn (array $row): array => [...$row, 'fiscal' => null, 'fiscalCode' => null], $rows);
-        if (! $rows || ! $this->receipts->configured()) {
+        $rows = array_map(fn (array $row): array => [...$row, 'fiscal' => null, 'fiscalCode' => null, 'fiscalManual' => false], $rows);
+        if (! $rows) {
+            return $rows;
+        }
+        $keys = array_map(fn (array $row): string => self::orderKey((string) ($row['source'] ?? ''), (string) ($row['id'] ?? ''), isset($row['account']) ? (int) $row['account'] : null), $rows);
+        $links = OrderFiscalLink::query()->whereIn('order_key', array_unique($keys))->pluck('fiscal_code', 'order_key');
+        foreach ($keys as $index => $key) {
+            if (isset($links[$key])) {
+                $rows[$index] = [...$rows[$index], 'fiscal' => 'issued', 'fiscalCode' => $links[$key], 'fiscalManual' => true];
+            }
+        }
+        if (! $this->receipts->configured()) {
             return $rows;
         }
         $now = CarbonImmutable::now();
@@ -39,7 +57,9 @@ class OrderFiscalisation
             return $rows;
         }
 
-        return self::match($rows, $receipts, $from);
+        $linked = OrderFiscalLink::query()->pluck('fiscal_code')->flip();
+
+        return self::match($rows, array_values(array_filter($receipts, fn (array $receipt): bool => ! isset($linked[$receipt['fiscalCode']]))), $from);
     }
 
     /** Pure matching step, exposed for tests. */
@@ -48,7 +68,7 @@ class OrderFiscalisation
         $eligible = [];
         foreach ($rows as $index => $row) {
             $date = self::rowDate($row);
-            if ($date && $date->greaterThanOrEqualTo($from->addDay()) && strtoupper((string) ($row['currency'] ?? 'UAH')) === 'UAH') {
+            if ($date && empty($row['fiscalManual']) && $date->greaterThanOrEqualTo($from->addDay()) && strtoupper((string) ($row['currency'] ?? 'UAH')) === 'UAH') {
                 $rows[$index]['fiscal'] = 'none';
                 $eligible[$index] = $date;
             }

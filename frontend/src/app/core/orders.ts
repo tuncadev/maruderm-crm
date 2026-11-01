@@ -14,7 +14,7 @@ export interface OrderRow extends OrderSummary {
   paymentMethod: string; shippingMethods: string[]; paymentStatus: 'paid' | 'refunded' | 'unrecorded'; source: string; account?: number;
   carrier: string; deliveryStatus: string | null; trackingNumber: string | null; adminUrl: string | null;
   /** Checkbox receipt match: null when Checkbox is off or the order is outside the receipt window. */
-  fiscal?: 'issued' | 'probable' | 'none' | null; fiscalCode?: string | null;
+  fiscal?: 'issued' | 'probable' | 'none' | null; fiscalCode?: string | null; fiscalManual?: boolean;
   products: { name: string; sku: string; quantity: number }[];
 }
 export type OrderAddress = Partial<Record<'first_name' | 'last_name' | 'company' | 'address_1' | 'address_2' | 'city' | 'state' | 'postcode' | 'country' | 'email' | 'phone', string>>;
@@ -65,6 +65,18 @@ export class OrdersApi {
     const path = order.source === 'prom' && order.account ? `prom/${order.account}/${order.id}`
       : order.source === 'rozetka' || order.source === 'eva' || order.source === 'kasta' ? `${order.source}/${encodeURIComponent(String(order.id))}` : `${order.id}`;
     return this.http.get<OrderDetails>(`${this.base}/${path}`).pipe(catchError(error => this.fail(error)));
+  }
+
+  /** Attaches a Checkbox receipt by its fiscal code to an order the automatic match missed (CRM data only). */
+  linkFiscal(order: Pick<OrderRow, 'id' | 'source' | 'account'>, fiscalCode: string) {
+    return this.http.put<Pick<OrderRow, 'fiscal' | 'fiscalCode' | 'fiscalManual'>>(`${this.base}/fiscal-link`, { ...this.orderRef(order), fiscal_code: fiscalCode })
+      .pipe(catchError(error => this.fail(error)));
+  }
+  unlinkFiscal(order: Pick<OrderRow, 'id' | 'source' | 'account'>) {
+    return this.http.delete(`${this.base}/fiscal-link`, { body: this.orderRef(order) }).pipe(catchError(error => this.fail(error)));
+  }
+  private orderRef(order: Pick<OrderRow, 'id' | 'source' | 'account'>) {
+    return { source: order.source, order_id: String(order.id), ...(order.account ? { account: order.account } : {}) };
   }
 
   insights(period: 'week' | 'month', currency: string) {
