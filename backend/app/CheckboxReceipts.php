@@ -31,7 +31,7 @@ class CheckboxReceipts
         return $item !== null && $this->settings->configured($item);
     }
 
-    /** @return list<array{fiscalCode: string, total: float, date: CarbonImmutable, phones: list<string>, emails: list<string>, orderNumbers: list<string>}> */
+    /** @return list<array{fiscalCode: string, total: float, date: CarbonImmutable, phones: list<string>, emails: list<string>, orderNumbers: list<string>, codes: list<string>}> */
     public function between(CarbonImmutable $from, CarbonImmutable $to): array
     {
         $item = ServiceIntegration::find('checkbox');
@@ -94,15 +94,23 @@ class CheckboxReceipts
         $emails = array_merge((array) ($delivery['email'] ?? []), (array) ($delivery['emails'] ?? []));
         $phones = array_merge((array) ($delivery['phone'] ?? []), (array) ($delivery['phones'] ?? []));
         $texts = [(string) ($receipt['order_id'] ?? ''), (string) ($receipt['barcode'] ?? '')];
+        $codes = [];
         foreach ((array) ($receipt['goods'] ?? []) as $line) {
             $texts[] = (string) ($line['good']['name'] ?? '');
+            // Product code and barcode; the store's SKUs are the products' barcodes. One-digit placeholder codes are ignored.
+            foreach (['code', 'barcode'] as $field) {
+                $code = trim((string) ($line['good'][$field] ?? ''));
+                if (strlen($code) >= 4) {
+                    $codes[] = $code;
+                }
+            }
         }
 
         return ['fiscalCode' => (string) ($receipt['fiscal_code'] ?? ''), 'total' => round(((float) $receipt['total_sum']) / 100, 2),
             'date' => CarbonImmutable::parse($date),
             'phones' => array_values(array_filter(array_map(fn ($phone): string => self::phone((string) $phone), $phones))),
             'emails' => array_values(array_filter(array_map(fn ($email): string => mb_strtolower(trim((string) $email)), $emails))),
-            'orderNumbers' => self::orderNumbers($texts)];
+            'orderNumbers' => self::orderNumbers($texts), 'codes' => array_values(array_unique($codes))];
     }
 
     /** Order numbers written in a receipt, e.g. "Order №: 6611", "Замовлення #6611" or a bare order_id. */
