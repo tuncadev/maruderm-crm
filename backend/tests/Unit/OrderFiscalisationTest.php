@@ -65,4 +65,27 @@ class OrderFiscalisationTest extends TestCase
         $this->assertNull($result['6617']['fiscal'], 'other currencies are unknown');
         $this->assertNull($result['5000']['fiscal'], 'orders before the receipt window are unknown');
     }
+
+    public function test_matches_a_late_receipt_by_total_and_shared_product_code(): void
+    {
+        $from = CarbonImmutable::parse('2026-09-01T00:00:00+03:00');
+        $withSku = fn (string $number, string $total, string $date, string $sku): array => [...$this->row($number, $total, $date), 'products' => [['name' => 'Cream', 'sku' => $sku, 'quantity' => 1]]];
+        $rows = [
+            $withSku('7001', '615.00', '2026-10-20T09:00:00+03:00', '8682397030758'),
+            $withSku('7002', '615.00', '2026-10-20T10:00:00+03:00', '8682397031403'),
+            $withSku('7003', '460.00', '2026-09-10T09:00:00+03:00', '8682397032080'),
+        ];
+        $good = fn (string $code): array => ['goods' => [['good' => ['name' => 'Крем', 'code' => $code]], ['good' => ['name' => 'Placeholder', 'code' => '1']]]];
+        $receipts = [
+            $this->receipt('SKU', 61500, '2026-10-27T12:00:00+03:00', $good('8682397030758')),
+            $this->receipt('LATE', 46000, '2026-10-15T12:00:00+03:00', $good('8682397032080')),
+        ];
+
+        $this->assertSame(['8682397030758'], $receipts[0]['codes'], 'one-digit placeholder codes are ignored');
+        $result = array_column(OrderFiscalisation::match($rows, $receipts, $from), null, 'number');
+
+        $this->assertSame([OrderFiscalisation::SKU_MATCH_STATUS, 'SKU'], [$result['7001']['fiscal'], $result['7001']['fiscalCode']], 'the shared product picks one of two same-total orders');
+        $this->assertSame('none', $result['7002']['fiscal']);
+        $this->assertSame('none', $result['7003']['fiscal'], 'a receipt more than 30 days after the order is not matched');
+    }
 }

@@ -11,13 +11,18 @@ use Throwable;
  * system stores the receipt on the order. Each receipt is used once, in this order of confidence:
  *  1. the order number written in the receipt (order_id, barcode or an item name such as "Order №: 6611") → issued;
  *  2. the same customer phone or email and the same total, from a day before the order to 14 days after → issued;
- *  3. the only order with the same total from a day before to 3 days after the receipt → probable.
+ *  3. the only order with the same total and a shared product SKU/barcode, from a day before the order to 30 days
+ *     after it → SKU_MATCH_STATUS (owner request 2026-11-01: receipts are often issued days after the order);
+ *  4. the only order with the same total from a day before to 3 days after the receipt → probable.
  * Other UAH orders inside the receipt window are "none"; older orders and other currencies stay null (unknown).
  * A receipt Root or an Administrator attached by hand (order_fiscal_links) wins over every match and is not reused.
  */
 class OrderFiscalisation
 {
     private const LOOKBACK_DAYS = 120;
+
+    /** Status of a same-total, same-product match; the owner is choosing between 'issued' and 'probable'. */
+    public const SKU_MATCH_STATUS = 'issued';
 
     public function __construct(private CheckboxReceipts $receipts) {}
 
@@ -106,7 +111,19 @@ class OrderFiscalisation
                 }
             }
         }
-        // 3. Only one open order with the same total near the receipt.
+        // 3. Only one open order with the same total and a product the receipt sold.
+        foreach ($receipts as $r => $receipt) {
+            if (isset($used[$r]) || empty($receipt['codes'])) {
+                continue;
+            }
+            $candidates = array_keys(array_filter($eligible, fn (CarbonImmutable $date, int $index): bool => $rows[$index]['fiscal'] === 'none'
+                && abs($total($rows[$index]) - $receipt['total']) < 0.01 && $receipt['date']->between($date->subDay(), $date->addDays(30))
+                && array_intersect(self::skus($rows[$index]), $receipt['codes']) !== [], ARRAY_FILTER_USE_BOTH));
+            if (count($candidates) === 1) {
+                $assign($candidates[0], $r, self::SKU_MATCH_STATUS);
+            }
+        }
+        // 4. Only one open order with the same total near the receipt.
         foreach ($receipts as $r => $receipt) {
             if (isset($used[$r])) {
                 continue;
@@ -119,6 +136,12 @@ class OrderFiscalisation
         }
 
         return $rows;
+    }
+
+    /** @return list<string> the order's product SKUs */
+    private static function skus(array $row): array
+    {
+        return array_values(array_filter(array_map(fn ($product): string => trim((string) (is_array($product) ? ($product['sku'] ?? '') : '')), (array) ($row['products'] ?? []))));
     }
 
     private function date(array $row): ?CarbonImmutable
