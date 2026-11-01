@@ -13,6 +13,8 @@ export interface OrderSummary {
 export interface OrderRow extends OrderSummary {
   paymentMethod: string; shippingMethods: string[]; paymentStatus: 'paid' | 'refunded' | 'unrecorded'; source: string; account?: number;
   carrier: string; deliveryStatus: string | null; trackingNumber: string | null; adminUrl: string | null;
+  /** Checkbox receipt match: null when Checkbox is off or the order is outside the receipt window. */
+  fiscal?: 'issued' | 'probable' | 'none' | null; fiscalCode?: string | null;
   products: { name: string; sku: string; quantity: number }[];
 }
 export type OrderAddress = Partial<Record<'first_name' | 'last_name' | 'company' | 'address_1' | 'address_2' | 'city' | 'state' | 'postcode' | 'country' | 'email' | 'phone', string>>;
@@ -25,8 +27,8 @@ export interface OrderDetails extends OrderSummary {
 }
 export interface OrderStep { key: 'received' | 'payment' | 'ttn' | 'delivering' | 'delivered'; state: string | null; done: boolean; at: string | null; detail: string | null; }
 /** Orders per filter value among the search results, keyed by row field. */
-export interface OrderCounts { statusKey: Record<string, number>; source: Record<string, number>; carrier: Record<string, number>; paymentStatus: Record<string, number>; }
-export interface OrderPage { orders: OrderRow[]; statuses: StatusOption[]; counts?: OrderCounts; page: number; perPage: number; total: number; lastPage: number; unavailableSources?: string[]; }
+export interface OrderCounts { statusKey: Record<string, number>; source: Record<string, number>; carrier: Record<string, number>; paymentStatus: Record<string, number>; fiscal?: Record<string, number>; }
+export interface OrderPage { orders: OrderRow[]; statuses: StatusOption[]; counts?: OrderCounts; page: number; perPage: number; total: number; lastPage: number; unavailableSources?: string[]; fiscalisation?: boolean; }
 export interface OverviewGroup {
   currency: string; orderCount: number; orderValue: string; averageValue: string; paidCount: number;
   awaitingPayment: number; readyToShip: number; failed: number;

@@ -5,18 +5,20 @@ namespace App;
 class OrderTable
 {
     /** Exact-match columns; a filter may list several values separated by commas (toggle chips). */
-    private const CHOICES = ['status', 'paymentStatus', 'source', 'carrier', 'deliveryStatus'];
+    private const CHOICES = ['status', 'paymentStatus', 'source', 'carrier', 'deliveryStatus', 'fiscal'];
 
-    public const COLUMNS = ['number', 'customer', 'status', 'paymentMethod', 'shippingMethods', 'paymentStatus', 'source', 'carrier', 'deliveryStatus', 'itemCount', 'total', 'createdAt'];
+    public const COLUMNS = ['number', 'customer', 'status', 'paymentMethod', 'shippingMethods', 'paymentStatus', 'source', 'carrier', 'deliveryStatus', 'fiscal', 'itemCount', 'total', 'createdAt'];
 
-    public function __construct(private OrderSources $sources) {}
+    public function __construct(private OrderSources $sources, private OrderFiscalisation $fiscalisation) {}
 
     /** WooCommerce stays required; an unreachable marketplace is reported in unavailableSources instead of hiding the store. */
     public function listing(array $filters): array
     {
         [$rows, $unavailable] = $this->sources->tableRows($filters['search'] ?? '');
 
-        return [...$this->listingRows($rows, $filters), 'unavailableSources' => $unavailable];
+        $fiscal = $this->fiscalisation->annotate($rows);
+
+        return [...$this->listingRows($fiscal, $filters), 'unavailableSources' => $unavailable, 'fiscalisation' => array_any($fiscal, fn (array $row): bool => $row['fiscal'] !== null)];
     }
 
     public function listingRows(array $rows, array $filters): array
@@ -28,7 +30,7 @@ class OrderTable
                 return false;
             }
             foreach ($filters['columns'] ?? [] as $column => $query) {
-                $value = $row[$column];
+                $value = $row[$column] ?? '';
                 $value = is_array($value) ? implode(', ', $value) : (string) $value;
                 $matches = in_array($column, self::CHOICES, true)
                     ? in_array($value, explode(',', (string) $query), true) : mb_stripos($value, $query ?? '') !== false;
@@ -42,8 +44,8 @@ class OrderTable
         $sort = $filters['sort'] ?? 'createdAt';
         $direction = ($filters['direction'] ?? 'desc') === 'asc' ? 1 : -1;
         usort($rows, function (array $a, array $b) use ($sort, $direction): int {
-            $left = is_array($a[$sort]) ? implode(', ', $a[$sort]) : $a[$sort];
-            $right = is_array($b[$sort]) ? implode(', ', $b[$sort]) : $b[$sort];
+            $left = is_array($a[$sort] ?? null) ? implode(', ', $a[$sort]) : ($a[$sort] ?? '');
+            $right = is_array($b[$sort] ?? null) ? implode(', ', $b[$sort]) : ($b[$sort] ?? '');
             $comparison = in_array($sort, ['itemCount', 'total'], true)
                 ? (float) $left <=> (float) $right
                 : strnatcasecmp((string) $left, (string) $right);
@@ -65,7 +67,7 @@ class OrderTable
     /** Orders per stage, source, carrier and payment state among the search results, shown on the filter chips. */
     private function counts(array $rows): array
     {
-        $counts = ['statusKey' => [], 'source' => [], 'carrier' => [], 'paymentStatus' => []];
+        $counts = ['statusKey' => [], 'source' => [], 'carrier' => [], 'paymentStatus' => [], 'fiscal' => []];
         foreach ($rows as $row) {
             foreach (array_keys($counts) as $column) {
                 $key = (string) ($row[$column] ?? '');

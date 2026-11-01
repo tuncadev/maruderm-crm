@@ -71,6 +71,7 @@
             @if (order.trackingNumber) { <span class="block pt-0.5 font-mono text-xs tabular-nums text-zinc-700 dark:text-zinc-300">{{ order.trackingNumber }}</span> }
             @else if (order.carrier !== 'none') { <span class="block pt-0.5 text-xs text-zinc-600 dark:text-zinc-400">{{ carrier(order.carrier) }}</span> }
           </td>
+          @if (fiscalisation()) { <td [class]="ui.td + ' ' + rowEdge(order.source, 'middle')">@if (order.fiscal; as state) { <crm-tone-badge [label]="fiscal(state)" [tone]="fiscalTones[state]" [dot]="false" />@if (order.fiscalCode) { <span class="block pt-1 font-mono text-xs tabular-nums text-zinc-600 dark:text-zinc-400">{{ order.fiscalCode }}</span> } } @else { <span class="text-zinc-500 dark:text-zinc-400" role="img" [attr.aria-label]="live().fiscal_unknown" [title]="live().fiscal_unknown">—</span> }</td> }
           <td [class]="ui.tdEnd + ' ' + rowEdge(order.source, 'middle')">{{ order.itemCount }}</td>
           <td [class]="ui.tdEnd + ' font-semibold ' + rowEdge(order.source, 'middle')">{{ price(order.total, order.currency) }}</td>
           <td [class]="ui.tdEnd + ' ' + rowEdge(order.source, 'last')"><span class="inline-flex items-center justify-end gap-1">
@@ -79,7 +80,7 @@
           </span></td>
         </tr>
         @if (isOpen(order) && selected(); as order) {
-          <tr [id]="'order-details-' + order.source + '-' + order.id"><td colspan="9" [class]="'p-0 ' + rowEdge(order.source, 'first') + ' rounded-e-lg'">
+          <tr [id]="'order-details-' + order.source + '-' + order.id"><td [attr.colspan]="columns().length" [class]="'p-0 ' + rowEdge(order.source, 'first') + ' rounded-e-lg'">
             <div class="space-y-5 p-5" [class]="detailTint(order.source)" [attr.aria-busy]="detailLoading()" role="region" [attr.aria-label]="copy().ordersPage.orderNumber.replace('{number}', order.number)">
       <div class="flex flex-wrap gap-2"><crm-tone-badge [label]="status(order.statusKey)" [tone]="orderTones[order.statusTone]" /><span class="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"><crm-icon name="lock" class="size-3" />{{ live().readOnly }}</span></div>
       @if (detailError()) { <p [class]="ui.error + ' my-0'" role="alert">{{ detailError() }}</p> }
@@ -137,7 +138,7 @@
           </td></tr>
         }
       } @empty {
-        <tr><td colspan="9" [class]="ui.td + ' py-12 text-center text-zinc-600 dark:text-zinc-400'">@if (loading()) { <span role="status"><span class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-700"><svg class="size-5 animate-spin text-blue-600 dark:text-blue-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25" /><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg>{{ live().loading }}</span></span> } @else { {{ live().empty }} }</td></tr>
+        <tr><td [attr.colspan]="columns().length" [class]="ui.td + ' py-12 text-center text-zinc-600 dark:text-zinc-400'">@if (loading()) { <span role="status"><span class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-700"><svg class="size-5 animate-spin text-blue-600 dark:text-blue-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25" /><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg>{{ live().loading }}</span></span> } @else { {{ live().empty }} }</td></tr>
       }
     </tbody>
   </table></div>

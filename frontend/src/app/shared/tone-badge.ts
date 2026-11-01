@@ -26,4 +26,5 @@ export class ToneBadge {
 export const ORDER_TONES: Record<string, Tone> = {
   pending: 'amber', processing: 'indigo', success: 'green', cancelled: 'zinc', failed: 'red', refunded: 'pink', paid: 'green', shipped: 'sky', neutral: 'zinc',
 };
+export const FISCAL_TONES: Record<string, Tone> = { issued: 'green', probable: 'amber', none: 'zinc' };
 export const PAYMENT_TONES: Record<string, Tone> = { paid: 'green', refunded: 'pink', unrecorded: 'amber' };
