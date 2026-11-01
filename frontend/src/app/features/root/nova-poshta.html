@@ -1,6 +1,8 @@
+@if (!embedded()) {
 <nav [class]="ui.crumb" [attr.aria-label]="atelier().breadcrumb"><a routerLink="/root/integrations" [class]="ui.link">{{ atelier().nav.integrations }}</a> / {{ copy().title }}</nav>
 <h1 [class]="ui.h1">{{ copy().title }}</h1>
 <p [class]="ui.muted">{{ copy().intro }}</p>
+}
 @if (error()) { <p role="alert" [class]="ui.error">{{ error() }}</p> }
 <p role="status" aria-live="polite" [class]="notice() ? ui.notice : 'sr-only'">{{ notice() }}</p>
 
@@ -114,7 +116,7 @@
         </div>
       </section>
 
-      <div class="flex justify-end"><button type="submit" [class]="ui.primary" [disabled]="busy() || !dirty()"><crm-icon name="check" class="size-4" />{{ copy().save }}</button></div>
+      <div class="flex justify-end gap-3">@if (embedded()) { <button type="button" [class]="ui.secondary" [disabled]="busy()" (click)="cancel()">{{ atelier().integrations.cancel }}</button> }<button type="submit" [class]="ui.primary" [disabled]="busy() || !dirty()"><crm-icon name="check" class="size-4" />{{ copy().save }}</button></div>
     </form>
   }
 }

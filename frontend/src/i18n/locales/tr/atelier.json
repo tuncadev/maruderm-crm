@@ -257,6 +257,7 @@
     "storeSecurity": "Mağaza anahtarları sunucuda şifrelenir. CRM mağazaya yalnızca okuma istekleri gönderir.",
     "keySecurity": "Anahtarlar sunucuda şifrelenir. Kaydedildikten sonra bir daha gösterilmez.",
     "configure": "Yapılandır",
+    "cancel": "İptal",
     "rootManages": "Bağlantı ayarlarını Root yönetir",
     "groups": {
       "ai": "Yapay zekâ entegrasyonları",

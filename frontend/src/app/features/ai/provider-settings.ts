@@ -12,6 +12,8 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
 @Component({ selector: 'crm-ai-provider-settings', imports: [FormsModule, RouterLink], templateUrl: './provider-settings.html', host: { class: 'block w-full text-zinc-900 dark:text-zinc-100' } })
 export class AiProviderSettings implements OnInit, OnDestroy {
   readonly provider = input.required<AiProvider>();
+  /** Rendered inside the Integrations hub panel: no page header. */
+  readonly embedded = input(false);
   private readonly api = inject(AiIntegrationsApi);
   private readonly locale = inject(LocaleService);
   private readonly document = inject(DOCUMENT);
@@ -30,7 +32,7 @@ export class AiProviderSettings implements OnInit, OnDestroy {
   protected form: AiSettingsInput = { enabled: false, api_key: '', settings: {}, revision: 0 };
   constructor() {
     const document = inject(DOCUMENT);
-    effect(() => { document.title = `${this.integration()?.name || this.copy().title} | CRM`; });
+    effect(() => { if (!this.embedded()) document.title = `${this.integration()?.name || this.copy().title} | CRM`; });
   }
   ngOnInit(): void { void this.load(); }
   ngOnDestroy(): void { this.form.api_key = ''; }

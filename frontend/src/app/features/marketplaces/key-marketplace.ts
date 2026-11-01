@@ -24,12 +24,14 @@ const STATUS_TONES: Record<string, Tone> = { connected: 'green', partial: 'amber
   imports: [FormsModule, RouterLink, Icon, ToneBadge],
   host: { class: 'block w-full' },
   template: `
+    @if (!embedded()) {
     <nav [class]="ui.crumb" [attr.aria-label]="atelier().breadcrumb"><a routerLink="/root/integrations" [class]="ui.link">{{ atelier().nav.integrations }}</a> / {{ copy().title }}</nav>
     <div class="flex flex-wrap items-center gap-4">
       <span class="inline-flex h-12 w-20 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white p-1.5 dark:border-zinc-700"><img [src]="brand().logo" alt="" class="max-h-full max-w-full object-contain" /></span>
       <h1 [class]="ui.h1">{{ copy().title }}</h1>
     </div>
     <p [class]="ui.muted + ' mt-2'">{{ copy().intro }}</p>
+    }
     @if (error()) { <p role="alert" [class]="ui.error">{{ error() }}</p> }
     <p role="status" aria-live="polite" [class]="notice() ? ui.notice : 'sr-only'">{{ notice() }}</p>
 
@@ -79,7 +81,7 @@ const STATUS_TONES: Record<string, Tone> = { connected: 'green', partial: 'amber
             <li class="flex items-start gap-2"><crm-icon name="check" class="mt-0.5 size-4 shrink-0 text-green-700 dark:text-green-400" />{{ shared().scope.readOnly }}</li>
           </ul>
         </section>
-        <div class="flex justify-end"><button type="submit" [class]="ui.primary" [disabled]="busy() || !dirty()"><crm-icon name="check" class="size-4" />{{ shared().save }}</button></div>
+        <div class="flex justify-end gap-3">@if (embedded()) { <button type="button" [class]="ui.secondary" [disabled]="busy()" (click)="cancel()">{{ atelier().integrations.cancel }}</button> }<button type="submit" [class]="ui.primary" [disabled]="busy() || !dirty()"><crm-icon name="check" class="size-4" />{{ shared().save }}</button></div>
       </form>
     }
   `,
@@ -89,6 +91,8 @@ export class KeyMarketplaceSettings implements OnInit, OnDestroy {
   private readonly api = inject(KeyMarketplacesApi);
   private readonly locale = inject(LocaleService);
   private readonly connections = inject(ConnectionsHealth);
+  /** Rendered inside the Integrations hub panel: no page header, plus a Cancel button. */
+  readonly embedded = input(false);
   protected readonly ui = UI;
   protected readonly brand = computed(() => INTEGRATION_BRANDS[this.provider()]);
   protected readonly shared = computed(() => TRANSLATIONS[this.locale.language()].marketplace.keyed);
@@ -109,7 +113,7 @@ export class KeyMarketplaceSettings implements OnInit, OnDestroy {
   constructor() {
     const document = inject(DOCUMENT);
     const branding = inject(Branding);
-    effect(() => { document.title = `${this.copy().title} | ${branding.name()} CRM`; });
+    effect(() => { if (!this.embedded()) document.title = `${this.copy().title} | ${branding.name()} CRM`; });
   }
 
   ngOnInit(): void { void this.load(); }
@@ -127,6 +131,8 @@ export class KeyMarketplaceSettings implements OnInit, OnDestroy {
   protected checkState(state: string | undefined): string { return state ? this.shared().checkStates[state as keyof Shared['checkStates']] ?? state : this.shared().statuses.not_tested; }
   protected checkTone(state: string | undefined): Tone { return !state ? 'zinc' : state === 'available' ? 'green' : 'red'; }
   protected date(value: string): string { return new Intl.DateTimeFormat(this.locale.language(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)); }
+
+  protected cancel(): void { this.notice.set(''); void this.load(); }
 
   protected async load(): Promise<void> {
     this.loading.set(true);

@@ -257,6 +257,7 @@
     "storeSecurity": "The store keys are encrypted on the server. The CRM only sends read requests to the store.",
     "keySecurity": "Keys are encrypted on the server. They are never shown again after saving.",
     "configure": "Configure",
+    "cancel": "Cancel",
     "rootManages": "Root manages connection settings",
     "groups": {
       "ai": "AI integrations",
