@@ -209,11 +209,11 @@ export class Orders {
   }
   protected readonly columns = computed(() => {
     const copy = this.copy(), live = this.live();
-    const column = (key: string, label: string, sort?: SortColumn, end = false) => ({ key, label, sort, end });
+    const column = (key: string, label: string, sort?: SortColumn, end = false, center = false) => ({ key, label, sort, end, center });
     return [
       column('source', live.channel, 'source'), column('order', copy.orders.order, 'createdAt'), column('customer', copy.orders.customer, 'customer'),
       column('status', copy.orders.status), column('payment', live.paymentState, 'paymentStatus'), column('carrier', live.carrier, 'carrier'),
-      ...(this.fiscalisation() ? [column('fiscal', live.fiscalisation)] : []),
+      ...(this.fiscalisation() ? [column('fiscal', live.fiscalisation, undefined, false, true)] : []),
       column('items', copy.ordersPage.items, 'itemCount', true), column('total', copy.orders.total, 'total', true), column('actions', live.actions, undefined, true),
     ];
   });
