@@ -11,6 +11,7 @@ use App\Http\Controllers\MarketplaceConnectionController;
 use App\Http\Controllers\MarketplaceController;
 use App\Http\Controllers\MarketplaceResourceController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\OrderFiscalLinkController;
 use App\Http\Controllers\PasswordLinkController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -42,6 +43,8 @@ Route::prefix('api/v1')->group(function (): void {
             Route::get('orders/overview', [OrderController::class, 'overview']);
             Route::get('orders/insights', [OrderController::class, 'insights']);
             Route::get('orders/report', [OrderController::class, 'report']);
+            Route::put('orders/fiscal-link', [OrderFiscalLinkController::class, 'store'])->middleware('throttle:20,1');
+            Route::delete('orders/fiscal-link', [OrderFiscalLinkController::class, 'destroy'])->middleware('throttle:20,1');
             Route::get('orders/{orderId}', [OrderController::class, 'show'])->whereNumber('orderId');
             Route::get('orders/rozetka/{orderId}', [OrderController::class, 'showRozetka'])->whereNumber('orderId');
             Route::get('orders/eva/{orderId}', [OrderController::class, 'showEva'])->where('orderId', '[A-Za-z0-9_-]{1,40}');

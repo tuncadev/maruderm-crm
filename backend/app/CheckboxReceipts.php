@@ -63,6 +63,23 @@ class CheckboxReceipts
         return $receipts;
     }
 
+    /** One sale receipt by its fiscal code (GET /receipts?fiscal_code=), or null when Checkbox has none. */
+    public function find(string $fiscalCode): ?array
+    {
+        $item = ServiceIntegration::find('checkbox');
+        if (! $item || ! $this->settings->configured($item)) {
+            throw new RuntimeException('Checkbox is not configured.');
+        }
+        $page = $this->get($item, $this->settings->credentials($item), '/receipts', ['fiscal_code' => $fiscalCode, 'limit' => 1]);
+        foreach ((array) ($page['results'] ?? []) as $receipt) {
+            if (is_array($receipt) && ($receipt['fiscal_code'] ?? null) === $fiscalCode) {
+                return self::normalise($receipt);
+            }
+        }
+
+        return null;
+    }
+
     /** Sale receipts only; test receipts are not fiscal. */
     public static function normalise(array $receipt): ?array
     {
