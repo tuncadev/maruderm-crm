@@ -86,4 +86,21 @@ class BrandingTest extends TestCase
         $this->getJson('/api/v1/branding')->assertOk()
             ->assertExactJson(['name' => 'Public store', 'logoUrl' => 'https://wp.example.test/uploads/icon.png']);
     }
+
+    public function test_public_fallback_prefers_the_storefront_header_logo_over_the_site_icon(): void
+    {
+        config(['services.woocommerce.url' => 'https://wp.example.test', 'services.wordpress.crm_key' => null,
+            'services.wordpress.branding_url' => null]);
+        Cache::flush();
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://wp.example.test/graphql' => Http::response(['data' => ['marudermSiteChrome' => [
+                'logoUrl' => 'https://wp.example.test/uploads/logo-5.png']]]),
+            'https://wp.example.test/wp-json/' => Http::response(['name' => 'Public store', 'site_logo' => 0,
+                'site_icon_url' => 'https://wp.example.test/uploads/icon.png']),
+        ]);
+
+        $this->getJson('/api/v1/branding')->assertOk()
+            ->assertExactJson(['name' => 'Public store', 'logoUrl' => 'https://wp.example.test/uploads/logo-5.png']);
+    }
 }

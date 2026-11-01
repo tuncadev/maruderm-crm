@@ -63,15 +63,18 @@ class BrandingController extends Controller
             ->withOptions(['allow_redirects' => false])->get($url)->throw()->json();
     }
 
-    /** Public WordPress REST index: site name, plus the custom logo (or the site icon when no logo is set). */
+    /**
+     * Public WordPress REST index: site name, plus the storefront header logo, else the custom logo,
+     * else the site icon (the favicon) as a last resort.
+     */
     private function publicSite(string $store): array
     {
         $site = $this->fetch($store.'/wp-json/');
         if (! is_array($site)) {
             throw new RuntimeException('Invalid WordPress index.');
         }
-        $logo = null;
-        if (is_int($site['site_logo'] ?? null) && $site['site_logo'] > 0) {
+        $logo = $this->storefrontLogo($store);
+        if ($logo === null && is_int($site['site_logo'] ?? null) && $site['site_logo'] > 0) {
             try {
                 $media = $this->fetch($store.'/wp-json/wp/v2/media/'.$site['site_logo']);
                 $logo = is_array($media) ? ($media['source_url'] ?? null) : null;
@@ -81,5 +84,19 @@ class BrandingController extends Controller
         }
 
         return ['name' => $site['name'] ?? null, 'logoUrl' => $logo ?? ($site['site_icon_url'] ?? null)];
+    }
+
+    /** The headless storefront's public header logo (theme "logo" setting) from its WPGraphQL site chrome. */
+    private function storefrontLogo(string $store): ?string
+    {
+        try {
+            $logo = Http::acceptJson()->connectTimeout(2)->timeout(5)->withOptions(['allow_redirects' => false])
+                ->post($store.'/graphql', ['query' => '{ marudermSiteChrome { logoUrl } }'])
+                ->throw()->json('data.marudermSiteChrome.logoUrl');
+        } catch (Throwable) {
+            return null;
+        }
+
+        return is_string($logo) && filter_var($logo, FILTER_VALIDATE_URL) && str_starts_with($logo, 'https://') ? $logo : null;
     }
 }
