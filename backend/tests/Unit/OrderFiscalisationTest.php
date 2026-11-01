@@ -74,11 +74,13 @@ class OrderFiscalisationTest extends TestCase
             $withSku('7001', '615.00', '2026-10-20T09:00:00+03:00', '8682397030758'),
             $withSku('7002', '615.00', '2026-10-20T10:00:00+03:00', '8682397031403'),
             $withSku('7003', '460.00', '2026-09-10T09:00:00+03:00', '8682397032080'),
+            $withSku('7004', '300.00', '2026-11-01T00:00:00+02:00', '8682397033469'),
         ];
         $good = fn (string $code): array => ['goods' => [['good' => ['name' => 'Крем', 'code' => $code]], ['good' => ['name' => 'Placeholder', 'code' => '1']]]];
         $receipts = [
             $this->receipt('SKU', 61500, '2026-10-27T12:00:00+03:00', $good('8682397030758')),
             $this->receipt('LATE', 46000, '2026-10-15T12:00:00+03:00', $good('8682397032080')),
+            $this->receipt('NEW', 30000, '2026-11-08T12:00:00+02:00', $good('8682397033469')),
         ];
 
         $this->assertSame(['8682397030758'], $receipts[0]['codes'], 'one-digit placeholder codes are ignored');
@@ -87,5 +89,6 @@ class OrderFiscalisationTest extends TestCase
         $this->assertSame([OrderFiscalisation::SKU_MATCH_STATUS, 'SKU'], [$result['7001']['fiscal'], $result['7001']['fiscalCode']], 'the shared product picks one of two same-total orders');
         $this->assertSame('none', $result['7002']['fiscal']);
         $this->assertSame('none', $result['7003']['fiscal'], 'a receipt more than 30 days after the order is not matched');
+        $this->assertSame('none', $result['7004']['fiscal'], 'orders after the cut-off are left to automatic receipts');
     }
 }
