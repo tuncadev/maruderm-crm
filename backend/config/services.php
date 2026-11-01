@@ -5,6 +5,10 @@ return [
     // EVA Merchant API and Kasta Hub base addresses; credentials are saved in Root > Integrations.
     'eva' => ['url' => env('EVA_API_BASE_URL', 'https://merchant-api.eva.ua/api/v1')],
     'kasta' => ['url' => env('KASTA_API_BASE_URL', 'https://hub.kasta.ua')],
+    'meest' => ['url' => env('MEEST_API_BASE_URL', 'https://api.meest.com/v3.0/openAPI')],
+    'ukrposhta' => ['url' => env('UKRPOSHTA_API_HOST', 'https://www.ukrposhta.ua')],
+    'checkbox' => ['url' => env('CHECKBOX_API_BASE_URL', 'https://api.checkbox.in.ua/api/v1')],
+    'vchasno' => ['url' => env('VCHASNO_API_HOST', 'https://kasa.vchasno.ua')],
 
     'woocommerce' => [
         'url' => env('WOOCOMMERCE_URL'),

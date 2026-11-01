@@ -6,11 +6,10 @@ import { LocaleService } from '../core/locale';
 import { OrdersApi, type SourceKey, type SourceStatus } from '../core/orders';
 import { TRANSLATIONS } from '../../i18n/catalog';
 
-type PlannedKey = 'meest' | 'ukrposhta' | 'checkbox' | 'vchasno';
-type CardKey = SourceKey | PlannedKey;
+type CardKey = SourceKey;
 type Category = 'marketplace' | 'delivery' | 'finance';
-// Owner request 2026-10-31: grouped under small category labels; planned sources (Meest, Ukrposhta,
-// Checkbox, Vchasno) are shown gray as not available yet.
+// Owner request 2026-10-31: grouped under small category labels. Since 2026-11-01 Meest, Ukrposhta, Checkbox and
+// Vchasno are real sources with Root settings; a source missing from the backend list still shows gray.
 const CATEGORIES: { key: Category; items: CardKey[] }[] = [
   { key: 'marketplace', items: ['woocommerce', 'prom', 'rozetka', 'kasta', 'eva'] },
   { key: 'delivery', items: ['nova_poshta', 'meest', 'ukrposhta'] },
@@ -23,6 +22,7 @@ const ROUTES: Record<SourceKey, string> = {
   woocommerce: '/root/integrations/woocommerce', prom: '/root/marketplace-integrations/prom',
   rozetka: '/root/marketplace-integrations/rozetka', eva: '/root/marketplace-integrations/eva',
   kasta: '/root/marketplace-integrations/kasta', nova_poshta: '/root/integrations/nova-poshta',
+  meest: '/root/integrations/meest', ukrposhta: '/root/integrations/ukrposhta', checkbox: '/root/integrations/checkbox', vchasno: '/root/integrations/vchasno',
 };
 // Owner colours (2026-10-31): green connected, brown issue, red not connected, gray disabled.
 type Level = 'connected' | 'issue' | 'down' | 'disabled' | 'unavailable';

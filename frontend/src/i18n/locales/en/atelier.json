@@ -81,7 +81,8 @@
     "store": "Store",
     "marketplace": "Marketplace",
     "ai": "AI provider",
-    "shipping": "Carrier"
+    "shipping": "Carrier",
+    "fiscal": "Cash register"
   },
   "greetings": {
     "morning": "Good morning, {name}",
@@ -220,7 +221,11 @@
       "nova_poshta": "Sender, sender branch and parcel defaults; directory reads only",
       "rozetka": "Seller API account and order access, read only",
       "eva": "Seller API account and order access, read only",
-      "kasta": "Supplier API key and order access, read only"
+      "kasta": "Supplier API key and order access, read only",
+      "meest": "Contract login for branches, prices, parcels and tracking",
+      "ukrposhta": "eCom, tracking and counterparty keys",
+      "checkbox": "Cash register licence and cashier for fiscal receipts",
+      "vchasno": "Cash register token for fiscal receipts"
     },
     "points": {
       "store": {
@@ -242,6 +247,11 @@
         "one": "The carrier API key is encrypted on the server.",
         "two": "The CRM only reads senders, cities and branches.",
         "three": "No waybills are created from the CRM yet."
+      },
+      "fiscal": {
+        "one": "Credentials are encrypted on the server.",
+        "two": "Connection tests only read status; no fiscal documents are created.",
+        "three": "Receipts will be issued only after owner approval."
       }
     },
     "storeSecurity": "The store keys are encrypted on the server. The CRM only sends read requests to the store.",
@@ -271,6 +281,26 @@
         "one": "One encrypted API key for the Kasta supplier account.",
         "two": "The connection test reads one page of orders.",
         "three": "Nothing is ever written to Kasta from the CRM."
+      },
+      "meest": {
+        "one": "Encrypted carrier credentials, one account per carrier.",
+        "two": "The connection test only reads directories and lookups.",
+        "three": "No shipments are created from the CRM yet."
+      },
+      "ukrposhta": {
+        "one": "Encrypted carrier credentials, one account per carrier.",
+        "two": "The connection test only reads directories and lookups.",
+        "three": "No shipments are created from the CRM yet."
+      },
+      "checkbox": {
+        "one": "Credentials are encrypted on the server.",
+        "two": "Connection tests only read status; no fiscal documents are created.",
+        "three": "Receipts will be issued only after owner approval."
+      },
+      "vchasno": {
+        "one": "Credentials are encrypted on the server.",
+        "two": "Connection tests only read status; no fiscal documents are created.",
+        "three": "Receipts will be issued only after owner approval."
       }
     }
   },

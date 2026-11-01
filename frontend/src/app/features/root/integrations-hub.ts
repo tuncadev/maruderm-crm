@@ -80,7 +80,7 @@ export class IntegrationsHub {
   /** A provider with its own notes (Rozetka's single seller login) overrides its kind's shared points. */
   protected points(item: ConnectionHealth): string[] {
     const integrations = this.copy().integrations;
-    const own = item.key === 'rozetka' || item.key === 'eva' || item.key === 'kasta' ? integrations.providerPoints[item.key] : null;
+    const own = (integrations.providerPoints as Partial<Record<string, Record<string, string>>>)[item.key] ?? null;
     return Object.values(own ?? integrations.points[item.kind]);
   }
 

@@ -159,7 +159,7 @@ export class OverviewLoader {
 }
 
 /** Sidebar status cards from GET /orders/sources: the last stored connection test of each order source. */
-export type SourceKey = 'woocommerce' | 'prom' | 'rozetka' | 'eva' | 'kasta' | 'nova_poshta';
+export type SourceKey = 'woocommerce' | 'prom' | 'rozetka' | 'eva' | 'kasta' | 'nova_poshta' | 'meest' | 'ukrposhta' | 'checkbox' | 'vchasno';
 export interface SourceStatus {
   key: SourceKey; state: 'online' | 'error' | 'unchecked' | 'off';
   reason: 'verified' | 'partial' | 'rejected' | 'unavailable' | 'permissions' | 'rate_limited' | 'not_tested' | 'not_configured';

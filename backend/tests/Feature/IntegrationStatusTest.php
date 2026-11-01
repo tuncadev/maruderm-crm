@@ -33,13 +33,15 @@ class IntegrationStatusTest extends TestCase
         StoreIntegration::create(['provider' => 'woocommerce', 'revision' => 1, 'status' => 'rejected', 'checked_at' => now()]);
         $this->signIn(RoleName::Administrator);
 
-        $this->getJson('/api/v1/orders/sources')->assertOk()->assertJsonCount(6, 'items')
+        $this->getJson('/api/v1/orders/sources')->assertOk()->assertJsonCount(10, 'items')
             ->assertJsonPath('items.0', ['key' => 'woocommerce', 'state' => 'error', 'reason' => 'rejected', 'checkedAt' => now()->toIso8601String()])
             ->assertJsonPath('items.1.state', 'off')
             ->assertJsonPath('items.2.reason', 'not_configured')
             ->assertJsonPath('items.3', ['key' => 'eva', 'state' => 'off', 'reason' => 'not_configured', 'checkedAt' => null])
             ->assertJsonPath('items.4.key', 'kasta')
-            ->assertJsonPath('items.5.state', 'off');
+            ->assertJsonPath('items.5.state', 'off')
+            ->assertJsonPath('items.6', ['key' => 'meest', 'state' => 'off', 'reason' => 'not_configured', 'checkedAt' => null])
+            ->assertJsonPath('items.9.key', 'vchasno');
         Http::assertNothingSent();
     }
 

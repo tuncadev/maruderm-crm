@@ -1,0 +1,134 @@
+{
+  "connection": "API connection",
+  "apiUrl": "API address",
+  "documentation": "API documentation",
+  "docsInRepo": "Full reference: integrations/api-docs/{file} in the CRM repository.",
+  "security": "Credentials are encrypted on the server and secret values are never shown again after saving.",
+  "test": "Test connection",
+  "testHint": "Fill in the required fields and save, then run the test.",
+  "saveFirst": "Save your changes before testing.",
+  "save": "Save settings",
+  "saved": "Settings saved.",
+  "testComplete": "Connection test finished:",
+  "removeCredentials": "Remove saved credentials",
+  "credentialsRemoved": "Credentials removed.",
+  "lastChecked": "Last checked {date}",
+  "replace": "Replace",
+  "savedSecret": "Saved",
+  "required": "Required",
+  "optional": "Optional",
+  "on": "On",
+  "conflict": "These settings were changed elsewhere. Reload the page and try again.",
+  "validationError": "Some values are not valid. Check the fields.",
+  "requestError": "The settings could not be saved. Try again.",
+  "statuses": {
+    "not_connected": "Not connected",
+    "not_tested": "Not tested",
+    "connected": "Connected",
+    "partial": "Partial",
+    "rejected": "Rejected",
+    "unavailable": "Unavailable"
+  },
+  "checkStates": {
+    "available": "Available",
+    "rejected": "Rejected",
+    "unavailable": "Unavailable"
+  },
+  "checks": {
+    "login": "Sign in",
+    "directory": "Branch directory (read)",
+    "ecom": "eCom key",
+    "counterparty": "Counterparty token",
+    "tracking": "Tracking key",
+    "license": "Cash register licence",
+    "cashier": "Cashier sign in",
+    "register": "Cash register status"
+  },
+  "scopeTitle": "What the CRM does now",
+  "scope": {
+    "delivery": {
+      "one": "Stores the credentials encrypted and runs read-only connection tests.",
+      "two": "Does not create, change or delete shipments yet.",
+      "three": "Creating waybills and tracking will be added after your approval."
+    },
+    "fiscal": {
+      "one": "Stores the credentials encrypted and runs a read-only status check.",
+      "two": "Never opens shifts or issues fiscal receipts yet.",
+      "three": "Fiscal receipts will be added after your approval."
+    }
+  },
+  "providers": {
+    "meest": {
+      "title": "Meest",
+      "intro": "Meest Express business contract API. Used for branches, delivery prices, parcels and tracking.",
+      "fields": {
+        "username": {
+          "label": "Login",
+          "hint": "The API login from your Meest contract."
+        },
+        "password": {
+          "label": "Password",
+          "hint": "The API password from your Meest contract."
+        },
+        "contract_id": {
+          "label": "Contract ID",
+          "hint": "Optional. Needed later for parcels and registers."
+        }
+      }
+    },
+    "ukrposhta": {
+      "title": "Ukrposhta",
+      "intro": "Ukrposhta e-commerce API. Keys are issued by your Ukrposhta manager with the contract.",
+      "fields": {
+        "ecom_bearer": {
+          "label": "eCom bearer",
+          "hint": "PRODUCTION BEARER eCom from the contract annex."
+        },
+        "counterparty_token": {
+          "label": "Counterparty token",
+          "hint": "PROD_COUNTERPARTY TOKEN from the contract annex."
+        },
+        "tracking_bearer": {
+          "label": "Tracking bearer",
+          "hint": "Optional. PRODUCTION BEARER StatusTracking."
+        },
+        "counterparty_uuid": {
+          "label": "Counterparty UUID",
+          "hint": "Optional. Your sender counterparty."
+        },
+        "sandbox": {
+          "label": "Sandbox",
+          "hint": "Use the sandbox keys and dev.ukrposhta.ua instead of production."
+        }
+      }
+    },
+    "checkbox": {
+      "title": "Checkbox",
+      "intro": "Checkbox software cash register (PRRO). Used later to issue fiscal receipts for orders.",
+      "fields": {
+        "license_key": {
+          "label": "Cash register licence key",
+          "hint": "Checkbox cabinet › Cash registers › licence key."
+        },
+        "login": {
+          "label": "Cashier login",
+          "hint": "The cashier who will issue receipts."
+        },
+        "password": {
+          "label": "Cashier password",
+          "hint": "The cashier's password in Checkbox."
+        }
+      }
+    },
+    "vchasno": {
+      "title": "Vchasno",
+      "intro": "Вчасно.Каса cloud cash register (PRRO). Used later to issue fiscal receipts for orders.",
+      "fields": {
+        "token": {
+          "label": "Cash register token",
+          "hint": "Vchasno.Kasa › cash register settings › Token. It is shown only once."
+        }
+      }
+    }
+  }
+}

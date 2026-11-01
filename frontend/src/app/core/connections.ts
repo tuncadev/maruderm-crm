@@ -3,19 +3,22 @@ import { firstValueFrom } from 'rxjs';
 import { AiIntegrationsApi, type AiIntegration, type AiProvider } from './ai-integrations';
 import { MarketplacesApi, type PromProfile } from './marketplaces';
 import { KeyMarketplacesApi, type KeyMarketplaceIntegration } from './key-marketplaces';
+import { ServiceIntegrationsApi, SERVICE_PROVIDERS, type ServiceIntegration, type ServiceProvider } from './service-integrations';
 import { RozetkaApi, type RozetkaIntegration } from './rozetka';
 import { ShippingApi, type NovaPoshtaIntegration } from './shipping';
 import { StoreApi, type StoreIntegration } from './store';
 
-export type ConnectionKey = 'woocommerce' | 'prom' | 'rozetka' | 'kasta' | 'eva' | 'nova_poshta' | AiProvider;
+export type ConnectionKey = 'woocommerce' | 'prom' | 'rozetka' | 'kasta' | 'eva' | 'nova_poshta' | ServiceProvider | AiProvider;
 export type ConnectionState = 'connected' | 'partial' | 'untested' | 'disabled' | 'rejected' | 'server';
 export interface ConnectionHealth {
   key: ConnectionKey;
   name: string;
-  kind: 'store' | 'marketplace' | 'shipping' | 'ai';
+  kind: 'store' | 'marketplace' | 'shipping' | 'fiscal' | 'ai';
   state: ConnectionState;
   route: string;
 }
+
+const SERVICE_NAMES: Record<ServiceProvider, string> = { meest: 'Meest', ukrposhta: 'Ukrposhta', checkbox: 'Checkbox', vchasno: 'Vchasno' };
 
 // Summarises the existing Root-only integration reads for the shell and dashboard.
 @Injectable({ providedIn: 'root' })
@@ -26,6 +29,7 @@ export class ConnectionsHealth {
   private readonly shipping = inject(ShippingApi);
   private readonly rozetka = inject(RozetkaApi);
   private readonly keyed = inject(KeyMarketplacesApi);
+  private readonly services = inject(ServiceIntegrationsApi);
   readonly items = signal<ConnectionHealth[]>([]);
   readonly failed = signal(false);
   /** Bumped after every reload so views built on stored connection tests (sidebar cards) refresh without a page reload. */
@@ -33,8 +37,9 @@ export class ConnectionsHealth {
   private loading?: Promise<void>;
 
   load(): Promise<void> {
-    this.loading ??= Promise.allSettled([firstValueFrom(this.ai.list()), firstValueFrom(this.prom.get()), firstValueFrom(this.store.settings()), firstValueFrom(this.shipping.settings()), firstValueFrom(this.rozetka.settings()), firstValueFrom(this.keyed.settings('eva')), firstValueFrom(this.keyed.settings('kasta'))]).then(([ai, prom, store, shipping, rozetka, eva, kasta]) => {
-      this.failed.set([ai, prom, store, shipping, rozetka, eva, kasta].some(result => result.status === 'rejected'));
+    this.loading ??= Promise.allSettled([firstValueFrom(this.ai.list()), firstValueFrom(this.prom.get()), firstValueFrom(this.store.settings()), firstValueFrom(this.shipping.settings()), firstValueFrom(this.rozetka.settings()), firstValueFrom(this.keyed.settings('eva')), firstValueFrom(this.keyed.settings('kasta')), Promise.allSettled(SERVICE_PROVIDERS.map(provider => firstValueFrom(this.services.settings(provider))))]).then(([ai, prom, store, shipping, rozetka, eva, kasta, services]) => {
+      const serviceResults = services.status === 'fulfilled' ? services.value : [];
+      this.failed.set([ai, prom, store, shipping, rozetka, eva, kasta, ...serviceResults].some(result => result.status === 'rejected'));
       this.items.set([
         ...(store.status === 'fulfilled' ? [this.fromStore(store.value)] : []),
         ...(prom.status === 'fulfilled' ? [this.fromProm(prom.value)] : []),
@@ -42,6 +47,7 @@ export class ConnectionsHealth {
         ...(kasta.status === 'fulfilled' ? [this.fromKeyed(kasta.value, 'Kasta')] : []),
         ...(eva.status === 'fulfilled' ? [this.fromKeyed(eva.value, 'EVA')] : []),
         ...(shipping.status === 'fulfilled' ? [this.fromShipping(shipping.value)] : []),
+        ...serviceResults.flatMap(result => result.status === 'fulfilled' ? [this.fromService(result.value)] : []),
         ...(ai.status === 'fulfilled' ? ai.value.map(item => this.fromAi(item)) : []),
       ]);
     }).finally(() => { this.loading = undefined; this.revision.update(value => value + 1); });
@@ -82,6 +88,13 @@ export class ConnectionsHealth {
       : item.status === 'connected' ? 'connected' : item.status === 'partial' ? 'partial'
       : item.status === 'not_tested' ? 'untested' : 'rejected';
     return { key: item.provider, name, kind: 'marketplace', state, route: `/root/marketplace-integrations/${item.provider}` };
+  }
+
+  private fromService(item: ServiceIntegration): ConnectionHealth {
+    const state: ConnectionState = !item.configured ? 'disabled'
+      : item.status === 'connected' ? 'connected' : item.status === 'partial' ? 'partial'
+      : item.status === 'not_tested' ? 'untested' : 'rejected';
+    return { key: item.provider, name: SERVICE_NAMES[item.provider], kind: item.category === 'fiscal' ? 'fiscal' : 'shipping', state, route: `/root/integrations/${item.provider}` };
   }
 
   private fromProm(profile: PromProfile): ConnectionHealth {
