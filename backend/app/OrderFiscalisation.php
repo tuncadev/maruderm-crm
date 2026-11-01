@@ -36,18 +36,19 @@ class OrderFiscalisation
         return $source.':'.($account ? $account.'/' : '').$id;
     }
 
-    /** @param list<array> $rows @return list<array> rows with fiscal ('issued'|'probable'|'none'|null), fiscalCode and fiscalManual */
+    /** @param list<array> $rows @return list<array> rows with fiscal ('issued'|'probable'|'none'|null), fiscalCode, fiscalDate and fiscalManual */
     public function annotate(array $rows): array
     {
-        $rows = array_map(fn (array $row): array => [...$row, 'fiscal' => null, 'fiscalCode' => null, 'fiscalManual' => false], $rows);
+        $rows = array_map(fn (array $row): array => [...$row, 'fiscal' => null, 'fiscalCode' => null, 'fiscalDate' => null, 'fiscalManual' => false], $rows);
         if (! $rows) {
             return $rows;
         }
         $keys = array_map(fn (array $row): string => self::orderKey((string) ($row['source'] ?? ''), (string) ($row['id'] ?? ''), isset($row['account']) ? (int) $row['account'] : null), $rows);
-        $links = OrderFiscalLink::query()->whereIn('order_key', array_unique($keys))->pluck('fiscal_code', 'order_key');
+        $links = OrderFiscalLink::query()->whereIn('order_key', array_unique($keys))->get()->keyBy('order_key');
         foreach ($keys as $index => $key) {
             if (isset($links[$key])) {
-                $rows[$index] = [...$rows[$index], 'fiscal' => 'issued', 'fiscalCode' => $links[$key], 'fiscalManual' => true];
+                $rows[$index] = [...$rows[$index], 'fiscal' => 'issued', 'fiscalCode' => $links[$key]->fiscal_code,
+                    'fiscalDate' => $links[$key]->receipt_date?->toIso8601String(), 'fiscalManual' => true];
             }
         }
         if (! $this->receipts->configured()) {
@@ -86,6 +87,7 @@ class OrderFiscalisation
         $assign = function (int $index, int $receipt, string $status) use (&$rows, &$used, $receipts): void {
             $rows[$index]['fiscal'] = $status;
             $rows[$index]['fiscalCode'] = $receipts[$receipt]['fiscalCode'] ?: null;
+            $rows[$index]['fiscalDate'] = $receipts[$receipt]['date']->toIso8601String();
             $used[$receipt] = true;
         };
         $total = fn (array $row): float => round((float) ($row['total'] ?? 0), 2);

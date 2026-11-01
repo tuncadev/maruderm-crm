@@ -42,7 +42,7 @@ class OrderFiscalLinkController extends Controller
         OrderFiscalLink::query()->updateOrCreate(['order_key' => $key], ['fiscal_code' => $data['fiscal_code'],
             'receipt_total' => $receipt['total'], 'receipt_date' => $receipt['date'], 'created_by' => $request->user()->id]);
 
-        return response()->json(['fiscal' => 'issued', 'fiscalCode' => $data['fiscal_code'], 'fiscalManual' => true]);
+        return response()->json(['fiscal' => 'issued', 'fiscalCode' => $data['fiscal_code'], 'fiscalDate' => $receipt['date']->toIso8601String(), 'fiscalManual' => true]);
     }
 
     public function destroy(Request $request): JsonResponse
