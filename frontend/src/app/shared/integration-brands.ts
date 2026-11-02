@@ -9,7 +9,7 @@ export function integrationGroup(kind: ConnectionHealth['kind']): IntegrationGro
 }
 
 /** `line` is the faint top/bottom brand line for Orders rows from that channel (owner request 2026-10-30). */
-export interface IntegrationBrand { logo: string; card: string; band: string; line?: string; }
+export interface IntegrationBrand { logo: string; card: string; band: string; line?: string; headerLogoWidth?: string; logoBorder?: string; }
 
 // Owner request 2026-10-30: integration cards carry each provider's brand colour and logo.
 // Complete literal class strings (standard Tailwind palette) so the source scan sees every utility;
@@ -25,7 +25,8 @@ export const INTEGRATION_BRANDS: Record<ConnectionKey, IntegrationBrand> = {
   ukrposhta: { logo: '/assets/integrations/ukrposhta.png', card: 'border-s-yellow-500 dark:border-s-yellow-400', band: 'bg-zinc-900 text-white' },
   checkbox: { logo: '/assets/integrations/checkbox.svg', card: 'border-s-emerald-600 dark:border-s-emerald-400', band: 'bg-emerald-800 text-white' },
   vchasno: { logo: '/assets/integrations/vchasno.svg', card: 'border-s-amber-600 dark:border-s-amber-400', band: 'bg-amber-800 text-white' },
-  turbosms: { logo: '/assets/integrations/turbosms.png', card: 'border-s-blue-600 dark:border-s-blue-400', band: 'bg-blue-700 text-white' },
+  // Owner refinement 2026-11-02: exact TurboSMS header/border colour and 180px header logo wrapper.
+  turbosms: { logo: '/assets/integrations/turbosms.png', card: 'border-[#2b353d] dark:border-[#2b353d]', band: 'bg-[#2b353d] text-white', headerLogoWidth: 'w-[180px]', logoBorder: 'border border-[#2b353d] dark:border-[#2b353d]' },
   openai: { logo: '/assets/integrations/openai.svg', card: 'border-s-zinc-900 dark:border-s-zinc-100', band: 'bg-zinc-900 text-white' },
   anthropic: { logo: '/assets/integrations/anthropic.svg', card: 'border-s-orange-700 dark:border-s-orange-500', band: 'bg-orange-700 text-white' },
   gemini: { logo: '/assets/integrations/gemini.svg', card: 'border-s-blue-600 dark:border-s-blue-400', band: 'bg-blue-700 text-white' },

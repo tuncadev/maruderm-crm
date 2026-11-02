@@ -28,7 +28,7 @@ const DOC_FILES: Partial<Record<ServiceProvider, string>> = { meest: 'meest.md',
     @if (!embedded()) {
     <nav [class]="ui.crumb" [attr.aria-label]="atelier().breadcrumb"><a routerLink="/root/integrations" [class]="ui.link">{{ atelier().nav.integrations }}</a> / {{ own().title }}</nav>
     <div class="flex flex-wrap items-center gap-4">
-      <span class="inline-flex h-12 w-20 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white p-1.5 dark:border-zinc-700"><img [src]="brand().logo" alt="" class="max-h-full max-w-full object-contain" /></span>
+      <span [class]="'inline-flex h-12 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white p-1.5 dark:border-zinc-700 ' + (brand().headerLogoWidth ?? 'w-20') + ' ' + (brand().logoBorder ?? '')"><img [src]="brand().logo" alt="" class="max-h-full max-w-full object-contain" /></span>
       <h1 [class]="ui.h1">{{ own().title }}</h1>
     </div>
     <p [class]="ui.muted + ' mt-2'">{{ own().intro }}</p>
