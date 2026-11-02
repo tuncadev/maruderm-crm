@@ -10,7 +10,6 @@ import { OrdersApi, type OrderAddress, type OrderCounts, type OrderDetails, type
 import { TRANSLATIONS } from '../../../i18n/catalog';
 import { Icon, type IconName } from '../../shared/icon';
 import { CrmTable } from '../../shared/table';
-import { BorderGlow } from '../../shared/border-glow';
 import { FISCAL_TONES, ORDER_TONES, PAYMENT_TONES, ToneBadge } from '../../shared/tone-badge';
 import { DOTS, TONES, UI } from '../../shared/ui';
 import { isMarketplace, ORDER_SOURCES } from '../../shared/order-sources';
@@ -61,7 +60,7 @@ const DESC_FIRST: readonly SortColumn[] = ['createdAt', 'itemCount', 'total'];
 // Live, read-only store and marketplace orders with filter chips, sortable headers, pagination and expandable order details.
 @Component({
   selector: 'crm-orders',
-  imports: [FormsModule, Icon, CrmTable, ToneBadge, BorderGlow],
+  imports: [FormsModule, Icon, CrmTable, ToneBadge],
   templateUrl: './orders.html',
   host: { class: 'block w-full' },
 })
@@ -155,9 +154,6 @@ export class Orders {
     return `border-y ${line}` + (cell === 'first' ? ` rounded-s-lg border-s-4 ${brand?.card ?? 'border-s-zinc-300 dark:border-s-zinc-600'}` : cell === 'last' ? ' rounded-e-lg' : '');
   }
   protected detailTint(source: string): string { return DETAIL_TINTS[source] ?? ''; }
-  protected rowGlow(source: string): string {
-    return source === 'woocommerce' ? 'text-white' : isMarketplace(source) ? INTEGRATION_BRANDS[source].glow : 'text-zinc-500 dark:text-zinc-400';
-  }
   protected carrierLogo(key: string): string | null { return CARRIER_LOGOS[key] ?? null; }
   protected carrier(key: string): string { return this.live().carriers[key as keyof ReturnType<typeof this.live>['carriers']] ?? key; }
   protected delivery(key: string): string { return this.live().deliveryStatuses[key as keyof ReturnType<typeof this.live>['deliveryStatuses']] ?? key; }

@@ -8,6 +8,22 @@
   --animate-integration-edge: integration-edge 300ms linear both;
   --animate-integration-edge-down: integration-edge-down 300ms linear both;
   --animate-integration-edge-up: integration-edge-up 300ms linear both;
+  --animate-integration-wake: integration-wake 1000ms linear both;
+  --animate-integration-wake-turn: integration-wake-turn 1000ms linear both;
+
+  @keyframes integration-wake {
+    0% { transform: scaleX(0); opacity: 0; }
+    2% { opacity: 0.45; }
+    22.5% { transform: scaleX(1); opacity: 0.45; }
+    100% { transform: scaleX(1); opacity: 0; }
+  }
+
+  @keyframes integration-wake-turn {
+    0%, 17% { transform: scaleY(0); opacity: 0; }
+    18% { opacity: 0.45; }
+    30% { transform: scaleY(1); opacity: 0.45; }
+    100% { transform: scaleY(1); opacity: 0; }
+  }
 
   @keyframes integration-edge {
     0% { transform: translateX(-100%); opacity: 0; }
