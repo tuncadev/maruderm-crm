@@ -139,6 +139,9 @@ export class Orders {
     const copy = this.live();
     return state === 'paid' ? copy.payment_paid : state === 'refunded' ? copy.payment_refunded : copy.payment_unrecorded;
   }
+  protected paymentMethod(value: string): string {
+    return ['cash_on_delivery', 'cod'].includes(value.trim().toLowerCase()) ? this.live().steps.payment.cod_waiting : value;
+  }
   protected fiscal(state: string): string {
     const copy = this.live();
     return state === 'issued' ? copy.fiscal_issued : state === 'probable' ? copy.fiscal_probable : copy.fiscal_none;

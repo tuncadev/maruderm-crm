@@ -320,7 +320,7 @@
       "payment": {
         "paid": "Payment received",
         "cod_collected": "Cash on delivery collected",
-        "cod_waiting": "Cash on delivery",
+        "cod_waiting": "Cash on Delivery",
         "bank_waiting": "Waiting for bank transfer",
         "unpaid": "Awaiting payment"
       },
