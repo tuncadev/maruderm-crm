@@ -331,7 +331,22 @@
     "orderCancelled": "Order cancelled",
     "stepDone": "done",
     "stepPending": "not yet",
-    "sourceUnavailable": "{source} orders could not be loaded, so they are missing from this list. Try again or ask Root to check the {source} connection."
+    "sourceUnavailable": "{source} orders could not be loaded, so they are missing from this list. Try again or ask Root to check the {source} connection.",
+    "sms": {
+      "title": "SMS Status",
+      "loading": "Checking…",
+      "count": "Messages: {count}",
+      "hint": "No record means no matching SMS was found. Unknown means the result could not be verified.",
+      "states": {
+        "not_connected": "Not connected",
+        "unknown": "Unknown",
+        "no_record": "No record",
+        "queued": "Queued",
+        "sent": "Sent",
+        "delivered": "Delivered",
+        "failed": "Failed"
+      }
+    }
   },
   "loadingRequests": "Loading…",
   "overviewData": {

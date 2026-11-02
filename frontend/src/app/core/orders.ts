@@ -10,7 +10,10 @@ export interface OrderSummary {
   id: number | string; number: string; status: string; statusKey: string; statusTone: StatusTone; currency: string;
   total: string; createdAt: string | null; customer: string; city: string; itemCount: number;
 }
+export type SmsState = 'not_connected' | 'unknown' | 'no_record' | 'queued' | 'sent' | 'delivered' | 'failed';
+export interface SmsStatus { state: SmsState; count: number; counts: Partial<Record<SmsState, number>>; }
 export interface OrderRow extends OrderSummary {
+  sms?: SmsStatus;
   paymentMethod: string; shippingMethods: string[]; paymentStatus: 'paid' | 'refunded' | 'unrecorded'; source: string; account?: number;
   carrier: string; deliveryStatus: string | null; trackingNumber: string | null; adminUrl: string | null;
   /** Checkbox receipt match: null when Checkbox is off or the order is outside the receipt window. */
@@ -50,6 +53,16 @@ export class OrdersApi {
 
   sources() {
     return this.http.get<{ items: SourceStatus[] }>(`${this.base}/sources`).pipe(catchError(error => this.fail(error)));
+  }
+
+  smsStatuses(orders: readonly Pick<OrderRow, 'id' | 'source' | 'account'>[]) {
+    let params = new HttpParams();
+    orders.forEach((order, index) => {
+      params = params.set(`orders[${index}][source]`, order.source).set(`orders[${index}][id]`, String(order.id));
+      if (order.account) params = params.set(`orders[${index}][account]`, order.account);
+    });
+    return this.http.get<{ items: (Pick<OrderRow, 'id' | 'source' | 'account'> & { sms: SmsStatus })[] }>(`${this.base}/sms-status`, { params })
+      .pipe(catchError(error => this.fail(error)));
   }
 
   list(query: OrderQuery = {}) {

@@ -71,6 +71,10 @@
             @if (order.trackingNumber) { <span class="block pt-0.5 font-mono text-xs tabular-nums text-zinc-700 dark:text-zinc-300">{{ order.trackingNumber }}</span> }
             @else if (order.carrier !== 'none') { <span class="block pt-0.5 text-xs text-zinc-600 dark:text-zinc-400">{{ carrier(order.carrier) }}</span> }
           </td>
+          <td [class]="ui.td + ' ' + rowEdge(order.source, 'middle')" [title]="live().sms.hint">
+            <crm-tone-badge [label]="smsLabel(order)" [tone]="smsTone(order)" [dot]="false" />
+            @if (order.sms; as sms) { @if (sms.count) { <span class="block pt-1 text-xs text-zinc-600 dark:text-zinc-400">{{ live().sms.count.replace('{count}', '' + sms.count) }}</span> } }
+          </td>
           @if (fiscalisation()) { <td [class]="ui.td + ' text-center ' + rowEdge(order.source, 'middle')">
             <span class="inline-flex items-center justify-center gap-1">
               @if (order.fiscal; as state) { <crm-tone-badge [label]="fiscal(state)" [tone]="fiscalTones[state]" [dot]="false" /> } @else { <span class="text-zinc-500 dark:text-zinc-400" role="img" [attr.aria-label]="live().fiscal_unknown" [title]="live().fiscal_unknown">—</span> }

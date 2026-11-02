@@ -331,7 +331,22 @@
     "orderCancelled": "Sipariş iptal edildi",
     "stepDone": "tamamlandı",
     "stepPending": "henüz değil",
-    "sourceUnavailable": "{source} siparişleri yüklenemedi, bu yüzden bu listede yer almıyor. Tekrar deneyin veya Root'tan {source} bağlantısını kontrol etmesini isteyin."
+    "sourceUnavailable": "{source} siparişleri yüklenemedi, bu yüzden bu listede yer almıyor. Tekrar deneyin veya Root'tan {source} bağlantısını kontrol etmesini isteyin.",
+    "sms": {
+      "title": "SMS Durumu",
+      "loading": "Kontrol ediliyor…",
+      "count": "Mesaj sayısı: {count}",
+      "hint": "Kayıt yok: eşleşen SMS bulunamadı. Bilinmiyor: sonuç doğrulanamadı.",
+      "states": {
+        "not_connected": "Bağlı değil",
+        "unknown": "Bilinmiyor",
+        "no_record": "Kayıt yok",
+        "queued": "Sırada",
+        "sent": "Gönderildi",
+        "delivered": "Teslim edildi",
+        "failed": "Başarısız"
+      }
+    }
   },
   "loadingRequests": "Yükleniyor…",
   "overviewData": {
