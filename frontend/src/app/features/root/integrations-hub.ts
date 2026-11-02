@@ -55,6 +55,12 @@ const SETTINGS: Partial<Record<ConnectionKey, { load: () => Promise<Type<unknown
                   <span class="pointer-events-none absolute inset-0 overflow-hidden rounded-xl" [class]="brands[item.key].glow" aria-hidden="true">
                     <span class="absolute start-0 top-0 h-0.5 w-1/3 rounded-full bg-current opacity-0 shadow-md shadow-current motion-safe:group-hover:animate-integration-edge motion-safe:group-focus-visible:animate-integration-edge"></span>
                     <span class="absolute start-0 bottom-0 h-0.5 w-1/3 rounded-full bg-current opacity-0 shadow-md shadow-current motion-safe:group-hover:animate-integration-edge motion-safe:group-focus-visible:animate-integration-edge"></span>
+                    <span class="absolute end-0 top-0 h-1/2 w-2 overflow-hidden">
+                      <span class="absolute end-0 top-0 h-1/2 w-0.5 rounded-full bg-current opacity-0 shadow-md shadow-current motion-safe:group-hover:animate-integration-edge-down motion-safe:group-focus-visible:animate-integration-edge-down"></span>
+                    </span>
+                    <span class="absolute end-0 bottom-0 h-1/2 w-2 overflow-hidden">
+                      <span class="absolute end-0 bottom-0 h-1/2 w-0.5 rounded-full bg-current opacity-0 shadow-md shadow-current motion-safe:group-hover:animate-integration-edge-up motion-safe:group-focus-visible:animate-integration-edge-up"></span>
+                    </span>
                   </span>
                   <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white p-1.5 dark:border-zinc-700" [class]="brands[item.key].logoBorder ?? ''"><img [src]="brands[item.key].logo" alt="" class="max-h-full max-w-full object-contain" /></span>
                   <span class="min-w-0 flex-1"><span class="block font-medium">{{ item.name }}</span><span class="block truncate text-xs text-zinc-600 dark:text-zinc-400">{{ copy().states[item.state] }}</span></span>
