@@ -33,6 +33,7 @@ export const routes: Routes = [
       { path: 'integrations/ukrposhta', loadComponent: () => import('./features/root/service-integration').then(m => m.UkrposhtaSettings) },
       { path: 'integrations/checkbox', loadComponent: () => import('./features/root/service-integration').then(m => m.CheckboxSettings) },
       { path: 'integrations/vchasno', loadComponent: () => import('./features/root/service-integration').then(m => m.VchasnoSettings) },
+      { path: 'integrations/turbosms', loadComponent: () => import('./features/root/service-integration').then(m => m.TurboSmsSettings) },
       { path: 'integrations/nova-poshta', loadComponent: () => import('./features/root/nova-poshta').then(m => m.NovaPoshtaSettings) },
       { path: 'marketplace-integrations', loadComponent: () => import('./features/marketplaces/marketplaces').then(m => m.Marketplaces) },
       { path: 'marketplace-integrations/rozetka', loadComponent: () => import('./features/marketplaces/rozetka').then(m => m.RozetkaSettings) },

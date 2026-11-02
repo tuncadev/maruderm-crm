@@ -21,6 +21,7 @@ const SETTINGS: Partial<Record<ConnectionKey, { load: () => Promise<Type<unknown
   nova_poshta: { load: () => import('./nova-poshta').then(m => m.NovaPoshtaSettings) },
   meest: { load: service, provider: true }, ukrposhta: { load: service, provider: true },
   checkbox: { load: service, provider: true }, vchasno: { load: service, provider: true },
+  turbosms: { load: service, provider: true },
   openai: { load: ai, provider: true }, anthropic: { load: ai, provider: true }, gemini: { load: ai, provider: true },
 };
 

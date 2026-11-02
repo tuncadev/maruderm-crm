@@ -45,7 +45,8 @@
     "categories": {
       "marketplace": "Pazaryeri",
       "delivery": "Teslimat",
-      "finance": "Finans"
+      "finance": "Finans",
+      "communications": "İletişim"
     },
     "requestConnection": "Bağlantı talep et"
   },
@@ -82,7 +83,8 @@
     "marketplace": "Pazar yeri",
     "ai": "Yapay zekâ sağlayıcısı",
     "shipping": "Kargo",
-    "fiscal": "Yazar kasa"
+    "fiscal": "Yazar kasa",
+    "communications": "İletişim"
   },
   "greetings": {
     "morning": "Günaydın, {name}",
@@ -211,7 +213,7 @@
     "step3": "Yeni kullanıcılar kendi parolalarını belirlemek için 24 saat geçerli, tek kullanımlık bir bağlantı alır."
   },
   "integrations": {
-    "intro": "Mağaza, pazar yeri ve yapay zekâ bağlantıları. Anahtarlar sunucuda şifrelenir ve bir daha gösterilmez.",
+    "intro": "Mağaza, pazaryeri, teslimat, mali fiş, iletişim ve yapay zekâ bağlantıları. Anahtarlar sunucuda şifrelenir ve kaydedildikten sonra tekrar gösterilmez.",
     "descriptions": {
       "woocommerce": "Siparişler, ürünler, stok ve ödeme ayarları, yalnızca okuma",
       "prom": "Müşteri hesapları, erişim kontrolleri ve içe aktarma kaynakları",
@@ -225,7 +227,8 @@
       "meest": "Şubeler, ücretler, koliler ve takip için sözleşme girişi",
       "ukrposhta": "eCom, takip ve karşı taraf anahtarları",
       "checkbox": "Mali fişler için kasa lisansı ve kasiyer",
-      "vchasno": "Mali fişler için kasa belirteci"
+      "vchasno": "Mali fişler için kasa belirteci",
+      "turbosms": "HTTP API belirteci, gönderici adı ve salt okunur hesap kontrolü"
     },
     "points": {
       "store": {
@@ -252,6 +255,11 @@
         "one": "Kimlik bilgileri sunucuda şifrelenir.",
         "two": "Bağlantı testleri yalnızca durumu okur; mali belge oluşturulmaz.",
         "three": "Fişler yalnızca sahibin onayından sonra kesilecek."
+      },
+      "communications": {
+        "one": "API belirtecini sunucuda şifrelenmiş olarak saklar.",
+        "two": "Bağlantı testi yalnızca hesap bakiyesini okur; mesaj göndermez.",
+        "three": "İsteğe bağlı gönderici adı ileride kullanılmak üzere kaydedilir ve bakiye sorgusuyla doğrulanmaz."
       }
     },
     "storeSecurity": "Mağaza anahtarları sunucuda şifrelenir. CRM mağazaya yalnızca okuma istekleri gönderir.",
@@ -264,7 +272,8 @@
       "marketplace": "Pazaryeri entegrasyonları",
       "delivery": "Teslimat entegrasyonları",
       "payment": "Ödeme entegrasyonları",
-      "fiscal": "Mali entegrasyonlar"
+      "fiscal": "Mali entegrasyonlar",
+      "communications": "İletişim"
     },
     "groupEmpty": "Henüz bağlı entegrasyon yok.",
     "providerPoints": {

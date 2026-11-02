@@ -122,3 +122,9 @@ Earlier dashboard refinement (owner request 2026-10-29): use the stock Tailwind 
 - **2026-10-29, CRM shared table theme (Codex):** Angular rejected an imported JSON property as static directive host `class` metadata. **Lesson:** bind host `[class]` to a directive property for shared imported class strings; literal static host metadata cannot evaluate the JSON property. The normal build caught the issue before commit.
 
 - **2026-10-29, CRM color contrast calculation (Codex):** the first token parser assumed numeric OKLCH lightness and hue; Tailwind uses percentage lightness and `none` for achromatic hue. **Lesson:** parse the installed token syntax explicitly before calculating contrast. Corrected calculation passed all nine selected text/surface pairs; this is not a project-wide conformance audit.
+
+- **2026-11-02, TurboSMS setup (Codex):** Composer/Artisan were initially invoked from the workspace root and root-relative reads from backend. **Lesson:** run backend commands in the explicit backend directory and frontend/root reads in the project root; list actual test filenames before opening them. TurboSMS tests must use GET /user/balance.json with a Bearer token and check response_code, since API errors also return HTTP 200; never use message/send for a connection test.
+
+- **2026-11-02, CRM Communications category (Codex):** first build caught a missing translation for the new connection kind on the Root dashboard. **Lesson:** when extending a shared kind union, update every typed label map, including atelier.kinds, in all four locales.
+
+- **2026-11-02, TurboSMS branding (Codex):** initially used the public homepage mark and an orange band; the owner supplied the blue member logo. **Lesson:** use https://turbosms.ua/img/member/logo.png for this CRM and standard blue brand utilities.

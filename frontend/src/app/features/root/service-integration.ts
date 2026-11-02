@@ -16,7 +16,7 @@ import { UI, type Tone } from '../../shared/ui';
 
 type Copy = Messages['services'];
 const STATUS_TONES: Record<string, Tone> = { connected: 'green', partial: 'amber', rejected: 'red', unavailable: 'red', not_tested: 'zinc' };
-const DOC_FILES: Record<ServiceProvider, string> = { meest: 'meest.md', ukrposhta: 'ukrposhta.md', checkbox: 'checkbox.md', vchasno: 'vchasno.md' };
+const DOC_FILES: Partial<Record<ServiceProvider, string>> = { meest: 'meest.md', ukrposhta: 'ukrposhta.md', checkbox: 'checkbox.md', vchasno: 'vchasno.md' };
 
 // Owner request 2026-11-01: Root settings for Meest, Ukrposhta (delivery) and Checkbox, Vchasno (fiscal), laid out like
 // EVA/Kasta. The backend declares each provider's fields; secrets are encrypted and never sent back. Tests are read-only.
@@ -66,7 +66,7 @@ const DOC_FILES: Record<ServiceProvider, string> = { meest: 'meest.md', ukrposht
               }
             }
             <div class="sm:col-span-2"><p [class]="ui.label">{{ copy().apiUrl }}</p><p class="font-mono text-sm break-all">{{ item.apiUrl }}</p>
-              <p class="mt-1 flex flex-wrap gap-x-4 text-sm"><a [href]="item.documentationUrl" target="_blank" rel="noopener noreferrer" [class]="ui.link">{{ copy().documentation }}</a><span [class]="ui.faint">{{ copy().docsInRepo.replace('{file}', docFile()) }}</span></p></div>
+              <p class="mt-1 flex flex-wrap gap-x-4 text-sm"><a [href]="item.documentationUrl" target="_blank" rel="noopener noreferrer" [class]="ui.link">{{ copy().documentation }}</a>@if (docFile(); as file) { <span [class]="ui.faint">{{ copy().docsInRepo.replace('{file}', file) }}</span> }</p></div>
             <p [class]="ui.info + ' sm:col-span-2'"><crm-icon name="lock" class="size-4 shrink-0" />{{ copy().security }}</p>
           </div>
           <div class="flex flex-wrap items-center gap-3 border-t border-zinc-200 p-5 dark:border-zinc-800">
@@ -222,3 +222,6 @@ export class CheckboxSettings {}
 
 @Component({ selector: 'crm-vchasno-settings', imports: [ServiceIntegrationSettings], host: { class: 'block w-full' }, template: `<crm-service-integration-settings provider="vchasno" />` })
 export class VchasnoSettings {}
+
+@Component({ selector: 'crm-turbosms-settings', imports: [ServiceIntegrationSettings], host: { class: 'block w-full' }, template: `<crm-service-integration-settings provider="turbosms" />` })
+export class TurboSmsSettings {}

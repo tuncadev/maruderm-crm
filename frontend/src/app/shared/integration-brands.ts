@@ -1,11 +1,11 @@
 import type { ConnectionHealth, ConnectionKey } from '../core/connections';
 
-export type IntegrationGroup = 'ai' | 'marketplace' | 'delivery' | 'payment' | 'fiscal';
-export const INTEGRATION_GROUPS: readonly IntegrationGroup[] = ['ai', 'marketplace', 'delivery', 'payment', 'fiscal'];
+export type IntegrationGroup = 'ai' | 'marketplace' | 'delivery' | 'payment' | 'fiscal' | 'communications';
+export const INTEGRATION_GROUPS: readonly IntegrationGroup[] = ['ai', 'marketplace', 'delivery', 'payment', 'fiscal', 'communications'];
 
 /** The store sells through the same channels as the marketplaces, so it is listed with them. */
 export function integrationGroup(kind: ConnectionHealth['kind']): IntegrationGroup {
-  return kind === 'ai' ? 'ai' : kind === 'shipping' ? 'delivery' : kind === 'fiscal' ? 'fiscal' : 'marketplace';
+  return kind === 'ai' ? 'ai' : kind === 'shipping' ? 'delivery' : kind === 'fiscal' ? 'fiscal' : kind === 'communications' ? 'communications' : 'marketplace';
 }
 
 /** `line` is the faint top/bottom brand line for Orders rows from that channel (owner request 2026-10-30). */
@@ -25,6 +25,7 @@ export const INTEGRATION_BRANDS: Record<ConnectionKey, IntegrationBrand> = {
   ukrposhta: { logo: '/assets/integrations/ukrposhta.png', card: 'border-s-yellow-500 dark:border-s-yellow-400', band: 'bg-zinc-900 text-white' },
   checkbox: { logo: '/assets/integrations/checkbox.svg', card: 'border-s-emerald-600 dark:border-s-emerald-400', band: 'bg-emerald-800 text-white' },
   vchasno: { logo: '/assets/integrations/vchasno.svg', card: 'border-s-amber-600 dark:border-s-amber-400', band: 'bg-amber-800 text-white' },
+  turbosms: { logo: '/assets/integrations/turbosms.png', card: 'border-s-blue-600 dark:border-s-blue-400', band: 'bg-blue-700 text-white' },
   openai: { logo: '/assets/integrations/openai.svg', card: 'border-s-zinc-900 dark:border-s-zinc-100', band: 'bg-zinc-900 text-white' },
   anthropic: { logo: '/assets/integrations/anthropic.svg', card: 'border-s-orange-700 dark:border-s-orange-500', band: 'bg-orange-700 text-white' },
   gemini: { logo: '/assets/integrations/gemini.svg', card: 'border-s-blue-600 dark:border-s-blue-400', band: 'bg-blue-700 text-white' },

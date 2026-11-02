@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\CreateStaffUser;
 use App\Models\ServiceIntegration;
 use App\RoleName;
+use App\TurboSmsSettings;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -33,11 +34,11 @@ class ServiceIntegrationSettingsTest extends TestCase
     {
         $this->getJson('/api/v1/service-integrations/meest')->assertUnauthorized();
         $this->actAs(RoleName::Administrator);
-        foreach (['meest', 'ukrposhta', 'checkbox', 'vchasno'] as $provider) {
+        foreach (['meest', 'ukrposhta', 'checkbox', 'vchasno', 'turbosms'] as $provider) {
             $this->getJson("/api/v1/service-integrations/$provider")->assertForbidden();
         }
         // PUT and test share one per-user rate limit (5 a minute), so two providers cover the writes.
-        foreach (['ukrposhta', 'vchasno'] as $provider) {
+        foreach (['ukrposhta', 'turbosms'] as $provider) {
             $this->putJson("/api/v1/service-integrations/$provider", ['revision' => 0])->assertForbidden();
             $this->postJson("/api/v1/service-integrations/$provider/test")->assertForbidden();
         }
@@ -75,6 +76,65 @@ class ServiceIntegrationSettingsTest extends TestCase
         $this->postJson('/api/v1/service-integrations/meest/test')->assertOk()->assertJsonPath('status', 'connected')->assertJsonPath('checks.directory', 'available');
         Http::assertSent(fn (Request $request) => $request->method() === 'GET' && $request->hasHeader('token', 'fixture-token'));
         Http::assertSentCount(2);
+    }
+
+    public function test_turbosms_credentials_are_encrypted_and_blank_token_preserves_saved_secret(): void
+    {
+        $this->actAs();
+        $url = '/api/v1/service-integrations/turbosms';
+        $this->getJson($url)->assertOk()->assertJsonPath('category', 'communications')->assertJsonPath('configured', false);
+        $this->putJson($url, ['credentials' => ['token' => 'fixture-turbo-token', 'sender' => 'FixtureShop'], 'revision' => 0])
+            ->assertOk()->assertJsonPath('configured', true)
+            ->assertJsonPath('fields.0', ['key' => 'token', 'type' => 'secret', 'required' => true, 'value' => '', 'saved' => true])
+            ->assertDontSee('fixture-turbo-token');
+        $raw = DB::table('service_integrations')->where('provider', 'turbosms')->value('credentials');
+        $this->assertStringNotContainsString('fixture-turbo-token', $raw);
+        $this->assertStringNotContainsString('FixtureShop', $raw);
+        $this->putJson($url, ['credentials' => ['token' => '', 'sender' => 'NewShop'], 'revision' => 1])->assertOk();
+        $this->assertSame(['token' => 'fixture-turbo-token', 'sender' => 'NewShop'], ServiceIntegration::find('turbosms')->credentials);
+        $this->putJson($url, ['remove_credentials' => true, 'revision' => 1])->assertConflict();
+        $this->putJson($url, ['remove_credentials' => true, 'revision' => 2])->assertOk()->assertJsonPath('configured', false);
+        $this->assertNull(DB::table('service_integrations')->where('provider', 'turbosms')->value('credentials'));
+        Http::assertNothingSent();
+    }
+
+    public function test_turbosms_test_only_reads_balance_with_header_auth_and_verified_tls(): void
+    {
+        $this->actAs();
+        $url = '/api/v1/service-integrations/turbosms';
+        $this->postJson($url.'/test')->assertUnprocessable();
+        $this->putJson($url, ['credentials' => ['token' => 'fixture-turbo-token'], 'revision' => 0])->assertOk();
+        Http::fake(function (Request $request, array $options) {
+            $this->assertSame('GET', $request->method());
+            $this->assertSame('https://api.turbosms.ua/user/balance.json', $request->url());
+            $this->assertTrue($request->hasHeader('Authorization', 'Bearer fixture-turbo-token'));
+            $this->assertTrue($options['verify']);
+            $this->assertFalse($options['allow_redirects']);
+
+            return Http::response(['response_code' => 0, 'response_status' => 'OK', 'response_result' => ['balance' => 0]]);
+        });
+        $this->postJson($url.'/test')->assertOk()->assertJsonPath('status', 'connected')->assertJsonPath('checks.balance', 'available')
+            ->assertDontSee('fixture-turbo-token');
+        Http::assertSentCount(1);
+        $this->getJson('/api/v1/orders/sources')->assertOk()->assertJsonPath('items.10.state', 'online');
+        Http::assertSentCount(1);
+    }
+
+    public function test_turbosms_classifies_api_error_envelopes_and_refuses_malformed_success(): void
+    {
+        $settings = app(TurboSmsSettings::class);
+        Http::fake(['api.turbosms.ua/*' => Http::sequence()
+            ->push(['response_code' => 105, 'response_status' => 'REQUIRED_AUTH'])
+            ->push(['response_code' => 106, 'response_status' => 'REQUIRED_ACTIVE_USER'])
+            ->push(['response_code' => 999, 'response_status' => 'ERROR'])
+            ->push(['response_code' => 0, 'response_result' => null])
+            ->push('<html>not JSON</html>')
+            ->push([], 302)
+            ->push([], 503)]);
+        foreach (['rejected', 'rejected', 'unavailable', 'unavailable', 'unavailable', 'unavailable', 'unavailable'] as $expected) {
+            $this->assertSame($expected, $settings->test(['token' => 'fixture-turbo-token'])['status']);
+        }
+        Http::assertSentCount(7);
     }
 
     public function test_meest_error_envelope_means_rejected(): void

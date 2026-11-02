@@ -42,7 +42,8 @@
     "tracking": "Tracking key",
     "license": "Cash register licence",
     "cashier": "Cashier sign in",
-    "register": "Cash register status"
+    "register": "Cash register status",
+    "balance": "Account balance (read)"
   },
   "scopeTitle": "What the CRM does now",
   "scope": {
@@ -55,6 +56,11 @@
       "one": "Stores the credentials encrypted and runs a read-only status check.",
       "two": "Never opens shifts or issues fiscal receipts yet.",
       "three": "Fiscal receipts will be added after your approval."
+    },
+    "communications": {
+      "one": "Stores the API token encrypted on the server.",
+      "two": "The connection test only reads the account balance; no messages are sent.",
+      "three": "The optional sender name is saved for later use and is not verified by the balance check."
     }
   },
   "providers": {
@@ -131,6 +137,20 @@
         "token": {
           "label": "Cash register token",
           "hint": "Vchasno.Kasa › cash register settings › Token. It is shown only once."
+        }
+      }
+    },
+    "turbosms": {
+      "title": "TurboSMS",
+      "intro": "Connect the TurboSMS HTTP API and check account access without sending messages.",
+      "fields": {
+        "token": {
+          "label": "HTTP API token",
+          "hint": "TurboSMS cabinet › API settings: enable HTTP API and copy its token. Your account login and password are not needed."
+        },
+        "sender": {
+          "label": "SMS sender name",
+          "hint": "Optional. The sender name approved in your TurboSMS account. Saved for later use; the connection test does not verify it."
         }
       }
     }
