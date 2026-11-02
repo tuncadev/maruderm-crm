@@ -5,6 +5,7 @@ import { ConnectionsHealth, type ConnectionHealth, type ConnectionKey } from '..
 import { LocaleService } from '../../core/locale';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 import { Icon } from '../../shared/icon';
+import { BorderGlow } from '../../shared/border-glow';
 import { CONNECTION_TONES } from '../../shared/tone-badge';
 import { INTEGRATION_BRANDS, INTEGRATION_GROUPS, integrationGroup, type IntegrationGroup } from '../../shared/integration-brands';
 import { DOTS, UI } from '../../shared/ui';
@@ -28,7 +29,7 @@ const SETTINGS: Partial<Record<ConnectionKey, { load: () => Promise<Type<unknown
 // Root connection list grouped by integration type with branded cards; each provider keeps its existing settings page.
 @Component({
   selector: 'crm-integrations-hub',
-  imports: [NgComponentOutlet, Icon],
+  imports: [NgComponentOutlet, Icon, BorderGlow],
   host: { class: 'block w-full' },
   template: `
     <nav [class]="ui.crumb" [attr.aria-label]="copy().breadcrumb">{{ copy().navGroups.administration }} / {{ copy().nav.integrations }}</nav>
@@ -52,16 +53,7 @@ const SETTINGS: Partial<Record<ConnectionKey, { load: () => Promise<Type<unknown
             <ul [id]="'group-panel-' + group" role="region" [attr.aria-labelledby]="'group-' + group" class="space-y-2 px-2 pb-2">
               @for (item of inGroup(group); track item.key) {
                 <li><button type="button" [attr.aria-pressed]="item.key === selectedKey()" (click)="selectedKey.set(item.key)" class="group relative flex min-h-14 w-full items-center gap-3 rounded-xl border border-s-4 border-zinc-200 bg-white/30 p-3 backdrop-blur-md text-start hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 aria-pressed:ring-2 dark:border-zinc-800 dark:bg-zinc-900/30 dark:hover:bg-zinc-800 dark:focus-visible:outline-blue-400" [class]="brands[item.key].card">
-                  <span class="pointer-events-none absolute inset-0 overflow-hidden rounded-xl" [class]="brands[item.key].glow" aria-hidden="true">
-                    <span class="absolute start-0 top-0 h-0.5 w-1/3 rounded-full bg-current opacity-0 shadow-md shadow-current motion-safe:group-hover:animate-integration-edge motion-safe:group-focus-visible:animate-integration-edge"></span>
-                    <span class="absolute start-0 bottom-0 h-0.5 w-1/3 rounded-full bg-current opacity-0 shadow-md shadow-current motion-safe:group-hover:animate-integration-edge motion-safe:group-focus-visible:animate-integration-edge"></span>
-                    <span class="absolute end-0 top-0 h-1/2 w-2 overflow-hidden">
-                      <span class="absolute end-0 top-0 h-1/2 w-0.5 rounded-full bg-current opacity-0 shadow-md shadow-current motion-safe:group-hover:animate-integration-edge-down motion-safe:group-focus-visible:animate-integration-edge-down"></span>
-                    </span>
-                    <span class="absolute end-0 bottom-0 h-1/2 w-2 overflow-hidden">
-                      <span class="absolute end-0 bottom-0 h-1/2 w-0.5 rounded-full bg-current opacity-0 shadow-md shadow-current motion-safe:group-hover:animate-integration-edge-up motion-safe:group-focus-visible:animate-integration-edge-up"></span>
-                    </span>
-                  </span>
+                  <crm-border-glow class="rounded-xl" [class]="brands[item.key].glow" />
                   <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white p-1.5 dark:border-zinc-700" [class]="brands[item.key].logoBorder ?? ''"><img [src]="brands[item.key].logo" alt="" class="max-h-full max-w-full object-contain" /></span>
                   <span class="min-w-0 flex-1"><span class="block font-medium">{{ item.name }}</span><span class="block truncate text-xs text-zinc-600 dark:text-zinc-400">{{ copy().states[item.state] }}</span></span>
                   <span class="size-2.5 rounded-full" [class]="dots[connectionTones[item.state]]" aria-hidden="true"></span>

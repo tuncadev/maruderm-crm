@@ -51,8 +51,8 @@
     </tr></thead>
     <tbody>
       @for (order of rows(); track order.source + order.id) {
-        <tr>
-          <td [class]="ui.td + ' text-zinc-700 dark:text-zinc-300 ' + rowEdge(order.source, 'first')"><button type="button" class="flex items-center gap-1.5 rounded-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400" [attr.aria-label]="source(order.source) + ' · ' + copy().ordersPage.orderNumber.replace('{number}', order.number)" [attr.aria-expanded]="isOpen(order)" (click)="open(order)">
+        <tr class="group relative">
+          <td [class]="ui.td + ' text-zinc-700 dark:text-zinc-300 ' + rowEdge(order.source, 'first')"><crm-border-glow class="rounded-lg" [class]="rowGlow(order.source)" /><button type="button" class="flex items-center gap-1.5 rounded-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400" [attr.aria-label]="source(order.source) + ' · ' + copy().ordersPage.orderNumber.replace('{number}', order.number)" [attr.aria-expanded]="isOpen(order)" (click)="open(order)">
               @if (sourceLogo(order.source); as logo) {
                 @if (logo.site) { <img [src]="logo.light" alt="" class="h-8 w-24 shrink-0 object-contain object-left brightness-0 dark:invert" (error)="siteLogoFailed.set(true)" /> }
                 @else { <img [src]="logo.light" alt="" class="h-8 w-24 shrink-0 object-contain object-left dark:hidden" /><img [src]="logo.dark" alt="" class="hidden h-8 w-24 shrink-0 object-contain object-left dark:block" /> }
