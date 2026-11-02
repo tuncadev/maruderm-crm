@@ -101,7 +101,7 @@
         <div [class]="ui.tableWrap"><table crmTable [class]="ui.table">
           <thead><tr><th scope="col" [class]="ui.th">{{ text().method }}</th><th scope="col" [class]="ui.thEnd">{{ text().orders }}</th><th scope="col" [class]="ui.thEnd">{{ text().sales }}</th><th scope="col" [class]="ui.thEnd">{{ text().share }}</th></tr></thead>
           <tbody>
-            @for (item of data.payments; track item.method) { <tr><th scope="row" [class]="ui.td + ' text-start font-medium'">{{ item.method }}</th><td [class]="ui.tdEnd">{{ number(item.count) }}</td><td [class]="ui.tdEnd">{{ money(item.value) }}</td><td [class]="ui.tdEnd">{{ share(item.value) }}</td></tr> }
+            @for (item of data.payments; track item.method) { <tr><th scope="row" [class]="ui.td + ' text-start font-medium'">{{ paymentMethod(item.method) }}</th><td [class]="ui.tdEnd">{{ number(item.count) }}</td><td [class]="ui.tdEnd">{{ money(item.value) }}</td><td [class]="ui.tdEnd">{{ share(item.value) }}</td></tr> }
             @empty { <tr><td colspan="4" [class]="ui.td + ' ' + ui.muted">{{ text().empty }}</td></tr> }
           </tbody>
         </table></div>

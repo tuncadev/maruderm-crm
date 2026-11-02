@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
@@ -87,6 +88,7 @@ const STATUS_TONES: Record<string, Tone> = { connected: 'green', partial: 'amber
   `,
 })
 export class KeyMarketplaceSettings implements OnInit, OnDestroy {
+  protected readonly labels = inject(StatusLabels);
   readonly provider = input.required<KeyMarketplace>();
   private readonly api = inject(KeyMarketplacesApi);
   private readonly locale = inject(LocaleService);
@@ -123,12 +125,10 @@ export class KeyMarketplaceSettings implements OnInit, OnDestroy {
   protected id(part: string): string { return `${this.provider()}-${part}`; }
   protected changed(): void { this.dirty.set(true); this.notice.set(''); }
   protected configured(item: KeyMarketplaceIntegration): boolean { return item.hasSecret && (!item.usesUsername || !!item.username); }
-  protected status(item: KeyMarketplaceIntegration): string {
-    return this.configured(item) ? this.shared().statuses[item.status as keyof Shared['statuses']] ?? item.status : this.shared().statuses.not_connected;
-  }
+  protected status(item: KeyMarketplaceIntegration): string { return this.labels.label('integration', this.configured(item) ? item.status : 'not_connected'); }
   protected tone(item: KeyMarketplaceIntegration): Tone { return this.configured(item) ? STATUS_TONES[item.status] ?? 'zinc' : 'zinc'; }
   protected checkLabel(check: string): string { return this.shared().checks[check as keyof Shared['checks']] ?? check; }
-  protected checkState(state: string | undefined): string { return state ? this.shared().checkStates[state as keyof Shared['checkStates']] ?? state : this.shared().statuses.not_tested; }
+  protected checkState(state: string | undefined): string { return this.labels.label('check', state ?? 'not_tested'); }
   protected checkTone(state: string | undefined): Tone { return !state ? 'zinc' : state === 'available' ? 'green' : 'red'; }
   protected date(value: string): string { return new Intl.DateTimeFormat(this.locale.language(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)); }
 

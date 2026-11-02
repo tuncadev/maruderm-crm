@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -51,6 +52,8 @@ const STATE_DOTS: Record<string, string> = { connected: 'bg-green-500', partial:
   host: { class: 'block w-full' },
 })
 export class StaffOverview {
+  protected paymentMethod(value: string): string { return this.labels.label('method', value); }
+  protected readonly labels = inject(StatusLabels);
   protected readonly auth = inject(Auth);
   private readonly locale = inject(LocaleService);
   private readonly orders = inject(OrdersApi);
@@ -180,8 +183,8 @@ export class StaffOverview {
   protected sourceName(key: string): string { return sourceName(key, this.branding.name()); }
   protected readonly sourceLogo = sourceLogo;
   protected readonly sourceBar = sourceBar;
-  protected stateLabel(state: string): string { return (this.copy().states as Record<string, string>)[state] ?? state; }
-  protected deliveryLabel(key: string): string { return (this.live().deliveryStatuses as Record<string, string>)[key] ?? key; }
+  protected stateLabel(state: string): string { return this.labels.label('integration', state); }
+  protected deliveryLabel(key: string): string { return this.labels.label('delivery', key); }
   protected readonly deliveries = computed(() => Object.entries(this.insights()?.deliveries ?? {}).map(([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count));
   /** Bar width relative to the largest item in the list. */
   protected bar(value: number, values: number[]): string { const top = Math.max(...values, 0); return (top ? Math.max(4, Math.round((value / top) * 100)) : 0) + '%'; }
@@ -291,10 +294,7 @@ export class StaffOverview {
     try { if (id) localStorage.setItem(this.storageKey(id), JSON.stringify({ rows: kept, slots: trimmed })); } catch { /* storage unavailable: the layout lasts for this visit */ }
   }
 
-  protected status(key: string): string {
-    const labels: Record<string, string> = this.live().statuses;
-    return labels[key] || key;
-  }
+  protected status(key: string): string { return this.labels.label('order', key); }
   protected money(value: string | number, currency: string): string { return orderMoney(value, currency, this.locale.language()); }
   protected number(value: number): string { return new Intl.NumberFormat(this.locale.language()).format(value); }
   protected date(value: string | null): string { return orderDate(value, this.locale.language()); }

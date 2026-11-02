@@ -9,6 +9,8 @@ return [
     'ukrposhta' => ['url' => env('UKRPOSHTA_API_HOST', 'https://www.ukrposhta.ua')],
     'checkbox' => ['url' => env('CHECKBOX_API_BASE_URL', 'https://api.checkbox.in.ua/api/v1')],
     'vchasno' => ['url' => env('VCHASNO_API_HOST', 'https://kasa.vchasno.ua')],
+    // Read-only authenticated KeyCRM app history; no message or automation writes.
+    'keycrm_sms' => ['username' => env('KEYCRM_SMS_USERNAME'), 'password' => env('KEYCRM_SMS_PASSWORD')],
 
     'woocommerce' => [
         'url' => env('WOOCOMMERCE_URL'),

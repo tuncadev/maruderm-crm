@@ -70,6 +70,18 @@ async function checkCatalogs() {
       if (translation !== undefined) errors.push(...validateMessages(reference, translation, `${code}/${namespace}`));
     }
   }
+  // Status aliases must resolve to a translated canonical key, never to upstream display text.
+  const statusLabels = await read('en', 'statuses.json');
+  try {
+    const mappings = JSON.parse(await readFile(new URL('../frontend/src/app/shared/status-mappings.json', import.meta.url), 'utf8'));
+    for (const [domain, aliases] of Object.entries(mappings)) {
+      for (const [source, target] of Object.entries(aliases)) {
+        if (typeof statusLabels?.[domain]?.[target] !== 'string') errors.push(`status-mappings.${domain}.${source}: missing canonical translation ${target}`);
+      }
+    }
+  } catch {
+    errors.push('Status mapping registry is missing or invalid JSON');
+  }
   if (errors.length) {
     console.error(`Translation validation failed:\n${errors.map((error) => `- ${error}`).join('\n')}`);
     process.exitCode = 1;

@@ -58,20 +58,6 @@
     "save": "Save settings",
     "saved": "Settings saved.",
     "testComplete": "Connection test finished:",
-    "statuses": {
-      "connected": "Connected",
-      "partial": "Partial",
-      "rejected": "Key rejected",
-      "unavailable": "Unavailable",
-      "not_tested": "Not tested"
-    },
-    "checkStates": {
-      "available": "Found",
-      "missing": "Not found in the account",
-      "not_set": "Not set",
-      "rejected": "Key rejected",
-      "unavailable": "Unavailable"
-    },
     "checks": {
       "api_key": "API key",
       "sender": "Sender counterparty",

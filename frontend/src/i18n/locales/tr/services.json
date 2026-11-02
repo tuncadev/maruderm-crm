@@ -21,19 +21,6 @@
   "conflict": "Bu ayarlar başka bir yerde değiştirildi. Sayfayı yenileyip tekrar deneyin.",
   "validationError": "Bazı değerler geçersiz. Alanları kontrol edin.",
   "requestError": "Ayarlar kaydedilemedi. Tekrar deneyin.",
-  "statuses": {
-    "not_connected": "Bağlı değil",
-    "not_tested": "Test edilmedi",
-    "connected": "Bağlı",
-    "partial": "Kısmi",
-    "rejected": "Reddedildi",
-    "unavailable": "Erişilemiyor"
-  },
-  "checkStates": {
-    "available": "Erişilebilir",
-    "rejected": "Reddedildi",
-    "unavailable": "Erişilemiyor"
-  },
   "checks": {
     "login": "Giriş",
     "directory": "Şube dizini (okuma)",
@@ -42,7 +29,8 @@
     "tracking": "Takip anahtarı",
     "license": "Kasa lisansı",
     "cashier": "Kasiyer girişi",
-    "register": "Kasa durumu"
+    "register": "Kasa durumu",
+    "balance": "Hesap bakiyesi (okuma)"
   },
   "scopeTitle": "CRM şu anda ne yapıyor",
   "scope": {
@@ -55,6 +43,11 @@
       "one": "Kimlik bilgilerini şifreli saklar ve yalnızca okuma amaçlı durum kontrolü yapar.",
       "two": "Henüz vardiya açmaz veya mali fiş kesmez.",
       "three": "Mali fişler onayınızdan sonra eklenecek."
+    },
+    "communications": {
+      "one": "API belirtecini sunucuda şifrelenmiş olarak saklar.",
+      "two": "Bağlantı testi yalnızca hesap bakiyesini okur; mesaj göndermez.",
+      "three": "İsteğe bağlı gönderici adı ileride kullanılmak üzere kaydedilir ve bakiye sorgusuyla doğrulanmaz."
     }
   },
   "providers": {
@@ -131,6 +124,20 @@
         "token": {
           "label": "Kasa belirteci",
           "hint": "Vchasno.Kasa › kasa ayarları › Token. Yalnızca bir kez gösterilir."
+        }
+      }
+    },
+    "turbosms": {
+      "title": "TurboSMS",
+      "intro": "TurboSMS HTTP API bağlantısını kurun ve mesaj göndermeden hesap erişimini kontrol edin.",
+      "fields": {
+        "token": {
+          "label": "HTTP API belirteci",
+          "hint": "TurboSMS paneli › API ayarları: HTTP API seçeneğini etkinleştirin ve belirtecini kopyalayın. Hesap kullanıcı adı ve parolası gerekmez."
+        },
+        "sender": {
+          "label": "SMS gönderici adı",
+          "hint": "İsteğe bağlı. TurboSMS hesabınızda onaylanan gönderici adı. İleride kullanılmak üzere kaydedilir; bağlantı testi bu adı doğrulamaz."
         }
       }
     }

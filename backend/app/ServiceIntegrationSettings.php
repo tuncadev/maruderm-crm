@@ -10,20 +10,20 @@ use Illuminate\Support\Facades\Http;
 use Throwable;
 
 /**
- * Owner request 2026-11-01: Root settings for the delivery (Meest, Ukrposhta) and fiscal (Checkbox, Vchasno) providers.
+ * Root settings for delivery, fiscal and communications providers.
  * Each provider declares its credential fields; values are stored encrypted in service_integrations and secrets are never
  * returned. The CRM only runs read-only connection tests for now. API references live in integrations/api-docs/.
  */
 abstract class ServiceIntegrationSettings
 {
     public const PROVIDERS = ['meest' => MeestSettings::class, 'ukrposhta' => UkrposhtaSettings::class,
-        'checkbox' => CheckboxSettings::class, 'vchasno' => VchasnoSettings::class];
+        'checkbox' => CheckboxSettings::class, 'vchasno' => VchasnoSettings::class, 'turbosms' => TurboSmsSettings::class];
 
     protected const USER_AGENT = 'Maruderm-CRM/1.0 (+https://crm.maruderm.com.ua)';
 
     abstract public function provider(): string;
 
-    /** 'delivery' or 'fiscal' */
+    /** 'delivery', 'fiscal' or 'communications' */
     abstract public function category(): string;
 
     /** @return array<string, array{type: 'text'|'secret'|'toggle', required: bool}> */
@@ -33,7 +33,7 @@ abstract class ServiceIntegrationSettings
 
     abstract public function documentation(): string;
 
-    /** Read-only checks only: never create shipments, shifts or receipts here. @return array{status: string, checks: array<string, string>} */
+    /** Read-only checks only: never create shipments, shifts, receipts or messages here. @return array{status: string, checks: array<string, string>} */
     abstract public function test(array $credentials): array;
 
     public static function for(string $provider): self

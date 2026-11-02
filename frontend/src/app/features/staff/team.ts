@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -24,6 +25,7 @@ import { UserLabel } from '../../shared/user-label';
   host: { class: 'block w-full' },
 })
 export class StaffTeam {
+  protected readonly labels = inject(StatusLabels);
   protected readonly auth = inject(Auth);
   private readonly locale = inject(LocaleService);
   private readonly people = inject(PeopleApi);

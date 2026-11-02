@@ -13,12 +13,12 @@ export type ConnectionState = 'connected' | 'partial' | 'untested' | 'disabled' 
 export interface ConnectionHealth {
   key: ConnectionKey;
   name: string;
-  kind: 'store' | 'marketplace' | 'shipping' | 'fiscal' | 'ai';
+  kind: 'store' | 'marketplace' | 'shipping' | 'fiscal' | 'communications' | 'ai';
   state: ConnectionState;
   route: string;
 }
 
-const SERVICE_NAMES: Record<ServiceProvider, string> = { meest: 'Meest', ukrposhta: 'Ukrposhta', checkbox: 'Checkbox', vchasno: 'Vchasno' };
+const SERVICE_NAMES: Record<ServiceProvider, string> = { meest: 'Meest', ukrposhta: 'Ukrposhta', checkbox: 'Checkbox', vchasno: 'Vchasno', turbosms: 'TurboSMS' };
 
 // Summarises the existing Root-only integration reads for the shell and dashboard.
 @Injectable({ providedIn: 'root' })
@@ -94,7 +94,7 @@ export class ConnectionsHealth {
     const state: ConnectionState = !item.configured ? 'disabled'
       : item.status === 'connected' ? 'connected' : item.status === 'partial' ? 'partial'
       : item.status === 'not_tested' ? 'untested' : 'rejected';
-    return { key: item.provider, name: SERVICE_NAMES[item.provider], kind: item.category === 'fiscal' ? 'fiscal' : 'shipping', state, route: `/root/integrations/${item.provider}` };
+    return { key: item.provider, name: SERVICE_NAMES[item.provider], kind: item.category === 'delivery' ? 'shipping' : item.category, state, route: `/root/integrations/${item.provider}` };
   }
 
   private fromProm(profile: PromProfile): ConnectionHealth {

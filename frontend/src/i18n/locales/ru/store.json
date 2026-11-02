@@ -26,21 +26,6 @@
       "payments": "Способы оплаты",
       "shipping": "Способы доставки"
     },
-    "checkStates": {
-      "available": "Доступно",
-      "rejected": "Ключ отклонён",
-      "forbidden": "Нет разрешения",
-      "rate_limited": "Слишком много запросов",
-      "unavailable": "Недоступно",
-      "invalid_response": "Неожиданный ответ"
-    },
-    "statuses": {
-      "connected": "Подключено",
-      "partial": "Частичный доступ",
-      "rejected": "Отклонено",
-      "unavailable": "Недоступно",
-      "not_tested": "Не проверено"
-    },
     "general": "Источник заказов",
     "orderSource": "Название источника для заказов магазина",
     "lowStockThreshold": "Порог низкого остатка",
@@ -119,11 +104,6 @@
     "stockFilter": "Наличие",
     "typeFilter": "Тип",
     "all": "Все",
-    "stockStatus": {
-      "instock": "В наличии",
-      "outofstock": "Нет в наличии",
-      "onbackorder": "Под заказ"
-    },
     "types": {
       "simple": "Простой",
       "variable": "Вариативный",

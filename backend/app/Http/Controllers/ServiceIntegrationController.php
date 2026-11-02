@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Root settings for Meest, Ukrposhta, Checkbox and Vchasno. An empty secret keeps the saved one; text fields and
+ * Root settings for delivery, fiscal and communications providers. An empty secret keeps the saved one; text fields and
  * switches are replaced as sent. The route limits {provider} to ServiceIntegrationSettings::PROVIDERS.
  */
 class ServiceIntegrationController extends Controller

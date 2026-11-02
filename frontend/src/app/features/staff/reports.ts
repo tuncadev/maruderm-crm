@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, signal } from '@angular/core';
@@ -31,6 +32,8 @@ const shiftDate = (date: string, days: number): string => new Date(Date.parse(da
   host: { class: 'block w-full' },
 })
 export class StaffReports {
+  protected paymentMethod(value: string): string { return this.labels.label('method', value); }
+  protected readonly labels = inject(StatusLabels);
   private readonly locale = inject(LocaleService);
   private readonly orders = inject(OrdersApi);
   private readonly branding = inject(Branding);
@@ -136,7 +139,7 @@ export class StaffReports {
   protected sourceName(key: string): string { return sourceName(key, this.branding.name()); }
   protected readonly sourceLogo = sourceLogo;
   protected readonly sourceBar = sourceBar;
-  protected status(key: string): string { return (this.admin().liveOrders.statuses as Record<string, string>)[key] || key; }
+  protected status(key: string): string { return this.labels.label('order', key); }
   protected money(value: string | number): string { return orderMoney(value, this.report()?.currency || this.currency(), this.locale.language()); }
   protected number(value: number): string { return new Intl.NumberFormat(this.locale.language()).format(value); }
   /** Share of this period's total sales, as a whole percentage. */

@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -30,6 +31,7 @@ import { greeting, longDate } from '../../shared/dates';
   host: { class: 'block w-full' },
 })
 export class RootHome {
+  protected readonly labels = inject(StatusLabels);
   private readonly people = inject(PeopleApi);
   private readonly teamsApi = inject(TeamApi);
   protected readonly auth = inject(Auth);
@@ -89,10 +91,7 @@ export class RootHome {
 
   protected orderPrice(value: string, currency: string): string { return orderMoney(value, currency, this.locale.language()); }
   protected orderTime(value: string | null): string { return orderDate(value, this.locale.language()); }
-  protected orderStatus(key: string): string {
-    const labels: Record<string, string> = this.live().statuses;
-    return labels[key] || key;
-  }
+  protected orderStatus(key: string): string { return this.labels.label('order', key); }
 
   protected async review(request: AccountRequest, decision: 'approve' | 'reject'): Promise<void> {
     if (this.busy()) return;

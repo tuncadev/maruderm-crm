@@ -26,7 +26,7 @@
           </div></td>
           <td [class]="ui.td">@for (team of user.teams; track team.id) { <span class="me-1 inline-block">{{ teamsApi.text(team.name) }}</span> }</td>
           <td [class]="ui.td"><div class="flex flex-wrap gap-1">@for (role of user.roles; track role) { <crm-role-badge [role]="role" /> }</div></td>
-          <td [class]="ui.td"><crm-tone-badge [label]="copy().statuses[user.status]" [tone]="accountTones[user.status]" /></td>
+          <td [class]="ui.td"><crm-tone-badge [label]="labels.label('account', user.status)" [tone]="accountTones[user.status]" /></td>
           <td [class]="ui.td + ' text-end'">
             @if (user.isRoot) { <span class="inline-flex items-center gap-1 text-xs text-zinc-600 dark:text-zinc-400"><crm-icon name="lock" class="size-3.5" />{{ atelier().users.protected }}</span> }
             @else if (user.id === auth.user()?.id) { <a routerLink="/profile" [class]="ui.small">{{ copy().profile }}</a> }
@@ -59,7 +59,7 @@
       @if (editingUser(); as user) {
         <div class="flex items-center gap-3 rounded-lg bg-zinc-50 p-3 dark:bg-zinc-800">
           @if (user.avatarUrl) { <img [class]="ui.avatarFrame + ' w-10'" [src]="user.avatarUrl" alt=""> } @else { <span [class]="ui.avatarFrame + ' w-10 bg-white dark:bg-zinc-700'" aria-hidden="true">{{ user.username.slice(0, 2).toUpperCase() }}</span> }
-          <div><crm-user-label [text]="user.username" [roles]="user.roles" /><p class="text-xs text-zinc-600 dark:text-zinc-400">{{ copy().statuses[user.status] }}</p></div>
+          <div><crm-user-label [text]="user.username" [roles]="user.roles" /><p class="text-xs text-zinc-600 dark:text-zinc-400">{{ labels.label('account', user.status) }}</p></div>
         </div>
       }
       <div><label for="u-name" [class]="ui.label">{{ copy().name }}</label><input id="u-name" name="name" [(ngModel)]="draft.name" required maxlength="255" [class]="ui.field"></div>

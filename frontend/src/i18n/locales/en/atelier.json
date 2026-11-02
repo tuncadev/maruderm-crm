@@ -25,27 +25,11 @@
     "title": "Data sources",
     "loading": "Loading…",
     "failed": "Status could not be loaded.",
-    "states": {
-      "connected": "Connected",
-      "issue": "Issue",
-      "down": "Not connected",
-      "disabled": "Disabled",
-      "unavailable": "Not available yet"
-    },
-    "reasons": {
-      "verified": "Test passed",
-      "partial": "Partial access",
-      "rejected": "Key rejected",
-      "unavailable": "Unreachable",
-      "permissions": "Missing permissions",
-      "rate_limited": "Rate limited",
-      "not_tested": "No test yet",
-      "not_configured": "Not set up"
-    },
     "categories": {
       "marketplace": "Marketplace",
       "delivery": "Delivery",
-      "finance": "Finance"
+      "finance": "Finance",
+      "communications": "Communications"
     },
     "requestConnection": "Request connection"
   },
@@ -69,20 +53,13 @@
     "workspace": "Workspace",
     "administration": "Administration"
   },
-  "states": {
-    "connected": "Connected",
-    "partial": "Partial access",
-    "untested": "Not tested",
-    "disabled": "Disabled",
-    "rejected": "Rejected",
-    "server": "Server configured"
-  },
   "kinds": {
     "store": "Store",
     "marketplace": "Marketplace",
     "ai": "AI provider",
     "shipping": "Carrier",
-    "fiscal": "Cash register"
+    "fiscal": "Cash register",
+    "communications": "Communications"
   },
   "greetings": {
     "morning": "Good morning, {name}",
@@ -160,19 +137,6 @@
     "status": "Status",
     "total": "Total"
   },
-  "statuses": {
-    "new": "New order",
-    "awaitingPrepayment": "Awaiting prepayment",
-    "confirmed": "Confirmed",
-    "processing": "Processing",
-    "labelCreated": "Label created",
-    "readyToShip": "Ready to ship",
-    "inTransit": "In transit",
-    "completed": "Completed",
-    "onHold": "On hold",
-    "cancelled": "Cancelled",
-    "refunded": "Refunded"
-  },
   "audit": {
     "recent": "Recent audit events",
     "fullLog": "Full log",
@@ -211,7 +175,7 @@
     "step3": "New users get a single-use link, valid for 24 hours, to set their own password."
   },
   "integrations": {
-    "intro": "Store, marketplace and AI connections. Keys are encrypted on the server and never shown again.",
+    "intro": "Store, marketplace, delivery, fiscal, communications and AI connections. Keys are encrypted on the server and never shown again.",
     "descriptions": {
       "woocommerce": "Orders, products, stock and payment settings, read only",
       "prom": "Client accounts, access checks and import references",
@@ -225,7 +189,8 @@
       "meest": "Contract login for branches, prices, parcels and tracking",
       "ukrposhta": "eCom, tracking and counterparty keys",
       "checkbox": "Cash register licence and cashier for fiscal receipts",
-      "vchasno": "Cash register token for fiscal receipts"
+      "vchasno": "Cash register token for fiscal receipts",
+      "turbosms": "HTTP API token, sender name and read-only account check"
     },
     "points": {
       "store": {
@@ -252,6 +217,11 @@
         "one": "Credentials are encrypted on the server.",
         "two": "Connection tests only read status; no fiscal documents are created.",
         "three": "Receipts will be issued only after owner approval."
+      },
+      "communications": {
+        "one": "Stores the API token encrypted on the server.",
+        "two": "The connection test only reads the account balance; no messages are sent.",
+        "three": "The optional sender name is saved for later use and is not verified by the balance check."
       }
     },
     "storeSecurity": "The store keys are encrypted on the server. The CRM only sends read requests to the store.",
@@ -264,7 +234,8 @@
       "marketplace": "Marketplace integrations",
       "delivery": "Delivery integrations",
       "payment": "Payment integrations",
-      "fiscal": "Fiscal integrations"
+      "fiscal": "Fiscal integrations",
+      "communications": "Communications"
     },
     "groupEmpty": "No integrations connected yet.",
     "providerPoints": {

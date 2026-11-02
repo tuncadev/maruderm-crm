@@ -6,7 +6,7 @@
 
 <div class="mt-6 flex flex-wrap gap-2" role="group" [attr.aria-label]="copy().status">
   @for (value of statuses; track value) {
-    <button type="button" [class]="ui.chip" [attr.aria-pressed]="status === value" (click)="status = value; load()">{{ copy().requestStatuses[value] }}</button>
+    <button type="button" [class]="ui.chip" [attr.aria-pressed]="status === value" (click)="status = value; load()">{{ labels.label('request', value) }}</button>
   }
 </div>
 
@@ -17,7 +17,7 @@
         <div class="flex flex-wrap items-start gap-4">
           <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full" [class]="ticket.kind === 'removal' ? tones.orange : tones.blue" aria-hidden="true"><crm-icon [name]="ticket.kind === 'removal' ? 'logout' : 'plus'" /></span>
           <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-2"><h2 class="font-semibold">{{ copy().kinds[ticket.kind] }}@if (ticket.payload) { · {{ ticket.payload.name }} }</h2><crm-tone-badge [label]="copy().requestStatuses[ticket.status]" [tone]="requestTones[ticket.status]" [dot]="false" /></div>
+            <div class="flex flex-wrap items-center gap-2"><h2 class="font-semibold">{{ copy().kinds[ticket.kind] }}@if (ticket.payload) { · {{ ticket.payload.name }} }</h2><crm-tone-badge [label]="labels.label('request', ticket.status)" [tone]="requestTones[ticket.status]" [dot]="false" /></div>
             @if (ticket.payload) { <p class="mt-1 text-sm"><crm-user-label [text]="ticket.payload.username" [roles]="ticket.requestedRoles" /> <span class="text-zinc-600 dark:text-zinc-400">· {{ ticket.payload.email }}</span></p> }
             <p class="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-zinc-700 dark:text-zinc-300">{{ ticket.reason }}</p>
             <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">{{ copy().requester }}: <crm-user-label [text]="ticket.requester?.username" [roles]="ticket.requester?.roles" /></p>

@@ -205,23 +205,6 @@
     "previewRequest": "Попробовать запрос"
   },
   "liveOrders": {
-    "statuses": {
-      "pending": "Ожидает оплаты",
-      "processing": "В обработке",
-      "on-hold": "На удержании",
-      "completed": "Выполнен",
-      "cancelled": "Отменён",
-      "refunded": "Средства возвращены",
-      "failed": "Неуспешный",
-      "checkout-draft": "Черновик оформления",
-      "new": "Новый заказ",
-      "confirmed": "Подтверждён, комплектуется",
-      "awaiting-prepayment": "Ожидает предоплаты",
-      "shipment-created": "ТТН создана",
-      "ready-to-send": "Готов к отправке",
-      "in-transit": "Доставляется",
-      "paid": "Оплачено"
-    },
     "source": "Заказы с сайта, Prom.ua и Rozetka",
     "readOnly": "Только чтение",
     "loading": "Загрузка заказов…",
@@ -256,13 +239,7 @@
     "deliveryType": "Способ доставки",
     "paymentState": "Статус оплаты",
     "channel": "Источник",
-    "payment_paid": "Оплачено",
-    "payment_refunded": "Возвращено",
-    "payment_unrecorded": "Не оплачено",
     "fiscalisation": "Фискализация",
-    "fiscal_issued": "Чек создан",
-    "fiscal_probable": "Вероятно создан",
-    "fiscal_none": "Без чека",
     "fiscal_unknown": "Вне периода чеков Checkbox",
     "fiscal_add": "Добавить чек Checkbox к заказу {number}",
     "fiscal_code": "Фискальный номер чека",
@@ -293,37 +270,12 @@
     "viewDetails": "Посмотреть детали",
     "openInSource": "Открыть заказ {number} в {source}",
     "notTracked": "Источник не передаёт статус доставки",
-    "carriers": {
-      "nova_poshta": "Новая Почта",
-      "ukrposhta": "Укрпочта",
-      "meest": "Meest",
-      "rozetka": "Rozetka Delivery",
-      "pickup": "Самовывоз",
-      "courier": "Курьер",
-      "other": "Другое",
-      "none": "Без доставки"
-    },
-    "deliveryStatuses": {
-      "label_created": "ТТН создана",
-      "in_transit": "В пути",
-      "arrived": "В отделении",
-      "delivered": "Доставлено",
-      "returned": "Возвращено",
-      "unknown": "Другой статус"
-    },
     "copyTracking": "Скопировать ТТН {number}",
     "copied": "Номер ТТН скопирован.",
     "carrierNow": "Статус перевозчика:",
     "trackingUnavailable": "Сейчас не удалось загрузить отслеживание Новой Почты.",
     "steps": {
       "received": "Новый заказ получен",
-      "payment": {
-        "paid": "Оплата получена",
-        "cod_collected": "Наложенный платёж получен",
-        "cod_waiting": "Наложенный платёж",
-        "bank_waiting": "Ожидается банковский перевод",
-        "unpaid": "Ожидает оплаты"
-      },
       "ttn": "ТТН создана",
       "delivering": "Доставляется",
       "delivered": "Доставлено"
@@ -331,7 +283,13 @@
     "orderCancelled": "Заказ отменён",
     "stepDone": "выполнено",
     "stepPending": "ещё нет",
-    "sourceUnavailable": "Не удалось загрузить заказы {source}, поэтому их нет в этом списке. Попробуйте ещё раз или попросите Root проверить подключение {source}."
+    "sourceUnavailable": "Не удалось загрузить заказы {source}, поэтому их нет в этом списке. Попробуйте ещё раз или попросите Root проверить подключение {source}.",
+    "sms": {
+      "title": "Статус SMS",
+      "loading": "Проверяем…",
+      "count": "Сообщений: {count}",
+      "hint": "Нет записи — соответствующее SMS не найдено. Неизвестно — результат не удалось проверить."
+    }
   },
   "loadingRequests": "Загрузка…",
   "overviewData": {

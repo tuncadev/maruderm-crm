@@ -4,16 +4,16 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { Auth } from './auth';
 
-export type ServiceProvider = 'meest' | 'ukrposhta' | 'checkbox' | 'vchasno';
-export const SERVICE_PROVIDERS: readonly ServiceProvider[] = ['meest', 'ukrposhta', 'checkbox', 'vchasno'];
+export type ServiceProvider = 'meest' | 'ukrposhta' | 'checkbox' | 'vchasno' | 'turbosms';
+export const SERVICE_PROVIDERS: readonly ServiceProvider[] = ['meest', 'ukrposhta', 'checkbox', 'vchasno', 'turbosms'];
 export interface ServiceField { key: string; type: 'text' | 'secret' | 'toggle'; required: boolean; value: string | boolean; saved: boolean | null; }
 export interface ServiceIntegration {
-  provider: ServiceProvider; category: 'delivery' | 'fiscal'; fields: ServiceField[]; configured: boolean; apiUrl: string; documentationUrl: string;
+  provider: ServiceProvider; category: 'delivery' | 'fiscal' | 'communications'; fields: ServiceField[]; configured: boolean; apiUrl: string; documentationUrl: string;
   status: string; checks: Record<string, string>; checkedAt: string | null; revision: number;
 }
 export interface ServiceIntegrationInput { credentials?: Record<string, string | boolean>; remove_credentials?: boolean; revision: number; }
 
-// Root-only delivery (Meest, Ukrposhta) and fiscal (Checkbox, Vchasno) accounts through Laravel.
+// Root-only delivery, fiscal and communications accounts through Laravel.
 @Injectable({ providedIn: 'root' })
 export class ServiceIntegrationsApi {
   private readonly http = inject(HttpClient); private readonly auth = inject(Auth); private readonly router = inject(Router);

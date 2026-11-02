@@ -126,7 +126,7 @@
             @if (insightsFailed()) { <p [class]="ui.muted + ' mt-4'">{{ data().unavailable }}</p> } @else if (!insights()) { <p [class]="ui.muted + ' mt-4'">{{ live().loading }}</p> } @else {
               <ul class="mt-4 space-y-3">
                 @for (item of insights()!.payments; track item.method) {
-                  <li><div class="mb-1 flex justify-between gap-2 text-sm"><span class="truncate">{{ item.method }}</span><span class="font-medium tabular-nums">{{ item.count }}</span></div><div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-700"><div class="h-2 w-(--bar-size) rounded-full bg-teal-600" [style.--bar-size]="bar(item.count, insights()!.payments.map(p => p.count))"></div></div></li>
+                  <li><div class="mb-1 flex justify-between gap-2 text-sm"><span class="truncate">{{ paymentMethod(item.method) }}</span><span class="font-medium tabular-nums">{{ item.count }}</span></div><div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-700"><div class="h-2 w-(--bar-size) rounded-full bg-teal-600" [style.--bar-size]="bar(item.count, insights()!.payments.map(p => p.count))"></div></div></li>
                 } @empty { <li [class]="ui.muted">{{ data().empty }}</li> }
               </ul>
             }
@@ -160,7 +160,7 @@
             @if (stockFailed()) { <p [class]="ui.muted + ' mt-4'">{{ data().unavailable }}</p> } @else if (!stock()) { <p [class]="ui.muted + ' mt-4'">{{ live().loading }}</p> } @else {
               <ul class="mt-4 space-y-2">
                 @for (item of stock()!.outOfStock.slice(0, 6); track item.id) {
-                  <li class="flex items-center justify-between gap-3 text-sm"><span class="min-w-0 truncate">{{ item.name }}</span><span class="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800 dark:bg-red-950 dark:text-red-200">{{ item.stockStatus === 'onbackorder' ? data().insights.backorder : data().insights.outOfStock }}</span></li>
+                  <li class="flex items-center justify-between gap-3 text-sm"><span class="min-w-0 truncate">{{ item.name }}</span><span class="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800 dark:bg-red-950 dark:text-red-200">{{ labels.label('stock', item.stockStatus) }}</span></li>
                 } @empty { <li [class]="ui.muted">{{ data().insights.noneOut }}</li> }
               </ul>
               @if (stock()!.outOfStock.length > 6) { <a routerLink="/dashboard/products" [class]="ui.link + ' mt-3 inline-block text-sm'">{{ data().insights.more.replace('{count}', number(stock()!.outOfStock.length - 6)) }}</a> }

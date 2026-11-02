@@ -84,7 +84,7 @@
         <li class="flex flex-wrap items-center gap-3 py-3">
           <span class="inline-flex size-9 items-center justify-center rounded-lg text-xs font-bold" [class]="tones[connectionTones[item.state]]" aria-hidden="true">{{ item.name.slice(0, 2) }}</span>
           <div class="min-w-0 flex-1"><p class="text-sm font-medium">{{ item.name }} <span class="text-xs font-normal text-zinc-600 dark:text-zinc-400">· {{ copy().kinds[item.kind] }}</span></p></div>
-          <crm-tone-badge [label]="copy().states[item.state]" [tone]="connectionTones[item.state]" />
+          <crm-tone-badge [label]="labels.label('integration', item.state)" [tone]="connectionTones[item.state]" />
           <a [routerLink]="item.route" [class]="ui.close" [attr.aria-label]="copy().root.configure.replace('{name}', item.name)"><crm-icon name="chevron" class="size-4" /></a>
         </li>
       } @empty { <li class="py-3 text-sm text-zinc-600 dark:text-zinc-400">{{ connections.failed() ? copy().shell.connectionsFailed : users().loading }}</li> }

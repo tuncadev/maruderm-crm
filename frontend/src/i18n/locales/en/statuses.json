@@ -1,0 +1,170 @@
+{
+  "unknown": "Unknown status",
+  "order": {
+    "pending": "Awaiting payment",
+    "processing": "Processing",
+    "on-hold": "On hold",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "refunded": "Refunded",
+    "failed": "Failed",
+    "checkout-draft": "Checkout draft",
+    "new": "New order",
+    "confirmed": "Confirmed, being prepared",
+    "awaiting-prepayment": "Awaiting prepayment",
+    "shipment-created": "Shipping label created",
+    "ready-to-send": "Ready to ship",
+    "in-transit": "In transit",
+    "paid": "Paid"
+  },
+  "payment": {
+    "paid": "Paid",
+    "unrecorded": "Not paid",
+    "refunded": "Refunded"
+  },
+  "method": {
+    "cash_on_delivery": "Cash on Delivery",
+    "card": "Bank card payment",
+    "bank_transfer": "Direct bank transfer",
+    "prom": "Prom payment",
+    "novapay": "Payment via NovaPay",
+    "visa_mastercard": "Visa / Mastercard payment",
+    "online": "Online payment",
+    "cash": "Cash payment",
+    "other": "Other payment method",
+    "apple_pay": "Apple Pay",
+    "google_pay": "Google Pay",
+    "paypal": "PayPal",
+    "liqpay": "LiqPay",
+    "wayforpay": "WayForPay",
+    "hutko": "HUTKO"
+  },
+  "delivery": {
+    "label_created": "Label created",
+    "in_transit": "In transit",
+    "arrived": "At the branch",
+    "delivered": "Delivered",
+    "returned": "Returned",
+    "unknown": "Other status"
+  },
+  "carrier": {
+    "nova_poshta": "Nova Poshta",
+    "ukrposhta": "Ukrposhta",
+    "meest": "Meest",
+    "rozetka": "Rozetka Delivery",
+    "pickup": "Pickup",
+    "courier": "Courier",
+    "other": "Other",
+    "none": "No delivery"
+  },
+  "fiscal": {
+    "issued": "Receipt issued",
+    "probable": "Probable receipt",
+    "none": "No receipt"
+  },
+  "sms": {
+    "not_connected": "Not connected",
+    "unknown": "Unknown",
+    "no_record": "No record",
+    "queued": "Queued",
+    "sent": "Sent",
+    "delivered": "Delivered",
+    "failed": "Failed"
+  },
+  "stock": {
+    "instock": "In stock",
+    "outofstock": "Out of stock",
+    "onbackorder": "On backorder"
+  },
+  "account": {
+    "active": "Active",
+    "invited": "Invited",
+    "disabled": "Disabled",
+    "blocked": "Blocked",
+    "removed": "Removed"
+  },
+  "request": {
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "integration": {
+    "connected": "Connected",
+    "partial": "Partial access",
+    "rejected": "Rejected",
+    "unavailable": "Unavailable",
+    "not_tested": "Not tested",
+    "available": "Available",
+    "forbidden": "Permission denied",
+    "rate_limited": "Rate limit reached",
+    "invalid_response": "Unexpected response",
+    "blocked": "Unsafe URL blocked",
+    "not_found": "Not found",
+    "restricted": "Access restricted",
+    "http_error": "HTTP error",
+    "unreachable": "Unreachable",
+    "redirect_limit": "Too many redirects",
+    "draft": "Draft",
+    "approved": "Approved",
+    "permissions_required": "More permissions required",
+    "not_connected": "Not connected",
+    "untested": "Not tested",
+    "disabled": "Disabled",
+    "server": "Server configured"
+  },
+  "check": {
+    "connected": "Read access verified",
+    "partial": "Partial access",
+    "rejected": "Rejected",
+    "unavailable": "Unavailable",
+    "not_tested": "Not checked",
+    "available": "Available",
+    "forbidden": "No permission",
+    "rate_limited": "Too many requests",
+    "invalid_response": "Unexpected answer",
+    "blocked": "Unsafe URL blocked",
+    "not_found": "Not found",
+    "restricted": "Access restricted",
+    "http_error": "HTTP error",
+    "unreachable": "Unreachable",
+    "redirect_limit": "Too many redirects",
+    "draft": "Draft",
+    "approved": "Approved",
+    "permissions_required": "More permissions required",
+    "missing": "Not found in the account",
+    "not_set": "Not set"
+  },
+  "ai": {
+    "untested": "Not tested",
+    "verified": "Credentials accepted",
+    "rejected": "Credentials or access rejected",
+    "rate_limited": "Provider rate limit reached",
+    "unavailable": "Provider unavailable",
+    "invalid_response": "Unexpected provider response",
+    "workspace_required": "This Anthropic key requires a Workspace ID. Enter it in the connection settings, save, then refresh models."
+  },
+  "source": {
+    "connected": "Connected",
+    "issue": "Issue",
+    "down": "Not connected",
+    "disabled": "Disabled",
+    "unavailable": "Not available yet"
+  },
+  "sourceReason": {
+    "verified": "Test passed",
+    "partial": "Partial access",
+    "rejected": "Key rejected",
+    "unavailable": "Unreachable",
+    "permissions": "Missing permissions",
+    "rate_limited": "Rate limited",
+    "not_tested": "No test yet",
+    "not_configured": "Not set up"
+  },
+  "timeline": {
+    "paid": "Payment received",
+    "cod_collected": "Cash on delivery collected",
+    "cod_waiting": "Cash on Delivery",
+    "bank_waiting": "Waiting for bank transfer",
+    "unpaid": "Awaiting payment"
+  }
+}

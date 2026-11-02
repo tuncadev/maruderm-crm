@@ -12,6 +12,7 @@ use App\Http\Controllers\MarketplaceController;
 use App\Http\Controllers\MarketplaceResourceController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderFiscalLinkController;
+use App\Http\Controllers\OrderSmsStatusController;
 use App\Http\Controllers\PasswordLinkController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -39,6 +40,7 @@ Route::prefix('api/v1')->group(function (): void {
         Route::get('auth/user', [AuthController::class, 'current']);
         Route::middleware(['can:orders.view', 'throttle:60,1'])->group(function (): void {
             Route::get('orders/sources', [OrderController::class, 'sources']);
+            Route::get('orders/sms-status', OrderSmsStatusController::class)->middleware('throttle:30,1');
             Route::get('orders', [OrderController::class, 'index']);
             Route::get('orders/overview', [OrderController::class, 'overview']);
             Route::get('orders/insights', [OrderController::class, 'insights']);

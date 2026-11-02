@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
@@ -11,7 +12,7 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
 import { Icon, type IconName } from '../../shared/icon';
 import { CrmTable } from '../../shared/table';
 import { FISCAL_TONES, ORDER_TONES, PAYMENT_TONES, ToneBadge } from '../../shared/tone-badge';
-import { DOTS, TONES, UI } from '../../shared/ui';
+import { DOTS, TONES, UI, type Tone } from '../../shared/ui';
 import { isMarketplace, ORDER_SOURCES } from '../../shared/order-sources';
 import { orderDate, orderMoney } from '../../shared/order-format';
 
@@ -65,6 +66,7 @@ const DESC_FIRST: readonly SortColumn[] = ['createdAt', 'itemCount', 'total'];
   host: { class: 'block w-full' },
 })
 export class Orders {
+  protected readonly labels = inject(StatusLabels);
   private readonly api = inject(OrdersApi);
   private readonly locale = inject(LocaleService);
   protected readonly ui = UI;
@@ -72,12 +74,17 @@ export class Orders {
   protected readonly paymentTones = PAYMENT_TONES;
   protected readonly fiscalTones = FISCAL_TONES;
   protected readonly fiscalStates = ['issued', 'probable', 'none'] as const;
+  protected smsLabel(order: OrderRow): string { return order.sms ? this.labels.label('sms', order.sms.state) : this.live().sms.loading; }
+  protected smsTone(order: OrderRow): Tone {
+    return order.sms?.state === 'delivered' ? 'green' : order.sms?.state === 'failed' ? 'red'
+      : order.sms?.state === 'sent' ? 'blue' : order.sms?.state === 'queued' ? 'amber' : 'zinc';
+  }
   /** True while Checkbox is connected and returned receipts; the column and its filter hide otherwise. */
   protected readonly fiscalisation = signal(false);
   protected readonly carriers = ['nova_poshta', 'ukrposhta', 'meest', 'rozetka', 'pickup', 'courier', 'other'] as const;
   protected readonly sources = ORDER_SOURCES;
   protected readonly payments = ['paid', 'unrecorded', 'refunded'] as const;
-  protected readonly deliveryIcons = DELIVERY_ICONS;
+  protected deliveryIcon(key: string): { icon: IconName; tone: string } { return DELIVERY_ICONS[key] ?? DELIVERY_ICONS['unknown']; }
   protected readonly copied = signal<string | null>(null);
   /** Order whose manual Checkbox receipt field is open, with its input, save state and error. */
   protected readonly fiscalEditing = signal<string | null>(null);
@@ -88,7 +95,7 @@ export class Orders {
   /** The payment step is named by its state: paid, cash on delivery, or waiting for a bank transfer. */
   protected step(step: OrderStep): string {
     const steps = this.live().steps;
-    return step.key === 'payment' ? steps.payment[(step.state ?? 'unpaid') as keyof typeof steps.payment] ?? steps.payment.unpaid : steps[step.key];
+    return step.key === 'payment' ? this.labels.label('timeline', step.state ?? 'unpaid') : steps[step.key];
   }
   protected readonly statusOptions = signal<StatusOption[]>([]);
   /** One choice per CRM stage; several store/marketplace slugs can share a stage. */
@@ -126,18 +133,10 @@ export class Orders {
     void this.load();
   }
 
-  protected status(key: string): string {
-    const labels: Record<string, string> = this.live().statuses;
-    return labels[key] || key;
-  }
-  protected payment(state: string): string {
-    const copy = this.live();
-    return state === 'paid' ? copy.payment_paid : state === 'refunded' ? copy.payment_refunded : copy.payment_unrecorded;
-  }
-  protected fiscal(state: string): string {
-    const copy = this.live();
-    return state === 'issued' ? copy.fiscal_issued : state === 'probable' ? copy.fiscal_probable : copy.fiscal_none;
-  }
+  protected status(key: string): string { return this.labels.label('order', key); }
+  protected payment(state: string): string { return this.labels.label('payment', state); }
+  protected paymentMethod(value: string): string { return this.labels.label('method', value); }
+  protected fiscal(state: string): string { return this.labels.label('fiscal', state); }
   /** The store is shown by the site's own name (owner request 2026-10-30: no "WooCommerce" label on Orders). */
   protected source(key: string): string { return key === 'woocommerce' ? this.branding.name() : SOURCES[key] || key; }
   /** The store's site logo is tinted for the theme; marketplaces swap their light/dark wordmark. */
@@ -155,8 +154,8 @@ export class Orders {
   }
   protected detailTint(source: string): string { return DETAIL_TINTS[source] ?? ''; }
   protected carrierLogo(key: string): string | null { return CARRIER_LOGOS[key] ?? null; }
-  protected carrier(key: string): string { return this.live().carriers[key as keyof ReturnType<typeof this.live>['carriers']] ?? key; }
-  protected delivery(key: string): string { return this.live().deliveryStatuses[key as keyof ReturnType<typeof this.live>['deliveryStatuses']] ?? key; }
+  protected carrier(key: string): string { return this.labels.label('carrier', key); }
+  protected delivery(key: string): string { return this.labels.label('delivery', key); }
   protected async copyTracking(value: string): Promise<void> {
     try { await navigator.clipboard.writeText(value); this.copied.set(value); setTimeout(() => { if (this.copied() === value) this.copied.set(null); }, 2000); }
     catch { this.copied.set(null); }
@@ -213,6 +212,7 @@ export class Orders {
     return [
       column('source', live.channel, 'source'), column('order', copy.orders.order, 'createdAt'), column('customer', copy.orders.customer, 'customer'),
       column('status', copy.orders.status), column('payment', live.paymentState, 'paymentStatus'), column('carrier', live.carrier, 'carrier'),
+      column('sms', live.sms.title),
       ...(this.fiscalisation() ? [column('fiscal', live.fiscalisation, undefined, false, true)] : []),
       column('items', copy.ordersPage.items, 'itemCount', true), column('total', copy.orders.total, 'total', true), column('actions', live.actions, undefined, true),
     ];
@@ -262,10 +262,28 @@ export class Orders {
       this.promMissing.set(!!data.unavailableSources?.includes('prom'));
       this.rozetkaMissing.set(!!data.unavailableSources?.includes('rozetka'));
       this.missing.set(data.unavailableSources ?? []);
+      void this.loadSms(data.orders, current);
     } catch (e) {
       if (current === this.request) { this.rows.set([]); this.error.set(this.message(e)); }
     } finally {
       if (current === this.request) this.loading.set(false);
+    }
+  }
+
+  ngOnDestroy(): void { this.request++; }
+
+  /** Enrich small batches after the table loads; stale page/search responses never update the current rows. */
+  private async loadSms(orders: readonly OrderRow[], request: number): Promise<void> {
+    for (let start = 0; start < orders.length && request === this.request; start += 3) {
+      const batch = orders.slice(start, start + 3);
+      let items: (Pick<OrderRow, 'id' | 'source' | 'account'> & { sms: NonNullable<OrderRow['sms']> })[];
+      try { items = (await firstValueFrom(this.api.smsStatuses(batch))).items; }
+      catch { items = batch.map(order => ({ ...order, sms: { state: 'unknown', count: 0, counts: {} } })); }
+      if (request !== this.request) return;
+      this.rows.update(rows => rows.map(order => {
+        const result = items.find(item => this.rowKey(item as OrderRow) === this.rowKey(order));
+        return result ? { ...order, sms: result.sms } : order;
+      }));
     }
   }
 

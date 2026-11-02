@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
@@ -16,7 +17,7 @@ import { UI, type Tone } from '../../shared/ui';
 
 type Copy = Messages['services'];
 const STATUS_TONES: Record<string, Tone> = { connected: 'green', partial: 'amber', rejected: 'red', unavailable: 'red', not_tested: 'zinc' };
-const DOC_FILES: Record<ServiceProvider, string> = { meest: 'meest.md', ukrposhta: 'ukrposhta.md', checkbox: 'checkbox.md', vchasno: 'vchasno.md' };
+const DOC_FILES: Partial<Record<ServiceProvider, string>> = { meest: 'meest.md', ukrposhta: 'ukrposhta.md', checkbox: 'checkbox.md', vchasno: 'vchasno.md' };
 
 // Owner request 2026-11-01: Root settings for Meest, Ukrposhta (delivery) and Checkbox, Vchasno (fiscal), laid out like
 // EVA/Kasta. The backend declares each provider's fields; secrets are encrypted and never sent back. Tests are read-only.
@@ -28,7 +29,7 @@ const DOC_FILES: Record<ServiceProvider, string> = { meest: 'meest.md', ukrposht
     @if (!embedded()) {
     <nav [class]="ui.crumb" [attr.aria-label]="atelier().breadcrumb"><a routerLink="/root/integrations" [class]="ui.link">{{ atelier().nav.integrations }}</a> / {{ own().title }}</nav>
     <div class="flex flex-wrap items-center gap-4">
-      <span class="inline-flex h-12 w-20 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white p-1.5 dark:border-zinc-700"><img [src]="brand().logo" alt="" class="max-h-full max-w-full object-contain" /></span>
+      <span [class]="'inline-flex h-12 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white p-1.5 dark:border-zinc-700 ' + (brand().headerLogoWidth ?? 'w-20') + ' ' + (brand().logoBorder ?? '')"><img [src]="brand().logo" alt="" class="max-h-full max-w-full object-contain" /></span>
       <h1 [class]="ui.h1">{{ own().title }}</h1>
     </div>
     <p [class]="ui.muted + ' mt-2'">{{ own().intro }}</p>
@@ -66,7 +67,7 @@ const DOC_FILES: Record<ServiceProvider, string> = { meest: 'meest.md', ukrposht
               }
             }
             <div class="sm:col-span-2"><p [class]="ui.label">{{ copy().apiUrl }}</p><p class="font-mono text-sm break-all">{{ item.apiUrl }}</p>
-              <p class="mt-1 flex flex-wrap gap-x-4 text-sm"><a [href]="item.documentationUrl" target="_blank" rel="noopener noreferrer" [class]="ui.link">{{ copy().documentation }}</a><span [class]="ui.faint">{{ copy().docsInRepo.replace('{file}', docFile()) }}</span></p></div>
+              <p class="mt-1 flex flex-wrap gap-x-4 text-sm"><a [href]="item.documentationUrl" target="_blank" rel="noopener noreferrer" [class]="ui.link">{{ copy().documentation }}</a>@if (docFile(); as file) { <span [class]="ui.faint">{{ copy().docsInRepo.replace('{file}', file) }}</span> }</p></div>
             <p [class]="ui.info + ' sm:col-span-2'"><crm-icon name="lock" class="size-4 shrink-0" />{{ copy().security }}</p>
           </div>
           <div class="flex flex-wrap items-center gap-3 border-t border-zinc-200 p-5 dark:border-zinc-800">
@@ -97,6 +98,7 @@ const DOC_FILES: Record<ServiceProvider, string> = { meest: 'meest.md', ukrposht
   `,
 })
 export class ServiceIntegrationSettings implements OnInit, OnDestroy {
+  protected readonly labels = inject(StatusLabels);
   readonly provider = input.required<ServiceProvider>();
   private readonly api = inject(ServiceIntegrationsApi);
   private readonly locale = inject(LocaleService);
@@ -134,13 +136,11 @@ export class ServiceIntegrationSettings implements OnInit, OnDestroy {
   protected label(field: ServiceField): string { return this.fieldCopy(field)?.label ?? field.key; }
   protected hint(field: ServiceField): string { return this.fieldCopy(field)?.hint ?? ''; }
   protected hasSaved(item: ServiceIntegration): boolean { return item.fields.some(field => field.saved === true || (field.type === 'text' && field.value !== '')); }
-  protected status(item: ServiceIntegration): string {
-    return item.configured ? this.copy().statuses[item.status as keyof Copy['statuses']] ?? item.status : this.copy().statuses.not_connected;
-  }
+  protected status(item: ServiceIntegration): string { return this.labels.label('integration', item.configured ? item.status : 'not_connected'); }
   protected tone(item: ServiceIntegration): Tone { return item.configured ? STATUS_TONES[item.status] ?? 'zinc' : 'zinc'; }
   protected checkKeys(item: ServiceIntegration): string[] { return Object.keys(item.checks ?? {}); }
   protected checkLabel(check: string): string { return this.copy().checks[check as keyof Copy['checks']] ?? check; }
-  protected checkState(state: string | undefined): string { return state ? this.copy().checkStates[state as keyof Copy['checkStates']] ?? state : this.copy().statuses.not_tested; }
+  protected checkState(state: string | undefined): string { return this.labels.label('check', state ?? 'not_tested'); }
   protected checkTone(state: string | undefined): Tone { return !state ? 'zinc' : state === 'available' ? 'green' : 'red'; }
   protected scope(item: ServiceIntegration): string[] { return Object.values(this.copy().scope[item.category]); }
   protected date(value: string): string { return new Intl.DateTimeFormat(this.locale.language(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)); }
@@ -222,3 +222,6 @@ export class CheckboxSettings {}
 
 @Component({ selector: 'crm-vchasno-settings', imports: [ServiceIntegrationSettings], host: { class: 'block w-full' }, template: `<crm-service-integration-settings provider="vchasno" />` })
 export class VchasnoSettings {}
+
+@Component({ selector: 'crm-turbosms-settings', imports: [ServiceIntegrationSettings], host: { class: 'block w-full' }, template: `<crm-service-integration-settings provider="turbosms" />` })
+export class TurboSmsSettings {}

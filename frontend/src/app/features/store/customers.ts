@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
@@ -27,6 +28,7 @@ const DESC_FIRST: readonly CustomerSort[] = ['orders', 'spend', 'first', 'last']
   host: { class: 'block w-full' },
 })
 export class Customers {
+  protected readonly labels = inject(StatusLabels);
   private readonly locale = inject(LocaleService);
   private readonly api = inject(CustomersApi);
   private readonly branding = inject(Branding);
@@ -124,7 +126,7 @@ export class Customers {
   protected sourceName(key: string): string { return sourceName(key, this.branding.name()); }
   protected readonly sourceLogo = sourceLogo;
   protected channels(sources: string[]): string { return sources.map(source => this.sourceName(source)).join(', '); }
-  protected status(key: string): string { return (this.admin().liveOrders.statuses as Record<string, string>)[key] || key; }
+  protected status(key: string): string { return this.labels.label('order', key); }
   protected money(value: string | number, currency = this.data()?.currency || 'UAH'): string { return orderMoney(value, currency, this.locale.language()); }
   protected number(value: number): string { return new Intl.NumberFormat(this.locale.language()).format(value); }
   protected decimal(value: number): string { return new Intl.NumberFormat(this.locale.language(), { maximumFractionDigits: 1 }).format(value); }

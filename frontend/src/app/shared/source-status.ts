@@ -1,3 +1,4 @@
+import { StatusLabels } from './status-labels';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { ConnectionsHealth } from '../core/connections';
@@ -7,22 +8,25 @@ import { OrdersApi, type SourceKey, type SourceStatus } from '../core/orders';
 import { TRANSLATIONS } from '../../i18n/catalog';
 
 type CardKey = SourceKey;
-type Category = 'marketplace' | 'delivery' | 'finance';
+type Category = 'marketplace' | 'delivery' | 'finance' | 'communications';
 // Owner request 2026-10-31: grouped under small category labels. Since 2026-11-01 Meest, Ukrposhta, Checkbox and
 // Vchasno are real sources with Root settings; a source missing from the backend list still shows gray.
 const CATEGORIES: { key: Category; items: CardKey[] }[] = [
   { key: 'marketplace', items: ['woocommerce', 'prom', 'rozetka', 'kasta', 'eva'] },
   { key: 'delivery', items: ['nova_poshta', 'meest', 'ukrposhta'] },
   { key: 'finance', items: ['checkbox', 'vchasno'] },
+  { key: 'communications', items: ['turbosms'] },
 ];
 const NAMES: Record<CardKey, string> = {
   woocommerce: 'WooCommerce', prom: 'Prom.ua', rozetka: 'Rozetka', nova_poshta: 'Nova Poshta', kasta: 'Kasta', eva: 'EVA', meest: 'Meest', ukrposhta: 'Ukrposhta', checkbox: 'Checkbox', vchasno: 'Vchasno',
+  turbosms: 'TurboSMS',
 };
 const ROUTES: Record<SourceKey, string> = {
   woocommerce: '/root/integrations/woocommerce', prom: '/root/marketplace-integrations/prom',
   rozetka: '/root/marketplace-integrations/rozetka', eva: '/root/marketplace-integrations/eva',
   kasta: '/root/marketplace-integrations/kasta', nova_poshta: '/root/integrations/nova-poshta',
   meest: '/root/integrations/meest', ukrposhta: '/root/integrations/ukrposhta', checkbox: '/root/integrations/checkbox', vchasno: '/root/integrations/vchasno',
+  turbosms: '/root/integrations/turbosms',
 };
 // Owner colours (2026-10-31): green connected, brown issue, red not connected, gray disabled.
 type Level = 'connected' | 'issue' | 'down' | 'disabled' | 'unavailable';
@@ -44,6 +48,7 @@ const LOGOS: Record<CardKey, { light: string; dark: string }> = {
   ukrposhta: { light: '/assets/integrations/ukrposhta-wordmark.svg', dark: '/assets/integrations/ukrposhta-wordmark-dark.svg' },
   checkbox: { light: '/assets/integrations/checkbox.svg', dark: '/assets/integrations/checkbox-dark.svg' },
   vchasno: { light: '/assets/integrations/vchasno.svg', dark: '/assets/integrations/vchasno-dark.svg' },
+  turbosms: { light: '/assets/integrations/turbosms.png', dark: '/assets/integrations/turbosms.png' },
 };
 const CARD = 'block rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900 in-[.crm-glass]:bg-white/50 dark:in-[.crm-glass]:bg-zinc-900/50';
 
@@ -95,6 +100,7 @@ const CARD = 'block rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs
   `,
 })
 export class SourceStatusCards {
+  private readonly labels = inject(StatusLabels);
   /** Root may open each integration's settings; everyone else gets read-only cards. */
   readonly manage = input(false);
   private readonly locale = inject(LocaleService);
@@ -110,10 +116,10 @@ export class SourceStatusCards {
       const current: Level = item ? level(item) : 'unavailable';
       return {
         key, name: NAMES[key], logo: LOGOS[key], route: item ? ROUTES[item.key] : null, planned: !item,
-        dot: LEVEL_DOTS[current], state: copy.states[current],
+        dot: LEVEL_DOTS[current], state: this.labels.label('source', current),
         // Owner request 2026-10-31: gray cards carry a small "Request connection" line.
         request: current === 'disabled' || current === 'unavailable',
-        message: item && (current === 'issue' || current === 'down') ? copy.reasons[item.reason]
+        message: item && (current === 'issue' || current === 'down') ? this.labels.label('sourceReason', item.reason)
           : current === 'disabled' || current === 'unavailable' ? copy.requestConnection : '',
       };
     };
