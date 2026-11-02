@@ -5,9 +5,9 @@
 @source "../public/assets/ui/request-loader.js";
 
 @theme {
-  --animate-integration-edge: integration-edge 600ms linear both;
-  --animate-integration-edge-down: integration-edge-down 600ms linear both;
-  --animate-integration-edge-up: integration-edge-up 600ms linear both;
+  --animate-integration-edge: integration-edge 300ms linear both;
+  --animate-integration-edge-down: integration-edge-down 300ms linear both;
+  --animate-integration-edge-up: integration-edge-up 300ms linear both;
 
   @keyframes integration-edge {
     0% { transform: translateX(-100%); opacity: 0; }
