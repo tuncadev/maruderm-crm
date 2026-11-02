@@ -140,7 +140,10 @@ export class Orders {
     return state === 'paid' ? copy.payment_paid : state === 'refunded' ? copy.payment_refunded : copy.payment_unrecorded;
   }
   protected paymentMethod(value: string): string {
-    return ['cash_on_delivery', 'cod'].includes(value.trim().toLowerCase()) ? this.live().steps.payment.cod_waiting : value;
+    const code = value.trim().toLowerCase();
+    if (['cash_on_delivery', 'cod'].includes(code)) return this.live().steps.payment.cod_waiting;
+    if (['card', 'bank_card', 'credit_card', 'debit_card'].includes(code)) return this.live().paymentMethods.card;
+    return value;
   }
   protected fiscal(state: string): string {
     const copy = this.live();

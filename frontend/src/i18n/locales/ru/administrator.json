@@ -346,6 +346,9 @@
         "delivered": "Доставлено",
         "failed": "Ошибка"
       }
+    },
+    "paymentMethods": {
+      "card": "Оплата банковской картой"
     }
   },
   "loadingRequests": "Загрузка…",

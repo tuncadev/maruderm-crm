@@ -346,6 +346,9 @@
         "delivered": "Delivered",
         "failed": "Failed"
       }
+    },
+    "paymentMethods": {
+      "card": "Bank card payment"
     }
   },
   "loadingRequests": "Loading…",

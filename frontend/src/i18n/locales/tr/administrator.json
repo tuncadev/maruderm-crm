@@ -346,6 +346,9 @@
         "delivered": "Teslim edildi",
         "failed": "Başarısız"
       }
+    },
+    "paymentMethods": {
+      "card": "Kartla ödeme"
     }
   },
   "loadingRequests": "Yükleniyor…",
