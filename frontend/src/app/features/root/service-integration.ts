@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
@@ -97,6 +98,7 @@ const DOC_FILES: Partial<Record<ServiceProvider, string>> = { meest: 'meest.md',
   `,
 })
 export class ServiceIntegrationSettings implements OnInit, OnDestroy {
+  protected readonly labels = inject(StatusLabels);
   readonly provider = input.required<ServiceProvider>();
   private readonly api = inject(ServiceIntegrationsApi);
   private readonly locale = inject(LocaleService);
@@ -134,13 +136,11 @@ export class ServiceIntegrationSettings implements OnInit, OnDestroy {
   protected label(field: ServiceField): string { return this.fieldCopy(field)?.label ?? field.key; }
   protected hint(field: ServiceField): string { return this.fieldCopy(field)?.hint ?? ''; }
   protected hasSaved(item: ServiceIntegration): boolean { return item.fields.some(field => field.saved === true || (field.type === 'text' && field.value !== '')); }
-  protected status(item: ServiceIntegration): string {
-    return item.configured ? this.copy().statuses[item.status as keyof Copy['statuses']] ?? item.status : this.copy().statuses.not_connected;
-  }
+  protected status(item: ServiceIntegration): string { return this.labels.label('integration', item.configured ? item.status : 'not_connected'); }
   protected tone(item: ServiceIntegration): Tone { return item.configured ? STATUS_TONES[item.status] ?? 'zinc' : 'zinc'; }
   protected checkKeys(item: ServiceIntegration): string[] { return Object.keys(item.checks ?? {}); }
   protected checkLabel(check: string): string { return this.copy().checks[check as keyof Copy['checks']] ?? check; }
-  protected checkState(state: string | undefined): string { return state ? this.copy().checkStates[state as keyof Copy['checkStates']] ?? state : this.copy().statuses.not_tested; }
+  protected checkState(state: string | undefined): string { return this.labels.label('check', state ?? 'not_tested'); }
   protected checkTone(state: string | undefined): Tone { return !state ? 'zinc' : state === 'available' ? 'green' : 'red'; }
   protected scope(item: ServiceIntegration): string[] { return Object.values(this.copy().scope[item.category]); }
   protected date(value: string): string { return new Intl.DateTimeFormat(this.locale.language(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)); }

@@ -1,0 +1,170 @@
+{
+  "unknown": "Неизвестный статус",
+  "order": {
+    "pending": "Ожидает оплаты",
+    "processing": "В обработке",
+    "on-hold": "На удержании",
+    "completed": "Выполнен",
+    "cancelled": "Отменён",
+    "refunded": "Средства возвращены",
+    "failed": "Неуспешный",
+    "checkout-draft": "Черновик оформления",
+    "new": "Новый заказ",
+    "confirmed": "Подтверждён, комплектуется",
+    "awaiting-prepayment": "Ожидает предоплаты",
+    "shipment-created": "ТТН создана",
+    "ready-to-send": "Готов к отправке",
+    "in-transit": "Доставляется",
+    "paid": "Оплачено"
+  },
+  "payment": {
+    "paid": "Оплачено",
+    "unrecorded": "Не оплачено",
+    "refunded": "Возвращено"
+  },
+  "method": {
+    "cash_on_delivery": "Наложенный платёж",
+    "card": "Оплата банковской картой",
+    "bank_transfer": "Прямой банковский перевод",
+    "prom": "Пром-оплата",
+    "novapay": "Оплата через NovaPay",
+    "visa_mastercard": "Оплата картой Visa / Mastercard",
+    "online": "Онлайн-оплата",
+    "cash": "Оплата наличными",
+    "other": "Другой способ оплаты",
+    "apple_pay": "Apple Pay",
+    "google_pay": "Google Pay",
+    "paypal": "PayPal",
+    "liqpay": "LiqPay",
+    "wayforpay": "WayForPay",
+    "hutko": "HUTKO"
+  },
+  "delivery": {
+    "label_created": "ТТН создана",
+    "in_transit": "В пути",
+    "arrived": "В отделении",
+    "delivered": "Доставлено",
+    "returned": "Возвращено",
+    "unknown": "Другой статус"
+  },
+  "carrier": {
+    "nova_poshta": "Новая Почта",
+    "ukrposhta": "Укрпочта",
+    "meest": "Meest",
+    "rozetka": "Rozetka Delivery",
+    "pickup": "Самовывоз",
+    "courier": "Курьер",
+    "other": "Другое",
+    "none": "Без доставки"
+  },
+  "fiscal": {
+    "issued": "Чек создан",
+    "probable": "Вероятно создан",
+    "none": "Без чека"
+  },
+  "sms": {
+    "not_connected": "Не подключено",
+    "unknown": "Неизвестно",
+    "no_record": "Нет записи",
+    "queued": "В очереди",
+    "sent": "Отправлено",
+    "delivered": "Доставлено",
+    "failed": "Ошибка"
+  },
+  "stock": {
+    "instock": "В наличии",
+    "outofstock": "Нет в наличии",
+    "onbackorder": "Под заказ"
+  },
+  "account": {
+    "active": "Активен",
+    "invited": "Приглашён",
+    "disabled": "Отключён",
+    "blocked": "Заблокирован",
+    "removed": "Удалён"
+  },
+  "request": {
+    "pending": "Ожидает рассмотрения",
+    "approved": "Одобрено",
+    "rejected": "Отклонено"
+  },
+  "integration": {
+    "connected": "Подключено",
+    "partial": "Частичный доступ",
+    "rejected": "Отклонено",
+    "unavailable": "Недоступно",
+    "not_tested": "Не проверено",
+    "available": "Доступно",
+    "forbidden": "Доступ запрещён",
+    "rate_limited": "Достигнут лимит запросов",
+    "invalid_response": "Неожиданный ответ",
+    "blocked": "Небезопасный адрес заблокирован",
+    "not_found": "Не найдено",
+    "restricted": "Доступ ограничен",
+    "http_error": "Ошибка HTTP",
+    "unreachable": "Нет связи",
+    "redirect_limit": "Слишком много перенаправлений",
+    "draft": "Черновик",
+    "approved": "Одобрено",
+    "permissions_required": "Нужны дополнительные права",
+    "not_connected": "Не подключено",
+    "untested": "Не проверено",
+    "disabled": "Отключено",
+    "server": "Настроено на сервере"
+  },
+  "check": {
+    "connected": "Доступ для чтения проверен",
+    "partial": "Частичный доступ",
+    "rejected": "Отклонено",
+    "unavailable": "Недоступно",
+    "not_tested": "Не проверено",
+    "available": "Доступно",
+    "forbidden": "Нет разрешения",
+    "rate_limited": "Слишком много запросов",
+    "invalid_response": "Неожиданный ответ",
+    "blocked": "Небезопасный адрес заблокирован",
+    "not_found": "Не найдено",
+    "restricted": "Доступ ограничен",
+    "http_error": "Ошибка HTTP",
+    "unreachable": "Нет связи",
+    "redirect_limit": "Слишком много перенаправлений",
+    "draft": "Черновик",
+    "approved": "Одобрено",
+    "permissions_required": "Нужны дополнительные права",
+    "missing": "Не найдено в учётной записи",
+    "not_set": "Не указано"
+  },
+  "ai": {
+    "untested": "Не проверено",
+    "verified": "Ключ принят",
+    "rejected": "Ключ или доступ отклонён",
+    "rate_limited": "Достигнут лимит запросов провайдера",
+    "unavailable": "Провайдер недоступен",
+    "invalid_response": "Неожиданный ответ провайдера",
+    "workspace_required": "Для этого ключа Anthropic нужен ID рабочего пространства. Укажите его в настройках, сохраните и обновите модели."
+  },
+  "source": {
+    "connected": "Подключено",
+    "issue": "Проблема",
+    "down": "Не подключено",
+    "disabled": "Отключено",
+    "unavailable": "Пока недоступно"
+  },
+  "sourceReason": {
+    "verified": "Проверка пройдена",
+    "partial": "Частичный доступ",
+    "rejected": "Ключ отклонён",
+    "unavailable": "Недоступно",
+    "permissions": "Не хватает прав",
+    "rate_limited": "Лимит запросов",
+    "not_tested": "Ещё не проверено",
+    "not_configured": "Не настроено"
+  },
+  "timeline": {
+    "paid": "Оплата получена",
+    "cod_collected": "Наложенный платёж получен",
+    "cod_waiting": "Наложенный платёж",
+    "bank_waiting": "Ожидается банковский перевод",
+    "unpaid": "Ожидает оплаты"
+  }
+}

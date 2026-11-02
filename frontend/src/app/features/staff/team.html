@@ -32,7 +32,7 @@
         <ol class="mt-4 space-y-3">
           @for (ticket of requests(); track ticket.id) {
             <li class="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
-              <div class="flex items-center justify-between gap-2"><span class="text-sm font-medium">{{ users().kinds[ticket.kind] }}@if (ticket.payload) { · {{ ticket.payload.name }} }</span><crm-tone-badge [label]="users().requestStatuses[ticket.status]" [tone]="requestTones[ticket.status]" [dot]="false" /></div>
+              <div class="flex items-center justify-between gap-2"><span class="text-sm font-medium">{{ users().kinds[ticket.kind] }}@if (ticket.payload) { · {{ ticket.payload.name }} }</span><crm-tone-badge [label]="labels.label('request', ticket.status)" [tone]="requestTones[ticket.status]" [dot]="false" /></div>
               <p class="mt-1 line-clamp-2 text-xs text-zinc-600 dark:text-zinc-400">{{ ticket.reason }}</p>
             </li>
           } @empty { <li [class]="ui.muted">{{ users().noRequests }}</li> }

@@ -72,21 +72,9 @@
   "approve": "Approve",
   "reject": "Reject",
   "reviewSaved": "Review saved.",
-  "statuses": {
-    "active": "Active",
-    "invited": "Invited",
-    "disabled": "Disabled",
-    "blocked": "Blocked",
-    "removed": "Removed"
-  },
   "kinds": {
     "removal": "Account removal",
     "create_user": "Create user"
-  },
-  "requestStatuses": {
-    "pending": "Pending",
-    "approved": "Approved",
-    "rejected": "Rejected"
   },
   "errors": {
     "root_protected": "The sole Root account is protected. Use My profile to edit its personal information.",

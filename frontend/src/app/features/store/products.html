@@ -10,7 +10,7 @@
 <form class="mt-6 flex flex-wrap items-end gap-3" role="search" (ngSubmit)="load(1)">
   <div class="min-w-56 flex-1"><label for="product-search" [class]="ui.label">{{ text().search }}</label><input id="product-search" name="search" type="search" maxlength="100" [class]="ui.field" [(ngModel)]="filters.search" /></div>
   <div><label for="product-stock" [class]="ui.label">{{ text().stockFilter }}</label><select id="product-stock" name="stock_status" [class]="ui.field" [(ngModel)]="filters.stock_status" (ngModelChange)="load(1)">
-    <option value="">{{ text().all }}</option>@for (status of stockStatuses; track status) { <option [value]="status">{{ text().stockStatus[status] }}</option> }</select></div>
+    <option value="">{{ text().all }}</option>@for (status of stockStatuses; track status) { <option [value]="status">{{ stockLabel(status) }}</option> }</select></div>
   <div><label for="product-type" [class]="ui.label">{{ text().typeFilter }}</label><select id="product-type" name="type" [class]="ui.field" [(ngModel)]="filters.type" (ngModelChange)="load(1)">
     <option value="">{{ text().all }}</option>@for (type of types; track type) { <option [value]="type">{{ text().types[type] }}</option> }</select></div>
   <button type="submit" [class]="ui.primary"><crm-icon name="search" class="size-4" />{{ text().searchButton }}</button>

@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { afterNextRender, Injector, Component, computed, effect, inject, input, signal, OnDestroy } from '@angular/core';
@@ -11,6 +12,7 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
 
 @Component({selector:'crm-prom-settings',imports:[FormsModule,RouterLink],templateUrl:'./prom.html',host: { class: 'block w-full text-zinc-900 dark:text-zinc-100' }})
 export class PromSettings implements OnDestroy {
+  protected readonly labels = inject(StatusLabels);
   private readonly api=inject(MarketplacesApi);private readonly locale=inject(LocaleService);private readonly document=inject(DOCUMENT);private readonly injector=inject(Injector);private readonly connections=inject(ConnectionsHealth);
   protected readonly copy=computed(()=>TRANSLATIONS[this.locale.language()].marketplace);
   protected readonly data=signal<PromProfile|null>(null);protected readonly section=signal('connections');protected readonly loading=signal(true);protected readonly busy=signal(false);
@@ -26,7 +28,7 @@ export class PromSettings implements OnDestroy {
   ngOnDestroy(){this.connection.api_key='';}
   protected async load(){this.loading.set(true);this.error.set('');try{await this.reload();}catch(e){this.fail(e);}finally{this.loading.set(false);}}
   private async reload(){const d=await firstValueFrom(this.api.get());this.data.set(d);if(!this.docsDirty())this.docs={api_documentation_url:d.apiDocumentationUrl,import_documentation_url:d.importDocumentationUrl,revision:d.revision};}
-  protected status(value:string){return this.copy().states[value as 'connected'|'partial'|'rejected'|'unavailable'|'not_tested'|'available'|'forbidden'|'rate_limited'|'invalid_response'|'blocked'|'not_found'|'restricted'|'http_error'|'unreachable'|'redirect_limit'|'draft'|'approved'|'permissions_required']||value;}
+  protected status(value: string): string { return this.labels.label('integration', value); }
   protected kind(value:string){return this.copy().kinds[value as 'example'|'documentation'|'solution'];}
   protected masked(value:string){return value.length>6?value.slice(0,3)+'••••••••'+value.slice(-3):'••••••••';}
   protected date(value:string){return new Intl.DateTimeFormat(this.locale.language(),{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));}

@@ -35,7 +35,7 @@
               </div>
             </div></td>
             <td [class]="ui.td">@for (role of selected.roles; track role) { <crm-role-badge [role]="role" /> }</td>
-            <td [class]="ui.td"><crm-tone-badge [label]="copy()[member.status]" [tone]="accountTones[member.status]" /></td>
+            <td [class]="ui.td"><crm-tone-badge [label]="labels.label('account', member.status)" [tone]="accountTones[member.status]" /></td>
           </tr>
         } @empty { <tr><td colspan="3" [class]="ui.td + ' py-10 text-center text-zinc-600 dark:text-zinc-400'">{{ copy().noMembers }}</td></tr> }
       </tbody>

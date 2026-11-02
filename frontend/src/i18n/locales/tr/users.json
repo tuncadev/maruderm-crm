@@ -72,21 +72,9 @@
   "approve": "Onayla",
   "reject": "Reddet",
   "reviewSaved": "İnceleme kaydedildi.",
-  "statuses": {
-    "active": "Etkin",
-    "invited": "Davet edildi",
-    "disabled": "Devre dışı",
-    "blocked": "Engellendi",
-    "removed": "Kaldırıldı"
-  },
   "kinds": {
     "removal": "Hesap kaldırma",
     "create_user": "Kullanıcı oluşturma"
-  },
-  "requestStatuses": {
-    "pending": "Bekliyor",
-    "approved": "Onaylandı",
-    "rejected": "Reddedildi"
   },
   "errors": {
     "root_protected": "Tek Root hesabı korunur. Kişisel bilgilerini Profilim bölümünde düzenleyin.",

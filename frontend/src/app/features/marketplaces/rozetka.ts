@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, input, OnDestroy, signal } from '@angular/core';
@@ -25,6 +26,7 @@ const STATUS_TONES: Record<string, Tone> = { connected: 'green', partial: 'amber
   host: { class: 'block w-full' },
 })
 export class RozetkaSettings implements OnDestroy {
+  protected readonly labels = inject(StatusLabels);
   private readonly api = inject(RozetkaApi);
   private readonly locale = inject(LocaleService);
   private readonly connections = inject(ConnectionsHealth);
@@ -54,8 +56,8 @@ export class RozetkaSettings implements OnDestroy {
   ngOnDestroy(): void { if (this.form) this.form.password = ''; }
 
   protected tone(status: string): Tone { return STATUS_TONES[status] ?? 'zinc'; }
-  protected status(status: string): string { return this.copy().statuses[status as keyof Copy['statuses']] ?? status; }
-  protected check(state: string): string { return this.copy().checkStates[state as keyof Copy['checkStates']] ?? state; }
+  protected status(status: string): string { return this.labels.label('integration', status); }
+  protected check(state: string): string { return this.labels.label('check', state); }
   protected checkLabel(scope: string): string { return this.copy().checks[scope as keyof Copy['checks']] ?? scope; }
   protected checkTone(state: string): Tone { return state === 'available' ? 'green' : 'red'; }
   protected checkEntries(data: RozetkaIntegration): [string, string][] { return Object.entries(data.checks); }

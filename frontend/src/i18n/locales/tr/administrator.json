@@ -205,23 +205,6 @@
     "previewRequest": "Talebi önizle"
   },
   "liveOrders": {
-    "statuses": {
-      "pending": "Ödeme bekliyor",
-      "processing": "Hazırlanıyor",
-      "on-hold": "Beklemede",
-      "completed": "Tamamlandı",
-      "cancelled": "İptal edildi",
-      "refunded": "İade edildi",
-      "failed": "Başarısız",
-      "checkout-draft": "Ödeme taslağı",
-      "new": "Yeni sipariş",
-      "confirmed": "Onaylandı, hazırlanıyor",
-      "awaiting-prepayment": "Ön ödeme bekliyor",
-      "shipment-created": "Kargo etiketi oluşturuldu",
-      "ready-to-send": "Gönderime hazır",
-      "in-transit": "Yolda",
-      "paid": "Ödendi"
-    },
     "source": "Web sitesi, Prom.ua ve Rozetka siparişleri",
     "readOnly": "Salt okunur",
     "loading": "Siparişler yükleniyor…",
@@ -256,13 +239,7 @@
     "deliveryType": "Teslimat türü",
     "paymentState": "Ödeme durumu",
     "channel": "Kaynak",
-    "payment_paid": "Ödendi",
-    "payment_refunded": "İade edildi",
-    "payment_unrecorded": "Ödenmedi",
     "fiscalisation": "Mali fiş",
-    "fiscal_issued": "Fiş kesildi",
-    "fiscal_probable": "Muhtemelen kesildi",
-    "fiscal_none": "Fiş yok",
     "fiscal_unknown": "Checkbox fiş döneminin dışında",
     "fiscal_add": "{number} numaralı siparişe Checkbox fişi ekle",
     "fiscal_code": "Fişin mali kodu",
@@ -293,37 +270,12 @@
     "viewDetails": "Ayrıntıları görüntüle",
     "openInSource": "{number} numaralı siparişi {source} içinde aç",
     "notTracked": "Kaynak teslimat durumu sağlamıyor",
-    "carriers": {
-      "nova_poshta": "Nova Poshta",
-      "ukrposhta": "Ukrposhta",
-      "meest": "Meest",
-      "rozetka": "Rozetka Delivery",
-      "pickup": "Mağazadan teslim",
-      "courier": "Kurye",
-      "other": "Diğer",
-      "none": "Teslimat yok"
-    },
-    "deliveryStatuses": {
-      "label_created": "Gönderi belgesi oluşturuldu",
-      "in_transit": "Yolda",
-      "arrived": "Şubede",
-      "delivered": "Teslim edildi",
-      "returned": "İade edildi",
-      "unknown": "Diğer durum"
-    },
     "copyTracking": "{number} gönderi numarasını kopyala",
     "copied": "Gönderi numarası kopyalandı.",
     "carrierNow": "Kargo durumu:",
     "trackingUnavailable": "Nova Poshta takibi şu anda yüklenemedi.",
     "steps": {
       "received": "Yeni sipariş alındı",
-      "payment": {
-        "paid": "Ödeme alındı",
-        "cod_collected": "Kapıda ödeme tahsil edildi",
-        "cod_waiting": "Kapıda ödeme",
-        "bank_waiting": "Banka havalesi bekleniyor",
-        "unpaid": "Ödeme bekleniyor"
-      },
       "ttn": "Gönderi belgesi (TTN) oluşturuldu",
       "delivering": "Teslimatta",
       "delivered": "Teslim edildi"
@@ -336,19 +288,7 @@
       "title": "SMS Durumu",
       "loading": "Kontrol ediliyor…",
       "count": "Mesaj sayısı: {count}",
-      "hint": "Kayıt yok: eşleşen SMS bulunamadı. Bilinmiyor: sonuç doğrulanamadı.",
-      "states": {
-        "not_connected": "Bağlı değil",
-        "unknown": "Bilinmiyor",
-        "no_record": "Kayıt yok",
-        "queued": "Sırada",
-        "sent": "Gönderildi",
-        "delivered": "Teslim edildi",
-        "failed": "Başarısız"
-      }
-    },
-    "paymentMethods": {
-      "card": "Kartla ödeme"
+      "hint": "Kayıt yok: eşleşen SMS bulunamadı. Bilinmiyor: sonuç doğrulanamadı."
     }
   },
   "loadingRequests": "Yükleniyor…",

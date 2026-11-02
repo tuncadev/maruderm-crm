@@ -25,23 +25,6 @@
     "title": "Veri kaynakları",
     "loading": "Yükleniyor…",
     "failed": "Durum yüklenemedi.",
-    "states": {
-      "connected": "Bağlı",
-      "issue": "Sorun var",
-      "down": "Bağlı değil",
-      "disabled": "Devre dışı",
-      "unavailable": "Henüz kullanılamıyor"
-    },
-    "reasons": {
-      "verified": "Test başarılı",
-      "partial": "Kısmi erişim",
-      "rejected": "Anahtar reddedildi",
-      "unavailable": "Erişilemiyor",
-      "permissions": "İzinler eksik",
-      "rate_limited": "İstek sınırı",
-      "not_tested": "Henüz test yok",
-      "not_configured": "Kurulmadı"
-    },
     "categories": {
       "marketplace": "Pazaryeri",
       "delivery": "Teslimat",
@@ -69,14 +52,6 @@
     "store": "Mağaza",
     "workspace": "Çalışma alanı",
     "administration": "Yönetim"
-  },
-  "states": {
-    "connected": "Bağlı",
-    "partial": "Kısmi erişim",
-    "untested": "Test edilmedi",
-    "disabled": "Devre dışı",
-    "rejected": "Reddedildi",
-    "server": "Sunucuda yapılandırıldı"
   },
   "kinds": {
     "store": "Mağaza",
@@ -161,19 +136,6 @@
     "customer": "Müşteri",
     "status": "Durum",
     "total": "Toplam"
-  },
-  "statuses": {
-    "new": "Yeni sipariş",
-    "awaitingPrepayment": "Ön ödeme bekleniyor",
-    "confirmed": "Onaylandı",
-    "processing": "İşleniyor",
-    "labelCreated": "Etiket oluşturuldu",
-    "readyToShip": "Gönderime hazır",
-    "inTransit": "Yolda",
-    "completed": "Tamamlandı",
-    "onHold": "Beklemede",
-    "cancelled": "İptal edildi",
-    "refunded": "İade edildi"
   },
   "audit": {
     "recent": "Son denetim olayları",

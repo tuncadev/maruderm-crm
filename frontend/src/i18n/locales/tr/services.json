@@ -21,19 +21,6 @@
   "conflict": "Bu ayarlar başka bir yerde değiştirildi. Sayfayı yenileyip tekrar deneyin.",
   "validationError": "Bazı değerler geçersiz. Alanları kontrol edin.",
   "requestError": "Ayarlar kaydedilemedi. Tekrar deneyin.",
-  "statuses": {
-    "not_connected": "Bağlı değil",
-    "not_tested": "Test edilmedi",
-    "connected": "Bağlı",
-    "partial": "Kısmi",
-    "rejected": "Reddedildi",
-    "unavailable": "Erişilemiyor"
-  },
-  "checkStates": {
-    "available": "Erişilebilir",
-    "rejected": "Reddedildi",
-    "unavailable": "Erişilemiyor"
-  },
   "checks": {
     "login": "Giriş",
     "directory": "Şube dizini (okuma)",

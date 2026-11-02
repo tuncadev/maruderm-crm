@@ -67,26 +67,6 @@
   "conflict": "Ayarlar başka bir oturumda değişti. Kaydetmeden önce sayfayı yenileyin.",
   "validationError": "Zorunlu alanları, genel HTTPS adreslerini ve dosya türü/boyutunu kontrol edin. Testten önce anahtarı kaydedin.",
   "requestError": "İstek tamamlanamadı. Tekrar deneyin.",
-  "states": {
-    "connected": "Okuma erişimi doğrulandı",
-    "partial": "Kısmi erişim",
-    "rejected": "Anahtar reddedildi",
-    "unavailable": "Kullanılamıyor",
-    "not_tested": "Kontrol edilmedi",
-    "available": "Kullanılabilir",
-    "forbidden": "İzin reddedildi",
-    "rate_limited": "İstek sınırına ulaşıldı",
-    "invalid_response": "Beklenmeyen yanıt",
-    "blocked": "Güvensiz URL engellendi",
-    "not_found": "Bulunamadı",
-    "restricted": "Erişim kısıtlı",
-    "http_error": "HTTP hatası",
-    "unreachable": "Ulaşılamıyor",
-    "redirect_limit": "Çok fazla yönlendirme",
-    "draft": "Taslak",
-    "approved": "Onaylandı",
-    "permissions_required": "Ek izinler gerekli"
-  },
   "kinds": {
     "example": "İçe aktarma örneği",
     "documentation": "Belge",
@@ -126,18 +106,6 @@
     "save": "Ayarları kaydet",
     "saved": "Ayarlar kaydedildi.",
     "testComplete": "Bağlantı testi tamamlandı:",
-    "statuses": {
-      "connected": "Bağlı",
-      "partial": "Kısmi",
-      "rejected": "Giriş reddedildi",
-      "unavailable": "Kullanılamıyor",
-      "not_tested": "Test edilmedi"
-    },
-    "checkStates": {
-      "available": "Erişilebilir",
-      "rejected": "Reddedildi",
-      "unavailable": "Kullanılamıyor"
-    },
     "checks": {
       "login": "Oturum açma",
       "orders": "Siparişler (okuma)"
@@ -155,14 +123,6 @@
     "testHint": "Önce anahtarı kaydedin, sonra testi çalıştırın.",
     "saveFirst": "Test etmeden önce değişikliklerinizi kaydedin.",
     "save": "Ayarları kaydet",
-    "statuses": {
-      "not_connected": "Bağlı değil",
-      "not_tested": "Test edilmedi",
-      "connected": "Bağlı",
-      "partial": "Kısmi",
-      "rejected": "Reddedildi",
-      "unavailable": "Kullanılamıyor"
-    },
     "checks": {
       "login": "Oturum açma",
       "orders": "Siparişler (okuma)",
@@ -185,11 +145,6 @@
     "lastChecked": "Son kontrol {date}",
     "saved": "Ayarlar kaydedildi.",
     "testComplete": "Bağlantı testi tamamlandı:",
-    "checkStates": {
-      "available": "Kullanılabilir",
-      "rejected": "Reddedildi",
-      "unavailable": "Kullanılamıyor"
-    },
     "conflict": "Bu ayarlar başka bir yerde değiştirildi. Sayfayı yenileyip tekrar deneyin.",
     "validationError": "Bazı değerler geçersiz. Alanları kontrol edin.",
     "requestError": "Ayarlar kaydedilemedi. Tekrar deneyin."

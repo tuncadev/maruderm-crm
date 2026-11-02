@@ -25,23 +25,6 @@
     "title": "Джерела даних",
     "loading": "Завантаження…",
     "failed": "Не вдалося завантажити статус.",
-    "states": {
-      "connected": "Підключено",
-      "issue": "Проблема",
-      "down": "Не підключено",
-      "disabled": "Вимкнено",
-      "unavailable": "Поки недоступно"
-    },
-    "reasons": {
-      "verified": "Перевірку пройдено",
-      "partial": "Частковий доступ",
-      "rejected": "Ключ відхилено",
-      "unavailable": "Недоступно",
-      "permissions": "Бракує дозволів",
-      "rate_limited": "Ліміт запитів",
-      "not_tested": "Ще не перевірено",
-      "not_configured": "Не налаштовано"
-    },
     "categories": {
       "marketplace": "Маркетплейси",
       "delivery": "Доставка",
@@ -69,14 +52,6 @@
     "store": "Магазин",
     "workspace": "Робочий простір",
     "administration": "Адміністрування"
-  },
-  "states": {
-    "connected": "Підключено",
-    "partial": "Частковий доступ",
-    "untested": "Не перевірено",
-    "disabled": "Вимкнено",
-    "rejected": "Відхилено",
-    "server": "Налаштовано на сервері"
   },
   "kinds": {
     "store": "Магазин",
@@ -161,19 +136,6 @@
     "customer": "Клієнт",
     "status": "Статус",
     "total": "Сума"
-  },
-  "statuses": {
-    "new": "Нове замовлення",
-    "awaitingPrepayment": "Очікує передоплату",
-    "confirmed": "Підтверджено",
-    "processing": "В обробці",
-    "labelCreated": "ТТН створено",
-    "readyToShip": "Готово до відправлення",
-    "inTransit": "У дорозі",
-    "completed": "Виконано",
-    "onHold": "Призупинено",
-    "cancelled": "Скасовано",
-    "refunded": "Повернено"
   },
   "audit": {
     "recent": "Останні події аудиту",

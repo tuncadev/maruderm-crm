@@ -97,7 +97,7 @@
         <thead><tr><th scope="col" [class]="ui.th">{{ copy().requestType }}</th><th scope="col" [class]="ui.th">{{ copy().reason }}</th><th scope="col" [class]="ui.th">{{ copy().status }}</th><th scope="col" [class]="ui.th">{{ copy().reviewNote }}</th></tr></thead>
         <tbody>
           @for (ticket of requests(); track ticket.id) {
-            <tr><td [class]="ui.td">{{ copy().kinds[ticket.kind] }}</td><td [class]="ui.td + ' max-w-md whitespace-pre-wrap wrap-anywhere'">{{ ticket.reason }}</td><td [class]="ui.td"><crm-tone-badge [label]="copy().requestStatuses[ticket.status]" [tone]="requestTones[ticket.status]" [dot]="false" /></td><td [class]="ui.td + ' max-w-md whitespace-pre-wrap wrap-anywhere'">{{ ticket.review_note || '—' }}</td></tr>
+            <tr><td [class]="ui.td">{{ copy().kinds[ticket.kind] }}</td><td [class]="ui.td + ' max-w-md whitespace-pre-wrap wrap-anywhere'">{{ ticket.reason }}</td><td [class]="ui.td"><crm-tone-badge [label]="labels.label('request', ticket.status)" [tone]="requestTones[ticket.status]" [dot]="false" /></td><td [class]="ui.td + ' max-w-md whitespace-pre-wrap wrap-anywhere'">{{ ticket.review_note || '—' }}</td></tr>
           } @empty { <tr><td colspan="4" [class]="ui.td + ' py-10 text-center text-zinc-600 dark:text-zinc-400'">{{ copy().noRequests }}</td></tr> }
         </tbody>
       </table></div>

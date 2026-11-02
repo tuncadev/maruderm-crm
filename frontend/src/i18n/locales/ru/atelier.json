@@ -25,23 +25,6 @@
     "title": "Источники данных",
     "loading": "Загрузка…",
     "failed": "Не удалось загрузить статус.",
-    "states": {
-      "connected": "Подключено",
-      "issue": "Проблема",
-      "down": "Не подключено",
-      "disabled": "Отключено",
-      "unavailable": "Пока недоступно"
-    },
-    "reasons": {
-      "verified": "Проверка пройдена",
-      "partial": "Частичный доступ",
-      "rejected": "Ключ отклонён",
-      "unavailable": "Недоступно",
-      "permissions": "Не хватает прав",
-      "rate_limited": "Лимит запросов",
-      "not_tested": "Ещё не проверено",
-      "not_configured": "Не настроено"
-    },
     "categories": {
       "marketplace": "Маркетплейсы",
       "delivery": "Доставка",
@@ -69,14 +52,6 @@
     "store": "Магазин",
     "workspace": "Рабочее пространство",
     "administration": "Администрирование"
-  },
-  "states": {
-    "connected": "Подключено",
-    "partial": "Частичный доступ",
-    "untested": "Не проверено",
-    "disabled": "Отключено",
-    "rejected": "Отклонено",
-    "server": "Настроено на сервере"
   },
   "kinds": {
     "store": "Магазин",
@@ -161,19 +136,6 @@
     "customer": "Клиент",
     "status": "Статус",
     "total": "Сумма"
-  },
-  "statuses": {
-    "new": "Новый заказ",
-    "awaitingPrepayment": "Ожидает предоплату",
-    "confirmed": "Подтверждён",
-    "processing": "В обработке",
-    "labelCreated": "ТТН создана",
-    "readyToShip": "Готов к отправке",
-    "inTransit": "В пути",
-    "completed": "Выполнен",
-    "onHold": "Приостановлен",
-    "cancelled": "Отменён",
-    "refunded": "Возвращён"
   },
   "audit": {
     "recent": "Последние события аудита",

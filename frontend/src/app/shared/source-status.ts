@@ -1,3 +1,4 @@
+import { StatusLabels } from './status-labels';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { ConnectionsHealth } from '../core/connections';
@@ -99,6 +100,7 @@ const CARD = 'block rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs
   `,
 })
 export class SourceStatusCards {
+  private readonly labels = inject(StatusLabels);
   /** Root may open each integration's settings; everyone else gets read-only cards. */
   readonly manage = input(false);
   private readonly locale = inject(LocaleService);
@@ -114,10 +116,10 @@ export class SourceStatusCards {
       const current: Level = item ? level(item) : 'unavailable';
       return {
         key, name: NAMES[key], logo: LOGOS[key], route: item ? ROUTES[item.key] : null, planned: !item,
-        dot: LEVEL_DOTS[current], state: copy.states[current],
+        dot: LEVEL_DOTS[current], state: this.labels.label('source', current),
         // Owner request 2026-10-31: gray cards carry a small "Request connection" line.
         request: current === 'disabled' || current === 'unavailable',
-        message: item && (current === 'issue' || current === 'down') ? copy.reasons[item.reason]
+        message: item && (current === 'issue' || current === 'down') ? this.labels.label('sourceReason', item.reason)
           : current === 'disabled' || current === 'unavailable' ? copy.requestConnection : '',
       };
     };

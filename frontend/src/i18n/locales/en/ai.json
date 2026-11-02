@@ -16,15 +16,6 @@
   "defaultModel": "Default model",
   "notSelected": "Not selected",
   "verification": "Authentication check",
-  "testStates": {
-    "untested": "Not tested",
-    "verified": "Credentials accepted",
-    "rejected": "Credentials or access rejected",
-    "rate_limited": "Provider rate limit reached",
-    "unavailable": "Provider unavailable",
-    "invalid_response": "Unexpected provider response",
-    "workspace_required": "This Anthropic key requires a Workspace ID. Enter it in the connection settings, save, then refresh models."
-  },
   "configure": "Configure provider",
   "scope": "These settings prepare connections for future AI features. Enabling a provider does not start automatic processing.",
   "loading": "Loading AI integrations…",

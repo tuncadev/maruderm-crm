@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -24,6 +25,7 @@ const TYPES = ['simple', 'variable', 'grouped', 'external'] as const;
   host: { class: 'block w-full' },
 })
 export class Products {
+  protected readonly labels = inject(StatusLabels);
   private readonly api = inject(StoreApi);
   private readonly locale = inject(LocaleService);
   protected readonly ui = UI;
@@ -55,7 +57,7 @@ export class Products {
 
   protected price(value: string, currency = this.currency()): string { return value === '' ? '—' : orderMoney(value, currency, this.locale.language()); }
   protected stockTone(status: string): Tone { return STOCK_TONES[status] ?? 'zinc'; }
-  protected stockLabel(status: string): string { return this.text().stockStatus[status as typeof STOCK_STATUSES[number]] ?? status; }
+  protected stockLabel(status: string): string { return this.labels.label('stock', status); }
   protected typeLabel(type: string): string { return this.text().types[type as typeof TYPES[number]] ?? type; }
   protected quantity(item: ProductStock): string { return item.manageStock && item.stockQuantity !== null ? String(item.stockQuantity) : this.text().notTracked; }
   protected count(template: string, value: number): string { return template.replace('{count}', String(value)); }

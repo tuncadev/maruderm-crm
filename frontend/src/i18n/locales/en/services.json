@@ -21,19 +21,6 @@
   "conflict": "These settings were changed elsewhere. Reload the page and try again.",
   "validationError": "Some values are not valid. Check the fields.",
   "requestError": "The settings could not be saved. Try again.",
-  "statuses": {
-    "not_connected": "Not connected",
-    "not_tested": "Not tested",
-    "connected": "Connected",
-    "partial": "Partial",
-    "rejected": "Rejected",
-    "unavailable": "Unavailable"
-  },
-  "checkStates": {
-    "available": "Available",
-    "rejected": "Rejected",
-    "unavailable": "Unavailable"
-  },
   "checks": {
     "login": "Sign in",
     "directory": "Branch directory (read)",

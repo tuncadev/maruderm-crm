@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { CrmTable } from '../../shared/table';
 import { UserLabel } from '../../shared/user-label';
 import { RoleBadge } from '../../shared/role-badge';
@@ -18,6 +19,7 @@ import { ACCOUNT_TONES, ToneBadge } from '../../shared/tone-badge';
 
 @Component({ selector: 'crm-team-details', imports: [CrmTable, UserLabel, RoleBadge, Icon, RouterLink, ToneBadge], templateUrl: './team-details.html', host: { class: 'block w-full' } })
 export class TeamDetails {
+  protected readonly labels = inject(StatusLabels);
   private readonly locale = inject(LocaleService);
   protected readonly auth = inject(Auth);
   protected readonly userCopy = computed(() => TRANSLATIONS[this.locale.language()].users);

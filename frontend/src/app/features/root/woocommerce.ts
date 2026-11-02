@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, input, OnDestroy, signal } from '@angular/core';
@@ -27,6 +28,7 @@ const STATUS_TONES: Record<string, Tone> = { connected: 'green', partial: 'amber
   host: { class: 'block w-full' },
 })
 export class WooCommerceSettings implements OnDestroy {
+  protected readonly labels = inject(StatusLabels);
   private readonly api = inject(StoreApi);
   private readonly locale = inject(LocaleService);
   private readonly connections = inject(ConnectionsHealth);
@@ -61,8 +63,8 @@ export class WooCommerceSettings implements OnDestroy {
   ngOnDestroy(): void { this.clearSecrets(); }
 
   protected tone(status: string): Tone { return STATUS_TONES[status] ?? 'zinc'; }
-  protected status(status: string): string { return this.copy().statuses[status as keyof Copy['statuses']] ?? status; }
-  protected check(state: string): string { return this.copy().checkStates[state as keyof Copy['checkStates']] ?? state; }
+  protected status(status: string): string { return this.labels.label('integration', status); }
+  protected check(state: string): string { return this.labels.label('check', state); }
   protected checkLabel(scope: string): string { return this.copy().checks[scope as keyof Copy['checks']] ?? scope; }
   protected date(value: string): string { return new Intl.DateTimeFormat(this.locale.language(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)); }
   protected checkEntries(data: StoreIntegration): [string, string][] { return Object.entries(data.checks); }

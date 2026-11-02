@@ -26,21 +26,6 @@
       "payments": "Ödeme yöntemleri",
       "shipping": "Teslimat yöntemleri"
     },
-    "checkStates": {
-      "available": "Erişilebilir",
-      "rejected": "Anahtar reddedildi",
-      "forbidden": "İzin yok",
-      "rate_limited": "Çok fazla istek",
-      "unavailable": "Erişilemiyor",
-      "invalid_response": "Beklenmeyen yanıt"
-    },
-    "statuses": {
-      "connected": "Bağlı",
-      "partial": "Kısmi erişim",
-      "rejected": "Reddedildi",
-      "unavailable": "Erişilemiyor",
-      "not_tested": "Test edilmedi"
-    },
     "general": "Sipariş kaynağı",
     "orderSource": "Mağaza siparişlerinde gösterilen kaynak adı",
     "lowStockThreshold": "Düşük stok eşiği",
@@ -119,11 +104,6 @@
     "stockFilter": "Stok",
     "typeFilter": "Tür",
     "all": "Tümü",
-    "stockStatus": {
-      "instock": "Stokta",
-      "outofstock": "Stokta yok",
-      "onbackorder": "Ön siparişte"
-    },
     "types": {
       "simple": "Basit",
       "variable": "Varyasyonlu",

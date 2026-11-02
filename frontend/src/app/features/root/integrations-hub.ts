@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT, NgComponentOutlet } from '@angular/common';
 import { Component, computed, effect, inject, signal, type Type } from '@angular/core';
 import { Branding } from '../../core/branding';
@@ -55,7 +56,7 @@ const SETTINGS: Partial<Record<ConnectionKey, { load: () => Promise<Type<unknown
                 <li><button type="button" [attr.aria-pressed]="item.key === selectedKey()" (click)="selectedKey.set(item.key)" class="group relative flex min-h-14 w-full items-center gap-3 rounded-xl border border-s-4 border-zinc-200 bg-white/30 p-3 backdrop-blur-md text-start hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 aria-pressed:ring-2 dark:border-zinc-800 dark:bg-zinc-900/30 dark:hover:bg-zinc-800 dark:focus-visible:outline-blue-400" [class]="brands[item.key].card">
                   <crm-border-glow class="rounded-xl" [class]="brands[item.key].glow" />
                   <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white p-1.5 dark:border-zinc-700" [class]="brands[item.key].logoBorder ?? ''"><img [src]="brands[item.key].logo" alt="" class="max-h-full max-w-full object-contain" /></span>
-                  <span class="min-w-0 flex-1"><span class="block font-medium">{{ item.name }}</span><span class="block truncate text-xs text-zinc-600 dark:text-zinc-400">{{ copy().states[item.state] }}</span></span>
+                  <span class="min-w-0 flex-1"><span class="block font-medium">{{ item.name }}</span><span class="block truncate text-xs text-zinc-600 dark:text-zinc-400">{{ labels.label('integration', item.state) }}</span></span>
                   <span class="size-2.5 rounded-full" [class]="dots[connectionTones[item.state]]" aria-hidden="true"></span>
                 </button></li>
               } @empty {
@@ -71,7 +72,7 @@ const SETTINGS: Partial<Record<ConnectionKey, { load: () => Promise<Type<unknown
           <div class="flex flex-wrap items-center gap-4 p-6" [class]="brands[item.key].band">
             <span [class]="'inline-flex h-14 shrink-0 items-center justify-center rounded-xl bg-white p-2 shadow-sm ' + (brands[item.key].headerLogoWidth ?? 'w-14') + ' ' + (brands[item.key].logoBorder ?? '')"><img [src]="brands[item.key].logo" alt="" class="max-h-full max-w-full object-contain" /></span>
             <div class="min-w-0 flex-1"><h2 id="connection-title" class="text-lg font-semibold">{{ item.name }}</h2><p class="text-sm opacity-90">{{ copy().integrations.descriptions[item.key] }}</p></div>
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-zinc-900"><span class="size-2 rounded-full" [class]="dots[connectionTones[item.state]]" aria-hidden="true"></span>{{ copy().states[item.state] }}</span>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-zinc-900"><span class="size-2 rounded-full" [class]="dots[connectionTones[item.state]]" aria-hidden="true"></span>{{ labels.label('integration', item.state) }}</span>
           </div>
           <div class="border-b border-zinc-200 p-6 dark:border-zinc-800">
             @for (key of [item.key]; track key) {
@@ -92,6 +93,7 @@ const SETTINGS: Partial<Record<ConnectionKey, { load: () => Promise<Type<unknown
     </div>`,
 })
 export class IntegrationsHub {
+  protected readonly labels = inject(StatusLabels);
   private readonly locale = inject(LocaleService);
   protected readonly connections = inject(ConnectionsHealth);
   protected readonly ui = UI;

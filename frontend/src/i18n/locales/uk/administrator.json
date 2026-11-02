@@ -205,23 +205,6 @@
     "previewRequest": "Спробувати запит"
   },
   "liveOrders": {
-    "statuses": {
-      "pending": "Очікує оплати",
-      "processing": "В обробці",
-      "on-hold": "На утриманні",
-      "completed": "Виконано",
-      "cancelled": "Скасовано",
-      "refunded": "Повернено кошти",
-      "failed": "Невдале",
-      "checkout-draft": "Чернетка оформлення",
-      "new": "Нове замовлення",
-      "confirmed": "Підтверджено, комплектується",
-      "awaiting-prepayment": "Очікує передоплати",
-      "shipment-created": "ТТН створено",
-      "ready-to-send": "Готове до відправлення",
-      "in-transit": "Доставляється",
-      "paid": "Оплачено"
-    },
     "source": "Замовлення із сайту, Prom.ua та Rozetka",
     "readOnly": "Лише читання",
     "loading": "Завантаження замовлень…",
@@ -256,13 +239,7 @@
     "deliveryType": "Спосіб доставки",
     "paymentState": "Статус оплати",
     "channel": "Джерело",
-    "payment_paid": "Оплачено",
-    "payment_refunded": "Повернено",
-    "payment_unrecorded": "Не оплачено",
     "fiscalisation": "Фіскалізація",
-    "fiscal_issued": "Чек створено",
-    "fiscal_probable": "Ймовірно створено",
-    "fiscal_none": "Без чека",
     "fiscal_unknown": "Поза періодом чеків Checkbox",
     "fiscal_add": "Додати чек Checkbox до замовлення {number}",
     "fiscal_code": "Фіскальний номер чека",
@@ -293,37 +270,12 @@
     "viewDetails": "Переглянути деталі",
     "openInSource": "Відкрити замовлення {number} у {source}",
     "notTracked": "Джерело не передає статус доставки",
-    "carriers": {
-      "nova_poshta": "Нова Пошта",
-      "ukrposhta": "Укрпошта",
-      "meest": "Meest",
-      "rozetka": "Rozetka Delivery",
-      "pickup": "Самовивіз",
-      "courier": "Кур’єр",
-      "other": "Інше",
-      "none": "Без доставки"
-    },
-    "deliveryStatuses": {
-      "label_created": "ТТН створено",
-      "in_transit": "У дорозі",
-      "arrived": "У відділенні",
-      "delivered": "Доставлено",
-      "returned": "Повернено",
-      "unknown": "Інший статус"
-    },
     "copyTracking": "Скопіювати ТТН {number}",
     "copied": "Номер ТТН скопійовано.",
     "carrierNow": "Статус перевізника:",
     "trackingUnavailable": "Зараз не вдалося завантажити відстеження Нової Пошти.",
     "steps": {
       "received": "Нове замовлення отримано",
-      "payment": {
-        "paid": "Оплату отримано",
-        "cod_collected": "Накладений платіж отримано",
-        "cod_waiting": "Накладений платіж",
-        "bank_waiting": "Очікується банківський переказ",
-        "unpaid": "Очікує оплати"
-      },
       "ttn": "ТТН створено",
       "delivering": "Доставляється",
       "delivered": "Доставлено"
@@ -336,19 +288,7 @@
       "title": "Статус SMS",
       "loading": "Перевіряємо…",
       "count": "Повідомлень: {count}",
-      "hint": "Немає запису — відповідне SMS не знайдено. Невідомо — результат не вдалося перевірити.",
-      "states": {
-        "not_connected": "Не підключено",
-        "unknown": "Невідомо",
-        "no_record": "Немає запису",
-        "queued": "У черзі",
-        "sent": "Надіслано",
-        "delivered": "Доставлено",
-        "failed": "Помилка"
-      }
-    },
-    "paymentMethods": {
-      "card": "Оплата банківською карткою"
+      "hint": "Немає запису — відповідне SMS не знайдено. Невідомо — результат не вдалося перевірити."
     }
   },
   "loadingRequests": "Завантаження…",

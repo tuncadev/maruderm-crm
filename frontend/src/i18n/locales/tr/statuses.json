@@ -1,0 +1,170 @@
+{
+  "unknown": "Bilinmeyen durum",
+  "order": {
+    "pending": "Ödeme bekliyor",
+    "processing": "Hazırlanıyor",
+    "on-hold": "Beklemede",
+    "completed": "Tamamlandı",
+    "cancelled": "İptal edildi",
+    "refunded": "İade edildi",
+    "failed": "Başarısız",
+    "checkout-draft": "Ödeme taslağı",
+    "new": "Yeni sipariş",
+    "confirmed": "Onaylandı, hazırlanıyor",
+    "awaiting-prepayment": "Ön ödeme bekliyor",
+    "shipment-created": "Kargo etiketi oluşturuldu",
+    "ready-to-send": "Gönderime hazır",
+    "in-transit": "Yolda",
+    "paid": "Ödendi"
+  },
+  "payment": {
+    "paid": "Ödendi",
+    "unrecorded": "Ödenmedi",
+    "refunded": "İade edildi"
+  },
+  "method": {
+    "cash_on_delivery": "Kapıda ödeme",
+    "card": "Kartla ödeme",
+    "bank_transfer": "Banka havalesi / EFT",
+    "prom": "Prom ile ödeme",
+    "novapay": "NovaPay ile ödeme",
+    "visa_mastercard": "Visa / Mastercard ile ödeme",
+    "online": "Çevrimiçi ödeme",
+    "cash": "Nakit ödeme",
+    "other": "Diğer ödeme yöntemi",
+    "apple_pay": "Apple Pay",
+    "google_pay": "Google Pay",
+    "paypal": "PayPal",
+    "liqpay": "LiqPay",
+    "wayforpay": "WayForPay",
+    "hutko": "HUTKO"
+  },
+  "delivery": {
+    "label_created": "Gönderi belgesi oluşturuldu",
+    "in_transit": "Yolda",
+    "arrived": "Şubede",
+    "delivered": "Teslim edildi",
+    "returned": "İade edildi",
+    "unknown": "Diğer durum"
+  },
+  "carrier": {
+    "nova_poshta": "Nova Poshta",
+    "ukrposhta": "Ukrposhta",
+    "meest": "Meest",
+    "rozetka": "Rozetka Delivery",
+    "pickup": "Mağazadan teslim",
+    "courier": "Kurye",
+    "other": "Diğer",
+    "none": "Teslimat yok"
+  },
+  "fiscal": {
+    "issued": "Fiş kesildi",
+    "probable": "Muhtemelen kesildi",
+    "none": "Fiş yok"
+  },
+  "sms": {
+    "not_connected": "Bağlı değil",
+    "unknown": "Bilinmiyor",
+    "no_record": "Kayıt yok",
+    "queued": "Sırada",
+    "sent": "Gönderildi",
+    "delivered": "Teslim edildi",
+    "failed": "Başarısız"
+  },
+  "stock": {
+    "instock": "Stokta",
+    "outofstock": "Stokta yok",
+    "onbackorder": "Ön siparişte"
+  },
+  "account": {
+    "active": "Etkin",
+    "invited": "Davet edildi",
+    "disabled": "Devre dışı",
+    "blocked": "Engellendi",
+    "removed": "Kaldırıldı"
+  },
+  "request": {
+    "pending": "Bekliyor",
+    "approved": "Onaylandı",
+    "rejected": "Reddedildi"
+  },
+  "integration": {
+    "connected": "Bağlı",
+    "partial": "Kısmi erişim",
+    "rejected": "Reddedildi",
+    "unavailable": "Erişilemiyor",
+    "not_tested": "Test edilmedi",
+    "available": "Kullanılabilir",
+    "forbidden": "İzin reddedildi",
+    "rate_limited": "İstek sınırına ulaşıldı",
+    "invalid_response": "Beklenmeyen yanıt",
+    "blocked": "Güvensiz URL engellendi",
+    "not_found": "Bulunamadı",
+    "restricted": "Erişim kısıtlı",
+    "http_error": "HTTP hatası",
+    "unreachable": "Ulaşılamıyor",
+    "redirect_limit": "Çok fazla yönlendirme",
+    "draft": "Taslak",
+    "approved": "Onaylandı",
+    "permissions_required": "Ek izinler gerekli",
+    "not_connected": "Bağlı değil",
+    "untested": "Test edilmedi",
+    "disabled": "Devre dışı",
+    "server": "Sunucuda yapılandırıldı"
+  },
+  "check": {
+    "connected": "Okuma erişimi doğrulandı",
+    "partial": "Kısmi erişim",
+    "rejected": "Reddedildi",
+    "unavailable": "Erişilemiyor",
+    "not_tested": "Kontrol edilmedi",
+    "available": "Erişilebilir",
+    "forbidden": "İzin yok",
+    "rate_limited": "Çok fazla istek",
+    "invalid_response": "Beklenmeyen yanıt",
+    "blocked": "Güvensiz URL engellendi",
+    "not_found": "Bulunamadı",
+    "restricted": "Erişim kısıtlı",
+    "http_error": "HTTP hatası",
+    "unreachable": "Ulaşılamıyor",
+    "redirect_limit": "Çok fazla yönlendirme",
+    "draft": "Taslak",
+    "approved": "Onaylandı",
+    "permissions_required": "Ek izinler gerekli",
+    "missing": "Hesapta bulunamadı",
+    "not_set": "Belirtilmedi"
+  },
+  "ai": {
+    "untested": "Test edilmedi",
+    "verified": "Anahtar kabul edildi",
+    "rejected": "Anahtar veya erişim reddedildi",
+    "rate_limited": "Sağlayıcının istek sınırına ulaşıldı",
+    "unavailable": "Sağlayıcıya ulaşılamıyor",
+    "invalid_response": "Beklenmeyen sağlayıcı yanıtı",
+    "workspace_required": "Bu Anthropic anahtarı bir çalışma alanı kimliği gerektirir. Bağlantı ayarlarına girin, kaydedin ve modelleri yenileyin."
+  },
+  "source": {
+    "connected": "Bağlı",
+    "issue": "Sorun var",
+    "down": "Bağlı değil",
+    "disabled": "Devre dışı",
+    "unavailable": "Henüz kullanılamıyor"
+  },
+  "sourceReason": {
+    "verified": "Test başarılı",
+    "partial": "Kısmi erişim",
+    "rejected": "Anahtar reddedildi",
+    "unavailable": "Erişilemiyor",
+    "permissions": "İzinler eksik",
+    "rate_limited": "İstek sınırı",
+    "not_tested": "Henüz test yok",
+    "not_configured": "Kurulmadı"
+  },
+  "timeline": {
+    "paid": "Ödeme alındı",
+    "cod_collected": "Kapıda ödeme tahsil edildi",
+    "cod_waiting": "Kapıda ödeme",
+    "bank_waiting": "Banka havalesi bekleniyor",
+    "unpaid": "Ödeme bekleniyor"
+  }
+}

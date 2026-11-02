@@ -26,21 +26,6 @@
       "payments": "Payment methods",
       "shipping": "Delivery methods"
     },
-    "checkStates": {
-      "available": "Available",
-      "rejected": "Key rejected",
-      "forbidden": "No permission",
-      "rate_limited": "Too many requests",
-      "unavailable": "Unavailable",
-      "invalid_response": "Unexpected answer"
-    },
-    "statuses": {
-      "connected": "Connected",
-      "partial": "Partial access",
-      "rejected": "Rejected",
-      "unavailable": "Unavailable",
-      "not_tested": "Not tested"
-    },
     "general": "Order source",
     "orderSource": "Source name shown on store orders",
     "lowStockThreshold": "Low stock threshold",
@@ -119,11 +104,6 @@
     "stockFilter": "Stock",
     "typeFilter": "Type",
     "all": "All",
-    "stockStatus": {
-      "instock": "In stock",
-      "outofstock": "Out of stock",
-      "onbackorder": "On backorder"
-    },
     "types": {
       "simple": "Simple",
       "variable": "Variable",

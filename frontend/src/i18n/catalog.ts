@@ -1,3 +1,7 @@
+import enStatuses from './locales/en/statuses.json';
+import ukStatuses from './locales/uk/statuses.json';
+import ruStatuses from './locales/ru/statuses.json';
+import trStatuses from './locales/tr/statuses.json';
 import enAdministrator from './locales/en/administrator.json';
 import ukAdministrator from './locales/uk/administrator.json';
 import ruAdministrator from './locales/ru/administrator.json';
@@ -55,6 +59,7 @@ import trRoot from './locales/tr/root.json';
 
 // English defines the key structure; Ukrainian remains the default UI language.
 export type Messages = {
+  statuses: typeof enStatuses;
   administrator: typeof enAdministrator;
   atelier: typeof enAtelier;
   marketplace: typeof enMarketplace;
@@ -71,8 +76,8 @@ export type Messages = {
 };
 
 export const TRANSLATIONS = {
-  uk: { administrator: ukAdministrator, atelier: ukAtelier, marketplace: ukMarketplace, ai: ukAi, chat: ukChat, password: ukPassword, users: ukUsers, root: ukRoot, auth: ukAuth, common: ukCommon, store: ukStore, shipping: ukShipping, services: ukServices },
-  ru: { administrator: ruAdministrator, atelier: ruAtelier, marketplace: ruMarketplace, ai: ruAi, chat: ruChat, password: ruPassword, users: ruUsers, root: ruRoot, auth: ruAuth, common: ruCommon, store: ruStore, shipping: ruShipping, services: ruServices },
-  en: { administrator: enAdministrator, atelier: enAtelier, marketplace: enMarketplace, ai: enAi, chat: enChat, password: enPassword, users: enUsers, root: enRoot, auth: enAuth, common: enCommon, store: enStore, shipping: enShipping, services: enServices },
-  tr: { administrator: trAdministrator, atelier: trAtelier, marketplace: trMarketplace, ai: trAi, chat: trChat, password: trPassword, users: trUsers, root: trRoot, auth: trAuth, common: trCommon, store: trStore, shipping: trShipping, services: trServices },
+  uk: { statuses: ukStatuses, administrator: ukAdministrator, atelier: ukAtelier, marketplace: ukMarketplace, ai: ukAi, chat: ukChat, password: ukPassword, users: ukUsers, root: ukRoot, auth: ukAuth, common: ukCommon, store: ukStore, shipping: ukShipping, services: ukServices },
+  ru: { statuses: ruStatuses, administrator: ruAdministrator, atelier: ruAtelier, marketplace: ruMarketplace, ai: ruAi, chat: ruChat, password: ruPassword, users: ruUsers, root: ruRoot, auth: ruAuth, common: ruCommon, store: ruStore, shipping: ruShipping, services: ruServices },
+  en: { statuses: enStatuses, administrator: enAdministrator, atelier: enAtelier, marketplace: enMarketplace, ai: enAi, chat: enChat, password: enPassword, users: enUsers, root: enRoot, auth: enAuth, common: enCommon, store: enStore, shipping: enShipping, services: enServices },
+  tr: { statuses: trStatuses, administrator: trAdministrator, atelier: trAtelier, marketplace: trMarketplace, ai: trAi, chat: trChat, password: trPassword, users: trUsers, root: trRoot, auth: trAuth, common: trCommon, store: trStore, shipping: trShipping, services: trServices },
 } satisfies Record<Locale, Messages>;

@@ -205,23 +205,6 @@
     "previewRequest": "Preview request"
   },
   "liveOrders": {
-    "statuses": {
-      "pending": "Awaiting payment",
-      "processing": "Processing",
-      "on-hold": "On hold",
-      "completed": "Completed",
-      "cancelled": "Cancelled",
-      "refunded": "Refunded",
-      "failed": "Failed",
-      "checkout-draft": "Checkout draft",
-      "new": "New order",
-      "confirmed": "Confirmed, being prepared",
-      "awaiting-prepayment": "Awaiting prepayment",
-      "shipment-created": "Shipping label created",
-      "ready-to-send": "Ready to ship",
-      "in-transit": "In transit",
-      "paid": "Paid"
-    },
     "source": "Orders from the website, Prom.ua and Rozetka",
     "readOnly": "Read only",
     "loading": "Loading orders…",
@@ -256,13 +239,7 @@
     "deliveryType": "Delivery type",
     "paymentState": "Payment status",
     "channel": "Source",
-    "payment_paid": "Paid",
-    "payment_refunded": "Refunded",
-    "payment_unrecorded": "Not paid",
     "fiscalisation": "Fiscalisation",
-    "fiscal_issued": "Receipt issued",
-    "fiscal_probable": "Probable receipt",
-    "fiscal_none": "No receipt",
     "fiscal_unknown": "Outside the Checkbox receipt window",
     "fiscal_add": "Add a Checkbox receipt to order {number}",
     "fiscal_code": "Receipt fiscal code",
@@ -293,37 +270,12 @@
     "viewDetails": "View details",
     "openInSource": "Open order {number} in {source}",
     "notTracked": "No delivery status from the source",
-    "carriers": {
-      "nova_poshta": "Nova Poshta",
-      "ukrposhta": "Ukrposhta",
-      "meest": "Meest",
-      "rozetka": "Rozetka Delivery",
-      "pickup": "Pickup",
-      "courier": "Courier",
-      "other": "Other",
-      "none": "No delivery"
-    },
-    "deliveryStatuses": {
-      "label_created": "Label created",
-      "in_transit": "In transit",
-      "arrived": "At the branch",
-      "delivered": "Delivered",
-      "returned": "Returned",
-      "unknown": "Other status"
-    },
     "copyTracking": "Copy waybill {number}",
     "copied": "Waybill number copied.",
     "carrierNow": "Carrier status:",
     "trackingUnavailable": "Nova Poshta tracking could not be loaded right now.",
     "steps": {
       "received": "New order received",
-      "payment": {
-        "paid": "Payment received",
-        "cod_collected": "Cash on delivery collected",
-        "cod_waiting": "Cash on Delivery",
-        "bank_waiting": "Waiting for bank transfer",
-        "unpaid": "Awaiting payment"
-      },
       "ttn": "Waybill (TTN) created",
       "delivering": "Delivering",
       "delivered": "Delivered"
@@ -336,19 +288,7 @@
       "title": "SMS Status",
       "loading": "Checking…",
       "count": "Messages: {count}",
-      "hint": "No record means no matching SMS was found. Unknown means the result could not be verified.",
-      "states": {
-        "not_connected": "Not connected",
-        "unknown": "Unknown",
-        "no_record": "No record",
-        "queued": "Queued",
-        "sent": "Sent",
-        "delivered": "Delivered",
-        "failed": "Failed"
-      }
-    },
-    "paymentMethods": {
-      "card": "Bank card payment"
+      "hint": "No record means no matching SMS was found. Unknown means the result could not be verified."
     }
   },
   "loadingRequests": "Loading…",

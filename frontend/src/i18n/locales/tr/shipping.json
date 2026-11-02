@@ -58,20 +58,6 @@
     "save": "Ayarları kaydet",
     "saved": "Ayarlar kaydedildi.",
     "testComplete": "Bağlantı testi tamamlandı:",
-    "statuses": {
-      "connected": "Bağlı",
-      "partial": "Kısmi",
-      "rejected": "Anahtar reddedildi",
-      "unavailable": "Erişilemiyor",
-      "not_tested": "Test edilmedi"
-    },
-    "checkStates": {
-      "available": "Bulundu",
-      "missing": "Hesapta bulunamadı",
-      "not_set": "Belirtilmedi",
-      "rejected": "Anahtar reddedildi",
-      "unavailable": "Erişilemiyor"
-    },
     "checks": {
       "api_key": "API anahtarı",
       "sender": "Gönderici firma",

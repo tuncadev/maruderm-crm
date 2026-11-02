@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { CrmTable } from '../../shared/table';
 import { UserLabel } from '../../shared/user-label';
 import { RoleBadge } from '../../shared/role-badge';
@@ -24,6 +25,7 @@ import { UI } from '../../shared/ui';
   host: { class: 'block text-zinc-900 dark:text-zinc-100' },
 })
 export class Users {
+  protected readonly labels = inject(StatusLabels);
   protected readonly auth = inject(Auth);
   protected readonly locale = inject(LocaleService);
   protected readonly api = inject(PeopleApi);

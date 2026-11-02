@@ -67,26 +67,6 @@
   "conflict": "Settings changed in another session. Reload before saving again.",
   "validationError": "Check required fields, public HTTPS URLs and file type/size. Save a key before testing.",
   "requestError": "The request could not be completed. Try again.",
-  "states": {
-    "connected": "Read access verified",
-    "partial": "Partial access",
-    "rejected": "Credentials rejected",
-    "unavailable": "Unavailable",
-    "not_tested": "Not checked",
-    "available": "Available",
-    "forbidden": "Permission denied",
-    "rate_limited": "Rate limit reached",
-    "invalid_response": "Unexpected response",
-    "blocked": "Unsafe URL blocked",
-    "not_found": "Not found",
-    "restricted": "Access restricted",
-    "http_error": "HTTP error",
-    "unreachable": "Unreachable",
-    "redirect_limit": "Too many redirects",
-    "draft": "Draft",
-    "approved": "Approved",
-    "permissions_required": "More permissions required"
-  },
   "kinds": {
     "example": "Import example",
     "documentation": "Documentation",
@@ -126,18 +106,6 @@
     "save": "Save settings",
     "saved": "Settings saved.",
     "testComplete": "Connection test finished:",
-    "statuses": {
-      "connected": "Connected",
-      "partial": "Partial",
-      "rejected": "Login rejected",
-      "unavailable": "Unavailable",
-      "not_tested": "Not tested"
-    },
-    "checkStates": {
-      "available": "Available",
-      "rejected": "Rejected",
-      "unavailable": "Unavailable"
-    },
     "checks": {
       "login": "Sign in",
       "orders": "Orders (read)"
@@ -155,14 +123,6 @@
     "testHint": "Save the key first, then run the test.",
     "saveFirst": "Save your changes before testing.",
     "save": "Save settings",
-    "statuses": {
-      "not_connected": "Not connected",
-      "not_tested": "Not tested",
-      "connected": "Connected",
-      "partial": "Partial",
-      "rejected": "Rejected",
-      "unavailable": "Unavailable"
-    },
     "checks": {
       "login": "Sign in",
       "orders": "Orders (read)",
@@ -185,11 +145,6 @@
     "lastChecked": "Last checked {date}",
     "saved": "Settings saved.",
     "testComplete": "Connection test finished:",
-    "checkStates": {
-      "available": "Available",
-      "rejected": "Rejected",
-      "unavailable": "Unavailable"
-    },
     "conflict": "These settings were changed elsewhere. Reload the page and try again.",
     "validationError": "Some values are not valid. Check the fields.",
     "requestError": "The settings could not be saved. Try again."

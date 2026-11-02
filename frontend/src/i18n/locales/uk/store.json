@@ -26,21 +26,6 @@
       "payments": "Способи оплати",
       "shipping": "Способи доставки"
     },
-    "checkStates": {
-      "available": "Доступно",
-      "rejected": "Ключ відхилено",
-      "forbidden": "Немає дозволу",
-      "rate_limited": "Забагато запитів",
-      "unavailable": "Недоступно",
-      "invalid_response": "Неочікувана відповідь"
-    },
-    "statuses": {
-      "connected": "Підключено",
-      "partial": "Частковий доступ",
-      "rejected": "Відхилено",
-      "unavailable": "Недоступно",
-      "not_tested": "Не перевірено"
-    },
     "general": "Джерело замовлень",
     "orderSource": "Назва джерела для замовлень магазину",
     "lowStockThreshold": "Поріг низького залишку",
@@ -119,11 +104,6 @@
     "stockFilter": "Наявність",
     "typeFilter": "Тип",
     "all": "Усі",
-    "stockStatus": {
-      "instock": "В наявності",
-      "outofstock": "Немає в наявності",
-      "onbackorder": "Під замовлення"
-    },
     "types": {
       "simple": "Простий",
       "variable": "Варіативний",

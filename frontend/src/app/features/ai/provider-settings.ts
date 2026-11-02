@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { afterNextRender, Component, computed, effect, inject, Injector, input, signal, OnInit, OnDestroy } from '@angular/core';
@@ -11,6 +12,7 @@ import { TRANSLATIONS } from '../../../i18n/catalog';
 
 @Component({ selector: 'crm-ai-provider-settings', imports: [FormsModule, RouterLink], templateUrl: './provider-settings.html', host: { class: 'block w-full text-zinc-900 dark:text-zinc-100' } })
 export class AiProviderSettings implements OnInit, OnDestroy {
+  protected readonly labels = inject(StatusLabels);
   readonly provider = input.required<AiProvider>();
   /** Rendered inside the Integrations hub panel: no page header. */
   readonly embedded = input(false);
@@ -93,7 +95,7 @@ export class AiProviderSettings implements OnInit, OnDestroy {
     try {
       const result = await firstValueFrom(this.api.test(this.provider()));
       this.integration.set(result.integration); this.models.set(result.models); this.modelReasoning.set(result.modelReasoning);
-      if(result.status==='verified') { if(!quiet) this.notice.set(this.copy().testSuccess); } else this.error.set(this.copy().testStates[result.status]);
+      if(result.status==='verified') { if(!quiet) this.notice.set(this.copy().testSuccess); } else this.error.set(this.labels.label('ai', result.status));
     } catch (error) { this.fail(error); }
     finally { this.busy.set(false); void this.connections.load(); }
   }

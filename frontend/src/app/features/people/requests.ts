@@ -1,3 +1,4 @@
+import { StatusLabels } from '../../shared/status-labels';
 import { UserLabel } from '../../shared/user-label';
 import { Branding } from '../../core/branding';
 import { DOCUMENT } from '@angular/common';
@@ -17,6 +18,7 @@ import { TONES, UI } from '../../shared/ui';
   host: { class: 'block text-zinc-900 dark:text-zinc-100' },
 })
 export class Requests {
+  protected readonly labels = inject(StatusLabels);
   protected readonly api = inject(PeopleApi);
   private readonly locale = inject(LocaleService);
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].users);
