@@ -23,6 +23,7 @@ export const routes: Routes = [
     loadComponent: shell,
     children: [
       { path: '', pathMatch: 'full', loadComponent: () => import('./features/root/home').then(m => m.RootHome) },
+      { path: 'tasks', loadComponent: () => import('./features/tasks/tasks').then(m => m.Tasks) },
       { path: 'orders', loadComponent: orders },
       { path: 'customers', loadComponent: customers },
       { path: 'products', loadComponent: products },
@@ -64,6 +65,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', canMatch: [administrator], loadComponent: () => import('./features/staff/overview').then(m => m.StaffOverview) },
       { path: '', pathMatch: 'full', loadComponent: () => import('./features/staff/team').then(m => m.StaffTeam) },
       { path: 'team', loadComponent: () => import('./features/staff/team').then(m => m.StaffTeam) },
+      { path: 'tasks', loadComponent: () => import('./features/tasks/tasks').then(m => m.Tasks) },
       { path: 'orders', canMatch: [administrator], loadComponent: orders },
       { path: 'customers', canMatch: [administrator], loadComponent: customers },
       { path: 'products', canMatch: [administrator], loadComponent: products },

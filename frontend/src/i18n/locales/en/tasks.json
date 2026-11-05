@@ -1,0 +1,89 @@
+{
+  "title": "Tasks",
+  "subtitle": "Keep work moving between people.",
+  "sample": "Design preview",
+  "sampleHint": "Sample people and tasks. Changes reset on refresh; no notifications are sent.",
+  "newTask": "New task",
+  "all": "All tasks",
+  "mine": "Assigned to me",
+  "assigned": "Created by me",
+  "following": "Following",
+  "mentioned": "Mentioning me",
+  "search": "Search tasks",
+  "person": "Assignee",
+  "previewAs": "Preview as",
+  "board": "Board",
+  "empty": "No tasks here",
+  "emptyHint": "Try another filter or create a task.",
+  "assignee": "Assignee",
+  "creator": "Created by",
+  "due": "Due date",
+  "priority": "Priority",
+  "status": "Status",
+  "followers": "Followers",
+  "follow": "Follow task",
+  "unfollow": "Unfollow task",
+  "handoff": "Hand off",
+  "handoffTo": "Hand off to",
+  "handoffReason": "Handoff note",
+  "handoffPlaceholder": "Explain what the next person needs to do…",
+  "transfer": "Transfer task",
+  "cancel": "Cancel",
+  "save": "Save",
+  "titleLabel": "Task title",
+  "description": "Description",
+  "create": "Create task",
+  "comment": "Comment",
+  "commentPlaceholder": "Write a comment. Use @ to mention a teammate…",
+  "post": "Post comment",
+  "mention": "Mention someone",
+  "mentionHint": "Choose a person to add their mention to your comment.",
+  "activity": "Activity",
+  "comments": "Comments",
+  "created": "created this task",
+  "assignedEvent": "assigned the task to",
+  "handedEvent": "handed the task to",
+  "statusEvent": "changed the status to",
+  "followedEvent": "started following",
+  "unfollowedEvent": "stopped following",
+  "commentedEvent": "added a comment",
+  "justNow": "Just now",
+  "handoffError": "Choose a different assignee and add a handoff note.",
+  "createdNotice": "Task created in this preview.",
+  "updatedNotice": "Task updated in this preview.",
+  "commentNotice": "Comment added in this preview.",
+  "reset": "Reset preview",
+  "resetNotice": "Sample board restored.",
+  "linked": "Related card",
+  "work": "Work details",
+  "team": "Team",
+  "members": "Sample teammates",
+  "back": "Back to board",
+  "samples": {
+    "1": {
+      "title": "Confirm delivery details",
+      "description": "Check the address with the customer before handing the order to the warehouse."
+    },
+    "2": {
+      "title": "Prepare the skincare bundle",
+      "description": "Pack the cleanser and serum together. Ask sales to confirm the gift note."
+    },
+    "3": {
+      "title": "Review the payment discrepancy",
+      "description": "Compare the payment reference with the order total and leave a note for the manager."
+    },
+    "4": {
+      "title": "Follow up on a customer request",
+      "description": "The customer asked about a routine for sensitive skin. Coordinate an answer with the manager."
+    },
+    "5": {
+      "title": "Check stock for the next delivery",
+      "description": "Confirm available quantities before the new campaign starts."
+    },
+    "6": {
+      "title": "Share the weekly handover",
+      "description": "Summarize open work and make sure every next step has an owner."
+    }
+  },
+  "sampleComment": "@anna Please confirm the address before we pack this order."
+}

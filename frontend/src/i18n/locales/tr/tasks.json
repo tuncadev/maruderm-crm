@@ -1,0 +1,89 @@
+{
+  "title": "Görevler",
+  "subtitle": "İşi ekip arkadaşlarınızla paylaşın ve birlikte ilerletin.",
+  "sample": "Tasarım önizlemesi",
+  "sampleHint": "Örnek kişiler ve görevler. Değişiklikler yenilemede sıfırlanır; bildirim gönderilmez.",
+  "newTask": "Yeni görev",
+  "all": "Tüm görevler",
+  "mine": "Bana atanan",
+  "assigned": "Oluşturduklarım",
+  "following": "Takip ettiklerim",
+  "mentioned": "Benden bahsedilen",
+  "search": "Görev ara",
+  "person": "Sorumlu",
+  "previewAs": "Önizleme kişisi",
+  "board": "Pano",
+  "empty": "Burada görev yok",
+  "emptyHint": "Başka bir filtre deneyin veya görev oluşturun.",
+  "assignee": "Sorumlu",
+  "creator": "Oluşturan",
+  "due": "Bitiş tarihi",
+  "priority": "Öncelik",
+  "status": "Durum",
+  "followers": "Takipçiler",
+  "follow": "Görevi takip et",
+  "unfollow": "Takibi bırak",
+  "handoff": "Devret",
+  "handoffTo": "Devralacak kişi",
+  "handoffReason": "Devir notu",
+  "handoffPlaceholder": "Sonraki kişinin ne yapması gerektiğini açıklayın…",
+  "transfer": "Görevi devret",
+  "cancel": "İptal",
+  "save": "Kaydet",
+  "titleLabel": "Görev başlığı",
+  "description": "Açıklama",
+  "create": "Görev oluştur",
+  "comment": "Yorum",
+  "commentPlaceholder": "Yorum yazın. Bir ekip arkadaşından bahsetmek için @ kullanın…",
+  "post": "Yorum ekle",
+  "mention": "Birinden bahset",
+  "mentionHint": "Yoruma eklemek için bir kişi seçin.",
+  "activity": "Etkinlik",
+  "comments": "Yorumlar",
+  "created": "görevi oluşturdu",
+  "assignedEvent": "görevi atadı:",
+  "handedEvent": "görevi devretti:",
+  "statusEvent": "durumu değiştirdi:",
+  "followedEvent": "takip etmeye başladı",
+  "unfollowedEvent": "takibi bıraktı",
+  "commentedEvent": "yorum ekledi",
+  "justNow": "Az önce",
+  "handoffError": "Farklı bir sorumlu seçin ve devir notu ekleyin.",
+  "createdNotice": "Görev bu önizlemede oluşturuldu.",
+  "updatedNotice": "Görev bu önizlemede güncellendi.",
+  "commentNotice": "Yorum bu önizlemede eklendi.",
+  "reset": "Önizlemeyi sıfırla",
+  "resetNotice": "Örnek pano geri yüklendi.",
+  "linked": "İlgili kart",
+  "work": "İş ayrıntıları",
+  "team": "Ekip",
+  "members": "Örnek ekip arkadaşları",
+  "back": "Panoya dön",
+  "samples": {
+    "1": {
+      "title": "Teslimat bilgilerini doğrula",
+      "description": "Siparişi depoya devretmeden önce adresi müşteriyle doğrulayın."
+    },
+    "2": {
+      "title": "Cilt bakım setini hazırla",
+      "description": "Temizleyiciyi ve serumu birlikte paketleyin. Hediye notunu satış ekibine sorun."
+    },
+    "3": {
+      "title": "Ödeme farkını incele",
+      "description": "Ödeme referansını sipariş toplamıyla karşılaştırın ve yöneticiye not bırakın."
+    },
+    "4": {
+      "title": "Müşteri talebini takip et",
+      "description": "Müşteri hassas cilt bakımı hakkında bilgi istedi. Yanıtı yöneticiyle hazırlayın."
+    },
+    "5": {
+      "title": "Sonraki teslimat için stokları kontrol et",
+      "description": "Yeni kampanya başlamadan önce mevcut miktarları doğrulayın."
+    },
+    "6": {
+      "title": "Haftalık devir özetini paylaş",
+      "description": "Açık işleri özetleyin ve her sonraki adım için bir sorumlu belirleyin."
+    }
+  },
+  "sampleComment": "@anna Siparişi paketlemeden önce adresi doğrulayın."
+}

@@ -22,6 +22,10 @@ The password email's source Blade template also uses standard Tailwind utilities
 
 The store workspace (Overview, Orders, Customers, Products & inventory, Reports) is part of the Angular app under `/dashboard` for Administrator and `/root` for Root. The standalone prototype under `frontend/public/prototypes/administrator/` was removed on 2026-10-29. Order copy still lives in `frontend/src/i18n/locales/{uk,ru,en,tr}/administrator.json`, now imported by the Angular catalog.
 
+## Collaboration design preview
+
+The shared Tasks board is available to signed-in staff at `/dashboard/tasks` and Root at `/root/tasks`, through the Tasks navigation item. It uses fictional people and sample tasks only. The preview supports creation, assignment, status changes, handoffs with notes, followers, comments, mentions, search and personal filters. The preview-person selector lets the owner review administrator and peer collaboration without changing the signed-in account. All task changes live in component memory and reset on refresh or Reset preview; no task API, user-directory connection, persistence or notifications are implemented. Team assignment permissions remain a design decision before backend integration. Labels and sample copy support Ukrainian, Russian, English and Turkish, with shared day/night styling. Visual acceptance is pending owner review.
+
 ## Current scope
 
 Local username-or-email login now uses Laravel session authentication, remember-me, CSRF protection and rate limiting. Root users enter the Root dashboard at `/root`; Non-Root staff enter a role-themed workspace at `/dashboard` (the shared neutral Tailwind theme). Both use real CRM database records. WooCommerce orders are connected read-only through authenticated CRM endpoints; customer/catalog/inventory modules remain sample design references. Passwords and session tokens are never stored in browser storage.

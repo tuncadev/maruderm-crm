@@ -1,0 +1,125 @@
+<div [class]="ui.page">
+  <header class="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div><h1 [class]="ui.h1Large">{{ copy().title }}</h1><p [class]="ui.muted + ' mt-2'">{{ copy().subtitle }}</p></div>
+    <button type="button" [class]="ui.primary" (click)="startCreate()" [attr.aria-expanded]="creating()" aria-controls="new-task"><crm-icon name="plus" />{{ copy().newTask }}</button>
+  </header>
+
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
+    <div class="flex items-start gap-3"><crm-icon name="flask" class="mt-0.5" /><div><p class="text-sm font-semibold">{{ copy().sample }}</p><p class="mt-1 text-sm">{{ copy().sampleHint }}</p></div></div>
+    <div class="flex flex-wrap items-center gap-3">
+      <label class="text-sm font-medium" for="preview-person">{{ copy().previewAs }}</label>
+      <select id="preview-person" [class]="ui.field + ' w-auto'" [ngModel]="actor()" (ngModelChange)="actor.set($event)">
+        @for (p of people; track p.id) { <option [value]="p.id">{{ p.id }}</option> }
+      </select>
+      <button type="button" [class]="ui.small" (click)="reset()">{{ copy().reset }}</button>
+    </div>
+  </div>
+  <p role="status" aria-live="polite" class="mb-4 text-sm text-blue-800 empty:hidden dark:text-blue-200">{{ notice() }}</p>
+
+  @if (creating()) {
+    <section id="new-task" [class]="ui.card + ' mb-6 p-5'" aria-labelledby="new-task-heading">
+      <div class="mb-4 flex items-center justify-between"><h2 id="new-task-heading" [class]="ui.h2">{{ copy().newTask }}</h2><button type="button" [class]="ui.close" (click)="creating.set(false)" [attr.aria-label]="copy().cancel"><crm-icon name="x" /></button></div>
+      <form (ngSubmit)="create()" class="space-y-4">
+        <div class="grid gap-4 md:grid-cols-2">
+          <label [class]="ui.label">{{ copy().titleLabel }}<input name="title" [class]="ui.field + ' mt-1.5'" [(ngModel)]="titleDraft" required maxlength="180"></label>
+          <label [class]="ui.label">{{ copy().assignee }}<select name="assignee" [class]="ui.field + ' mt-1.5'" [(ngModel)]="assigneeDraft">@for (p of people; track p.id) { <option [value]="p.id">{{ p.id }}</option> }</select></label>
+          <label [class]="ui.label">{{ copy().due }}<input name="due" type="date" [class]="ui.field + ' mt-1.5'" [(ngModel)]="dueDraft"></label>
+          <label [class]="ui.label">{{ copy().priority }}<select name="priority" [class]="ui.field + ' mt-1.5'" [(ngModel)]="priorityDraft"><option value="normal">{{ labels.label('taskPriority', 'normal') }}</option><option value="high">{{ labels.label('taskPriority', 'high') }}</option></select></label>
+        </div>
+        <label [class]="ui.label">{{ copy().description }}<textarea name="description" [class]="ui.field + ' mt-1.5'" rows="3" maxlength="3000" [(ngModel)]="descriptionDraft"></textarea></label>
+        <div class="flex gap-2"><button type="submit" [class]="ui.primary" [disabled]="!titleDraft.trim()">{{ copy().create }}</button><button type="button" [class]="ui.secondary" (click)="creating.set(false)">{{ copy().cancel }}</button></div>
+      </form>
+    </section>
+  }
+
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap gap-2" [attr.aria-label]="copy().title">
+      @for (filter of scopes; track filter) { <button type="button" [class]="ui.chip" [attr.aria-pressed]="scope() === filter" (click)="scope.set(filter)">{{ copy()[filter] }}</button> }
+    </div>
+    <div class="flex w-full flex-wrap gap-3 xl:w-auto">
+      <label class="min-w-0 flex-1"><span class="sr-only">{{ copy().search }}</span><input type="search" [class]="ui.field" [placeholder]="copy().search" [ngModel]="search()" (ngModelChange)="search.set($event)"></label>
+      <label><span class="sr-only">{{ copy().person }}</span><select [class]="ui.field" [ngModel]="personFilter()" (ngModelChange)="personFilter.set($event)"><option value="">{{ copy().person }}</option>@for (p of people; track p.id) { <option [value]="p.id">{{ p.id }}</option> }</select></label>
+    </div>
+  </div>
+
+  <div class="grid min-w-0 items-start gap-6 xl:grid-cols-3">
+    <section class="min-w-0 xl:col-span-2" [attr.aria-label]="copy().board">
+      @if (!visible().length) { <div [class]="ui.card + ' mb-4 p-6'"><h2 [class]="ui.h2">{{ copy().empty }}</h2><p [class]="ui.muted + ' mt-2'">{{ copy().emptyHint }}</p></div> }
+      <div class="grid min-w-0 gap-4 md:grid-cols-2">
+        @for (state of states; track state) {
+          <section class="min-w-0 rounded-xl bg-zinc-100/80 p-3 dark:bg-zinc-900/70" [attr.aria-labelledby]="'column-' + state">
+            <div class="mb-3 flex items-center justify-between gap-2 px-1"><h2 [id]="'column-' + state" [class]="ui.pill + ' ' + tone(state)">{{ labels.label('task', state) }}</h2><span [class]="ui.count">{{ column(state).length }}</span></div>
+            <div class="space-y-3">
+              @for (task of column(state); track task.id) {
+                <button type="button" class="block w-full rounded-xl border border-zinc-300 bg-white p-4 text-start shadow-sm hover:border-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 aria-pressed:border-blue-600 aria-pressed:ring-2 aria-pressed:ring-blue-600 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-blue-400 dark:focus-visible:outline-blue-400 dark:aria-pressed:border-blue-400 dark:aria-pressed:ring-blue-400" [attr.aria-pressed]="selectedId() === task.id" aria-controls="task-details" (click)="select(task)">
+                  <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><span [class]="ui.faint">#{{ task.id }}</span><span [class]="ui.pill + ' ' + (task.priority === 'high' ? tones.red : tones.zinc)">{{ labels.label('taskPriority', task.priority) }}</span></div>
+                  <h3 class="font-semibold leading-snug wrap-anywhere">{{ title(task) }}</h3>
+                  <p [class]="ui.muted + ' mt-2 line-clamp-2'">{{ description(task) }}</p>
+                  @if (task.related) { <p [class]="ui.faint + ' mt-3 flex items-center gap-1.5'"><crm-icon name="card" class="size-4" />{{ task.related }}</p> }
+                  <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-3 text-sm dark:border-zinc-800"><span class="flex items-center gap-2"><span [class]="ui.avatarFrame + ' w-6'" aria-hidden="true">{{ person(task.assignee).initials }}</span><crm-user-label [text]="task.assignee" [roles]="[person(task.assignee).role]" /></span><span [class]="ui.faint + ' flex items-center gap-1'"><crm-icon name="calendar" class="size-4" />{{ date(task.due) }}</span></div>
+                </button>
+              }
+              @if (!column(state).length) { <p class="px-2 py-6 text-center text-sm text-zinc-600 dark:text-zinc-400">{{ copy().empty }}</p> }
+            </div>
+          </section>
+        }
+      </div>
+      <section [class]="ui.card + ' mt-5 p-4'" [attr.aria-label]="copy().members">
+        <h2 [class]="ui.h2 + ' mb-3 text-sm'">{{ copy().members }}</h2><div class="flex flex-wrap gap-4">@for (p of people; track p.id) { <div class="flex items-center gap-2"><span [class]="ui.avatarFrame + ' w-7'" aria-hidden="true">{{ p.initials }}</span><div class="space-y-1 text-sm"><crm-user-label [text]="p.id" [roles]="[p.role]" /><div><crm-role-badge [role]="p.role" /></div></div></div> }</div>
+      </section>
+    </section>
+
+    @if (selected(); as task) {
+      <section id="task-details" [class]="ui.card + ' min-w-0 overflow-hidden'" aria-labelledby="task-heading">
+        <div class="border-b border-zinc-200 p-5 dark:border-zinc-800">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><span [class]="ui.faint">#{{ task.id }}</span><span [class]="ui.pill + ' ' + tone(task.state)">{{ labels.label('task', task.state) }}</span></div>
+          <h2 id="task-heading" class="text-xl font-semibold leading-snug wrap-anywhere">{{ title(task) }}</h2>
+          <p class="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-zinc-600 wrap-anywhere dark:text-zinc-300">{{ description(task) }}</p>
+          <div class="mt-4 flex flex-wrap gap-2"><button type="button" [class]="ui.small" (click)="startHandoff(task)" [attr.aria-expanded]="handing()" aria-controls="handoff-form"><crm-icon name="arrow" class="size-4" />{{ copy().handoff }}</button><button type="button" [class]="ui.small" [attr.aria-pressed]="task.followers.includes(actor())" (click)="follow(task)"><crm-icon name="bell" class="size-4" />{{ task.followers.includes(actor()) ? copy().unfollow : copy().follow }}</button></div>
+        </div>
+        <div class="space-y-5 p-5">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label [class]="ui.label">{{ copy().assignee }}<select [class]="ui.field + ' mt-1.5'" [ngModel]="task.assignee" (ngModelChange)="assign(task.id, $event)">@for (p of people; track p.id) { <option [value]="p.id">{{ p.id }}</option> }</select></label>
+            <label [class]="ui.label">{{ copy().status }}<select [class]="ui.field + ' mt-1.5'" [ngModel]="task.state" (ngModelChange)="setState(task.id, $event)">@for (s of states; track s) { <option [value]="s">{{ labels.label('task', s) }}</option> }</select></label>
+          </div>
+          <dl class="grid grid-cols-2 gap-4 text-sm">
+            <div><dt [class]="ui.muted">{{ copy().creator }}</dt><dd class="mt-1"><crm-user-label [text]="task.creator" [roles]="[person(task.creator).role]" /></dd></div>
+            <div><dt [class]="ui.muted">{{ copy().due }}</dt><dd class="mt-1 font-medium">{{ date(task.due) }}</dd></div>
+            <div><dt [class]="ui.muted">{{ copy().priority }}</dt><dd class="mt-1"><span [class]="ui.pill + ' ' + (task.priority === 'high' ? tones.red : tones.zinc)">{{ labels.label('taskPriority', task.priority) }}</span></dd></div>
+            @if (task.related) { <div><dt [class]="ui.muted">{{ copy().linked }}</dt><dd class="mt-1 font-medium">{{ task.related }}</dd></div> }
+          </dl>
+          <div><h3 [class]="ui.label">{{ copy().followers }} <span [class]="ui.count">{{ task.followers.length }}</span></h3><div class="flex flex-wrap gap-3 text-sm">@for (id of task.followers; track id) { <crm-user-label [text]="id" [roles]="[person(id).role]" /> }@if (!task.followers.length) { <span [class]="ui.muted">—</span> }</div></div>
+          @if (handing()) {
+            <form id="handoff-form" class="space-y-3 rounded-lg border border-blue-300 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-950" (ngSubmit)="handoff(task)">
+              <h3 [class]="ui.h2">{{ copy().handoff }}</h3>
+              <label [class]="ui.label">{{ copy().handoffTo }}<select name="handoff-to" [class]="ui.field + ' mt-1.5'" [(ngModel)]="handoffTo">@for (p of people; track p.id) { @if (p.id !== task.assignee) { <option [value]="p.id">{{ p.id }}</option> } }</select></label>
+              <label [class]="ui.label">{{ copy().handoffReason }}<textarea name="handoff-note" [class]="ui.field + ' mt-1.5'" rows="3" required maxlength="3000" [(ngModel)]="handoffNote" [placeholder]="copy().handoffPlaceholder"></textarea></label>
+              @if (handoffError()) { <p role="alert" [class]="ui.error">{{ copy().handoffError }}</p> }
+              <div class="flex flex-wrap gap-2"><button type="submit" [class]="ui.primary">{{ copy().transfer }}</button><button type="button" [class]="ui.secondary" (click)="handing.set(false)">{{ copy().cancel }}</button></div>
+            </form>
+          }
+        </div>
+        <section class="border-t border-zinc-200 p-5 dark:border-zinc-800" aria-labelledby="activity-heading">
+          <h3 id="activity-heading" [class]="ui.h2 + ' mb-5'">{{ copy().activity }}</h3>
+          <ol class="space-y-5">
+            @for (event of task.events; track event.id) {
+              <li class="flex gap-3"><span [class]="ui.avatarFrame + ' h-fit w-7'" aria-hidden="true">{{ person(event.actor).initials }}</span><div class="min-w-0 flex-1 text-sm">
+                <div class="flex flex-wrap items-baseline gap-x-1.5"><crm-user-label [text]="event.actor" [roles]="[person(event.actor).role]" /><span [class]="ui.muted">{{ copy()[event.kind] }}</span>@if (event.target) { <crm-user-label [text]="event.target" [roles]="[person(event.target).role]" /> }@if (event.state) { <span class="font-medium">{{ labels.label('task', event.state) }}</span> }</div>
+                <time [attr.datetime]="event.at" [class]="ui.faint + ' mt-1 block'">{{ date(event.at, true) }}</time>
+                @if (event.text || event.kind === 'commentedEvent') { <p class="mt-2 whitespace-pre-wrap rounded-lg bg-zinc-100 p-3 leading-relaxed wrap-anywhere dark:bg-zinc-800">{{ event.text || copy().sampleComment }}</p> }
+                @if (event.mentions?.length) { <div class="mt-2 flex flex-wrap gap-2">@for (id of event.mentions; track id) { <span class="rounded bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800 dark:bg-blue-950 dark:text-blue-200">@{{ id }}</span> }</div> }
+              </div></li>
+            }
+          </ol>
+          <form class="mt-6 border-t border-zinc-200 pt-5 dark:border-zinc-800" (ngSubmit)="comment(task)">
+            <label for="task-comment" [class]="ui.label"><crm-user-label [text]="actor()" [roles]="[person(actor()).role]" /> · {{ copy().comment }}</label>
+            <textarea #commentInput id="task-comment" name="comment" [class]="ui.field" rows="3" maxlength="3000" required [(ngModel)]="commentDraft" [placeholder]="copy().commentPlaceholder" (input)="showMentions.set(commentDraft.endsWith('@'))" aria-describedby="mention-hint"></textarea>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2"><button type="button" [class]="ui.small" [attr.aria-expanded]="showMentions()" aria-controls="mention-options" (click)="showMentions.set(!showMentions())">{{ copy().mention }}</button><button type="submit" [class]="ui.primary" [disabled]="!commentDraft.trim()"><crm-icon name="send" class="size-4" />{{ copy().post }}</button></div>
+            <p id="mention-hint" [class]="ui.faint + ' mt-2'">{{ copy().mentionHint }}</p>
+            @if (showMentions()) { <div id="mention-options" class="mt-3 flex flex-wrap gap-2 rounded-lg border border-zinc-300 p-3 dark:border-zinc-700">@for (p of people; track p.id) { <button type="button" [class]="ui.small" (click)="mention(p.id, commentInput)"><crm-user-label [text]="p.id" [roles]="[p.role]" /></button> }</div> }
+          </form>
+        </section>
+      </section>
+    }
+  </div>
+</div>

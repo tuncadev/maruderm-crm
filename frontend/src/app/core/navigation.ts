@@ -2,7 +2,7 @@ import type { IconName } from '../shared/icon';
 import type { StaffRole } from './roles';
 
 export type NavKey = 'dashboard' | 'overview' | 'orders' | 'customers' | 'products' | 'reports' | 'team' | 'teams'
-  | 'users' | 'requests' | 'integrations' | 'audit' | 'settings';
+  | 'tasks' | 'users' | 'requests' | 'integrations' | 'audit' | 'settings';
 export type NavGroupKey = 'store' | 'workspace' | 'administration';
 export interface NavItem {
   key: NavKey;
@@ -21,6 +21,7 @@ export const ROOT_NAV: NavGroup[] = [
     { key: 'customers', icon: 'users', route: '/root/customers' },
     { key: 'products', icon: 'box', route: '/root/products' },
   ] },
+  { label: 'workspace', items: [{ key: 'tasks', icon: 'grid', route: '/root/tasks' }] },
   { label: 'administration', items: [
     { key: 'teams', icon: 'team', route: '/root/teams' },
     { key: 'users', icon: 'user', route: '/root/users', count: 'users' },
@@ -42,12 +43,14 @@ const ADMINISTRATOR_NAV: NavGroup[] = [
     { key: 'reports', icon: 'chart', route: '/dashboard/reports' },
   ] },
   { label: 'workspace', items: [
+    { key: 'tasks', icon: 'grid', route: '/dashboard/tasks' },
     { key: 'team', icon: 'team', route: '/dashboard/team' },
     { key: 'settings', icon: 'settings', route: '/profile' },
   ] },
 ];
 const SPECIALIST_NAV: NavGroup[] = [
   { label: 'workspace', items: [
+    { key: 'tasks', icon: 'grid', route: '/dashboard/tasks' },
     { key: 'team', icon: 'team', route: '/dashboard', exact: true },
     { key: 'settings', icon: 'settings', route: '/profile' },
   ] },
