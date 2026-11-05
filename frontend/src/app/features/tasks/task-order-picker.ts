@@ -13,10 +13,10 @@ import type { TaskOrder } from './task-model';
   selector: 'crm-task-order-picker', imports: [FormsModule, Icon],
   template: `
     <div class="rounded-xl border border-zinc-300 bg-zinc-50 p-4 dark:border-zinc-600 dark:bg-zinc-950">
-      <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="flex items-center gap-2 font-semibold"><crm-icon name="cart" />{{ copy().addOrder }}</h3><span [class]="ui.sampleBadge">{{ live ? copy().readOnlyOrders : copy().sampleOrders }}</span></div>
-      <p [class]="ui.muted + ' mt-2'">{{ live ? copy().orderHint : copy().sampleOrderHint }}</p>
+      <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="flex items-center gap-2 font-semibold"><crm-icon name="cart" />{{ copy().addOrder }}</h3><span [class]="ui.sampleBadge">{{ copy().readOnlyOrders }}</span></div>
+      <p [class]="ui.muted + ' mt-2'">{{ copy().orderHint }}</p>
       @if (selected(); as order) { <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-400 bg-blue-50 p-3 dark:border-blue-500 dark:bg-blue-950"><div><span class="block text-xs font-medium text-blue-800 dark:text-blue-200">{{ copy().selectedOrder }}</span><span class="font-semibold">#{{ order.number }}</span><span [class]="ui.muted + ' ms-2'">{{ order.source }}@if (order.account) { / {{ order.account }} }</span></div><button type="button" [class]="ui.small" (click)="chosen.emit(null)">{{ copy().removeOrder }}</button></div> }
-      <div class="relative mt-4">
+      @if (live) { <div class="relative mt-4">
         <label for="task-order-search" [class]="ui.label">{{ copy().searchOrders }}</label>
         <input id="task-order-search" [class]="ui.field" [ngModel]="search" (ngModelChange)="searchChanged($event)" [ngModelOptions]="{standalone: true}" [placeholder]="copy().searchOrders" maxlength="100" autocomplete="off" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" [attr.aria-expanded]="open()" aria-controls="task-order-results" aria-describedby="task-order-search-hint" [attr.aria-activedescendant]="open() && active() >= 0 ? 'task-order-option-' + active() : null" (keydown)="keydown($event)" (focus)="focus()" (blur)="open.set(false)">
         <p id="task-order-search-hint" [class]="ui.faint + ' mt-2'">{{ copy().autocompleteHint }}</p>
@@ -31,7 +31,7 @@ import type { TaskOrder } from './task-model';
           </div>
         }
         <p role="status" aria-live="polite" class="sr-only">{{ loading() ? copy().loadingOrders : error() ? copy().ordersError : searched() ? (orders().length ? copy().resultsFound.replace('{count}', '' + orders().length) : copy().noOrders) : '' }}</p>
-      </div>
+      </div> } @else { <p [class]="ui.info + ' mt-4'">{{ copy().restrictedOrder }}</p> }
     </div>`, host: { class: 'block' },
 })
 export class TaskOrderPicker {
@@ -85,10 +85,6 @@ export class TaskOrderPicker {
         next: data => { this.orders.set(data.orders.slice(0, 3).map(({ id, number, source, account }) => ({ id, number, source, account }))); this.loading.set(false); this.searched.set(true); },
         error: () => { this.error.set(true); this.loading.set(false); },
       });
-    } else {
-      const needle = query.toLowerCase();
-      this.orders.set([401, 402, 403].map(id => ({ id, number: `DEMO-${id}`, source: 'woocommerce', sample: true })).filter(o => o.number.toLowerCase().includes(needle)).sort((a, b) => a.number.localeCompare(b.number)).slice(0, 3));
-      this.loading.set(false); this.searched.set(true);
     }
   }
 }

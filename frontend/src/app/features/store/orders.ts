@@ -1,6 +1,6 @@
 import { Router } from '@angular/router';
 import { Auth } from '../../core/auth';
-import { TaskPreview } from '../tasks/task-preview';
+import { TaskData } from '../tasks/task-data';
 import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -69,7 +69,7 @@ const DESC_FIRST: readonly SortColumn[] = ['createdAt', 'itemCount', 'total'];
   host: { class: 'block w-full' },
 })
 export class Orders {
-  private readonly taskPreview = inject(TaskPreview);
+  private readonly taskPreview = inject(TaskData);
   private readonly router = inject(Router);
   private readonly auth = inject(Auth);
   protected readonly taskCopy = computed(() => TRANSLATIONS[this.locale.language()].tasks);

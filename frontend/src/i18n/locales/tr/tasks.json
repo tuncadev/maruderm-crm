@@ -1,8 +1,6 @@
 {
   "title": "Görevler",
   "subtitle": "İşi ekip arkadaşlarınızla paylaşın ve birlikte ilerletin.",
-  "sample": "Tasarım önizlemesi",
-  "sampleHint": "Örnek kişiler ve görevler. Değişiklikler yenilemede sıfırlanır; bildirim gönderilmez.",
   "newTask": "Yeni görev",
   "all": "Tüm görevler",
   "mine": "Bana atanan",
@@ -11,7 +9,6 @@
   "mentioned": "Benden bahsedilen",
   "search": "Görev ara",
   "person": "Sorumlu",
-  "previewAs": "Önizleme kişisi",
   "board": "Pano",
   "empty": "Burada görev yok",
   "emptyHint": "Başka bir filtre deneyin veya görev oluşturun.",
@@ -49,43 +46,14 @@
   "commentedEvent": "yorum ekledi",
   "justNow": "Az önce",
   "handoffError": "Farklı bir sorumlu seçin ve devir notu ekleyin.",
-  "createdNotice": "Görev bu önizlemede oluşturuldu.",
-  "updatedNotice": "Görev bu önizlemede güncellendi.",
-  "commentNotice": "Yorum bu önizlemede eklendi.",
-  "reset": "Önizlemeyi sıfırla",
-  "resetNotice": "Örnek pano geri yüklendi.",
+  "createdNotice": "Görev oluşturuldu.",
+  "updatedNotice": "Görev güncellendi.",
+  "commentNotice": "Yorum eklendi.",
   "linked": "İlgili kart",
   "work": "İş ayrıntıları",
   "team": "Ekip",
-  "members": "Örnek ekip arkadaşları",
+  "members": "Ekip arkadaşları",
   "back": "Panoya dön",
-  "samples": {
-    "1": {
-      "title": "Teslimat bilgilerini doğrula",
-      "description": "Siparişi depoya devretmeden önce adresi müşteriyle doğrulayın."
-    },
-    "2": {
-      "title": "Cilt bakım setini hazırla",
-      "description": "Temizleyiciyi ve serumu birlikte paketleyin. Hediye notunu satış ekibine sorun."
-    },
-    "3": {
-      "title": "Ödeme farkını incele",
-      "description": "Ödeme referansını sipariş toplamıyla karşılaştırın ve yöneticiye not bırakın."
-    },
-    "4": {
-      "title": "Müşteri talebini takip et",
-      "description": "Müşteri hassas cilt bakımı hakkında bilgi istedi. Yanıtı yöneticiyle hazırlayın."
-    },
-    "5": {
-      "title": "Sonraki teslimat için stokları kontrol et",
-      "description": "Yeni kampanya başlamadan önce mevcut miktarları doğrulayın."
-    },
-    "6": {
-      "title": "Haftalık devir özetini paylaş",
-      "description": "Açık işleri özetleyin ve her sonraki adım için bir sorumlu belirleyin."
-    }
-  },
-  "sampleComment": "@anna Siparişi paketlemeden önce adresi doğrulayın.",
   "subject": "Konu",
   "noSubject": "Konu yok",
   "customSubject": "Özel konu",
@@ -93,9 +61,7 @@
   "selectedOrder": "Seçilen sipariş",
   "removeOrder": "Siparişi kaldır",
   "readOnlyOrders": "Salt okunur siparişler",
-  "sampleOrders": "Örnek siparişler",
   "orderHint": "Bir sipariş bulun ve referansını ekleyin. Görev oluşturmak siparişi değiştirmez.",
-  "sampleOrderHint": "Rolünüz bu tasarım önizlemesinde örnek siparişleri inceleyebilir.",
   "searchOrders": "Sipariş numarasına göre ara",
   "findOrders": "Sipariş bul",
   "selectOrder": "Seç",
@@ -121,5 +87,18 @@
     "custom": "Özel…"
   },
   "autocompleteHint": "En az 2 karakter yazın. En fazla 3 eşleşen sipariş otomatik olarak görünür.",
-  "resultsFound": "{count} eşleşen sipariş. Seçmek için ok tuşlarını ve Enter tuşunu kullanın."
+  "resultsFound": "{count} eşleşen sipariş. Seçmek için ok tuşlarını ve Enter tuşunu kullanın.",
+  "accessHint": "Görevler katılımcılar, Root ve Yönetici ile paylaşılır. Bahsetmek görüşmeye erişim verir.",
+  "refresh": "Yenile",
+  "loading": "Görevler yükleniyor…",
+  "loadError": "Görevler veya ekip arkadaşları yüklenemedi. Yenileyerek tekrar deneyin.",
+  "saveError": "Değişiklik doğrulanamadı. Metniniz formda tutuluyor; doğrulamak için tekrar deneyin.",
+  "conflictError": "Birisi bu görevi değiştirdi. Son sürüm yüklendi; inceleyip tekrar deneyin.",
+  "validationError": "Alanları kontrol edin ve aktif bir ekip arkadaşı seçin. Sipariş seçtiyseniz hâlâ erişilebilir olduğunu doğrulayın.",
+  "accessError": "Bu göreve artık erişiminiz yok. Panoyu yenileyin.",
+  "unavailableUser": "Kullanıcı kullanılamıyor",
+  "earlierActivity": "Önceki etkinlikleri yükle",
+  "restrictedOrder": "Bir sipariş bağlı. Sipariş ayrıntıları Root ve Yönetici tarafından görülebilir.",
+  "loadMore": "Daha fazla görev yükle",
+  "taskCount": "{total} görevden {loaded} tanesi gösteriliyor"
 }
