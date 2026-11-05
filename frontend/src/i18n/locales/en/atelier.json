@@ -46,7 +46,8 @@
     "requests": "Requests",
     "integrations": "Integrations",
     "audit": "Audit log",
-    "settings": "Settings"
+    "settings": "Settings",
+    "tasks": "Tasks"
   },
   "navGroups": {
     "store": "Store",

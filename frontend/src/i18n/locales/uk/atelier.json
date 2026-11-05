@@ -46,7 +46,8 @@
     "requests": "Запити",
     "integrations": "Інтеграції",
     "audit": "Журнал аудиту",
-    "settings": "Налаштування"
+    "settings": "Налаштування",
+    "tasks": "Завдання"
   },
   "navGroups": {
     "store": "Магазин",

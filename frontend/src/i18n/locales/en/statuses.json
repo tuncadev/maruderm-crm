@@ -166,5 +166,15 @@
     "cod_waiting": "Cash on Delivery",
     "bank_waiting": "Waiting for bank transfer",
     "unpaid": "Awaiting payment"
+  },
+  "task": {
+    "todo": "To do",
+    "progress": "In progress",
+    "review": "In review",
+    "done": "Done"
+  },
+  "taskPriority": {
+    "normal": "Normal",
+    "high": "High"
   }
 }

@@ -166,5 +166,15 @@
     "cod_waiting": "Kapıda ödeme",
     "bank_waiting": "Banka havalesi bekleniyor",
     "unpaid": "Ödeme bekleniyor"
+  },
+  "task": {
+    "todo": "Yapılacak",
+    "progress": "Devam ediyor",
+    "review": "İncelemede",
+    "done": "Tamamlandı"
+  },
+  "taskPriority": {
+    "normal": "Normal",
+    "high": "Yüksek"
   }
 }

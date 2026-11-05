@@ -1,3 +1,6 @@
+import { Router } from '@angular/router';
+import { Auth } from '../../core/auth';
+import { TaskData } from '../tasks/task-data';
 import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -66,6 +69,15 @@ const DESC_FIRST: readonly SortColumn[] = ['createdAt', 'itemCount', 'total'];
   host: { class: 'block w-full' },
 })
 export class Orders {
+  private readonly taskPreview = inject(TaskData);
+  private readonly router = inject(Router);
+  private readonly auth = inject(Auth);
+  protected readonly taskCopy = computed(() => TRANSLATIONS[this.locale.language()].tasks);
+  protected createTask(order: Pick<OrderRow, 'id' | 'number' | 'source' | 'account'>): void {
+    this.taskPreview.orderDraft.set({ id: order.id, number: order.number, source: order.source, ...(order.account ? { account: order.account } : {}) });
+    void this.router.navigateByUrl(`${this.auth.isRoot() ? '/root' : '/dashboard'}/tasks/new`);
+  }
+
   protected readonly labels = inject(StatusLabels);
   private readonly api = inject(OrdersApi);
   private readonly locale = inject(LocaleService);
@@ -116,7 +128,7 @@ export class Orders {
   protected readonly rozetkaMissing = signal(false);
   protected readonly missing = signal<string[]>([]);
   /** Details carry the list row's payment state, which the detail endpoints do not return. */
-  protected readonly selected = signal<(OrderDetails & Pick<OrderRow, 'paymentStatus'>) | null>(null);
+  protected readonly selected = signal<(OrderDetails & Pick<OrderRow, 'paymentStatus' | 'account'>) | null>(null);
   protected readonly detailLoading = signal(false);
   protected readonly detailError = signal('');
   protected search = '';
@@ -355,7 +367,7 @@ export class Orders {
     try {
       // The list row's source brands the details even when a detail response omits it.
       const details = await firstValueFrom(this.api.get(order));
-      if (this.isOpen(order)) this.selected.set({ ...details, source: order.source, paymentStatus: order.paymentStatus });
+      if (this.isOpen(order)) this.selected.set({ ...details, source: order.source, account: order.account, paymentStatus: order.paymentStatus });
     } catch (e) {
       if (this.isOpen(order)) this.detailError.set(e instanceof HttpErrorResponse && e.status === 404 ? this.live().notFound : this.message(e));
     } finally {

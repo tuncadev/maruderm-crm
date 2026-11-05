@@ -21,6 +21,7 @@ use App\Http\Controllers\ServiceIntegrationController;
 use App\Http\Controllers\ShippingIntegrationController;
 use App\Http\Controllers\StaffRequestController;
 use App\Http\Controllers\StoreIntegrationController;
+use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserManagementController;
 use App\Http\Middleware\ActiveStaff;
@@ -38,6 +39,17 @@ Route::prefix('api/v1')->group(function (): void {
     Route::post('auth/logout', [AuthController::class, 'logout'])->middleware('auth');
     Route::middleware(['auth', ActiveStaff::class])->group(function (): void {
         Route::get('auth/user', [AuthController::class, 'current']);
+        Route::middleware('throttle:60,1')->group(function (): void {
+            Route::get('task-people', [TaskController::class, 'people']);
+            Route::get('tasks', [TaskController::class, 'index']);
+            Route::get('tasks/{taskId}', [TaskController::class, 'show'])->whereNumber('taskId');
+        });
+        Route::middleware('throttle:30,1')->group(function (): void {
+            Route::post('tasks', [TaskController::class, 'store']);
+            Route::patch('tasks/{taskId}', [TaskController::class, 'update'])->whereNumber('taskId');
+            Route::put('tasks/{taskId}/follow', [TaskController::class, 'follow'])->whereNumber('taskId');
+            Route::post('tasks/{taskId}/comments', [TaskController::class, 'comment'])->whereNumber('taskId');
+        });
         Route::middleware(['can:orders.view', 'throttle:60,1'])->group(function (): void {
             Route::get('orders/sources', [OrderController::class, 'sources']);
             Route::get('orders/sms-status', OrderSmsStatusController::class)->middleware('throttle:30,1');

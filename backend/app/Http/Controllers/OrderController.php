@@ -35,7 +35,7 @@ class OrderController extends Controller
             'table' => ['sometimes', 'boolean'],
             'statuses' => ['sometimes', 'array', 'max:40'],
             'statuses.*' => ['string', 'max:40', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
-            'sort' => ['sometimes', Rule::in(OrderTable::COLUMNS)],
+            'sort' => ['sometimes', Rule::in([...OrderTable::COLUMNS, 'relevance'])],
             'direction' => ['sometimes', Rule::in(['asc', 'desc'])],
             'columns' => ['sometimes', 'array:'.implode(',', OrderTable::COLUMNS)],
             'columns.*' => ['nullable', 'string', 'max:100'],

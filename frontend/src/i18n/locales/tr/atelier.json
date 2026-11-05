@@ -46,7 +46,8 @@
     "requests": "Talepler",
     "integrations": "Entegrasyonlar",
     "audit": "Denetim kaydı",
-    "settings": "Ayarlar"
+    "settings": "Ayarlar",
+    "tasks": "Görevler"
   },
   "navGroups": {
     "store": "Mağaza",
