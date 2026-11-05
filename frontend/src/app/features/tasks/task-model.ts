@@ -13,7 +13,13 @@ export interface TaskEvent {
   mentions?: string[];
   at: string;
 }
+export const TASK_SUBJECTS = ['order', 'delivery', 'payment', 'stock', 'customer', 'general', 'custom'] as const;
+export type TaskSubject = typeof TASK_SUBJECTS[number];
+export interface TaskOrder { id: string | number; number: string; source: string; account?: number; sample?: boolean; }
 export interface TaskCard {
+  subject?: TaskSubject;
+  customSubject?: string;
+  order?: TaskOrder;
   id: number;
   sample?: '1' | '2' | '3' | '4' | '5' | '6';
   title?: string;
@@ -47,6 +53,8 @@ export function sampleTasks(): TaskCard[] {
     creator: i % 2 ? 'maksym' : 'olena', state: states[i],
     priority: i === 0 || i === 2 ? 'high' : 'normal',
     due: `2026-11-${String(6 + i).padStart(2, '0')}`,
+    subject: (['delivery', 'order', 'payment', 'customer', 'stock', 'general'] as const)[i],
+    order: i < 3 ? { id: 401 + i, number: `DEMO-${401 + i}`, source: 'woocommerce', sample: true } : undefined,
     related: i < 3 ? `DEMO-${401 + i}` : '',
     followers: i === 0 ? ['olena', 'maksym'] : ['maksym'],
     events: [

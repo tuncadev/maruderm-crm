@@ -85,5 +85,39 @@
       "description": "Açık işleri özetleyin ve her sonraki adım için bir sorumlu belirleyin."
     }
   },
-  "sampleComment": "@anna Siparişi paketlemeden önce adresi doğrulayın."
+  "sampleComment": "@anna Siparişi paketlemeden önce adresi doğrulayın.",
+  "subject": "Konu",
+  "noSubject": "Konu yok",
+  "customSubject": "Özel konu",
+  "addOrder": "Sipariş ekle",
+  "selectedOrder": "Seçilen sipariş",
+  "removeOrder": "Siparişi kaldır",
+  "readOnlyOrders": "Salt okunur siparişler",
+  "sampleOrders": "Örnek siparişler",
+  "orderHint": "Bir sipariş bulun ve referansını ekleyin. Görev oluşturmak siparişi değiştirmez.",
+  "sampleOrderHint": "Rolünüz bu tasarım önizlemesinde örnek siparişleri inceleyebilir.",
+  "searchOrders": "Sipariş numarasına göre ara",
+  "findOrders": "Sipariş bul",
+  "selectOrder": "Seç",
+  "loadingOrders": "Siparişler yükleniyor…",
+  "ordersError": "Siparişler yüklenemedi. Tekrar deneyin.",
+  "noOrders": "Eşleşen sipariş yok. Başka bir arama deneyin.",
+  "previous": "Önceki",
+  "next": "Sonraki",
+  "page": "Sayfa {page} / {total}",
+  "taskDetails": "Görev ayrıntıları",
+  "peopleSection": "Kişiler ve sorumluluk",
+  "conversationSection": "Görüşme ve etkinlik",
+  "workSection": "İş ayrıntıları",
+  "createHint": "Bir konu seçin, gerekirse sipariş ekleyin ve sonraki adımı atayın.",
+  "orderTaskLabel": "Sipariş #{number}",
+  "subjects": {
+    "order": "Sipariş",
+    "delivery": "Teslimat",
+    "payment": "Ödeme",
+    "stock": "Stok",
+    "customer": "Müşteri talebi",
+    "general": "Genel",
+    "custom": "Özel…"
+  }
 }

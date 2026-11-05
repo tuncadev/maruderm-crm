@@ -1,6 +1,10 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Auth } from '../../core/auth';
+import { TaskPreview } from './task-preview';
+import { TaskOrderPicker } from './task-order-picker';
 import { Branding } from '../../core/branding';
 import { LocaleService } from '../../core/locale';
 import { TRANSLATIONS } from '../../../i18n/catalog';
@@ -9,17 +13,25 @@ import { RoleBadge } from '../../shared/role-badge';
 import { StatusLabels } from '../../shared/status-labels';
 import { UI, TONES } from '../../shared/ui';
 import { UserLabel } from '../../shared/user-label';
-import { SAMPLE_PEOPLE, TASK_STATES, sampleTasks, type TaskCard, type TaskEvent, type TaskState, type TaskPriority } from './task-model';
+import { SAMPLE_PEOPLE, TASK_STATES, TASK_SUBJECTS, sampleTasks, type TaskSubject, type TaskOrder, type TaskCard, type TaskEvent, type TaskState, type TaskPriority } from './task-model';
 
 type Scope = 'all' | 'mine' | 'assigned' | 'following' | 'mentioned';
 @Component({
   selector: 'crm-tasks',
-  imports: [FormsModule, Icon, RoleBadge, UserLabel],
+  imports: [FormsModule, Icon, RoleBadge, UserLabel, TaskOrderPicker],
   templateUrl: './tasks.html',
   host: { class: 'block w-full' },
 })
 export class Tasks {
-  private eventSequence = 100;
+  private readonly preview = inject(TaskPreview);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly auth = inject(Auth);
+  protected readonly subjects = TASK_SUBJECTS;
+  protected readonly base = this.auth.isRoot() ? '/root/tasks' : '/dashboard/tasks';
+  protected subjectDraft: TaskSubject | '' = '';
+  protected customSubjectDraft = '';
+  protected orderDraft: TaskOrder | null = null;
   protected readonly ui = UI;
   protected readonly tones = TONES;
   protected readonly labels = inject(StatusLabels);
@@ -28,12 +40,12 @@ export class Tasks {
   protected readonly people = SAMPLE_PEOPLE;
   protected readonly states = TASK_STATES;
   protected readonly scopes: readonly Scope[] = ['all', 'mine', 'assigned', 'following', 'mentioned'];
-  protected readonly tasks = signal(sampleTasks());
-  protected readonly actor = signal('olena');
+  protected readonly tasks = this.preview.tasks;
+  protected readonly actor = this.preview.actor;
   protected readonly scope = signal<Scope>('all');
   protected readonly search = signal('');
   protected readonly personFilter = signal('');
-  protected readonly selectedId = signal<number | null>(101);
+  protected readonly selectedId = this.preview.selectedId;
   protected readonly selected = computed(() => this.tasks().find(t => t.id === this.selectedId()));
   protected readonly visible = computed(() => this.tasks().filter(t => {
     const scope = this.scope();
@@ -43,7 +55,7 @@ export class Tasks {
       && (scope !== 'following' || t.followers.includes(actor))
       && (scope !== 'mentioned' || t.events.some(e => e.mentions?.includes(actor)))
       && (!this.personFilter() || t.assignee === this.personFilter())
-      && `${this.title(t)} ${this.description(t)} ${t.related} ${t.id}`.toLocaleLowerCase(this.locale.language()).includes(this.search().toLocaleLowerCase(this.locale.language()));
+      && `${this.title(t)} ${this.description(t)} ${this.subject(t)} ${t.related} ${t.id}`.toLocaleLowerCase(this.locale.language()).includes(this.search().toLocaleLowerCase(this.locale.language()));
   }));
   protected readonly creating = signal(false);
   protected readonly handing = signal(false);
@@ -60,9 +72,15 @@ export class Tasks {
   protected readonly handoffError = signal(false);
 
   constructor() {
+    if (this.route.snapshot.data['create']) {
+      this.creating.set(true); this.assigneeDraft = this.actor();
+      this.orderDraft = this.preview.orderDraft();
+      if (this.orderDraft) this.subjectDraft = 'order';
+      this.preview.orderDraft.set(null);
+    }
     const document = inject(DOCUMENT);
     const branding = inject(Branding);
-    effect(() => { document.title = `${this.copy().title} | ${branding.name()} CRM`; });
+    effect(() => { document.title = `${this.creating() ? this.copy().newTask : this.copy().title} | ${branding.name()} CRM`; });
   }
   protected title(t: TaskCard): string { return t.sample ? this.copy().samples[t.sample].title : t.title || ''; }
   protected description(t: TaskCard): string { return t.sample ? this.copy().samples[t.sample].description : t.description || ''; }
@@ -76,18 +94,22 @@ export class Tasks {
   protected select(t: TaskCard): void {
     this.selectedId.set(t.id); this.commentDraft = ''; this.handing.set(false); this.showMentions.set(false); this.handoffError.set(false);
   }
-  protected startCreate(): void {
-    this.creating.set(true); this.titleDraft = ''; this.descriptionDraft = ''; this.assigneeDraft = this.actor(); this.dueDraft = ''; this.priorityDraft = 'normal';
-  }
+  protected startCreate(): void { this.preview.orderDraft.set(null); void this.router.navigateByUrl(`${this.base}/new`); }
+  protected cancelCreate(): void { this.preview.orderDraft.set(null); void this.router.navigateByUrl(this.base); }
+  protected subject(t: TaskCard): string { return t.subject === 'custom' ? t.customSubject || this.copy().noSubject : t.subject ? this.copy().subjects[t.subject] : this.copy().noSubject; }
+  protected chooseOrder(order: TaskOrder | null): void { this.orderDraft = order; }
+  protected columnEdge(state: TaskState): string { return ({ todo: 'border-t-zinc-500', progress: 'border-t-blue-600', review: 'border-t-amber-600', done: 'border-t-green-600' })[state]; }
   protected create(): void {
-    if (!this.titleDraft.trim()) return;
+    if (!this.titleDraft.trim() || (this.subjectDraft === 'custom' && !this.customSubjectDraft.trim())) return;
     const task: TaskCard = {
       id: Math.max(...this.tasks().map(t => t.id)) + 1, title: this.titleDraft.trim(), description: this.descriptionDraft.trim(),
       assignee: this.assigneeDraft, creator: this.actor(), state: 'todo', priority: this.priorityDraft, due: this.dueDraft,
-      related: '', followers: [this.actor()], events: [this.event('created')],
+      subject: this.subjectDraft || undefined, customSubject: this.subjectDraft === 'custom' ? this.customSubjectDraft.trim() : undefined,
+      order: this.orderDraft || undefined, related: this.orderDraft?.number || '', followers: [this.actor()], events: [this.event('created')],
     };
     this.tasks.update(items => [...items, task]); this.select(task); this.creating.set(false);
     this.scope.set('all'); this.search.set(''); this.personFilter.set(''); this.notice.set(this.copy().createdNotice);
+    void this.router.navigateByUrl(this.base);
   }
   protected assign(id: number, person: string): void {
     const task = this.tasks().find(t => t.id === id);
@@ -127,7 +149,7 @@ export class Tasks {
     this.commentDraft = ''; this.scope.set('all'); this.search.set(''); this.personFilter.set(''); this.notice.set(this.copy().resetNotice);
   }
   private event(kind: TaskEvent['kind'], extra: Partial<TaskEvent> = {}): TaskEvent {
-    return { id: ++this.eventSequence, actor: this.actor(), kind, at: new Date().toISOString(), ...extra };
+    return { id: this.preview.nextEventId(), actor: this.actor(), kind, at: new Date().toISOString(), ...extra };
   }
   private update(id: number, patch: Partial<TaskCard>, event: TaskEvent): void {
     this.tasks.update(items => items.map(t => t.id === id ? { ...t, ...patch, events: [...t.events, event] } : t)); this.notice.set(this.copy().updatedNotice);

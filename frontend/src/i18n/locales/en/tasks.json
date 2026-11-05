@@ -85,5 +85,39 @@
       "description": "Summarize open work and make sure every next step has an owner."
     }
   },
-  "sampleComment": "@anna Please confirm the address before we pack this order."
+  "sampleComment": "@anna Please confirm the address before we pack this order.",
+  "subject": "Subject",
+  "noSubject": "No subject",
+  "customSubject": "Custom subject",
+  "addOrder": "Add an order",
+  "selectedOrder": "Selected order",
+  "removeOrder": "Remove order",
+  "readOnlyOrders": "Read-only orders",
+  "sampleOrders": "Sample orders",
+  "orderHint": "Find an order and attach its reference. Creating a task does not change the order.",
+  "sampleOrderHint": "Your role can explore sample orders in this design preview.",
+  "searchOrders": "Search by order number",
+  "findOrders": "Find orders",
+  "selectOrder": "Select",
+  "loadingOrders": "Loading orders…",
+  "ordersError": "Orders could not be loaded. Try again.",
+  "noOrders": "No matching orders. Try another search.",
+  "previous": "Previous",
+  "next": "Next",
+  "page": "Page {page} of {total}",
+  "taskDetails": "Task details",
+  "peopleSection": "People & ownership",
+  "conversationSection": "Discussion & activity",
+  "workSection": "Work details",
+  "createHint": "Choose a subject, attach an order if needed, and assign the next step.",
+  "orderTaskLabel": "Order #{number}",
+  "subjects": {
+    "order": "Order",
+    "delivery": "Delivery",
+    "payment": "Payment",
+    "stock": "Stock",
+    "customer": "Customer request",
+    "general": "General",
+    "custom": "Custom…"
+  }
 }
