@@ -119,5 +119,7 @@
     "customer": "Müşteri talebi",
     "general": "Genel",
     "custom": "Özel…"
-  }
+  },
+  "autocompleteHint": "En az 2 karakter yazın. En fazla 3 eşleşen sipariş otomatik olarak görünür.",
+  "resultsFound": "{count} eşleşen sipariş. Seçmek için ok tuşlarını ve Enter tuşunu kullanın."
 }

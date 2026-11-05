@@ -119,5 +119,7 @@
     "customer": "Customer request",
     "general": "General",
     "custom": "Custom…"
-  }
+  },
+  "autocompleteHint": "Type at least 2 characters. Up to 3 matching orders appear automatically.",
+  "resultsFound": "{count} matching orders. Use arrow keys and Enter to select."
 }

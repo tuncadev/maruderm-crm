@@ -43,7 +43,19 @@ class OrderTable
         }));
         $sort = $filters['sort'] ?? 'createdAt';
         $direction = ($filters['direction'] ?? 'desc') === 'asc' ? 1 : -1;
-        usort($rows, function (array $a, array $b) use ($sort, $direction): int {
+        $query = mb_strtolower(ltrim(trim($filters['search'] ?? ''), '#'));
+        usort($rows, function (array $a, array $b) use ($sort, $direction, $query): int {
+            if ($sort === 'relevance') {
+                $rank = function (array $row) use ($query): int {
+                    $number = mb_strtolower((string) $row['number']);
+
+                    return $number === $query ? 0 : (str_starts_with($number, $query) ? 1 : (str_contains($number, $query) ? 2 : 3));
+                };
+
+                return ($rank($a) <=> $rank($b))
+                    ?: strnatcasecmp((string) $b['createdAt'], (string) $a['createdAt'])
+                    ?: [$a['source'], $a['id']] <=> [$b['source'], $b['id']];
+            }
             $left = is_array($a[$sort] ?? null) ? implode(', ', $a[$sort]) : ($a[$sort] ?? '');
             $right = is_array($b[$sort] ?? null) ? implode(', ', $b[$sort]) : ($b[$sort] ?? '');
             $comparison = in_array($sort, ['itemCount', 'total'], true)
