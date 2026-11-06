@@ -21,7 +21,7 @@ class KeyCrmSmsHistory
 
     public function identity(): string
     {
-        return hash('sha256', json_encode([config('services.keycrm_sms.username'), config('services.keycrm_sms.password')]));
+        return hash('sha256', json_encode([SourceIdentity::instance(), config('services.keycrm_sms.username'), config('services.keycrm_sms.password')]));
     }
 
     /** Complete order identity index, including closed/cancelled and disabled statuses. No contact details are cached. */

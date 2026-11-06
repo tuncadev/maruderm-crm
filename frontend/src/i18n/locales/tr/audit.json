@@ -1,0 +1,14 @@
+{
+  "title": "İşlem günlüğü",
+  "intro": "Bu CRM’de kaydedilen personel olayları. Olay kodları aynen korunur; hassas veriler gösterilmez.",
+  "refresh": "Yenile",
+  "failed": "Olaylar yüklenemedi.",
+  "when": "Zaman",
+  "actor": "İşlemi yapan",
+  "action": "Olay kodu",
+  "target": "Hedef",
+  "previous": "Önceki",
+  "next": "Sonraki",
+  "loading": "Yükleniyor…",
+  "empty": "Kayıtlı olay yok."
+}

@@ -2,6 +2,7 @@
 
 namespace App;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Response;
 use RuntimeException;
 
@@ -9,6 +10,17 @@ class WooCommerceOrders
 {
     public function listing(array $filters): array
     {
+        $mirror = app(OrderMirror::class);
+        if ($mirror->enabled()) {
+            $rows = array_values(array_filter($mirror->rows($filters['search'] ?? ''), function (array $row) use ($filters): bool {
+                return (empty($filters['status']) || $row['status'] === $filters['status'])
+                    && (empty($filters['after']) || ($row['createdAt'] && CarbonImmutable::parse($row['createdAt'])->gte(CarbonImmutable::parse($filters['after']))))
+                    && (empty($filters['before']) || ($row['createdAt'] && CarbonImmutable::parse($row['createdAt'])->lte(CarbonImmutable::parse($filters['before']))));
+            }));
+
+            return [...app(OrderTable::class)->listingRows($rows, $filters), 'sync' => $mirror->metadata()];
+        }
+
         $response = $this->request('', array_filter([
             'page' => $filters['page'] ?? 1, 'per_page' => $filters['per_page'] ?? 10,
             'search' => $filters['search'] ?? '', 'status' => $filters['status'] ?? '',
@@ -33,6 +45,11 @@ class WooCommerceOrders
 
     public function overviewRows(string $after, string $before): array
     {
+        $mirror = app(OrderMirror::class);
+        if ($mirror->enabled()) {
+            return MarketplaceRows::overview($mirror->rows(), CarbonImmutable::parse($after), CarbonImmutable::parse($before));
+        }
+
         $rows = [];
         $deadline = microtime(true) + 20;
         for ($page = 1; $page <= 20; $page++) {
@@ -42,13 +59,13 @@ class WooCommerceOrders
             $response = $this->request('', [
                 'page' => $page, 'per_page' => 100, 'after' => $after, 'before' => $before,
                 'dates_are_gmt' => true, 'orderby' => 'date', 'order' => 'asc',
-                '_fields' => 'id,status,currency,total,date_created_gmt,date_paid_gmt',
+                '_fields' => 'id,status,currency,total,date_created_gmt,date_paid_gmt,payment_method',
             ]);
             $data = $response->json();
             if (! is_array($data) || ! array_is_list($data)) {
                 throw new RuntimeException('Invalid overview response.');
             }
-            $rows = [...$rows, ...$data];
+            $rows = [...$rows, ...array_map(fn (array $order): array => [...$order, 'paid' => OrderEvidence::wooPayment($order) === 'paid'], $data)];
             if ($page >= max(1, (int) $response->header('X-WP-TotalPages'))) {
                 return $rows;
             }
@@ -59,6 +76,10 @@ class WooCommerceOrders
 
     public function find(int $id): ?array
     {
+        if (app(OrderMirror::class)->enabled()) {
+            return app(OrderMirror::class)->find($id);
+        }
+
         $response = $this->request('/'.$id, ['_fields' => 'id,number,status,currency,total,date_created_gmt,billing,shipping,line_items,payment_method,payment_method_title,date_paid_gmt,date_completed_gmt,shipping_lines,shipping_total,total_tax,discount_total'], true);
         if ($response->status() === 404) {
             return null;
@@ -68,6 +89,12 @@ class WooCommerceOrders
             throw new RuntimeException('Invalid order.');
         }
 
+        return $this->detail($order);
+    }
+
+    /** Allowlisted, normalized detail stored in the CRM mirror. */
+    public function detail(array $order): array
+    {
         $paymentType = OrderTimeline::wooPaymentType($order);
 
         return [...$this->summary($order),
@@ -93,6 +120,10 @@ class WooCommerceOrders
     /** Complete bounded collection for cross-page table filters and ordering. */
     public function tableRows(string $search): array
     {
+        if (app(OrderMirror::class)->enabled()) {
+            return app(OrderMirror::class)->rows($search);
+        }
+
         $rows = [];
         $mapping = (array) (WooCommerceSettings::record()->settings['delivery_methods'] ?? []);
         $store = rtrim((string) app(WooCommerceClient::class)->credentials()['url'], '/');
@@ -111,45 +142,52 @@ class WooCommerceOrders
                 throw new RuntimeException('Invalid order collection.');
             }
             foreach ($data as $order) {
-                $stage = OrderStatuses::describe((string) ($order['status'] ?? ''))['key'];
-                $source = 'woocommerce';
-                // Only explicit sales-channel metadata is interpreted; attribution/referrers are not sales channels.
-                foreach ($order['meta_data'] ?? [] as $meta) {
-                    if (in_array($meta['key'] ?? '', ['_order_source', 'order_source', '_marketplace', 'marketplace'], true)
-                        && is_string($meta['value'] ?? null)
-                        && preg_match('/^(woocommerce|rozetka|prom|epicentr)$/i', $meta['value'])) {
-                        $source = strtolower($meta['value']);
-                        break;
-                    }
-                }
-                if (in_array(strtolower((string) ($order['created_via'] ?? '')), ['rozetka', 'prom', 'epicentr'], true)) {
-                    $source = strtolower($order['created_via']);
-                }
-                $rows[] = [...$this->summary($order),
-                    'contact' => ['email' => (string) ($order['billing']['email'] ?? ''), 'phone' => (string) ($order['billing']['phone'] ?? '')],
-                    'paymentMethod' => (string) ($order['payment_method_title'] ?? ''),
-                    'shippingMethods' => array_values(array_map(fn ($line) => (string) ($line['method_title'] ?? ''), $order['shipping_lines'] ?? [])),
-                    // A completed cash-on-delivery or bank-transfer order (e.g. closed in KeyCRM) has no payment date, but was paid.
-                    'paymentStatus' => $stage === 'refunded' ? 'refunded' : (! empty($order['date_paid_gmt']) || $stage === 'paid'
-                        || ($stage === 'completed' && OrderTimeline::settlesOnCompletion(OrderTimeline::wooPaymentType($order))) ? 'paid' : 'unrecorded'),
-                    'source' => $source,
-                    'carrier' => OrderDelivery::wooCarrier($order['shipping_lines'] ?? [], $mapping),
-                    'deliveryStatus' => OrderDelivery::wooStatus($stage),
-                    // Waybills are created in KeyCRM and are not stored on the WooCommerce order.
-                    'trackingNumber' => null,
-                    // HPOS order editor in the store's own admin; the CRM only links to it.
-                    'adminUrl' => WooCommerceClient::validUrl($store) ? $store.'/wp-admin/admin.php?page=wc-orders&action=edit&id='.(int) ($order['id'] ?? 0) : null,
-                    'products' => array_values(array_map(fn ($line) => [
-                        'name' => (string) ($line['name'] ?? ''), 'sku' => (string) ($line['sku'] ?? ''),
-                        'quantity' => (int) ($line['quantity'] ?? 0), 'total' => (string) ($line['total'] ?? '0'),
-                    ], $order['line_items'] ?? [])),
-                ];
+                $rows[] = $this->row($order);
             }
             if ($page >= max(1, (int) $response->header('X-WP-TotalPages'))) {
                 return $rows;
             }
         }
         throw new RuntimeException('Order table exceeds the safe collection limit.');
+    }
+
+    /** Allowlisted order row, shared by live reads, incremental polling and webhook refresh. */
+    public function row(array $order): array
+    {
+        $mapping = (array) (WooCommerceSettings::record()->settings['delivery_methods'] ?? []);
+        $store = rtrim((string) app(WooCommerceClient::class)->credentials()['url'], '/');
+        $stage = OrderStatuses::describe((string) ($order['status'] ?? ''))['key'];
+        $source = 'woocommerce';
+        // Only explicit sales-channel metadata is interpreted; attribution/referrers are not sales channels.
+        foreach ($order['meta_data'] ?? [] as $meta) {
+            if (in_array($meta['key'] ?? '', ['_order_source', 'order_source', '_marketplace', 'marketplace'], true)
+                && is_string($meta['value'] ?? null)
+                && preg_match('/^(woocommerce|rozetka|prom|epicentr)$/i', $meta['value'])) {
+                $source = strtolower($meta['value']);
+                break;
+            }
+        }
+        if (in_array(strtolower((string) ($order['created_via'] ?? '')), ['rozetka', 'prom', 'epicentr'], true)) {
+            $source = strtolower($order['created_via']);
+        }
+
+        return [...$this->summary($order),
+            'contact' => ['email' => (string) ($order['billing']['email'] ?? ''), 'phone' => (string) ($order['billing']['phone'] ?? '')],
+            'paymentMethod' => (string) ($order['payment_method_title'] ?? ''),
+            'shippingMethods' => array_values(array_map(fn ($line) => (string) ($line['method_title'] ?? ''), $order['shipping_lines'] ?? [])),
+            'paymentStatus' => OrderEvidence::wooPayment($order),
+            'source' => $source,
+            'carrier' => OrderDelivery::wooCarrier($order['shipping_lines'] ?? [], $mapping),
+            'deliveryStatus' => OrderDelivery::wooStatus($stage),
+            // Waybills are created in KeyCRM and are not stored on the WooCommerce order.
+            'trackingNumber' => null,
+            // HPOS order editor in the store's own admin; the CRM only links to it.
+            'adminUrl' => WooCommerceClient::validUrl($store) ? $store.'/wp-admin/admin.php?page=wc-orders&action=edit&id='.(int) ($order['id'] ?? 0) : null,
+            'products' => array_values(array_map(fn ($line) => [
+                'name' => (string) ($line['name'] ?? ''), 'sku' => (string) ($line['sku'] ?? ''),
+                'quantity' => (int) ($line['quantity'] ?? 0), 'total' => (string) ($line['total'] ?? '0'),
+            ], $order['line_items'] ?? [])),
+        ];
     }
 
     private function request(string $suffix, array $query, bool $allowMissing = false): Response

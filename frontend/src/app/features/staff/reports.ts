@@ -1,3 +1,4 @@
+import { DataQuality } from '../../shared/data-quality';
 import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -27,7 +28,7 @@ const shiftDate = (date: string, days: number): string => new Date(Date.parse(da
 // each figure compared with the range of the same length just before it.
 @Component({
   selector: 'crm-staff-reports',
-  imports: [Icon, SalesChart, CrmTable, ToneBadge],
+  imports: [DataQuality, Icon, SalesChart, CrmTable, ToneBadge],
   templateUrl: './reports.html',
   host: { class: 'block w-full' },
 })

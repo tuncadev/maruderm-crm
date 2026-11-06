@@ -157,3 +157,19 @@ Earlier dashboard refinement (owner request 2026-10-29): use the stock Tailwind 
 - New additive schema is `2026_11_05_132039_create_collaboration_tasks_tables`, applied locally only. Do not seed demo tasks or copy databases. No production release is authorized by local wiring.
 - Task mutations use row locking, versions and activity records; create/comment request keys protect retries. Frontend errors retain draft text. Refresh reloads the board and selected discussion; there is no live push or email delivery. Run the normal build and focused TaskCollaborationTest for access-control work; owner performs visual acceptance.
 - Implementation lessons: hydrate database-default fields with refresh() before presenting a newly created task (version must be 1, never null). Reload selected task details when refreshing a board, not only the summary list. Run Pint from backend or use its full path; a project-root vendor/bin/pint command failed without changing source.
+
+## Read-boundary hardening, 2026-11-06
+
+- The WordPress bridge adapter is branding-only, AI tools cannot edit files, customer identity/payment evidence is shared, and source snapshots/caches are account/instance scoped. Follow README's current architecture section; older scope descriptions above are historical.
+- Keep possible duplicates included and visibly labelled; automatic fiscal links are inferred/probable. The real Root audit exposes recorded staff event codes without metadata. No full SaaS tenant boundary or incremental warehouse exists yet.
+- Verification lesson: use explicit project-root paths for multi-file edits and backend working directories only for backend-relative commands. Two initial path-mismatched commands failed before writes; corrected paths and isolated checks completed the intended work.
+
+- Hardening build lesson: when adding origin/account identity to a row, update narrow Pick types and order-picker DTO mapping together. Angular caught the omitted optional origin field; corrected before the final build. Run Pint from backend with its actual vendor path.
+
+## Local order mirror preparation, 2026-11-06
+
+- OrderMirror and WooOrderSync implement opt-in encrypted CRM-only WooCommerce persistence. Other marketplaces keep their existing readers. Polling is Laravel everyTwoMinutes; dev runner starts schedule:work. Migration/import activation and new signing credentials require the separately recorded approvals. Read README for pending runtime state.
+- Tests force ORDER_SYNC_ENABLED=false by default and new sync tests enable it explicitly. HTTP fakes reject stray requests. A deliberate foreign-target guard test must restore database.default in finally before RefreshDatabase teardown; an initial fixture omitted that restoration and teardown attempted a blocked MySQL connection. No schema/data writes occurred. Restore test configuration even when expecting an exception.
+- Inspect optional HTTP query keys with null coalescing; reconciliation requests do not carry modified_after. Reuse one Http sequence for fail/retry scenarios instead of stacking wildcard fakes.
+
+- **2026-11-06, approved local mirror activation:** the MySQL session rejected epoch-day `1970-01-01 00:00:01` for the initial TIMESTAMP cursor. SQLite checks did not catch the timezone-boundary restriction; no orders were imported before the error. Use January 2 for the initial cursor and refresh the persisted sync state before saving an error marker, so rejected dirty cursor fields are not retried by the catch block. Check partial database state before resuming; preserve the existing approved schema and source scope.

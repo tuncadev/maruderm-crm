@@ -1,3 +1,4 @@
+import { DataQuality } from '../../shared/data-quality';
 import { Router } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { TaskData } from '../tasks/task-data';
@@ -64,7 +65,7 @@ const DESC_FIRST: readonly SortColumn[] = ['createdAt', 'itemCount', 'total'];
 // Live, read-only store and marketplace orders with filter chips, sortable headers, pagination and expandable order details.
 @Component({
   selector: 'crm-orders',
-  imports: [FormsModule, Icon, CrmTable, ToneBadge],
+  imports: [DataQuality, FormsModule, Icon, CrmTable, ToneBadge],
   templateUrl: './orders.html',
   host: { class: 'block w-full' },
 })
@@ -73,8 +74,8 @@ export class Orders {
   private readonly router = inject(Router);
   private readonly auth = inject(Auth);
   protected readonly taskCopy = computed(() => TRANSLATIONS[this.locale.language()].tasks);
-  protected createTask(order: Pick<OrderRow, 'id' | 'number' | 'source' | 'account'>): void {
-    this.taskPreview.orderDraft.set({ id: order.id, number: order.number, source: order.source, ...(order.account ? { account: order.account } : {}) });
+  protected createTask(order: Pick<OrderRow, 'id' | 'number' | 'source' | 'account' | 'origin'>): void {
+    this.taskPreview.orderDraft.set({ id: order.id, number: order.number, source: order.origin ?? order.source, ...(order.account ? { account: order.account } : {}) });
     void this.router.navigateByUrl(`${this.auth.isRoot() ? '/root' : '/dashboard'}/tasks/new`);
   }
 
@@ -118,6 +119,9 @@ export class Orders {
   protected readonly sort = signal<{ column: SortColumn; direction: 'asc' | 'desc' }>({ column: 'createdAt', direction: 'desc' });
   protected readonly copy = computed(() => TRANSLATIONS[this.locale.language()].atelier);
   protected readonly live = computed(() => TRANSLATIONS[this.locale.language()].administrator.liveOrders);
+  protected readonly quality = computed(() => TRANSLATIONS[this.locale.language()].common.dataQuality);
+  protected readonly snapshot = signal<import('../../shared/data-quality').ReadSnapshot | undefined>(undefined);
+  protected readonly fiscalComplete = signal(true);
   protected readonly rows = signal<OrderRow[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
@@ -128,7 +132,7 @@ export class Orders {
   protected readonly rozetkaMissing = signal(false);
   protected readonly missing = signal<string[]>([]);
   /** Details carry the list row's payment state, which the detail endpoints do not return. */
-  protected readonly selected = signal<(OrderDetails & Pick<OrderRow, 'paymentStatus' | 'account'>) | null>(null);
+  protected readonly selected = signal<(OrderDetails & Pick<OrderRow, 'paymentStatus' | 'account' | 'origin'>) | null>(null);
   protected readonly detailLoading = signal(false);
   protected readonly detailError = signal('');
   protected search = '';
@@ -271,12 +275,14 @@ export class Orders {
       this.statusOptions.set(data.statuses);
       if (data.counts) this.counts.set(data.counts);
       this.fiscalisation.set(!!data.fiscalisation);
+      this.snapshot.set(data.snapshot);
+      this.fiscalComplete.set(data.fiscalComplete !== false);
       this.promMissing.set(!!data.unavailableSources?.includes('prom'));
       this.rozetkaMissing.set(!!data.unavailableSources?.includes('rozetka'));
       this.missing.set(data.unavailableSources ?? []);
       void this.loadSms(data.orders, current);
     } catch (e) {
-      if (current === this.request) { this.rows.set([]); this.error.set(this.message(e)); }
+      if (current === this.request) { this.rows.set([]); this.snapshot.set(undefined); this.fiscalComplete.set(true); this.error.set(this.message(e)); }
     } finally {
       if (current === this.request) this.loading.set(false);
     }
@@ -299,7 +305,7 @@ export class Orders {
     }
   }
 
-  protected rowKey(order: OrderRow): string { return `${order.source}:${order.account ?? ''}:${order.id}`; }
+  protected rowKey(order: OrderRow): string { return `${order.origin ?? order.source}:${order.account ?? ''}:${order.id}`; }
 
   /** Owner request 2026-11-01: completed, paid orders without a found receipt can get one by hand. */
   protected canLinkFiscal(order: OrderRow): boolean {
@@ -367,7 +373,7 @@ export class Orders {
     try {
       // The list row's source brands the details even when a detail response omits it.
       const details = await firstValueFrom(this.api.get(order));
-      if (this.isOpen(order)) this.selected.set({ ...details, source: order.source, account: order.account, paymentStatus: order.paymentStatus });
+      if (this.isOpen(order)) this.selected.set({ ...details, source: order.source, origin: order.origin, account: order.account, paymentStatus: order.paymentStatus });
     } catch (e) {
       if (this.isOpen(order)) this.detailError.set(e instanceof HttpErrorResponse && e.status === 404 ? this.live().notFound : this.message(e));
     } finally {

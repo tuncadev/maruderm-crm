@@ -79,7 +79,7 @@ class KastaOrders implements MarketplaceOrders
             return [];
         }
 
-        return Cache::remember('kasta.orders.'.$item->revision, 60, fn (): array => $this->fetch($item));
+        return Cache::remember('kasta.orders.'.SourceIdentity::integration($item), 60, fn (): array => $this->fetch($item));
     }
 
     private function fetch(MarketplaceAccount $item): array

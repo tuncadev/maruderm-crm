@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Process;
 use Tests\TestCase;
 
 class AiChatTest extends TestCase
@@ -118,7 +119,7 @@ class AiChatTest extends TestCase
         Http::assertSent(fn (ClientRequest $request) => str_contains($request['system'], 'Fixture rules'));
     }
 
-    public function test_claude_edits_a_project_file_through_the_tool_loop(): void
+    public function test_model_requested_edits_are_denied_even_when_file_tools_are_enabled(): void
     {
         $this->actAs();
         $this->integration();
@@ -128,13 +129,13 @@ class AiChatTest extends TestCase
                 'input' => ['path' => 'app/Hello.php', 'old_text' => "'old'", 'new_text' => "'new'"]]], 'stop_reason' => 'tool_use'])
             ->push($this->claudeText('Updated app/Hello.php.'))]);
         $content = $this->post('/api/v1/ai-chat', $this->body())->assertOk()->streamedContent();
-        $this->assertStringContainsString('"type":"tool","name":"edit_file","path":"app\/Hello.php","ok":true', $content);
+        $this->assertStringContainsString('"type":"tool","name":"edit_file","path":"app\/Hello.php","ok":false', $content);
         $this->assertStringContainsString('Updated app\/Hello.php.', $content);
-        $this->assertStringContainsString("'new'", File::get($root.'/app/Hello.php'));
-        $this->assertDatabaseHas('staff_events', ['action' => 'ai_file_changed']);
+        $this->assertStringContainsString("'old'", File::get($root.'/app/Hello.php'));
+        $this->assertDatabaseMissing('staff_events', ['action' => 'ai_file_changed']);
         Http::assertSent(fn (ClientRequest $request) => count($request['messages']) === 3
             && $request['messages'][1]['content'][0]['type'] === 'thinking'
-            && $request['messages'][2]['content'][0]['tool_use_id'] === 'toolu_1' && $request['messages'][2]['content'][0]['is_error'] === false);
+            && $request['messages'][2]['content'][0]['tool_use_id'] === 'toolu_1' && $request['messages'][2]['content'][0]['is_error'] === true);
     }
 
     public function test_file_tools_cannot_leave_the_root_or_read_secrets(): void
@@ -147,10 +148,31 @@ class AiChatTest extends TestCase
         $this->assertFalse($workspace->run('write_file', ['path' => '/etc/../../outside.txt', 'content' => 'x'])['ok']);
         $this->assertStringNotContainsString('.env', $workspace->run('list_directory', ['path' => '.'])['output']);
         $this->assertStringNotContainsString('fixture-secret', $workspace->run('search', ['pattern' => 'APP_KEY', 'path' => '.'])['output']);
-        $this->assertTrue($workspace->run('write_file', ['path' => 'new/Note.txt', 'content' => 'hi'])['ok']);
-        $this->assertSame('hi', File::get($root.'/new/Note.txt'));
+        $this->assertFalse($workspace->run('write_file', ['path' => 'new/Note.txt', 'content' => 'hi'])['ok']);
+        $this->assertFileDoesNotExist($root.'/new/Note.txt');
+        File::ensureDirectoryExists($root.'/storage/logs');
+        File::put($root.'/storage/logs/application.log', 'fixture-secret');
+        $this->assertFalse($workspace->run('read_file', ['path' => 'storage/logs/application.log'])['ok']);
+        $this->assertStringNotContainsString('fixture-secret', $workspace->run('search', ['pattern' => 'fixture-secret', 'glob' => '*'])['output']);
         $this->assertStringContainsString("1\t<?php", $workspace->run('read_file', ['path' => 'app/Hello.php'])['output']);
         $this->assertFalse($workspace->run('edit_file', ['path' => 'app/Hello.php', 'old_text' => 'missing', 'new_text' => 'x'])['ok']);
+        $this->assertStringContainsString("echo 'old'", $workspace->run('search', ['pattern' => 'echo', 'path' => '.', 'glob' => '*.php'])['output']);
+        File::ensureDirectoryExists($root.'/backend/private');
+        File::put($root.'/backend/private/credentials.php', '<?php /* fixture-secret */');
+        $this->assertStringNotContainsString('fixture-secret', $workspace->run('search', ['pattern' => 'fixture-secret', 'path' => 'backend', 'glob' => '*.php'])['output']);
+        symlink($root.'/backend/private/credentials.php', $root.'/app/alias.php');
+        $this->assertFalse($workspace->run('read_file', ['path' => 'app/alias.php'])['ok']);
+
+    }
+
+    public function test_missing_search_dependency_reports_unavailability_without_exposing_process_errors(): void
+    {
+        $this->workspace();
+        Process::fake(['*' => Process::result(errorOutput: 'fixture-secret process failure', exitCode: 127)]);
+        $result = AiWorkspace::fromConfig()->run('search', ['pattern' => 'echo', 'glob' => '*.php']);
+        $this->assertFalse($result['ok']);
+        $this->assertSame('Error: Source search is unavailable.', $result['output']);
+        $this->assertFalse($result['changed']);
     }
 
     public function test_openai_runs_function_calls_through_the_responses_api(): void

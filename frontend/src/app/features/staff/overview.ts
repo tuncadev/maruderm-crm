@@ -1,3 +1,4 @@
+import { DataQuality } from '../../shared/data-quality';
 import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
@@ -47,7 +48,7 @@ const STATE_DOTS: Record<string, string> = { connected: 'bg-green-500', partial:
 // Screen options, as on a WordPress dashboard; the layout is a per-browser convenience kept in localStorage.
 @Component({
   selector: 'crm-staff-overview',
-  imports: [RouterLink, Icon, SalesChart, CrmTable, ToneBadge],
+  imports: [DataQuality, RouterLink, Icon, SalesChart, CrmTable, ToneBadge],
   templateUrl: './overview.html',
   host: { class: 'block w-full' },
 })

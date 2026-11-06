@@ -7,7 +7,7 @@ use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
-/** Read-only access to any WordPress/WooCommerce REST route through the ecommerce-crm-bridge mu-plugin. */
+/** Key-protected branding only; commerce uses the separately scoped WooCommerce read key. */
 class WordPressBridge
 {
     public const MIN_KEY_LENGTH = 32;
@@ -38,6 +38,9 @@ class WordPressBridge
     /** GET a REST route, e.g. `/ecommerce-crm/v1/site` or `/wp/v2/pages`. */
     public function get(string $route, array $query = []): array
     {
+        if ($route !== '/ecommerce-crm/v1/site' || $query !== []) {
+            throw new RuntimeException('WordPress bridge route is not allowed.');
+        }
         ['url' => $url, 'key' => $key] = $this->credentials();
         if (! $this->configured()) {
             throw new RuntimeException('WordPress bridge is not configured.');

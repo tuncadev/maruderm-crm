@@ -3,6 +3,7 @@
 namespace App;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
@@ -12,6 +13,19 @@ use Throwable;
  */
 class OrderSources
 {
+    private array $snapshot = [];
+
+    public function metadata(): array
+    {
+        if (app(OrderMirror::class)->enabled()) {
+            $sync = app(OrderMirror::class)->metadata();
+
+            return [...$this->snapshot, 'complete' => ($this->snapshot['complete'] ?? false) && $sync['complete'], 'woocommerce' => $sync];
+        }
+
+        return $this->snapshot;
+    }
+
     public function __construct(private WooCommerceOrders $store, private PromOrders $prom, private RozetkaOrders $rozetka,
         private EvaOrders $eva, private KastaOrders $kasta) {}
 
@@ -30,24 +44,33 @@ class OrderSources
     /** Changes whenever the store or any marketplace account changes, for cache keys. */
     public function identity(): string
     {
-        return hash('sha256', implode('|', [(string) config('services.woocommerce.url'), (string) config('services.woocommerce.key'),
+        return hash('sha256', implode('|', [SourceIdentity::instance(), app(WooCommerceClient::class)->identity(),
+            app(OrderMirror::class)->enabled() ? (string) app(OrderMirror::class)->metadata()['revision'] : 'live',
             ...array_map(fn (MarketplaceOrders $reader): string => $reader->identity(), $this->marketplaces())]));
     }
 
     /** @return array{0: array, 1: string[]} table rows; the store is required, an unreachable marketplace is reported instead. */
     public function tableRows(string $search = ''): array
     {
-        $rows = $this->store->tableRows($search);
-        $unavailable = [];
-        foreach ($this->active() as $source => $reader) {
-            try {
-                $rows = [...$rows, ...$reader->tableRows($search)];
-            } catch (Throwable) {
-                $unavailable[] = $source;
+        $snapshot = Cache::remember('orders.snapshot.'.$this->identity().'.'.hash('sha256', $search), 30, function () use ($search): array {
+            $rows = array_map(fn (array $row): array => [...$row, 'origin' => 'woocommerce'], $this->store->tableRows($search));
+            $unavailable = [];
+            foreach ($this->active() as $source => $reader) {
+                try {
+                    $rows = [...$rows, ...array_map(fn (array $row): array => [...$row, 'origin' => $source], $reader->tableRows($search))];
+                } catch (Throwable) {
+                    $unavailable[] = $source;
+                }
             }
-        }
+            $rows = OrderDuplicates::annotate($rows);
 
-        return [$rows, $unavailable];
+            return ['rows' => $rows, 'unavailable' => $unavailable, 'assembledAt' => now()->toIso8601String()];
+        });
+        $this->snapshot = ['complete' => $snapshot['unavailable'] === [], 'assembledAt' => $snapshot['assembledAt'], 'cacheSeconds' => 30,
+            'duplicateCandidates' => count(array_unique(array_filter(array_column($snapshot['rows'], 'duplicateCandidate')))),
+            'totalsIncludeCandidates' => true];
+
+        return [$snapshot['rows'], $snapshot['unavailable']];
     }
 
     /** @return array{0: array, 1: string[]} overview rows of every configured marketplace (the store's are read separately) */

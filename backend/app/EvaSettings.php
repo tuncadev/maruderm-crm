@@ -58,7 +58,7 @@ class EvaSettings extends KeyMarketplace
     /** Authorized GET for read-only callers; the access token is cached encrypted for the account revision. */
     public function get(MarketplaceAccount $item, string $path, array $query = []): array
     {
-        $key = 'eva.token.'.$item->revision;
+        $key = 'eva.token.'.SourceIdentity::integration($item);
         $cached = Cache::get($key);
         if (is_string($cached)) {
             try {

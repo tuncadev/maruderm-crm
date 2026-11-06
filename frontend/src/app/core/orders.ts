@@ -1,3 +1,4 @@
+import type { ReadSnapshot } from '../shared/data-quality';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
@@ -13,6 +14,8 @@ export interface OrderSummary {
 export type SmsState = 'not_connected' | 'unknown' | 'no_record' | 'queued' | 'sent' | 'delivered' | 'failed';
 export interface SmsStatus { state: SmsState; count: number; counts: Partial<Record<SmsState, number>>; }
 export interface OrderRow extends OrderSummary {
+  origin?: string; duplicateCandidate?: string;
+  fiscalConfidence?: 'unknown' | 'inferred' | 'confirmed';
   sms?: SmsStatus;
   paymentMethod: string; shippingMethods: string[]; paymentStatus: 'paid' | 'refunded' | 'unrecorded'; source: string; account?: number;
   carrier: string; deliveryStatus: string | null; trackingNumber: string | null; adminUrl: string | null;
@@ -31,7 +34,7 @@ export interface OrderDetails extends OrderSummary {
 export interface OrderStep { key: 'received' | 'payment' | 'ttn' | 'delivering' | 'delivered'; state: string | null; done: boolean; at: string | null; detail: string | null; }
 /** Orders per filter value among the search results, keyed by row field. */
 export interface OrderCounts { statusKey: Record<string, number>; source: Record<string, number>; carrier: Record<string, number>; paymentStatus: Record<string, number>; fiscal?: Record<string, number>; }
-export interface OrderPage { orders: OrderRow[]; statuses: StatusOption[]; counts?: OrderCounts; page: number; perPage: number; total: number; lastPage: number; unavailableSources?: string[]; fiscalisation?: boolean; }
+export interface OrderPage { snapshot?: ReadSnapshot; fiscalComplete?: boolean; orders: OrderRow[]; statuses: StatusOption[]; counts?: OrderCounts; page: number; perPage: number; total: number; lastPage: number; unavailableSources?: string[]; fiscalisation?: boolean; }
 export interface OverviewGroup {
   currency: string; orderCount: number; orderValue: string; averageValue: string; paidCount: number;
   awaitingPayment: number; readyToShip: number; failed: number;
@@ -55,13 +58,13 @@ export class OrdersApi {
     return this.http.get<{ items: SourceStatus[] }>(`${this.base}/sources`).pipe(catchError(error => this.fail(error)));
   }
 
-  smsStatuses(orders: readonly Pick<OrderRow, 'id' | 'source' | 'account'>[]) {
+  smsStatuses(orders: readonly Pick<OrderRow, 'id' | 'source' | 'account' | 'origin'>[]) {
     let params = new HttpParams();
     orders.forEach((order, index) => {
-      params = params.set(`orders[${index}][source]`, order.source).set(`orders[${index}][id]`, String(order.id));
+      params = params.set(`orders[${index}][source]`, order.origin ?? order.source).set(`orders[${index}][id]`, String(order.id));
       if (order.account) params = params.set(`orders[${index}][account]`, order.account);
     });
-    return this.http.get<{ items: (Pick<OrderRow, 'id' | 'source' | 'account'> & { sms: SmsStatus })[] }>(`${this.base}/sms-status`, { params })
+    return this.http.get<{ items: (Pick<OrderRow, 'id' | 'source' | 'account' | 'origin'> & { sms: SmsStatus })[] }>(`${this.base}/sms-status`, { params })
       .pipe(catchError(error => this.fail(error)));
   }
 
@@ -74,22 +77,23 @@ export class OrdersApi {
     return this.http.get<OrderPage>(this.base, { params }).pipe(catchError(error => this.fail(error)));
   }
 
-  get(order: Pick<OrderRow, 'id' | 'source' | 'account'>) {
-    const path = order.source === 'prom' && order.account ? `prom/${order.account}/${order.id}`
-      : order.source === 'rozetka' || order.source === 'eva' || order.source === 'kasta' ? `${order.source}/${encodeURIComponent(String(order.id))}` : `${order.id}`;
+  get(order: Pick<OrderRow, 'id' | 'source' | 'account' | 'origin'>) {
+    const source = order.origin ?? order.source;
+    const path = source === 'prom' && order.account ? `prom/${order.account}/${order.id}`
+      : source === 'rozetka' || source === 'eva' || source === 'kasta' ? `${source}/${encodeURIComponent(String(order.id))}` : `${order.id}`;
     return this.http.get<OrderDetails>(`${this.base}/${path}`).pipe(catchError(error => this.fail(error)));
   }
 
   /** Attaches a Checkbox receipt by its fiscal code to an order the automatic match missed (CRM data only). */
-  linkFiscal(order: Pick<OrderRow, 'id' | 'source' | 'account'>, fiscalCode: string) {
+  linkFiscal(order: Pick<OrderRow, 'id' | 'source' | 'account' | 'origin'>, fiscalCode: string) {
     return this.http.put<Pick<OrderRow, 'fiscal' | 'fiscalCode' | 'fiscalDate' | 'fiscalManual'>>(`${this.base}/fiscal-link`, { ...this.orderRef(order), fiscal_code: fiscalCode })
       .pipe(catchError(error => this.fail(error)));
   }
-  unlinkFiscal(order: Pick<OrderRow, 'id' | 'source' | 'account'>) {
+  unlinkFiscal(order: Pick<OrderRow, 'id' | 'source' | 'account' | 'origin'>) {
     return this.http.delete(`${this.base}/fiscal-link`, { body: this.orderRef(order) }).pipe(catchError(error => this.fail(error)));
   }
-  private orderRef(order: Pick<OrderRow, 'id' | 'source' | 'account'>) {
-    return { source: order.source, order_id: String(order.id), ...(order.account ? { account: order.account } : {}) };
+  private orderRef(order: Pick<OrderRow, 'id' | 'source' | 'account' | 'origin'>) {
+    return { source: order.origin ?? order.source, order_id: String(order.id), ...(order.account ? { account: order.account } : {}) };
   }
 
   insights(period: 'week' | 'month', currency: string) {
@@ -123,6 +127,7 @@ export type OverviewPeriod = 'week' | 'month';
 // Per-screen loader for the live overview: one currency group at a time, newest request wins.
 /** Extra overview figures from GET /orders/insights; money values are 4-decimal strings in `currency`. */
 export interface OrderInsights {
+  snapshot?: ReadSnapshot;
   currency: string;
   current: { count: number; value: string }; previous: { count: number; value: string };
   sources: { source: string; count: number; value: string }[];
@@ -138,6 +143,7 @@ export interface OrderInsights {
 /** Administrator Reports from GET /orders/report; money values are 4-decimal strings in `currency`. */
 export interface ReportTotals { orders: number; sales: number; value: string; average: string; items: number; paid: number; lost: number; }
 export interface OrderReport {
+  snapshot?: ReadSnapshot;
   from: string; until: string; days: number; previousFrom: string; previousUntil: string; timezone: string; updatedAt: string;
   currency: string; currencies: string[]; current: ReportTotals; previous: ReportTotals;
   daily: { date: string; value: string; previous: string }[];

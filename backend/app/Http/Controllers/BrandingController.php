@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\SourceIdentity;
 use App\WooCommerceClient;
 use App\WordPressBridge;
 use Illuminate\Http\JsonResponse;
@@ -31,7 +32,7 @@ class BrandingController extends Controller
         }
 
         try {
-            $branding = Cache::remember('wordpress.branding.'.sha1(json_encode([array_keys($sources), $legacy, $store])), 60, function () use ($sources): array {
+            $branding = Cache::remember('wordpress.branding.'.sha1(json_encode([SourceIdentity::instance(), array_keys($sources), $legacy, $store])), 60, function () use ($sources): array {
                 foreach ($sources as $source) {
                     try {
                         $data = $source();

@@ -13,6 +13,11 @@ class OrderRows
         return $this->sources->tableRows('');
     }
 
+    public function metadata(): array
+    {
+        return $this->sources->metadata();
+    }
+
     /** Changes whenever a connected store or marketplace account changes, for cache keys. */
     public function identity(): string
     {

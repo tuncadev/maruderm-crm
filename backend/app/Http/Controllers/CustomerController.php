@@ -20,7 +20,7 @@ class CustomerController extends Controller
             'per_page' => ['sometimes', 'integer', Rule::in([10, 20, 50, 100])],
             'search' => ['nullable', 'string', 'max:100'],
             'segment' => ['nullable', Rule::in(CustomerDirectory::SEGMENTS)],
-            'source' => ['nullable', Rule::in(['woocommerce', 'prom', 'rozetka', 'epicentr'])],
+            'source' => ['nullable', Rule::in(['woocommerce', 'prom', 'rozetka', 'epicentr', 'eva', 'kasta'])],
             'sort' => ['sometimes', Rule::in(CustomerDirectory::SORTS)],
             'direction' => ['sometimes', Rule::in(['asc', 'desc'])],
             'currency' => ['sometimes', 'regex:/^[A-Z]{3}$/'],

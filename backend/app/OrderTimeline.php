@@ -19,8 +19,8 @@ class OrderTimeline
     public function woocommerce(array $order, string $statusKey, string $paymentType): array
     {
         $paid = $this->date($order['date_paid_gmt'] ?? null, true);
-        // A completed cash-on-delivery or bank-transfer order was paid, even without a payment date.
-        $settled = $paid === null && $statusKey === 'completed' && self::settlesOnCompletion($paymentType);
+        // Use the same recorded-stage and owner-approved settlement evidence as list/report/Overview.
+        $settled = $paid === null && OrderEvidence::wooPayment($order) === 'paid';
         $codAt = $settled && $paymentType === 'cash_on_delivery' ? 'collected' : null;
         $shipped = in_array($statusKey, ['shipment-created', 'ready-to-send', 'in-transit', 'completed'], true);
 
