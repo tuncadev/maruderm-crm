@@ -17,6 +17,10 @@ runs:
     - name: Install and configure test environment
       shell: bash
       run: |
+        if ! command -v rg >/dev/null 2>&1; then
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ripgrep
+        fi
         composer install --working-dir=backend --no-interaction --prefer-dist
         cp backend/.env.example backend/.env
         php backend/artisan key:generate --quiet

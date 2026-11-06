@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Process;
 use Tests\TestCase;
 
 class AiChatTest extends TestCase
@@ -162,6 +163,16 @@ class AiChatTest extends TestCase
         symlink($root.'/backend/private/credentials.php', $root.'/app/alias.php');
         $this->assertFalse($workspace->run('read_file', ['path' => 'app/alias.php'])['ok']);
 
+    }
+
+    public function test_missing_search_dependency_reports_unavailability_without_exposing_process_errors(): void
+    {
+        $this->workspace();
+        Process::fake(['*' => Process::result(errorOutput: 'fixture-secret process failure', exitCode: 127)]);
+        $result = AiWorkspace::fromConfig()->run('search', ['pattern' => 'echo', 'glob' => '*.php']);
+        $this->assertFalse($result['ok']);
+        $this->assertSame('Error: Source search is unavailable.', $result['output']);
+        $this->assertFalse($result['changed']);
     }
 
     public function test_openai_runs_function_calls_through_the_responses_api(): void

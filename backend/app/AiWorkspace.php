@@ -156,6 +156,9 @@ class AiWorkspace
             return 'No matches.';
         }
         $result = Process::path($this->root)->timeout(20)->run([...$command, '--', $pattern, ...$targets]);
+        if (! in_array($result->exitCode(), [0, 1], true)) {
+            throw new AiWorkspaceException('Source search is unavailable.');
+        }
         $lines = array_slice(preg_split('/\R/', trim($result->output())) ?: [], 0, 200);
         $lines = array_map(fn (string $line) => Str::after($line, $this->root.'/'), $lines);
 
