@@ -13,4 +13,11 @@ class WordPressBridgeTest extends TestCase
         $process->mustRun();
         $this->assertStringContainsString('Branding-only bridge policy passed.', $process->getOutput());
     }
+
+    public function test_order_webhook_registration_never_bypasses_url_safety_or_mutates_on_a_dry_run(): void
+    {
+        $process = new Process([PHP_BINARY, __DIR__.'/../Fixtures/wordpress-order-webhooks.php']);
+        $process->mustRun();
+        $this->assertStringContainsString('Webhook registration dry-run and URL-safety guards passed.', $process->getOutput());
+    }
 }

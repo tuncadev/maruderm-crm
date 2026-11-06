@@ -100,3 +100,10 @@ Use Tailwind's default theme, palette, spacing, typography, breakpoints and Pref
 - Preserve SourceIdentity account/instance cache boundaries, shared CustomerIdentity/OrderEvidence rules, snapshot completeness and duplicate review flags. Never silently remove duplicate candidates or claim heuristic fiscal links are confirmed.
 - Root audit is live `staff_events` data, not the old sample screen. It excludes metadata; task events stay in task histories.
 - Fixed deployment isolation is preparatory, not multi-tenant authorization. No migrations or production publication were authorized by this local hardening task.
+
+## WooCommerce persistence request (2026-11-06)
+
+- Owner requested local CRM-owned order persistence, polling every two minutes and a subsequent WordPress webhook; commit without push. `ORDER_SYNC_ENABLED` remains opt-in until the exact additive schema/import plan is approved. Other marketplaces remain their previous readers in this first phase.
+- Use OrderMirror/WooOrderSync for canonical WooCommerce order copies. Never connect to a WordPress database from the CRM runtime, write source orders or grant new access. Webhook registration itself is separately approved WordPress metadata work.
+- Keep source version guards, resumable windows, retry receipts, scope isolation and visible watermark/backfill/stale state. Do not trust unsigned topic headers as deletion authority.
+- New signing credentials require per-action approval. WordPress currently rejects the private local callback; do not bypass URL/TLS protections or describe the webhook as active before registration and read-back succeed.

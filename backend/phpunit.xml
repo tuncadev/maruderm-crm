@@ -18,6 +18,8 @@
         </include>
     </source>
     <php>
+        <env force="true" name="ORDER_SYNC_ENABLED" value="false"/>
+        <env force="true" name="WOOCOMMERCE_ORDER_WEBHOOK_SECRET" value=""/>
         <env force="true" name="APP_ENV" value="testing"/>
         <env force="true" name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env force="true" name="BCRYPT_ROUNDS" value="4"/>

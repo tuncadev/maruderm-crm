@@ -14,11 +14,13 @@
   "loadingRequests": "Loading…",
   "dataQuality": {
     "fetched": "Snapshot assembled:",
-    "incomplete": "Some sources are unavailable. Figures are incomplete.",
+    "incomplete": "Data is incomplete; a source or initial import is not ready.",
     "duplicates": "{count} possible duplicate groups need review. Totals still include these orders.",
     "fiscalIncomplete": "Receipt data is incomplete or unavailable; unmatched orders remain unknown.",
     "inferred": "Inferred match",
     "confirmed": "Confirmed manual link",
-    "duplicate": "Possible duplicate"
+    "duplicate": "Possible duplicate",
+    "synced": "WooCommerce changes checked through:",
+    "stale": "WooCommerce synchronization is behind or has not completed its initial import."
   }
 }

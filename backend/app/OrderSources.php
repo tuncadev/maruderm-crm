@@ -17,6 +17,12 @@ class OrderSources
 
     public function metadata(): array
     {
+        if (app(OrderMirror::class)->enabled()) {
+            $sync = app(OrderMirror::class)->metadata();
+
+            return [...$this->snapshot, 'complete' => ($this->snapshot['complete'] ?? false) && $sync['complete'], 'woocommerce' => $sync];
+        }
+
         return $this->snapshot;
     }
 
@@ -39,6 +45,7 @@ class OrderSources
     public function identity(): string
     {
         return hash('sha256', implode('|', [SourceIdentity::instance(), app(WooCommerceClient::class)->identity(),
+            app(OrderMirror::class)->enabled() ? (string) app(OrderMirror::class)->metadata()['revision'] : 'live',
             ...array_map(fn (MarketplaceOrders $reader): string => $reader->identity(), $this->marketplaces())]));
     }
 

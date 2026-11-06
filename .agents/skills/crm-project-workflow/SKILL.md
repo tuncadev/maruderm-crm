@@ -165,3 +165,9 @@ Earlier dashboard refinement (owner request 2026-10-29): use the stock Tailwind 
 - Verification lesson: use explicit project-root paths for multi-file edits and backend working directories only for backend-relative commands. Two initial path-mismatched commands failed before writes; corrected paths and isolated checks completed the intended work.
 
 - Hardening build lesson: when adding origin/account identity to a row, update narrow Pick types and order-picker DTO mapping together. Angular caught the omitted optional origin field; corrected before the final build. Run Pint from backend with its actual vendor path.
+
+## Local order mirror preparation, 2026-11-06
+
+- OrderMirror and WooOrderSync implement opt-in encrypted CRM-only WooCommerce persistence. Other marketplaces keep their existing readers. Polling is Laravel everyTwoMinutes; dev runner starts schedule:work. Migration/import activation and new signing credentials require the separately recorded approvals. Read README for pending runtime state.
+- Tests force ORDER_SYNC_ENABLED=false by default and new sync tests enable it explicitly. HTTP fakes reject stray requests. A deliberate foreign-target guard test must restore database.default in finally before RefreshDatabase teardown; an initial fixture omitted that restoration and teardown attempted a blocked MySQL connection. No schema/data writes occurred. Restore test configuration even when expecting an exception.
+- Inspect optional HTTP query keys with null coalescing; reconciliation requests do not carry modified_after. Reuse one Http sequence for fail/retry scenarios instead of stacking wildcard fakes.

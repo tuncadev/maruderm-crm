@@ -14,11 +14,13 @@
   "loadingRequests": "Yükleniyor…",
   "dataQuality": {
     "fetched": "Veri özeti oluşturuldu:",
-    "incomplete": "Bazı kaynaklara erişilemiyor. Rakamlar eksik.",
+    "incomplete": "Veriler eksik; bir kaynak veya ilk aktarım henüz hazır değil.",
     "duplicates": "{count} olası mükerrer grup incelenmeli. Toplamlar bu siparişleri hâlâ içeriyor.",
     "fiscalIncomplete": "Fiş verileri eksik veya erişilemiyor; eşleşmeyen siparişlerin durumu bilinmiyor.",
     "inferred": "Tahmini eşleşme",
     "confirmed": "Onaylı manuel bağlantı",
-    "duplicate": "Olası mükerrer"
+    "duplicate": "Olası mükerrer",
+    "synced": "WooCommerce değişikliklerinin kontrol zamanı:",
+    "stale": "WooCommerce eşitlemesi gecikiyor veya ilk aktarım henüz tamamlanmadı."
   }
 }

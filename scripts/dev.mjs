@@ -41,6 +41,7 @@ function start(command, args, cwd, extraEnv = {}) {
 }
 
 start('php', ['artisan', 'serve', '--host=127.0.0.1', `--port=${backendPort}`, '--tries=1', '--no-reload'], 'backend');
+start('php', ['artisan', 'schedule:work', '--no-interaction'], 'backend');
 start(process.execPath, ['../scripts/frontend-dev.mjs', '--host=127.0.0.1', `--port=${frontendPort}`, '--proxy-config=proxy.conf.cjs'], 'frontend', { NG_CLI_ANALYTICS: 'false' });
 
 process.on('SIGINT', () => stop(0));
