@@ -211,4 +211,33 @@ class WooOrderSyncTest extends TestCase
         $this->assertCount(1, $mirror->rows());
         $this->assertNull(CommerceWebhookEvent::first()->processed_at);
     }
+
+    public function test_initial_cursor_avoids_the_mysql_timezone_epoch_boundary(): void
+    {
+        $this->collection([$this->order()]);
+        app(WooOrderSync::class)->run(1, 0);
+        Http::assertSent(fn ($request): bool => ($request['modified_after'] ?? null) === '1970-01-02T00:00:00');
+    }
+
+    public function test_a_failed_cursor_save_does_not_leak_dirty_values_into_error_recovery(): void
+    {
+        $mirror = app(OrderMirror::class);
+        $mirror->state();
+        $reject = true;
+        CommerceSyncState::saving(function (CommerceSyncState $state) use (&$reject): void {
+            if ($reject && $state->isDirty('window_start')) {
+                $reject = false;
+                throw new \RuntimeException('fixture_cursor_rejected');
+            }
+        });
+        try {
+            $this->assertSame('failed', app(WooOrderSync::class)->run()['status']);
+            $state = CommerceSyncState::first();
+            $this->assertNull($state->window_start);
+            $this->assertSame('upstream_unavailable', $state->last_error);
+            Http::assertNothingSent();
+        } finally {
+            CommerceSyncState::flushEventListeners();
+        }
+    }
 }

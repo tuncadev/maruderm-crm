@@ -41,6 +41,8 @@ class WooOrderSync
 
             return ['status' => $state->last_error ? 'retrying' : 'ok', ...$this->mirror->metadata()];
         } catch (Throwable) {
+            // Discard a rejected cursor assignment before persisting the retry marker.
+            $state->refresh();
             $state->forceFill(['last_error' => 'upstream_unavailable', 'revision' => $state->revision + 1])->save();
 
             return ['status' => 'failed', 'error' => 'upstream_unavailable'];
@@ -52,7 +54,7 @@ class WooOrderSync
     private function poll(CommerceSyncState $state, int $pages, float $deadline): void
     {
         if (! $state->window_end) {
-            $state->forceFill(['window_start' => $state->watermark?->subMinutes(2) ?? CarbonImmutable::parse('1970-01-01T00:00:01', 'UTC'),
+            $state->forceFill(['window_start' => $state->watermark?->subMinutes(2) ?? CarbonImmutable::parse('1970-01-02T00:00:00', 'UTC'),
                 'window_end' => CarbonImmutable::now('UTC')->subSeconds(5), 'next_page' => 1, 'digest' => '', 'previous_digest' => null])->save();
         }
         for ($batch = 0; $batch < $pages && microtime(true) < $deadline - 16; $batch++) {

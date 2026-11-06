@@ -32,7 +32,7 @@ class PlanWooOrderSync extends Command
             $plan = ['database' => 'maruderm_crm', 'store' => rtrim($client->credentials()['url'], '/'), 'scope' => $mirror->scope(),
                 'migration' => $migration, 'migration_sha256' => hash_file('sha256', database_path('migrations/'.$migration)),
                 'tables' => $tables, 'existing_tables' => $existing, 'source_order_count' => $count, 'poll_minutes' => 2,
-                'deletions' => 0, 'external_order_writes' => 0, 'webhook_url' => 'https://crm.maruderm.local/api/v1/webhooks/woocommerce/orders',
+                'deletions' => 0, 'external_order_writes' => 0, 'webhook_url' => rtrim((string) config('order-sync.backend_url'), '/').'/api/v1/webhooks/woocommerce/orders',
                 'webhook_topics' => ['order.created', 'order.updated', 'order.deleted', 'order.restored']];
             $encoded = json_encode($plan, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
             $code = 'SYNC-'.strtoupper(substr(hash('sha256', $encoded), 0, 10));

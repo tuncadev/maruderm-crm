@@ -1,8 +1,8 @@
 # Maruderm CRM
 
-## Local WooCommerce order mirror (prepared 2026-11-06)
+## Local WooCommerce order mirror (local activation approved 2026-11-06)
 
-The new local rollout is controlled by `ORDER_SYNC_ENABLED=false` by default. Disabled deployments retain the previous API reader. After approved activation, WooCommerce order lists/details, Customers, Reports and Overview read encrypted normalized copies in the CRM's own MySQL database. Catalog and other marketplace readers keep their existing behavior. No store order, customer, product, payment or stock write is introduced.
+The rollout is controlled by `ORDER_SYNC_ENABLED=false` by default; the approved local private environment now enables it. Disabled deployments retain the previous API reader. After approved activation, WooCommerce order lists/details, Customers, Reports and Overview read encrypted normalized copies in the CRM's own MySQL database. Catalog and other marketplace readers keep their existing behavior. No store order, customer, product, payment or stock write is introduced.
 
 Three additive tables store order copies, per-connection synchronization cursors and durable webhook wake-ups. `OrderMirror::assertDatabase` permits only local MySQL `maruderm_crm` (or in-memory test SQLite); production setup requires a separately reviewed target. Stored records are keyed by instance/effective connection scope plus WooCommerce ID. Credentials changing starts a new scope/backfill and immediately hides older scopes. Nothing is automatically hard-deleted, including old connection scopes or event receipts. Existing `APP_KEY` protects encrypted order/contact/address data.
 
@@ -16,7 +16,11 @@ Activation order: run `php artisan crm:plan-order-sync`, review `tmp/order-sync/
 
 Webhook registration is a separate per-action approval: four native topics (created/updated/deleted/restored), one CRM endpoint, the existing local administrator and a new private shared signing secret. `integrations/wordpress/register-order-webhooks.php` defaults to a read-only plan and requires its exact approval code plus the secret over stdin for apply. It never creates an API key or changes grants. It creates paused webhooks first, checks the endpoint before activating and refuses to overwrite conflicting registrations. The local WordPress URL-safety check currently rejects `crm.maruderm.local`; registration must remain blocked until a public reachable endpoint or an explicitly approved narrow local exception is available. TLS/URL safeguards are never disabled automatically.
 
-At preparation time: the source preflight counted nine local WooCommerce orders; no mirror schema/import, signing secret or webhook registration has been applied. The SQL dry run passed. Production remains untouched.
+The owner approved `SYNC-7CFFB9F787`. The unchanged plan and source scope were rechecked, the exact additive migration was applied to local `maruderm_crm`, and all nine normalized order/detail copies matched the read-only preflight hashes. Payloads are encrypted, source versions/counts and existing staff/settings/task counts are unchanged. Initial backfill completed without stale/error state. The existing local service was restarted to start its two-minute Laravel scheduler. No signing secret, webhook registration, grant change, push or production operation was performed.
+
+Private backend environment origins are explicit: `CRM_BACKEND_URL_LOCAL=https://crm.maruderm.local` and `CRM_BACKEND_URL_PRODUCTION=https://crm.maruderm.com.ua` (production reference from the deployment configuration, not a production modification). `order-sync.backend_url` selects by APP_ENV, with optional `CRM_BACKEND_URL` override. The selected local callback remains local. `WOOCOMMERCE_ORDER_WEBHOOK_SECRET` is an empty placeholder pending specific credential approval; existing read-only WooCommerce credentials remain unchanged. These are CRM API/callback origins, not guessed WordPress production store URLs.
+
+Activation uncovered a MySQL TIMESTAMP/timezone boundary rejected on epoch day, which SQLite did not reproduce. The failed attempt stored no orders and left only the initial sync-state row. The initial cursor now begins January 2, 1970, and error handling refreshes persisted state before writing an error marker. The approved nine-order source, migration and target did not change; the corrected import and full read-back succeeded. Private receipts are under `tmp/order-sync/activation/`.
 
 
 ## Current architecture and read boundaries (2026-11-06)
