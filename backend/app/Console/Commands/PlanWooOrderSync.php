@@ -12,7 +12,7 @@ class PlanWooOrderSync extends Command
 {
     protected $signature = 'crm:plan-order-sync';
 
-    protected $description = 'Read-only target/source preflight and reviewable local activation plan';
+    protected $description = 'Read-only target/source preflight and reviewable environment-specific activation plan';
 
     public function handle(WooCommerceClient $client, OrderMirror $mirror): int
     {
@@ -29,19 +29,22 @@ class PlanWooOrderSync extends Command
             if ($count === false || $count < 0) {
                 throw new \RuntimeException('Source count unavailable.');
             }
-            $plan = ['database' => 'maruderm_crm', 'store' => rtrim($client->credentials()['url'], '/'), 'scope' => $mirror->scope(),
+            $database = config('database.connections.mysql.database');
+            $environment = app()->environment();
+            $plan = ['environment' => $environment, 'database' => $database, 'store' => rtrim($client->credentials()['url'], '/'), 'scope' => $mirror->scope(),
                 'migration' => $migration, 'migration_sha256' => hash_file('sha256', database_path('migrations/'.$migration)),
                 'tables' => $tables, 'existing_tables' => $existing, 'source_order_count' => $count, 'poll_minutes' => 2,
                 'deletions' => 0, 'external_order_writes' => 0, 'webhook_url' => rtrim((string) config('order-sync.backend_url'), '/').'/api/v1/webhooks/woocommerce/orders',
                 'webhook_topics' => ['order.created', 'order.updated', 'order.deleted', 'order.restored']];
             $encoded = json_encode($plan, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
             $code = 'SYNC-'.strtoupper(substr(hash('sha256', $encoded), 0, 10));
-            $folder = dirname(base_path()).'/tmp/order-sync';
+            $relative = 'tmp/order-sync'.($environment === 'production' ? '/production' : '');
+            $folder = dirname(base_path()).'/'.$relative;
             if (! is_dir($folder)) {
                 mkdir($folder, 0700, true);
             }
             chmod($folder, 0700);
-            foreach (['plan.json' => $encoded, 'REPORT.md' => "Local activation plan $code\n\nDatabase: maruderm_crm\nSource orders at preflight: $count\nThree new tables; no existing row or schema deletion.\nPolling: every two minutes. Only CRM order copies are written.\nWordPress webhook registration and a new shared secret require separate approval.\n",
+            foreach (['plan.json' => $encoded, 'REPORT.md' => "Activation plan $code\n\nEnvironment: $environment\nDatabase: $database\nSource orders at preflight: $count\nThree new tables; no existing row or schema deletion.\nPolling: every two minutes. Only CRM order copies are written.\nWordPress webhook registration and a new shared secret require separate approval.\n",
                 'changes.csv' => "target,action\ncommerce_orders,create\ncommerce_sync_states,create\ncommerce_webhook_events,create\n"] as $name => $content) {
                 $path = $folder.'/'.$name;
                 touch($path);
@@ -49,7 +52,7 @@ class PlanWooOrderSync extends Command
                 file_put_contents($path, $content);
             }
             $this->line(json_encode(['confirmation' => $code, 'database' => $plan['database'], 'source_orders' => $count,
-                'tables' => $tables, 'poll_minutes' => 2, 'plan' => 'tmp/order-sync/plan.json']));
+                'tables' => $tables, 'poll_minutes' => 2, 'plan' => $relative.'/plan.json']));
 
             return self::SUCCESS;
         } catch (Throwable) {

@@ -21,9 +21,10 @@ class OrderMirror
         if (app()->environment('testing') && $driver === 'sqlite' && $database === ':memory:') {
             return;
         }
-        if ($driver !== 'mysql' || $database !== config('order-sync.database') || $database !== 'maruderm_crm'
-            || config('database.connections.mysql.url') || ! app()->environment('local')) {
-            throw new RuntimeException('Order synchronization requires the verified local CRM database.');
+        $expected = ['local' => 'maruderm_crm', 'production' => 'citymody_crm'][app()->environment()] ?? null;
+        if ($expected === null || $driver !== 'mysql' || $database !== $expected
+            || $database !== config('order-sync.database') || config('database.connections.mysql.url')) {
+            throw new RuntimeException('Order synchronization requires the verified environment-specific CRM database.');
         }
     }
 
