@@ -1,3 +1,4 @@
+import type { ReadSnapshot } from '../shared/data-quality';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
@@ -22,7 +23,7 @@ export interface CustomerTotals {
   spend: string; lifetimeValue: string; ordersPerCustomer: number; vipThreshold: string;
 }
 export interface CustomerPage {
-  currency: string; updatedAt: string; unavailableSources: string[]; totals: CustomerTotals;
+  snapshot?: ReadSnapshot; currency: string; updatedAt: string; unavailableSources: string[]; totals: CustomerTotals;
   segments: Record<CustomerSegment, number>; months: { month: string; new: number; returning: number }[];
   sources: { source: string; count: number }[]; cities: { city: string; count: number }[];
   top: Pick<Customer, 'id' | 'name' | 'sources' | 'purchases' | 'spend' | 'segment'>[];

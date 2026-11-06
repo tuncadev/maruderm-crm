@@ -18,7 +18,7 @@ class OrderTable
 
         $fiscal = $this->fiscalisation->annotate($rows);
 
-        return [...$this->listingRows($fiscal, $filters), 'unavailableSources' => $unavailable, 'fiscalisation' => array_any($fiscal, fn (array $row): bool => $row['fiscal'] !== null)];
+        return [...$this->listingRows($fiscal, $filters), 'unavailableSources' => $unavailable, 'snapshot' => $this->sources->metadata(), 'fiscalComplete' => ! array_any($fiscal, fn (array $row): bool => ($row['fiscalComplete'] ?? null) === false), 'fiscalisation' => array_any($fiscal, fn (array $row): bool => $row['fiscal'] !== null)];
     }
 
     public function listingRows(array $rows, array $filters): array

@@ -1,0 +1,14 @@
+{
+  "title": "Recorded activity",
+  "intro": "Recorded staff events from this CRM. Event codes are retained exactly; sensitive payloads are excluded.",
+  "refresh": "Refresh",
+  "failed": "Activity could not be loaded.",
+  "when": "When",
+  "actor": "Actor",
+  "action": "Event code",
+  "target": "Target",
+  "previous": "Previous",
+  "next": "Next",
+  "loading": "Loading…",
+  "empty": "No recorded events."
+}

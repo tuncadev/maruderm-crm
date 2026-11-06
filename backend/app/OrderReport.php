@@ -97,10 +97,10 @@ class OrderReport
                         $products[$key]['orders']++;
                         $products[$key]['units'] += $this->units((string) ($line['total'] ?? '0'));
                     }
-                    // Marketplace rows carry only a name; the same person ordering again is matched by name per source.
-                    $customer = mb_strtolower(trim((string) $row['customer']));
-                    if ($customer !== '') {
-                        $customers[$row['source'].':'.$customer] = ($customers[$row['source'].':'.$customer] ?? 0) + 1;
+                    // Share the directory identity policy; name-only fallback stays within the originating account.
+                    $customer = CustomerIdentity::key($row);
+                    if ($customer !== null) {
+                        $customers[$customer] = ($customers[$customer] ?? 0) + 1;
                     }
                 }
                 $dates = [];
@@ -124,7 +124,7 @@ class OrderReport
                     'cities' => array_map($money, $this->top($cities, 'units')),
                     'weekdays' => array_map(fn (array $day): array => ['count' => $day['count'], 'value' => $this->decimal($day['units'])], $weekdays),
                     'customers' => ['named' => count($customers), 'returning' => count(array_filter($customers, fn (int $orders): bool => $orders > 1))],
-                    'unavailableSources' => $unavailable,
+                    'unavailableSources' => $unavailable, 'snapshot' => $this->source->metadata(),
                 ];
             });
     }

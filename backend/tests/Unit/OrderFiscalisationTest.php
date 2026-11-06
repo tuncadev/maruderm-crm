@@ -56,8 +56,8 @@ class OrderFiscalisationTest extends TestCase
 
         $result = array_column(OrderFiscalisation::match($rows, $receipts, $from), null, 'number');
 
-        $this->assertSame(['issued', 'A'], [$result['6611']['fiscal'], $result['6611']['fiscalCode']]);
-        $this->assertSame(['issued', 'B'], [$result['6612']['fiscal'], $result['6612']['fiscalCode']]);
+        $this->assertSame(['probable', 'A'], [$result['6611']['fiscal'], $result['6611']['fiscalCode']]);
+        $this->assertSame(['probable', 'B'], [$result['6612']['fiscal'], $result['6612']['fiscalCode']]);
         $this->assertSame(['probable', 'C'], [$result['6613']['fiscal'], $result['6613']['fiscalCode']]);
         $this->assertSame('none', $result['6614']['fiscal'], 'two orders share the total, so neither is guessed');
         $this->assertSame('none', $result['6615']['fiscal']);
@@ -91,5 +91,14 @@ class OrderFiscalisationTest extends TestCase
         $this->assertSame('none', $result['7002']['fiscal']);
         $this->assertSame('none', $result['7003']['fiscal'], 'a receipt more than 30 days after the order is not matched');
         $this->assertSame('none', $result['7004']['fiscal'], 'orders after the cut-off are left to automatic receipts');
+    }
+
+    public function test_an_order_number_shared_by_channels_is_never_assigned_to_the_first_row(): void
+    {
+        $from = CarbonImmutable::parse('2026-09-01T00:00:00Z');
+        $row = $this->row('42', '100', '2026-10-20T10:00:00Z');
+        $receipt = $this->receipt('FC', 10000, '2026-10-21T10:00:00Z', ['order_id' => '42']);
+        $rows = OrderFiscalisation::match([$row, $row], [$receipt], $from);
+        $this->assertSame(['none', 'none'], array_column($rows, 'fiscal'));
     }
 }

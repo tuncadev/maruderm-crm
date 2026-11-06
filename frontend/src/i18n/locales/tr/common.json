@@ -11,5 +11,14 @@
   "appearance": "Görünüm",
   "day": "Gündüz",
   "night": "Gece",
-  "loadingRequests": "Yükleniyor…"
+  "loadingRequests": "Yükleniyor…",
+  "dataQuality": {
+    "fetched": "Veri özeti oluşturuldu:",
+    "incomplete": "Bazı kaynaklara erişilemiyor. Rakamlar eksik.",
+    "duplicates": "{count} olası mükerrer grup incelenmeli. Toplamlar bu siparişleri hâlâ içeriyor.",
+    "fiscalIncomplete": "Fiş verileri eksik veya erişilemiyor; eşleşmeyen siparişlerin durumu bilinmiyor.",
+    "inferred": "Tahmini eşleşme",
+    "confirmed": "Onaylı manuel bağlantı",
+    "duplicate": "Olası mükerrer"
+  }
 }

@@ -11,5 +11,14 @@
   "appearance": "Appearance",
   "day": "Day",
   "night": "Night",
-  "loadingRequests": "Loading…"
+  "loadingRequests": "Loading…",
+  "dataQuality": {
+    "fetched": "Snapshot assembled:",
+    "incomplete": "Some sources are unavailable. Figures are incomplete.",
+    "duplicates": "{count} possible duplicate groups need review. Totals still include these orders.",
+    "fiscalIncomplete": "Receipt data is incomplete or unavailable; unmatched orders remain unknown.",
+    "inferred": "Inferred match",
+    "confirmed": "Confirmed manual link",
+    "duplicate": "Possible duplicate"
+  }
 }

@@ -3,6 +3,7 @@
 use App\AiProviders;
 use App\Http\Controllers\AiChatController;
 use App\Http\Controllers\AiIntegrationController;
+use App\Http\Controllers\AuditController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\CustomerController;
@@ -83,6 +84,7 @@ Route::prefix('api/v1')->group(function (): void {
         Route::get('request-teams', [StaffRequestController::class, 'teams']);
         Route::post('staff-requests', [StaffRequestController::class, 'store'])->middleware('throttle:10,1');
         Route::middleware('can:root.access')->group(function (): void {
+            Route::get('audit-events', [AuditController::class, 'index'])->middleware('throttle:30,1');
             Route::prefix('shipping-integrations/nova-poshta')->group(function (): void {
                 Route::get('/', [ShippingIntegrationController::class, 'show']);
                 Route::put('/', [ShippingIntegrationController::class, 'save'])->middleware('throttle:20,1');

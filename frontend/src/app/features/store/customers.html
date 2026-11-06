@@ -1,3 +1,4 @@
+<crm-data-quality [snapshot]="data()?.snapshot" />
 <h1 [class]="ui.h1">{{ copy().nav.customers }}</h1><p [class]="ui.muted">{{ text().intro }}</p>
 @if (data()?.unavailableSources?.includes('prom')) { <p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ admin().overviewData.promUnavailable }}</p> }
 @if (data()?.unavailableSources?.includes('rozetka')) { <p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200" role="status">{{ admin().overviewData.rozetkaUnavailable }}</p> }

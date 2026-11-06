@@ -11,9 +11,12 @@ use Illuminate\Support\Str;
  */
 class AiWorkspace
 {
-    private const MAX_READ_BYTES = 200_000;
+    private const SOURCE_ROOTS = ['app', 'backend/app', 'backend/routes', 'backend/config', 'backend/database/migrations',
+        'backend/database/seeders', 'backend/tests', 'backend/lang', 'frontend/src', 'scripts', 'integrations/wordpress'];
 
-    private const MAX_WRITE_BYTES = 1_000_000;
+    private const ROOT_FILES = ['README.md', 'AGENTS.md', 'package.json', 'backend/composer.json', 'frontend/package.json'];
+
+    private const MAX_READ_BYTES = 200_000;
 
     private function __construct(public readonly string $root) {}
 
@@ -41,18 +44,13 @@ class AiWorkspace
             ['name' => 'search', 'description' => 'Search file contents with a regular expression (ripgrep syntax). Returns matching lines as path:line:text.',
                 'schema' => ['type' => 'object', 'properties' => ['pattern' => ['type' => 'string'], 'path' => $path,
                     'glob' => ['type' => 'string', 'description' => 'Optional file filter, for example *.php.']], 'required' => ['pattern']]],
-            ['name' => 'write_file', 'description' => 'Create a file or replace its entire content. Parent folders are created as needed.',
-                'schema' => ['type' => 'object', 'properties' => ['path' => $path, 'content' => ['type' => 'string']], 'required' => ['path', 'content']]],
-            ['name' => 'edit_file', 'description' => 'Replace one exact, unique piece of text in a file. Read the file first; old_text must match exactly once, including whitespace.',
-                'schema' => ['type' => 'object', 'properties' => ['path' => $path, 'old_text' => ['type' => 'string'], 'new_text' => ['type' => 'string']],
-                    'required' => ['path', 'old_text', 'new_text']]],
         ];
     }
 
     public function prompt(): string
     {
-        return 'You can inspect and change the project files of the Maruderm CRM (Laravel backend in backend/, Angular frontend in frontend/) with the provided tools. '
-            .'Paths are relative to the project root. Read files before editing them, keep changes focused, and tell the user which files you changed.';
+        return 'You can inspect approved source files of the Maruderm CRM (Laravel backend in backend/, Angular frontend in frontend/) with the provided tools. '
+            .'Paths are relative to the project root. File changes must be implemented separately through Codex on an approved task branch. These tools cannot write files.';
     }
 
     /**
@@ -67,8 +65,7 @@ class AiWorkspace
                 'list_directory' => $this->ok($path, $this->listDirectory($path)),
                 'read_file' => $this->ok($path, $this->readFile($path, (int) ($input['start_line'] ?? 1), (int) ($input['end_line'] ?? 0))),
                 'search' => $this->ok($path, $this->search((string) ($input['pattern'] ?? ''), $path, (string) ($input['glob'] ?? ''))),
-                'write_file' => $this->ok($path, $this->writeFile($path, (string) ($input['content'] ?? '')), true),
-                'edit_file' => $this->ok($path, $this->editFile($path, (string) ($input['old_text'] ?? ''), (string) ($input['new_text'] ?? '')), true),
+                'write_file', 'edit_file' => throw new AiWorkspaceException('Read-only workspace. Use the approved Codex task branch workflow.'),
                 default => throw new AiWorkspaceException('Unknown tool.'),
             };
         } catch (AiWorkspaceException $exception) {
@@ -108,6 +105,9 @@ class AiWorkspace
         if (filesize($file) > self::MAX_READ_BYTES * 5) {
             throw new AiWorkspaceException('File is too large to read.');
         }
+        if (! in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), ['php', 'ts', 'html', 'css', 'json', 'md', 'mjs'], true)) {
+            throw new AiWorkspaceException('Only approved source text files can be read.');
+        }
         $lines = preg_split('/\R/', (string) file_get_contents($file)) ?: [];
         $start = max(1, $start);
         $end = $end > 0 ? min($end, count($lines)) : count($lines);
@@ -128,57 +128,38 @@ class AiWorkspace
             throw new AiWorkspaceException('Pattern is required.');
         }
         $target = $this->resolve($path);
-        $command = ['rg', '--line-number', '--no-heading', '--color=never', '--max-count=20', '--max-columns=300',
-            '--glob=!.env*', '--glob=!.git', '--glob=!node_modules', '--glob=!vendor', '--glob=!dist'];
+        $command = ['rg', '--type-add=crm:*.{php,ts,html,css,json,md,mjs}', '--type=crm', '--line-number', '--no-heading', '--color=never', '--max-count=20', '--max-columns=300',
+            '--glob=!.env*', '--glob=!.git', '--glob=!node_modules', '--glob=!vendor', '--glob=!dist', '--glob=!storage', '--glob=!bootstrap/cache', '--glob=!tmp', '--glob=!.agents',
+            '--glob=!cache', '--glob=!logs', '--glob=!arch', '--glob=!artifacts', '--glob=!env.local', '--glob=!auth.json', '--glob=!*.key', '--glob=!*.pem', '--glob=!*.sqlite', '--glob=!*.sql'];
         if ($glob !== '') {
             $command[] = '--glob='.$glob;
+            // Reapply exclusions after user filters: ripgrep's last matching glob wins.
+            foreach (['.env*', '.*', '.git', 'storage', 'cache', 'logs', 'arch', 'artifacts', 'env.local', 'node_modules', 'vendor', 'dist', 'tmp', '.agents', 'auth.json', '*.key', '*.pem', '*.sqlite', '*.sql'] as $blocked) {
+                $command[] = '--glob=!'.$blocked;
+            }
         }
-        $result = Process::path($this->root)->timeout(20)->run([...$command, '--', $pattern, $target]);
+        $targets = [];
+        foreach (self::SOURCE_ROOTS as $source) {
+            try {
+                $approved = $this->resolve($source);
+                if (is_dir($approved) && ($target === $this->root || str_starts_with($approved, $target.'/') || $approved === $target)) {
+                    $targets[] = $approved;
+                }
+            } catch (AiWorkspaceException) {
+                // Missing or symlinked source roots are not searchable.
+            }
+        }
+        if ($targets === [] && $target !== $this->root && ! array_any(self::SOURCE_ROOTS, fn (string $source): bool => str_starts_with($this->root.'/'.$source, $target.'/'))) {
+            $targets = [$target];
+        }
+        if ($targets === []) {
+            return 'No matches.';
+        }
+        $result = Process::path($this->root)->timeout(20)->run([...$command, '--', $pattern, ...$targets]);
         $lines = array_slice(preg_split('/\R/', trim($result->output())) ?: [], 0, 200);
         $lines = array_map(fn (string $line) => Str::after($line, $this->root.'/'), $lines);
 
         return trim(implode("\n", $lines)) ?: 'No matches.';
-    }
-
-    private function writeFile(string $path, string $content): string
-    {
-        if (strlen($content) > self::MAX_WRITE_BYTES) {
-            throw new AiWorkspaceException('Content is larger than 1 MB.');
-        }
-        $file = $this->resolve($path, mustExist: false);
-        if (is_dir($file)) {
-            throw new AiWorkspaceException('Path is a directory.');
-        }
-        $existed = is_file($file);
-        if (! is_dir(dirname($file)) && ! mkdir(dirname($file), 0775, true)) {
-            throw new AiWorkspaceException('Could not create the folder.');
-        }
-        if (file_put_contents($file, $content) === false) {
-            throw new AiWorkspaceException('Could not write the file.');
-        }
-
-        return ($existed ? 'Replaced ' : 'Created ').$path.' ('.strlen($content).' bytes).';
-    }
-
-    private function editFile(string $path, string $old, string $new): string
-    {
-        $file = $this->resolve($path);
-        if (! is_file($file)) {
-            throw new AiWorkspaceException('File not found.');
-        }
-        if ($old === '') {
-            throw new AiWorkspaceException('old_text is required.');
-        }
-        $content = (string) file_get_contents($file);
-        $count = substr_count($content, $old);
-        if ($count !== 1) {
-            throw new AiWorkspaceException($count === 0 ? 'old_text was not found.' : "old_text matches {$count} times; include more context.");
-        }
-        if (file_put_contents($file, str_replace($old, $new, $content)) === false) {
-            throw new AiWorkspaceException('Could not write the file.');
-        }
-
-        return 'Edited '.$path.'.';
     }
 
     /** Resolves a project-relative path, refusing anything outside the root or holding secrets. */
@@ -198,6 +179,16 @@ class AiWorkspace
             }
             $segments[] = $segment;
         }
+        if (str_starts_with(implode('/', $segments), 'bootstrap/cache')) {
+            throw new AiWorkspaceException('Runtime files are not available to AI tools.');
+        }
+        $relativePath = implode('/', $segments);
+        $allowed = $relativePath === '' || in_array($relativePath, self::ROOT_FILES, true)
+            || array_any(self::SOURCE_ROOTS, fn (string $source): bool => $relativePath === $source
+                || str_starts_with($relativePath, $source.'/') || str_starts_with($source, $relativePath.'/'));
+        if (! $allowed) {
+            throw new AiWorkspaceException('Path is outside approved source folders.');
+        }
         $full = $this->root.($segments ? '/'.implode('/', $segments) : '');
         // Symlinks must not lead outside the root: check the deepest existing ancestor.
         $existing = $full;
@@ -208,6 +199,21 @@ class AiWorkspace
         if ($real === false || ($real !== $this->root && ! str_starts_with($real, $this->root.'/'))) {
             throw new AiWorkspaceException('Paths cannot leave the project root.');
         }
+        if ($real !== false) {
+            $resolved = substr($real, strlen($this->root) + 1);
+            if ($resolved !== '' && ! in_array($resolved, self::ROOT_FILES, true)
+                && ! array_any(self::SOURCE_ROOTS, fn (string $source): bool => $resolved === $source || str_starts_with($resolved, $source.'/') || str_starts_with($source, $resolved.'/'))) {
+                throw new AiWorkspaceException('Resolved path is outside approved source folders.');
+            }
+            foreach (explode('/', $resolved) as $segment) {
+                if ($this->secret($segment)) {
+                    throw new AiWorkspaceException('Runtime and secret files are not available to AI tools.');
+                }
+            }
+            if (str_starts_with($resolved, 'bootstrap/cache')) {
+                throw new AiWorkspaceException('Runtime files are not available to AI tools.');
+            }
+        }
         if ($mustExist && ! file_exists($full)) {
             throw new AiWorkspaceException('Path not found.');
         }
@@ -217,7 +223,7 @@ class AiWorkspace
 
     private function secret(string $name): bool
     {
-        return $name === '.git' || $name === 'auth.json' || (str_starts_with($name, '.env') && $name !== '.env.example')
-            || str_ends_with($name, '.key') || str_ends_with($name, '.pem');
+        return in_array($name, ['.git', 'storage', 'cache', 'logs', 'arch', 'artifacts', 'env.local', 'tmp', '.agents', 'node_modules', 'vendor', 'dist'], true) || (str_starts_with($name, '.') && $name !== '.env.example') || $name === 'auth.json' || (str_starts_with($name, '.env') && $name !== '.env.example')
+            || str_ends_with($name, '.sql') || str_ends_with($name, '.sqlite') || str_ends_with($name, '.key') || str_ends_with($name, '.pem');
     }
 }

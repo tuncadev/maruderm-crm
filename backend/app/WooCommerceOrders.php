@@ -42,13 +42,13 @@ class WooCommerceOrders
             $response = $this->request('', [
                 'page' => $page, 'per_page' => 100, 'after' => $after, 'before' => $before,
                 'dates_are_gmt' => true, 'orderby' => 'date', 'order' => 'asc',
-                '_fields' => 'id,status,currency,total,date_created_gmt,date_paid_gmt',
+                '_fields' => 'id,status,currency,total,date_created_gmt,date_paid_gmt,payment_method',
             ]);
             $data = $response->json();
             if (! is_array($data) || ! array_is_list($data)) {
                 throw new RuntimeException('Invalid overview response.');
             }
-            $rows = [...$rows, ...$data];
+            $rows = [...$rows, ...array_map(fn (array $order): array => [...$order, 'paid' => OrderEvidence::wooPayment($order) === 'paid'], $data)];
             if ($page >= max(1, (int) $response->header('X-WP-TotalPages'))) {
                 return $rows;
             }
@@ -129,9 +129,7 @@ class WooCommerceOrders
                     'contact' => ['email' => (string) ($order['billing']['email'] ?? ''), 'phone' => (string) ($order['billing']['phone'] ?? '')],
                     'paymentMethod' => (string) ($order['payment_method_title'] ?? ''),
                     'shippingMethods' => array_values(array_map(fn ($line) => (string) ($line['method_title'] ?? ''), $order['shipping_lines'] ?? [])),
-                    // A completed cash-on-delivery or bank-transfer order (e.g. closed in KeyCRM) has no payment date, but was paid.
-                    'paymentStatus' => $stage === 'refunded' ? 'refunded' : (! empty($order['date_paid_gmt']) || $stage === 'paid'
-                        || ($stage === 'completed' && OrderTimeline::settlesOnCompletion(OrderTimeline::wooPaymentType($order))) ? 'paid' : 'unrecorded'),
+                    'paymentStatus' => OrderEvidence::wooPayment($order),
                     'source' => $source,
                     'carrier' => OrderDelivery::wooCarrier($order['shipping_lines'] ?? [], $mapping),
                     'deliveryStatus' => OrderDelivery::wooStatus($stage),

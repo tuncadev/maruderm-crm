@@ -30,6 +30,12 @@ class WooCommerceClient
             'source' => ! empty($config['url']) && ! empty($config['key']) ? 'environment' : 'none'];
     }
 
+    /** Account and settings revision fingerprint, including effective credentials without exposing them. */
+    public function identity(): string
+    {
+        return hash('sha256', SourceIdentity::instance().json_encode([$this->credentials(), StoreIntegration::find('woocommerce')?->revision]));
+    }
+
     public static function validUrl(mixed $base): bool
     {
         $parts = is_string($base) ? parse_url($base) : false;

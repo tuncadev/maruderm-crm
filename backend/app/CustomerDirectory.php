@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * Read-only customer directory built from the orders of every source (WooCommerce, Prom, Rozetka).
- * A customer is one phone number, else one email address, else one name within a channel, so the
+ * A customer is one country-aware phone number, else one email, else one name within an account; the
  * same person is joined across channels when they leave the same phone or email. Spend counts
  * value-bearing orders in one currency. Segments, in order of precedence:
  * at risk (2+ orders, none for 90 days), VIP (2+ orders and top 10% spend), new (first order in the
@@ -87,7 +87,7 @@ class CustomerDirectory
             usort($rows, fn (array $a, array $b): int => strcmp((string) $a['createdAt'], (string) $b['createdAt']));
             $customers = [];
             foreach ($rows as $row) {
-                $key = $this->key($row);
+                $key = CustomerIdentity::key($row);
                 if (! $row['createdAt'] || $row['statusKey'] === 'checkout-draft' || $key === null) {
                     continue;
                 }
@@ -178,7 +178,7 @@ class CustomerDirectory
         usort($top, fn (array $a, array $b): int => (float) $b['spend'] <=> (float) $a['spend']);
 
         return ['customers' => $customers, 'summary' => [
-            'currency' => $currency, 'updatedAt' => $now->utc()->toIso8601String(), 'unavailableSources' => $unavailable,
+            'snapshot' => $this->source->metadata(), 'currency' => $currency, 'updatedAt' => $now->utc()->toIso8601String(), 'unavailableSources' => $unavailable,
             'totals' => ['customers' => count($customers), 'buyers' => $totals['buyers'], 'repeat' => $totals['repeat'],
                 'new' => $totals['new'], 'previousNew' => $totals['previousNew'], 'multiChannel' => $totals['multiChannel'],
                 'spend' => $this->decimal($totals['units']),
@@ -192,22 +192,6 @@ class CustomerDirectory
             'top' => array_map(fn (array $customer): array => array_intersect_key($customer, array_flip(['id', 'name', 'sources', 'purchases', 'spend', 'segment'])),
                 array_slice(array_filter($top, fn (array $customer): bool => (float) $customer['spend'] > 0), 0, 5)),
         ]];
-    }
-
-    /** Phone (last nine digits, so +380 and 0 prefixes match), else email, else name within the channel. */
-    private function key(array $row): ?string
-    {
-        $phone = preg_replace('/\D/', '', (string) ($row['contact']['phone'] ?? ''));
-        if (strlen($phone) >= 9) {
-            return 'phone:'.substr($phone, -9);
-        }
-        $email = mb_strtolower(trim((string) ($row['contact']['email'] ?? '')));
-        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return 'email:'.$email;
-        }
-        $name = mb_strtolower(trim((string) $row['customer']));
-
-        return $name === '' ? null : 'name:'.$row['source'].':'.$name;
     }
 
     private function units(string $amount): int

@@ -28,7 +28,7 @@ export const routes: Routes = [
       { path: 'orders', loadComponent: orders },
       { path: 'customers', loadComponent: customers },
       { path: 'products', loadComponent: products },
-      { path: 'audit', loadComponent: () => samples().then(m => m.SampleAudit) },
+      { path: 'audit', loadComponent: () => import('./features/root/audit').then(m => m.Audit) },
       { path: 'integrations', loadComponent: () => import('./features/root/integrations-hub').then(m => m.IntegrationsHub) },
       { path: 'integrations/woocommerce', loadComponent: () => import('./features/root/woocommerce').then(m => m.WooCommerceSettings) },
       { path: 'integrations/meest', loadComponent: () => import('./features/root/service-integration').then(m => m.MeestSettings) },

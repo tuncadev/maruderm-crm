@@ -157,3 +157,11 @@ Earlier dashboard refinement (owner request 2026-10-29): use the stock Tailwind 
 - New additive schema is `2026_11_05_132039_create_collaboration_tasks_tables`, applied locally only. Do not seed demo tasks or copy databases. No production release is authorized by local wiring.
 - Task mutations use row locking, versions and activity records; create/comment request keys protect retries. Frontend errors retain draft text. Refresh reloads the board and selected discussion; there is no live push or email delivery. Run the normal build and focused TaskCollaborationTest for access-control work; owner performs visual acceptance.
 - Implementation lessons: hydrate database-default fields with refresh() before presenting a newly created task (version must be 1, never null). Reload selected task details when refreshing a board, not only the summary list. Run Pint from backend or use its full path; a project-root vendor/bin/pint command failed without changing source.
+
+## Read-boundary hardening, 2026-11-06
+
+- The WordPress bridge adapter is branding-only, AI tools cannot edit files, customer identity/payment evidence is shared, and source snapshots/caches are account/instance scoped. Follow README's current architecture section; older scope descriptions above are historical.
+- Keep possible duplicates included and visibly labelled; automatic fiscal links are inferred/probable. The real Root audit exposes recorded staff event codes without metadata. No full SaaS tenant boundary or incremental warehouse exists yet.
+- Verification lesson: use explicit project-root paths for multi-file edits and backend working directories only for backend-relative commands. Two initial path-mismatched commands failed before writes; corrected paths and isolated checks completed the intended work.
+
+- Hardening build lesson: when adding origin/account identity to a row, update narrow Pick types and order-picker DTO mapping together. Angular caught the omitted optional origin field; corrected before the final build. Run Pint from backend with its actual vendor path.

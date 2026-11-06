@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\CheckboxReceipts;
+use App\MarketplaceProm;
 use App\Models\OrderFiscalLink;
 use App\OrderFiscalisation;
 use App\RoleName;
@@ -42,7 +43,9 @@ class OrderFiscalLinkController extends Controller
         OrderFiscalLink::query()->updateOrCreate(['order_key' => $key], ['fiscal_code' => $data['fiscal_code'],
             'receipt_total' => $receipt['total'], 'receipt_date' => $receipt['date'], 'created_by' => $request->user()->id]);
 
-        return response()->json(['fiscal' => 'issued', 'fiscalCode' => $data['fiscal_code'], 'fiscalDate' => $receipt['date']->toIso8601String(), 'fiscalManual' => true]);
+        MarketplaceProm::audit($request->user()->id, 'fiscal_link_saved', ['source' => $data['source']]);
+
+        return response()->json(['fiscal' => 'issued', 'fiscalCode' => $data['fiscal_code'], 'fiscalDate' => $receipt['date']->toIso8601String(), 'fiscalManual' => true, 'fiscalConfidence' => 'confirmed', 'fiscalMatch' => 'manual']);
     }
 
     public function destroy(Request $request): JsonResponse
@@ -50,6 +53,8 @@ class OrderFiscalLinkController extends Controller
         $this->authorizeReader($request);
         $data = $this->order($request);
         OrderFiscalLink::query()->where('order_key', OrderFiscalisation::orderKey($data['source'], $data['order_id'], $data['account'] ?? null))->delete();
+
+        MarketplaceProm::audit($request->user()->id, 'fiscal_link_removed', ['source' => $data['source']]);
 
         return response()->json(['removed' => true]);
     }

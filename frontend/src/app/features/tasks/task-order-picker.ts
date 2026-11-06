@@ -82,7 +82,7 @@ export class TaskOrderPicker {
     if (this.live) {
       // Use the endpoint's smallest valid page; relevance is ranked before pagination.
       this.subscription = this.api.list({ perPage: 10, search: query, sort: 'relevance' }).subscribe({
-        next: data => { this.orders.set(data.orders.slice(0, 3).map(({ id, number, source, account }) => ({ id, number, source, account }))); this.loading.set(false); this.searched.set(true); },
+        next: data => { this.orders.set(data.orders.slice(0, 3).map(({ id, number, source, account, origin }) => ({ id, number, source: origin ?? source, account }))); this.loading.set(false); this.searched.set(true); },
         error: () => { this.error.set(true); this.loading.set(false); },
       });
     }

@@ -99,12 +99,10 @@ abstract class AiChatClient
 
     private function reportError(string $model, int $status, mixed $error, callable $emit): void
     {
-        // Only the provider's error type and message: never the key, headers or conversation (owner request 2026-10-30).
+        // Only locally classified errors: upstream messages can echo private request content.
         $error = is_array($error) ? $error : [];
         Log::warning('ai_chat_provider_error', ['provider' => $this->provider(), 'model' => $model, 'status' => $status,
-            'type' => is_string($error['type'] ?? null) ? $error['type'] : null,
-            'code' => is_string($error['code'] ?? null) ? $error['code'] : null,
-            'message' => is_string($error['message'] ?? null) ? mb_substr($error['message'], 0, 300) : null]);
+            'category' => $this->errorCode($status, $error)]);
         $emit(['type' => 'error', 'code' => $this->errorCode($status, $error)]);
     }
 }

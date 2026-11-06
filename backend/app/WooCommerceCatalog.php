@@ -39,8 +39,9 @@ class WooCommerceCatalog
     {
         $threshold = (int) (WooCommerceSettings::record()->settings['low_stock_threshold'] ?? WooCommerceSettings::LOW_STOCK_DEFAULT);
 
-        return Cache::remember('woocommerce.stock-alerts.'.$threshold.'.'.hash('sha256', (string) $this->client->credentials()['url']), 300, function () use ($threshold): array {
+        return Cache::remember('woocommerce.stock-alerts.'.$threshold.'.'.$this->client->identity(), 300, function () use ($threshold): array {
             $low = $out = [];
+            $complete = false;
             for ($page = 1; $page <= 10; $page++) {
                 $response = $this->client->get('products', ['page' => $page, 'per_page' => 100, 'status' => 'publish',
                     '_fields' => 'id,name,sku,stock_status,manage_stock,stock_quantity']);
@@ -61,8 +62,12 @@ class WooCommerceCatalog
                     }
                 }
                 if ($page >= max(1, (int) $response->header('X-WP-TotalPages'))) {
+                    $complete = true;
                     break;
                 }
+            }
+            if (! $complete) {
+                throw new RuntimeException('Stock collection exceeds the safe limit.');
             }
             usort($low, fn (array $a, array $b): int => $a['stockQuantity'] <=> $b['stockQuantity']);
 
@@ -83,8 +88,12 @@ class WooCommerceCatalog
         $variations = [];
         if (($product['type'] ?? '') === 'variable') {
             // Bounded: WooCommerce allows up to 100 per page; larger variable products are flagged, not truncated silently.
-            $rows = $this->client->get('products/'.$id.'/variations', ['per_page' => 100,
-                '_fields' => 'id,sku,price,regular_price,sale_price,stock_status,manage_stock,stock_quantity,attributes,image'])->json() ?: [];
+            $response = $this->client->get('products/'.$id.'/variations', ['per_page' => 100,
+                '_fields' => 'id,sku,price,regular_price,sale_price,stock_status,manage_stock,stock_quantity,attributes,image']);
+            if ((int) $response->header('X-WP-TotalPages') > 1) {
+                throw new RuntimeException('Variation collection exceeds the safe limit.');
+            }
+            $rows = $response->json() ?: [];
             $variations = array_map(fn (array $row) => [...$this->stock($row),
                 'id' => (int) ($row['id'] ?? 0), 'sku' => (string) ($row['sku'] ?? ''),
                 'attributes' => array_map(fn ($attribute) => ['name' => (string) ($attribute['name'] ?? ''), 'option' => (string) ($attribute['option'] ?? '')], $row['attributes'] ?? []),
@@ -98,7 +107,7 @@ class WooCommerceCatalog
     /** Store currency changes rarely; it is cached so listings stay one store request. */
     private function currency(): string
     {
-        return Cache::remember('woocommerce.currency', 3600, function (): string {
+        return Cache::remember('woocommerce.currency.'.$this->client->identity(), 3600, function (): string {
             $value = $this->client->get('settings/general/woocommerce_currency', ['_fields' => 'value'])->json('value');
 
             return is_string($value) && preg_match('/^[A-Z]{3}$/', $value) ? $value : '';

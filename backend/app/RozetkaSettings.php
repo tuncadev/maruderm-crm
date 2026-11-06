@@ -82,7 +82,7 @@ class RozetkaSettings
      */
     public function get(MarketplaceAccount $item, string $path, array $query = []): array
     {
-        $key = 'rozetka.token.'.$item->revision;
+        $key = 'rozetka.token.'.SourceIdentity::integration($item);
         $cached = Cache::get($key);
         if (is_string($cached)) {
             try {

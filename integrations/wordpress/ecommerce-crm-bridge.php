@@ -2,10 +2,9 @@
 
 /**
  * Plugin Name: Ecommerce CRM Bridge
- * Description: Key-protected, read-only access for the independent CRM to every WordPress and WooCommerce REST route.
+ * Description: Key-protected site branding for the independent CRM; no WordPress user impersonation.
  *
- * The CRM sends `X-CRM-Key`. A valid key on a GET/HEAD REST request runs that request as the CRM
- * user (ECOMMERCE_CRM_USER, otherwise the first administrator); any other method keeps normal auth.
+ * The CRM key authorizes only GET /ecommerce-crm/v1/site. Other routes keep normal authentication.
  * The key comes from the ECOMMERCE_CRM_KEY constant, environment variable or the site's .env file.
  */
 defined('ABSPATH') || exit;
@@ -18,7 +17,6 @@ final class Ecommerce_CRM_Bridge
 
     public static function register(): void
     {
-        add_filter('determine_current_user', [self::class, 'authenticate'], 30);
         add_action('rest_api_init', [self::class, 'routes']);
     }
 
@@ -29,16 +27,6 @@ final class Ecommerce_CRM_Bridge
             'permission_callback' => [self::class, 'authorized'],
             'callback' => [self::class, 'site'],
         ]);
-    }
-
-    /** @param int|false $user_id */
-    public static function authenticate($user_id)
-    {
-        if (! self::authorized() || ! in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
-            return $user_id;
-        }
-
-        return self::userId() ?: $user_id;
     }
 
     public static function authorized(): bool
@@ -70,17 +58,6 @@ final class Ecommerce_CRM_Bridge
             'timezone' => wp_timezone_string(),
             'currency' => function_exists('get_woocommerce_currency') ? get_woocommerce_currency() : null,
         ]);
-    }
-
-    private static function userId(): int
-    {
-        if (defined('ECOMMERCE_CRM_USER') && get_userdata((int) ECOMMERCE_CRM_USER)) {
-            return (int) ECOMMERCE_CRM_USER;
-        }
-
-        $admins = get_users(['role' => 'administrator', 'orderby' => 'ID', 'order' => 'ASC', 'number' => 1, 'fields' => 'ID']);
-
-        return (int) ($admins[0] ?? 0);
     }
 
     private static function key(): string

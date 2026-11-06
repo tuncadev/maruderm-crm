@@ -1,3 +1,4 @@
+import { DataQuality } from '../../shared/data-quality';
 import { StatusLabels } from '../../shared/status-labels';
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
@@ -23,7 +24,7 @@ const DESC_FIRST: readonly CustomerSort[] = ['orders', 'spend', 'first', 'last']
 // Live customer directory for Root and Administrator, derived read-only from website, Prom.ua and Rozetka orders.
 @Component({
   selector: 'crm-customers',
-  imports: [Icon, CrmTable, ToneBadge],
+  imports: [DataQuality, Icon, CrmTable, ToneBadge],
   templateUrl: './customers.html',
   host: { class: 'block w-full' },
 })

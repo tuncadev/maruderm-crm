@@ -38,13 +38,14 @@ class CheckboxReceipts
         if (! $item || ! $this->settings->configured($item)) {
             return [];
         }
-        $key = 'checkbox.receipts.'.$item->revision.'.'.$from->format('YmdH').'.'.$to->format('YmdH');
+        $key = 'checkbox.receipts.'.SourceIdentity::integration($item).'.'.$from->format('YmdH').'.'.$to->format('YmdH');
         $cached = Cache::get($key);
         if (is_array($cached)) {
             return array_map(fn (array $receipt): array => [...$receipt, 'date' => CarbonImmutable::parse($receipt['date'])], $cached);
         }
         $credentials = $this->settings->credentials($item);
         $receipts = [];
+        $complete = false;
         for ($offset = 0; $offset < self::MAX; $offset += self::PAGE) {
             $page = $this->get($item, $credentials, '/receipts/search', ['from_date' => $from->toIso8601String(), 'to_date' => $to->toIso8601String(),
                 'self_receipts' => 'false', 'desc' => 'false', 'limit' => self::PAGE, 'offset' => $offset]);
@@ -55,8 +56,12 @@ class CheckboxReceipts
                 }
             }
             if (count($results) < self::PAGE) {
+                $complete = true;
                 break;
             }
+        }
+        if (! $complete) {
+            throw new RuntimeException('Receipt collection exceeds the safe limit.');
         }
         Cache::put($key, array_map(fn (array $receipt): array => [...$receipt, 'date' => $receipt['date']->toIso8601String()], $receipts), now()->addMinutes(10));
 
@@ -83,7 +88,7 @@ class CheckboxReceipts
     /** Sale receipts only; test receipts are not fiscal. */
     public static function normalise(array $receipt): ?array
     {
-        if (($receipt['type'] ?? 'SELL') !== 'SELL' || ($receipt['is_test'] ?? false) === true || ! is_numeric($receipt['total_sum'] ?? null)) {
+        if (trim((string) ($receipt['fiscal_code'] ?? '')) === '' || ($receipt['type'] ?? 'SELL') !== 'SELL' || ($receipt['is_test'] ?? false) === true || ! is_numeric($receipt['total_sum'] ?? null)) {
             return null;
         }
         $date = $receipt['fiscal_date'] ?? $receipt['created_at'] ?? null;
@@ -139,7 +144,7 @@ class CheckboxReceipts
 
     private function get(ServiceIntegration $item, array $credentials, string $path, array $query): array
     {
-        $key = 'checkbox.token.'.$item->revision;
+        $key = 'checkbox.token.'.SourceIdentity::integration($item);
         $cached = Cache::get($key);
         if (is_string($cached)) {
             try {

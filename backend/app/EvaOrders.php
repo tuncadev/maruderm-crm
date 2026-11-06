@@ -84,7 +84,7 @@ class EvaOrders implements MarketplaceOrders
             return [];
         }
 
-        return Cache::remember('eva.orders.'.$item->revision, 60, fn (): array => $this->fetch($item));
+        return Cache::remember('eva.orders.'.SourceIdentity::integration($item), 60, fn (): array => $this->fetch($item));
     }
 
     private function fetch(MarketplaceAccount $item): array
@@ -118,7 +118,7 @@ class EvaOrders implements MarketplaceOrders
     /** Product lines, waybill and shipping come only from the order detail; cached per order and `updated` time. */
     private function withDetail(MarketplaceAccount $item, array $order, float $deadline): array
     {
-        $key = 'eva.order.'.$item->revision.'.'.$order['id'].'.'.md5((string) ($order['updated'] ?? ''));
+        $key = 'eva.order.'.SourceIdentity::integration($item).'.'.$order['id'].'.'.md5((string) ($order['updated'] ?? ''));
         $detail = Cache::get($key);
         if (! is_array($detail) && microtime(true) < $deadline) {
             $detail = $this->settings->get($item, '/orders/'.rawurlencode($order['id']))['data'] ?? null;

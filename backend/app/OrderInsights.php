@@ -92,7 +92,7 @@ class OrderInsights
                 'stuck' => ['count' => count($stuck), 'orders' => array_slice($stuck, 0, self::TOP)],
                 'heatmap' => $heatmap,
                 'health' => $this->health($unavailable),
-                'unavailableSources' => $unavailable,
+                'unavailableSources' => $unavailable, 'snapshot' => $this->sources->metadata(),
             ];
         });
     }
