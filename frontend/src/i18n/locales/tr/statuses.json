@@ -67,9 +67,9 @@
     "unknown": "Bilinmiyor",
     "no_record": "Kayıt yok",
     "queued": "Sırada",
-    "sent": "Gönderildi",
-    "delivered": "Teslim edildi",
-    "failed": "Başarısız"
+    "sent": "Mesaj Gönderildi",
+    "delivered": "Mesaj Gönderildi (teslim edildi)",
+    "failed": "Mesaj Gönderilemedi"
   },
   "stock": {
     "instock": "Stokta",

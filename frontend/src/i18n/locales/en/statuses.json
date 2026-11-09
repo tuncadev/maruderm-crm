@@ -67,9 +67,9 @@
     "unknown": "Unknown",
     "no_record": "No record",
     "queued": "Queued",
-    "sent": "Sent",
-    "delivered": "Delivered",
-    "failed": "Failed"
+    "sent": "SMS Sent",
+    "delivered": "SMS Sent (delivered)",
+    "failed": "SMS fail"
   },
   "stock": {
     "instock": "In stock",
