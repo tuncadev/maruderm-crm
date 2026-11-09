@@ -68,7 +68,7 @@
     "no_record": "Kayıt yok",
     "queued": "Sırada",
     "sent": "Mesaj Gönderildi",
-    "delivered": "Mesaj Gönderildi (teslim edildi)",
+    "delivered": "Mesaj Gönderildi",
     "failed": "Mesaj Gönderilemedi"
   },
   "stock": {
