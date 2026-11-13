@@ -122,4 +122,26 @@ class OrderReportTest extends TestCase
         );
         $this->assertEqualsCanonicalizing(['name', 'quantity'], array_keys($response->json('daily.1.orders.0.products.0')));
     }
+
+    public function test_visits_comparison_counts_only_completed_orders_without_changing_the_all_order_heatmap(): void
+    {
+        $this->signIn();
+        $foreign = $this->order(5, 'completed', '90.00', '2026-10-27T09:00:00', 'Kyiv');
+        $foreign['currency'] = 'USD';
+        Http::fake(['*' => Http::response([
+            $this->order(1, 'completed', '10.00', '2026-10-27T09:00:00', 'Kyiv'),
+            $this->order(2, 'processing', '20.00', '2026-10-27T09:00:00', 'Kyiv'),
+            $this->order(3, 'cancelled', '30.00', '2026-10-27T09:00:00', 'Kyiv'),
+            $this->order(4, 'completed', '40.00', '2026-10-18T09:00:00', 'Kyiv'),
+            $foreign,
+        ], 200, ['X-WP-TotalPages' => 1])]);
+
+        $this->getJson('/api/v1/orders/report?from=2026-10-22&to=2026-10-28&currency=UAH')->assertOk()
+            ->assertJsonPath('heatmap.1.11.count', 3)
+            ->assertJsonPath('completedHeatmap.1.11.count', 1)
+            ->assertJsonPath('completedHeatmap.1.11.value', '10.0000')
+            ->assertJsonCount(1, 'completedHeatmap.1.11.orders')
+            ->assertJsonPath('completedHeatmap.1.11.orders.0.number', '1')
+            ->assertJsonPath('completedHeatmap.0.0.count', 0);
+    }
 }

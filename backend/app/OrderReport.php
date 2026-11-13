@@ -31,7 +31,7 @@ class OrderReport
         $previousEnd = $start->subSecond();
         $identity = $this->source->identity();
 
-        return Cache::remember("order-report.v3.$identity.$currency.".$start->toDateString().'.'.$end->toDateString(), 60,
+        return Cache::remember("order-report.v4.$identity.$currency.".$start->toDateString().'.'.$end->toDateString(), 60,
             function () use ($start, $end, $previousStart, $previousEnd, $days, $currency, $now): array {
                 [$rows, $unavailable] = $this->source->all();
                 $current = $this->emptyTotals();
@@ -40,6 +40,7 @@ class OrderReport
                 $dailyCounts = array_fill(0, $days, 0);
                 $dailyOrders = array_fill(0, $days, []);
                 $heatmap = array_fill(0, 7, array_fill(0, 24, ['count' => 0, 'units' => 0, 'orders' => []]));
+                $completedHeatmap = $heatmap;
                 $sources = $products = $statuses = $payments = $cities = [];
                 $weekdays = array_fill(0, 7, ['count' => 0, 'units' => 0]);
                 $customers = [];
@@ -80,6 +81,15 @@ class OrderReport
                         $cell['orders'][] = $this->preview($row);
                     }
                     unset($cell);
+                    if ($row['statusKey'] === 'completed') {
+                        $completedCell = &$completedHeatmap[$created->dayOfWeekIso - 1][$created->hour];
+                        $completedCell['count']++;
+                        $completedCell['units'] += $units;
+                        if (count($completedCell['orders']) < 5) {
+                            $completedCell['orders'][] = $this->preview($row);
+                        }
+                        unset($completedCell);
+                    }
                     // Bounded, allowlisted previews only; no customer contacts or upstream metadata.
                     if (count($dailyOrders[$dayIndex]) < 5) {
                         $dailyOrders[$dayIndex][] = $this->preview($row);
@@ -135,6 +145,7 @@ class OrderReport
                     'current' => $this->totals($current), 'previous' => $this->totals($previous),
                     'daily' => $dates,
                     'heatmap' => array_map(fn (array $week): array => array_map($money, $week), $heatmap),
+                    'completedHeatmap' => array_map(fn (array $week): array => array_map($money, $week), $completedHeatmap),
                     'sources' => array_map($money, $this->top($sources, 'units', PHP_INT_MAX)),
                     'products' => array_map($money, $this->top($products, 'units')),
                     'statuses' => array_values($statuses),

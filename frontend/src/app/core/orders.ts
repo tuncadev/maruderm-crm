@@ -155,6 +155,7 @@ export interface OrderReport {
   currency: string; currencies: string[]; current: ReportTotals; previous: ReportTotals;
   daily: ReportDay[];
   heatmap: ReportHeatCell[][];
+  completedHeatmap: ReportHeatCell[][];
   visits: ReportVisits;
   sources: { source: string; count: number; items: number; value: string }[];
   products: { name: string; sku: string; quantity: number; orders: number; value: string }[];
