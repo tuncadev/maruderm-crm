@@ -69,6 +69,14 @@
       <crm-report-heatmap class="mt-4" [cells]="data.heatmap" [currency]="data.currency" [storeName]="storeName()" />
     </section>
 
+    <section [class]="ui.card + ' relative mt-4 p-5 has-[[data-report-popup]]:z-20'" aria-labelledby="report-visits">
+      <h2 id="report-visits" [class]="ui.h2">{{ text().visitsTitle }}</h2>
+      <p [class]="ui.muted">{{ text().visitsHint }}</p>
+      @if (data.visits.state !== 'available') { <p [class]="ui.muted + ' mt-3'" role="status">{{ text().visitsUnavailable }}</p> }
+      @else if (data.visits.partial) { <p [class]="ui.muted + ' mt-3'" role="status">{{ text().visitsPartial.replace('{date}', data.visits.availableFrom) }}</p> }
+      <crm-report-heatmap class="mt-4" [cells]="data.heatmap" [comparison]="true" [visits]="data.visits" [currency]="data.currency" [storeName]="storeName()" />
+    </section>
+
     <div class="mt-4 grid gap-4 lg:grid-cols-5">
       <section [class]="ui.card + ' overflow-hidden lg:col-span-3'" aria-labelledby="report-channels">
         <div class="p-5 pb-3"><h2 id="report-channels" [class]="ui.h2">{{ text().channels }}</h2><p [class]="ui.muted">{{ text().channelsHint }}</p></div>

@@ -12,6 +12,7 @@ use App\OrderTable;
 use App\PromOrders;
 use App\RoleName;
 use App\RozetkaOrders;
+use App\WebsiteVisits;
 use App\WooCommerceOrders;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -79,7 +80,7 @@ class OrderController extends Controller
     }
 
     /** Administrator Reports over a date range of up to a year, compared with the range of the same length before it. */
-    public function report(Request $request, OrderReport $report): JsonResponse
+    public function report(Request $request, OrderReport $report, WebsiteVisits $visits): JsonResponse
     {
         $this->authorizeReader($request);
         $today = CarbonImmutable::now('Europe/Kyiv')->toDateString();
@@ -92,7 +93,8 @@ class OrderController extends Controller
             return response()->json(['code' => 'range_too_long'], 422);
         }
         try {
-            return response()->json($report->get($data['from'], $data['to'], $data['currency'] ?? 'UAH'));
+            return response()->json([...$report->get($data['from'], $data['to'], $data['currency'] ?? 'UAH'),
+                'visits' => $visits->get($data['from'], $data['to'])]);
         } catch (Throwable) {
             return response()->json(['code' => 'report_unavailable'], 503);
         }

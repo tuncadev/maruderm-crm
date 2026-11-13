@@ -148,12 +148,14 @@ export interface ReportDay {
     products: { name: string; quantity: number }[]; productCount: number }[];
 }
 export interface ReportHeatCell { count: number; value: string; orders: ReportDay['orders']; }
+export type ReportVisits = { state: 'not_configured' | 'unavailable' } | { state: 'available'; cells: number[][]; partial: boolean; availableFrom: string };
 export interface OrderReport {
   snapshot?: ReadSnapshot;
   from: string; until: string; days: number; previousFrom: string; previousUntil: string; timezone: string; updatedAt: string;
   currency: string; currencies: string[]; current: ReportTotals; previous: ReportTotals;
   daily: ReportDay[];
   heatmap: ReportHeatCell[][];
+  visits: ReportVisits;
   sources: { source: string; count: number; items: number; value: string }[];
   products: { name: string; sku: string; quantity: number; orders: number; value: string }[];
   statuses: { key: string; tone: StatusTone; count: number }[];
