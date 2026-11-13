@@ -81,6 +81,10 @@ class OrderReportTest extends TestCase
             ->assertJsonPath('daily.5.orders.0.products.0.name', 'Serum')
             ->assertJsonPath('daily.4.orderCount', 1)->assertJsonPath('daily.4.value', '0.0000')
             ->assertJsonPath('daily.0.orderCount', 0)->assertJsonPath('daily.0.orders', [])
+            ->assertJsonPath('heatmap.1.11.count', 1)->assertJsonPath('heatmap.1.11.value', '100.0000')
+            ->assertJsonPath('heatmap.1.11.orders.0.number', '1')
+            ->assertJsonPath('heatmap.0.11.count', 1)->assertJsonPath('heatmap.0.11.value', '0.0000')
+            ->assertJsonPath('heatmap.0.0.count', 0)->assertJsonPath('heatmap.0.0.orders', [])
             ->assertJsonPath('products.0.value', '150.5000')->assertJsonPath('products.0.quantity', 4)
             ->assertJsonPath('cities.0.count', 2)->assertJsonPath('sources.0.source', 'woocommerce')
             ->assertJsonPath('customers.returning', 1);
@@ -106,6 +110,9 @@ class OrderReportTest extends TestCase
             ->assertJsonPath('daily.1.date', '2026-10-23')
             ->assertJsonPath('daily.1.orderCount', 7)
             ->assertJsonPath('daily.1.value', '70.0000')
+            ->assertJsonCount(7, 'heatmap')->assertJsonCount(24, 'heatmap.4')
+            ->assertJsonPath('heatmap.4.1.count', 7)->assertJsonPath('heatmap.4.1.value', '70.0000')
+            ->assertJsonCount(5, 'heatmap.4.1.orders')
             ->assertJsonCount(5, 'daily.1.orders')
             ->assertJsonCount(3, 'daily.1.orders.0.products')
             ->assertJsonPath('daily.1.orders.0.productCount', 4);

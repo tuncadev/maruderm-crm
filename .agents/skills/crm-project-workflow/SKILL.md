@@ -177,3 +177,5 @@ Earlier dashboard refinement (owner request 2026-10-29): use the stock Tailwind 
 - **2026-11-13, CRM report chart (Codex):** a read-only lookup guessed `backend/app/Commerce/OrderReport.php`; the actual file is `backend/app/OrderReport.php`. Inventory exact source paths with `rg --files` before reading them. The failed lookup made no changes.
 
 - **2026-11-13, CRM calendar research (Codex):** a combined read-only search included the removed `ui-concepts` directory. Inventory current reference directories before searching historical UI paths; the matching heatmap remains in `frontend/src/app/features/staff/overview.html`.
+
+- **2026-11-13, CRM weekday heatmap (Codex):** one fixture expected 09:00 UTC on October 26 at 12:00 Kyiv, overlooking the October 25 daylight-saving change. The focused test caught it; corrected to 11:00 Kyiv. Use date-specific IANA timezone offsets in hour-group assertions, especially around DST boundaries.

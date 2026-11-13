@@ -63,6 +63,12 @@
       <p [class]="ui.faint + ' mt-3'">{{ admin().overviewData.basis }}</p>
     </section>
 
+    <section [class]="ui.card + ' mt-4 p-5'" aria-labelledby="report-heatmap">
+      <h2 id="report-heatmap" [class]="ui.h2">{{ admin().overviewData.insights.heatmap }}</h2>
+      <p [class]="ui.muted">{{ text().heatmapHint }}</p>
+      <crm-report-heatmap class="mt-4" [cells]="data.heatmap" [currency]="data.currency" [storeName]="storeName()" />
+    </section>
+
     <div class="mt-4 grid gap-4 lg:grid-cols-5">
       <section [class]="ui.card + ' overflow-hidden lg:col-span-3'" aria-labelledby="report-channels">
         <div class="p-5 pb-3"><h2 id="report-channels" [class]="ui.h2">{{ text().channels }}</h2><p [class]="ui.muted">{{ text().channelsHint }}</p></div>

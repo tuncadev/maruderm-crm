@@ -31,7 +31,7 @@ class OrderReport
         $previousEnd = $start->subSecond();
         $identity = $this->source->identity();
 
-        return Cache::remember("order-report.v2.$identity.$currency.".$start->toDateString().'.'.$end->toDateString(), 60,
+        return Cache::remember("order-report.v3.$identity.$currency.".$start->toDateString().'.'.$end->toDateString(), 60,
             function () use ($start, $end, $previousStart, $previousEnd, $days, $currency, $now): array {
                 [$rows, $unavailable] = $this->source->all();
                 $current = $this->emptyTotals();
@@ -39,6 +39,7 @@ class OrderReport
                 $daily = $previousDaily = array_fill(0, $days, 0);
                 $dailyCounts = array_fill(0, $days, 0);
                 $dailyOrders = array_fill(0, $days, []);
+                $heatmap = array_fill(0, 7, array_fill(0, 24, ['count' => 0, 'units' => 0, 'orders' => []]));
                 $sources = $products = $statuses = $payments = $cities = [];
                 $weekdays = array_fill(0, 7, ['count' => 0, 'units' => 0]);
                 $customers = [];
@@ -72,16 +73,16 @@ class OrderReport
                     $daily[min($index, $days - 1)] += $units;
                     $dayIndex = min($index, $days - 1);
                     $dailyCounts[$dayIndex]++;
+                    $cell = &$heatmap[$created->dayOfWeekIso - 1][$created->hour];
+                    $cell['count']++;
+                    $cell['units'] += $units;
+                    if (count($cell['orders']) < 5) {
+                        $cell['orders'][] = $this->preview($row);
+                    }
+                    unset($cell);
                     // Bounded, allowlisted previews only; no customer contacts or upstream metadata.
                     if (count($dailyOrders[$dayIndex]) < 5) {
-                        $dailyOrders[$dayIndex][] = [
-                            'number' => (string) $row['number'], 'source' => $row['source'],
-                            'statusKey' => $row['statusKey'], 'total' => $row['total'],
-                            'products' => array_map(fn (array $line): array => [
-                                'name' => $line['name'], 'quantity' => $line['quantity'],
-                            ], array_slice($row['products'], 0, 3)),
-                            'productCount' => count($row['products']),
-                        ];
+                        $dailyOrders[$dayIndex][] = $this->preview($row);
                     }
                     $statuses[$row['statusKey']] ??= ['key' => $row['statusKey'], 'tone' => $row['statusTone'], 'count' => 0];
                     $statuses[$row['statusKey']]['count']++;
@@ -133,6 +134,7 @@ class OrderReport
                     'currency' => $currency, 'currencies' => array_keys($currencies) ?: [$currency],
                     'current' => $this->totals($current), 'previous' => $this->totals($previous),
                     'daily' => $dates,
+                    'heatmap' => array_map(fn (array $week): array => array_map($money, $week), $heatmap),
                     'sources' => array_map($money, $this->top($sources, 'units', PHP_INT_MAX)),
                     'products' => array_map($money, $this->top($products, 'units')),
                     'statuses' => array_values($statuses),
@@ -143,6 +145,19 @@ class OrderReport
                     'unavailableSources' => $unavailable, 'snapshot' => $this->source->metadata(),
                 ];
             });
+    }
+
+    /** Bounded order summaries shared by calendar days and weekday/hour groups. */
+    private function preview(array $row): array
+    {
+        return [
+            'number' => (string) $row['number'], 'source' => $row['source'],
+            'statusKey' => $row['statusKey'], 'total' => $row['total'],
+            'products' => array_map(fn (array $line): array => [
+                'name' => $line['name'], 'quantity' => $line['quantity'],
+            ], array_slice($row['products'], 0, 3)),
+            'productCount' => count($row['products']),
+        ];
     }
 
     /** @return array{orders: int, sales: int, units: int, items: int, paid: int, lost: int} */

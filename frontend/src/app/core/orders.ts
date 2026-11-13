@@ -147,11 +147,13 @@ export interface ReportDay {
   orders: { number: string; source: string; statusKey: string; total: string;
     products: { name: string; quantity: number }[]; productCount: number }[];
 }
+export interface ReportHeatCell { count: number; value: string; orders: ReportDay['orders']; }
 export interface OrderReport {
   snapshot?: ReadSnapshot;
   from: string; until: string; days: number; previousFrom: string; previousUntil: string; timezone: string; updatedAt: string;
   currency: string; currencies: string[]; current: ReportTotals; previous: ReportTotals;
   daily: ReportDay[];
+  heatmap: ReportHeatCell[][];
   sources: { source: string; count: number; items: number; value: string }[];
   products: { name: string; sku: string; quantity: number; orders: number; value: string }[];
   statuses: { key: string; tone: StatusTone; count: number }[];

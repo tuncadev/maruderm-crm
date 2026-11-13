@@ -442,6 +442,8 @@
     "weekdays": "Haftanın gününe göre satışlar",
     "weekdaysHint": "Haftanın gününe göre sipariş değeri, Kyiv saati",
     "calendarTitle": "Sipariş takvimi",
+    "heatmapHint": "Seçili tarihlerdeki siparişler haftanın günü ve saate göre gruplanır, Kyiv saati. Koyu yeşil daha fazla sipariş demektir; boş hücrelerde sipariş yoktur. İptal edilenler dahildir. Sipariş özeti için üzerine gelin, odaklanın veya dokunun; satışlarda mevcut hariç tutma kuralları geçerlidir.",
+    "heatmapBusiest": "En yoğun günler: {day} · {count} sipariş",
     "calendarHint": "Koyu hücreler daha fazla sipariş demektir. Boş hücrelerde sipariş yoktur. Sipariş özeti için bir günün üzerine gelin, odaklanın veya dokunun. Tarihler Kyiv saatindedir; satışlar iptal, başarısız ve iade edilen siparişleri içermez.",
     "calendarLess": "Daha az sipariş",
     "calendarMore": "Daha fazla sipariş",

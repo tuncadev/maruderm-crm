@@ -13,6 +13,7 @@ import { orderMoney } from '../../shared/order-format';
 import { sourceBar, sourceLogo, sourceName } from '../../shared/order-sources';
 import { SalesChart } from '../../shared/sales-chart';
 import { ReportCalendar } from '../../shared/report-calendar';
+import { ReportHeatmap } from '../../shared/report-heatmap';
 import { CrmTable } from '../../shared/table';
 import { ORDER_TONES, ToneBadge } from '../../shared/tone-badge';
 import { UI } from '../../shared/ui';
@@ -28,7 +29,7 @@ const shiftDate = (date: string, days: number): string => new Date(Date.parse(da
 // each figure compared with the range of the same length just before it.
 @Component({
   selector: 'crm-staff-reports',
-  imports: [DataQuality, Icon, SalesChart, ReportCalendar, CrmTable, ToneBadge],
+  imports: [DataQuality, Icon, SalesChart, ReportCalendar, ReportHeatmap, CrmTable, ToneBadge],
   templateUrl: './reports.html',
   host: { class: 'block w-full' },
 })

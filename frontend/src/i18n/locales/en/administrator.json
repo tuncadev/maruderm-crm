@@ -442,6 +442,8 @@
     "weekdays": "Sales by weekday",
     "weekdaysHint": "Order value by weekday, Kyiv time",
     "calendarTitle": "Orders calendar",
+    "heatmapHint": "Orders grouped by weekday and hour across the selected dates, Kyiv time. Darker green means more orders; empty cells have none. Includes cancelled orders. Hover, focus or tap for order previews; sales keep the usual exclusions.",
+    "heatmapBusiest": "Busiest weekday(s): {day} · {count} orders",
     "calendarHint": "Darker cells mean more orders. Empty cells have no orders. Hover, focus or tap a day for order previews. Dates use Kyiv time; sales exclude cancelled, failed and refunded orders.",
     "calendarLess": "Fewer orders",
     "calendarMore": "More orders",
