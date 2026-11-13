@@ -128,14 +128,8 @@
 
     <div class="mt-4 grid gap-4 lg:grid-cols-5">
       <section [class]="ui.card + ' p-5 lg:col-span-3'" aria-labelledby="report-weekdays">
-        <h2 id="report-weekdays" [class]="ui.h2">{{ text().weekdays }}</h2><p [class]="ui.muted">{{ text().weekdaysHint }}</p>
-        <ul class="mt-4 space-y-2">
-          @for (day of weekdays(); track $index) {
-            <li class="flex items-center gap-3 text-sm"><span class="w-12 shrink-0 font-medium">{{ day.label }}</span>
-              <span class="h-2 flex-1 rounded-full bg-zinc-200 dark:bg-zinc-700"><span class="block h-2 w-(--bar-size) rounded-full bg-blue-600 dark:bg-blue-500" [style.--bar-size]="bar(day.value, values(weekdays()))"></span></span>
-              <span class="shrink-0 text-end tabular-nums">{{ money(day.value) }} <span class="text-xs text-zinc-600 dark:text-zinc-400">· {{ text().ordersCount.replace('{count}', number(day.count)) }}</span></span></li>
-          }
-        </ul>
+        <h2 id="report-weekdays" [class]="ui.h2">{{ text().calendarTitle }}</h2>
+        <crm-report-calendar class="mt-3" [days]="data.daily" [currency]="data.currency" [storeName]="storeName()" />
       </section>
       <section [class]="ui.card + ' flex flex-col p-5 lg:col-span-2'" aria-labelledby="report-customers">
         <h2 id="report-customers" [class]="ui.h2">{{ text().customers }}</h2><p [class]="ui.muted">{{ text().customersHint }}</p>

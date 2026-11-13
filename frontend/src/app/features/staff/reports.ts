@@ -12,6 +12,7 @@ import { Icon, type IconName } from '../../shared/icon';
 import { orderMoney } from '../../shared/order-format';
 import { sourceBar, sourceLogo, sourceName } from '../../shared/order-sources';
 import { SalesChart } from '../../shared/sales-chart';
+import { ReportCalendar } from '../../shared/report-calendar';
 import { CrmTable } from '../../shared/table';
 import { ORDER_TONES, ToneBadge } from '../../shared/tone-badge';
 import { UI } from '../../shared/ui';
@@ -19,7 +20,6 @@ import { UI } from '../../shared/ui';
 type Preset = 7 | 30 | 90 | 365;
 type Kpi = 'sales' | 'orders' | 'average' | 'items' | 'paid' | 'lost';
 const PRESETS: readonly Preset[] = [7, 30, 90, 365];
-const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 /** Today's calendar date in Kyiv, the timezone every order date is reported in. */
 const kyivToday = (): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(new Date());
 const shiftDate = (date: string, days: number): string => new Date(Date.parse(date + 'T12:00:00Z') + days * 86_400_000).toISOString().slice(0, 10);
@@ -28,7 +28,7 @@ const shiftDate = (date: string, days: number): string => new Date(Date.parse(da
 // each figure compared with the range of the same length just before it.
 @Component({
   selector: 'crm-staff-reports',
-  imports: [DataQuality, Icon, SalesChart, CrmTable, ToneBadge],
+  imports: [DataQuality, Icon, SalesChart, ReportCalendar, CrmTable, ToneBadge],
   templateUrl: './reports.html',
   host: { class: 'block w-full' },
 })
@@ -94,7 +94,7 @@ export class StaffReports {
     };
   });
   protected readonly totalValue = computed(() => Number(this.report()?.current.value ?? 0));
-  protected readonly weekdays = computed(() => (this.report()?.weekdays ?? []).map((day, index) => ({ ...day, label: this.admin().overviewData.insights.days[WEEKDAYS[index]] })));
+  protected readonly storeName = computed(() => this.branding.name());
   protected readonly returningShare = computed(() => {
     const customers = this.report()?.customers;
     return customers?.named ? Math.round((customers.returning / customers.named) * 100) : 0;
