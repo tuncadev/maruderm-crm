@@ -25,7 +25,7 @@ const HEIGHT = 240;
       }
     </svg>
     @if (active(); as point) {
-      <div class="pointer-events-none absolute top-0 z-10 w-60 max-w-full rounded-lg border border-zinc-300 bg-white p-3 text-xs text-zinc-900 shadow-lg dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100" [class.right-0]="point.index >= current().length / 2" [class.left-0]="point.index < current().length / 2" aria-live="polite" aria-atomic="true">
+      <div data-report-popup class="pointer-events-none absolute top-0 z-10 w-60 max-w-full rounded-lg border border-zinc-300 bg-white p-3 text-xs text-zinc-900 shadow-lg dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100" [class.right-0]="point.index >= current().length / 2" [class.left-0]="point.index < current().length / 2" aria-live="polite" aria-atomic="true">
         <p class="font-semibold">{{ point.detail.date }}</p>
         <p class="mt-2 flex justify-between gap-3"><span>{{ currentLabel() }}</span><strong class="tabular-nums text-blue-700 dark:text-blue-400">{{ point.detail.value }}</strong></p>
         <p class="mt-2 text-zinc-600 dark:text-zinc-400">{{ point.detail.previousDate }}</p>

@@ -179,3 +179,5 @@ Earlier dashboard refinement (owner request 2026-10-29): use the stock Tailwind 
 - **2026-11-13, CRM calendar research (Codex):** a combined read-only search included the removed `ui-concepts` directory. Inventory current reference directories before searching historical UI paths; the matching heatmap remains in `frontend/src/app/features/staff/overview.html`.
 
 - **2026-11-13, CRM weekday heatmap (Codex):** one fixture expected 09:00 UTC on October 26 at 12:00 Kyiv, overlooking the October 25 daylight-saving change. The focused test caught it; corrected to 11:00 Kyiv. Use date-specific IANA timezone offsets in hour-group assertions, especially around DST boundaries.
+
+- **2026-11-13, CRM report popups (Codex):** owner review found hover cards behind later glass cards. Backdrop blur creates a stacking context, so a child popup z-index cannot lift it over sibling sections. Report sections now rise while a `data-report-popup` descendant is present. Apply popup layering at the containing card as well as the popup; owner performs visual acceptance.

@@ -40,7 +40,7 @@ const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
       <div class="flex items-center gap-2 text-zinc-600 dark:text-zinc-400"><span>{{ text().calendarLess }}</span>@for (level of colors; track $index) { <span class="h-4 w-6 rounded-sm border" [class]="level" aria-hidden="true"></span> }<span>{{ text().calendarMore }}</span></div>
     </div>
     @if (active(); as selected) {
-      <aside class="absolute left-(--heat-left) top-(--heat-top) z-20 max-h-96 w-80 max-w-full overflow-y-auto rounded-lg border border-zinc-300 bg-white p-3 text-sm text-zinc-900 shadow-xl dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100" [style.--heat-left]="left() + 'px'" [style.--heat-top]="top() + 'px'" aria-live="polite" aria-atomic="true">
+      <aside data-report-popup class="absolute left-(--heat-left) top-(--heat-top) z-20 max-h-96 w-80 max-w-full overflow-y-auto rounded-lg border border-zinc-300 bg-white p-3 text-sm text-zinc-900 shadow-xl dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100" [style.--heat-left]="left() + 'px'" [style.--heat-top]="top() + 'px'" aria-live="polite" aria-atomic="true">
         <div class="flex items-start justify-between gap-2">
           <div><p class="font-semibold">{{ dayLabel(selected.day) }} · {{ time(selected.hour) }}</p><p class="mt-1 text-xs">{{ count(selected.cell.count) }} · {{ money(selected.cell.value) }}</p></div>
           <button type="button" class="flex size-6 shrink-0 items-center justify-center rounded-sm text-lg focus-visible:outline-2 focus-visible:outline-blue-600" [attr.aria-label]="text().calendarClose" (click)="close()">×</button>

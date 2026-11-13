@@ -36,7 +36,7 @@ import { StatusLabels } from './status-labels';
       <span>{{ text().calendarMore }}</span>
     </div>
     @if (active(); as day) {
-      <aside class="absolute left-(--day-left) top-(--day-top) z-20 max-h-96 w-80 max-w-full overflow-y-auto rounded-lg border border-zinc-300 bg-white p-3 text-sm text-zinc-900 shadow-xl dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100" [style.--day-left]="left() + 'px'" [style.--day-top]="top() + 'px'" aria-live="polite" aria-atomic="true">
+      <aside data-report-popup class="absolute left-(--day-left) top-(--day-top) z-20 max-h-96 w-80 max-w-full overflow-y-auto rounded-lg border border-zinc-300 bg-white p-3 text-sm text-zinc-900 shadow-xl dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100" [style.--day-left]="left() + 'px'" [style.--day-top]="top() + 'px'" aria-live="polite" aria-atomic="true">
         <div class="flex items-start justify-between gap-2">
           <div><p class="font-semibold">{{ date(day.date) }}</p><p class="mt-1 text-xs">{{ count(day.orderCount) }} · {{ money(day.value) }}</p></div>
           <button type="button" class="flex size-6 shrink-0 items-center justify-center rounded-sm text-lg focus-visible:outline-2 focus-visible:outline-blue-600" [attr.aria-label]="text().calendarClose" (click)="close()">×</button>

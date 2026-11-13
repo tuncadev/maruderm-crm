@@ -45,7 +45,7 @@
       }
     </ul>
 
-    <section [class]="ui.card + ' mt-4 p-5'" aria-labelledby="report-sales">
+    <section [class]="ui.card + ' relative mt-4 p-5 has-[[data-report-popup]]:z-20'" aria-labelledby="report-sales">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div><h2 id="report-sales" [class]="ui.h2">{{ text().salesTitle }}</h2><p [class]="ui.muted">{{ text().salesHint }}</p></div>
         <p class="text-2xl font-semibold tracking-tight tabular-nums">{{ money(data.current.value) }}</p>
@@ -63,7 +63,7 @@
       <p [class]="ui.faint + ' mt-3'">{{ admin().overviewData.basis }}</p>
     </section>
 
-    <section [class]="ui.card + ' mt-4 p-5'" aria-labelledby="report-heatmap">
+    <section [class]="ui.card + ' relative mt-4 p-5 has-[[data-report-popup]]:z-20'" aria-labelledby="report-heatmap">
       <h2 id="report-heatmap" [class]="ui.h2">{{ admin().overviewData.insights.heatmap }}</h2>
       <p [class]="ui.muted">{{ text().heatmapHint }}</p>
       <crm-report-heatmap class="mt-4" [cells]="data.heatmap" [currency]="data.currency" [storeName]="storeName()" />
@@ -133,7 +133,7 @@
     </div>
 
     <div class="mt-4 grid gap-4 lg:grid-cols-5">
-      <section [class]="ui.card + ' p-5 lg:col-span-3'" aria-labelledby="report-weekdays">
+      <section [class]="ui.card + ' relative p-5 has-[[data-report-popup]]:z-20 lg:col-span-3'" aria-labelledby="report-weekdays">
         <h2 id="report-weekdays" [class]="ui.h2">{{ text().calendarTitle }}</h2>
         <crm-report-calendar class="mt-3" [days]="data.daily" [currency]="data.currency" [storeName]="storeName()" />
       </section>
