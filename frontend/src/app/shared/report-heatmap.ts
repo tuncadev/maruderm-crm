@@ -26,7 +26,7 @@ const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
             <tr><th scope="row" class="pe-2 text-start font-medium">{{ dayLabel(day) }}</th>
               @for (cell of row; track $index; let hour = $index) {
                 <td class="p-0">
-                  <button type="button" class="block h-7 min-w-6 w-full rounded-sm border outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-600" [class]="shade(cell.count)" [attr.aria-label]="cellLabel(day, hour, cell)" [attr.aria-expanded]="active()?.day === day && active()?.hour === hour" (pointerenter)="show(day, hour, cell, $event)" (focus)="show(day, hour, cell, $event)" (click)="pin(day, hour, cell, $event)"><span class="sr-only">{{ cell.count }}</span></button>
+                  <button type="button" class="flex h-7 min-w-6 w-full items-center justify-center rounded-sm border font-medium tabular-nums outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-600" [class]="shade(cell.count)" [attr.aria-label]="cellLabel(day, hour, cell)" [attr.aria-expanded]="active()?.day === day && active()?.hour === hour" (pointerenter)="show(day, hour, cell, $event)" (focus)="show(day, hour, cell, $event)" (click)="pin(day, hour, cell, $event)"><span aria-hidden="true">{{ cell.count ? number(cell.count) : '' }}</span></button>
                 </td>
               }
               <td class="ps-2 text-end font-semibold tabular-nums">{{ number(totals()[day]) }}</td>
@@ -69,7 +69,7 @@ export class ReportHeatmap {
   protected readonly text = computed(() => TRANSLATIONS[this.locale.language()].administrator.reportsData);
   protected readonly insight = computed(() => TRANSLATIONS[this.locale.language()].administrator.overviewData.insights);
   protected readonly hours = Array.from({ length: 24 }, (_, index) => index);
-  protected readonly colors = ['border-zinc-500 bg-transparent', 'border-teal-700 bg-teal-600/25 dark:border-teal-400', 'border-teal-700 bg-teal-600/50 dark:border-teal-400', 'border-teal-700 bg-teal-600/75 dark:border-teal-400', 'border-teal-700 bg-teal-600 dark:border-teal-400'];
+  protected readonly colors = ['border-zinc-500 bg-transparent', 'border-teal-700 bg-teal-600/25 text-zinc-950 dark:border-teal-400 dark:text-zinc-50', 'border-teal-700 bg-teal-600/50 text-zinc-950 dark:border-teal-400 dark:text-zinc-50', 'border-teal-700 bg-teal-600/75 text-zinc-950 dark:border-teal-400 dark:text-zinc-50', 'border-teal-700 bg-teal-600 text-zinc-950 dark:border-teal-400'];
   protected readonly totals = computed(() => this.cells().map(row => row.reduce((total, cell) => total + cell.count, 0)));
   private readonly max = computed(() => Math.max(1, ...this.cells().flatMap(row => row.map(cell => cell.count))));
   protected readonly busiest = computed(() => {
