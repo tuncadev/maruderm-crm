@@ -86,6 +86,11 @@ export class StaffReports {
     return {
       days: daily.map((point, index) => index % step === 0 || index === daily.length - 1 ? format.format(new Date(point.date + 'T12:00:00Z')) : ''),
       current: daily.map(point => Number(point.value)), previous: daily.map(point => Number(point.previous)),
+      details: daily.map((point, index) => ({
+        date: new Intl.DateTimeFormat(this.locale.language(), { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(point.date + 'T12:00:00Z')),
+        value: this.money(point.value), previous: this.money(point.previous),
+        previousDate: new Intl.DateTimeFormat(this.locale.language(), { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(shiftDate(this.report()!.previousFrom.slice(0, 10), index) + 'T12:00:00Z')),
+      })),
     };
   });
   protected readonly totalValue = computed(() => Number(this.report()?.current.value ?? 0));
@@ -119,6 +124,19 @@ export class StaffReports {
     void this.load();
   }
   protected setCurrency(currency: string): void { this.currency.set(currency); void this.load(); }
+
+  /** Pan the loaded interval, keeping its length and clamping its end to today. */
+  protected shiftChart(days: number): void {
+    const data = this.report();
+    if (!data || this.loading()) return;
+    const from = data.from.slice(0, 10);
+    const to = data.until.slice(0, 10);
+    const available = Math.round((Date.parse(kyivToday()) - Date.parse(to)) / 86_400_000);
+    const shift = Math.min(days, available);
+    if (shift) this.applyRange(shiftDate(from, shift), shiftDate(to, shift));
+  }
+  protected chartStep(): number { return Math.max(1, Math.round((this.report()?.daily.length ?? 1) / 4)); }
+  protected chartAtToday(): boolean { return (this.report()?.until.slice(0, 10) ?? '') >= kyivToday(); }
 
   protected async load(): Promise<void> {
     const current = ++this.request;

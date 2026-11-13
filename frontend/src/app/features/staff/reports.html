@@ -51,7 +51,14 @@
         <p class="text-2xl font-semibold tracking-tight tabular-nums">{{ money(data.current.value) }}</p>
       </div>
       @if (chart().current.length > 1) {
-        <crm-sales-chart class="mt-4" [days]="chart().days" [current]="chart().current" [previous]="chart().previous" [label]="text().salesChartLabel.replace('{current}', money(data.current.value)).replace('{previous}', money(data.previous.value))" [currentLabel]="text().thisPeriod" [previousLabel]="text().previousPeriod" />
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p [class]="ui.faint">{{ text().chartInteraction }}</p>
+          <div class="flex gap-2">
+            <button type="button" [class]="ui.small" [disabled]="loading()" (click)="shiftChart(-chartStep())">{{ text().chartEarlier }}</button>
+            <button type="button" [class]="ui.small" [disabled]="loading() || chartAtToday()" (click)="shiftChart(chartStep())">{{ text().chartLater }}</button>
+          </div>
+        </div>
+        <crm-sales-chart class="mt-4" [days]="chart().days" [current]="chart().current" [previous]="chart().previous" [details]="chart().details" [draggable]="!loading()" (shift)="shiftChart($event)" [label]="text().salesChartLabel.replace('{current}', money(data.current.value)).replace('{previous}', money(data.previous.value)) + '. ' + text().chartInteraction" [currentLabel]="text().thisPeriod" [previousLabel]="text().previousPeriod" />
       } @else { <p [class]="ui.muted + ' mt-6'">{{ text().singleDay }}</p> }
       <p [class]="ui.faint + ' mt-3'">{{ admin().overviewData.basis }}</p>
     </section>

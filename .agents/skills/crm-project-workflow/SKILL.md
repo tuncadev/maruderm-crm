@@ -173,3 +173,5 @@ Earlier dashboard refinement (owner request 2026-10-29): use the stock Tailwind 
 - Inspect optional HTTP query keys with null coalescing; reconciliation requests do not carry modified_after. Reuse one Http sequence for fail/retry scenarios instead of stacking wildcard fakes.
 
 - **2026-11-06, approved local mirror activation:** the MySQL session rejected epoch-day `1970-01-01 00:00:01` for the initial TIMESTAMP cursor. SQLite checks did not catch the timezone-boundary restriction; no orders were imported before the error. Use January 2 for the initial cursor and refresh the persisted sync state before saving an error marker, so rejected dirty cursor fields are not retried by the catch block. Check partial database state before resuming; preserve the existing approved schema and source scope.
+
+- **2026-11-13, CRM report chart (Codex):** a read-only lookup guessed `backend/app/Commerce/OrderReport.php`; the actual file is `backend/app/OrderReport.php`. Inventory exact source paths with `rg --files` before reading them. The failed lookup made no changes.
