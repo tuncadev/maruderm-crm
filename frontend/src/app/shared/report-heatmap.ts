@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, input, signal } from '@angular/core';
 import { LocaleService } from '../core/locale';
 import type { ReportHeatCell, ReportVisits } from '../core/orders';
 import { TRANSLATIONS } from '../../i18n/catalog';
@@ -11,7 +11,7 @@ const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 /** Repeated weekdays in the selected interval are grouped together, in Kyiv reporting time. */
 @Component({
   selector: 'crm-report-heatmap',
-  host: { class: 'relative block', '(pointerleave)': 'leave()', '(focusout)': 'blur($event)', '(keydown.escape)': 'close()' },
+  host: { class: 'relative block', '(focusout)': 'blur($event)', '(keydown.escape)': 'close()', '(document:click)': 'outside($event)' },
   template: `
     @if (comparison()) {
       <div class="mb-3 flex flex-wrap gap-4 text-xs">
@@ -20,7 +20,7 @@ const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
       </div>
     }
     <div class="overflow-x-auto">
-      <table class="w-full min-w-3xl table-fixed border-separate border-spacing-1 text-xs">
+      <table class="w-full min-w-4xl table-fixed border-separate border-spacing-x-1.5 border-spacing-y-2 text-xs">
         <caption class="sr-only">{{ comparison() ? text().visitsHint : insight().heatmapHint }}</caption>
         <thead><tr>
           <th scope="col" class="w-16 pe-2 text-start">{{ insight().weekday }}</th>
@@ -32,7 +32,7 @@ const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
             <tr><th scope="row" class="pe-2 text-start font-medium">{{ dayLabel(day) }}</th>
               @for (cell of row; track $index; let hour = $index) {
                 <td class="p-0">
-                  <button type="button" class="flex h-7 min-w-6 w-full items-center justify-center rounded-sm border font-medium tabular-nums outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-600" [class]="comparison() ? 'border-zinc-500' : shade(cell.count)" [attr.aria-label]="cellLabel(day, hour, cell)" [attr.aria-expanded]="active()?.day === day && active()?.hour === hour" (pointerenter)="show(day, hour, cell, $event)" (focus)="show(day, hour, cell, $event)" (click)="pin(day, hour, cell, $event)">
+                  <button type="button" class="flex h-7 min-w-6 w-full items-center justify-center rounded-sm border font-medium tabular-nums outline-offset-2 transition-shadow hover:shadow-md hover:shadow-blue-400/30 hover:ring-1 hover:ring-blue-400 focus-visible:outline-2 focus-visible:outline-blue-600" [class]="comparison() ? 'border-zinc-500' : shade(cell.count)" [attr.aria-label]="cellLabel(day, hour, cell)" [attr.aria-expanded]="active()?.day === day && active()?.hour === hour" (click)="toggle(day, hour, cell, $event)">
                     @if (comparison()) {
                       <span class="flex h-full w-1/2 min-w-0 items-center justify-center rounded-s-sm border-e border-zinc-500" [class]="visitShade(day, hour)" aria-hidden="true">{{ visitsAt(day, hour) === null ? '—' : visitsAt(day, hour) ? number(visitsAt(day, hour)!) : '' }}</span>
                       <span class="flex h-full w-1/2 min-w-0 items-center justify-center rounded-e-sm" [class]="shade(cell.count)" aria-hidden="true">{{ cell.count ? number(cell.count) : '' }}</span>
@@ -80,6 +80,7 @@ export class ReportHeatmap {
   readonly comparison = input(false);
   readonly visits = input<ReportVisits | null>(null);
   private readonly locale = inject(LocaleService);
+  private readonly element = inject(ElementRef<HTMLElement>);
   private readonly labels = inject(StatusLabels);
   protected readonly text = computed(() => TRANSLATIONS[this.locale.language()].administrator.reportsData);
   protected readonly insight = computed(() => TRANSLATIONS[this.locale.language()].administrator.overviewData.insights);
@@ -97,7 +98,6 @@ export class ReportHeatmap {
   protected readonly active = signal<{ day: number; hour: number; cell: ReportHeatCell } | null>(null);
   protected readonly left = signal(0);
   protected readonly top = signal(0);
-  private pinned = false;
   constructor() { effect(() => { this.cells(); this.visits(); this.close(); }); }
   protected visitsAt(day: number, hour: number): number | null { const data = this.visits(); return data?.state === 'available' ? data.cells[day][hour] : null; }
   protected visitShade(day: number, hour: number): string { const visits = this.visitsAt(day, hour); return this.pinkColors[visits ? Math.ceil(visits / this.maxVisits() * 4) : 0]; }
@@ -110,21 +110,16 @@ export class ReportHeatmap {
   protected cellLabel(day: number, hour: number, cell: ReportHeatCell): string { return `${this.dayLabel(day)}, ${this.time(hour)}: ${this.comparison() ? this.text().completedOrders + ': ' + this.number(cell.count) : this.count(cell.count)}, ${this.money(cell.value)}` + (this.comparison() ? `, ${this.text().visits}: ${this.visitsAt(day, hour) ?? '—'}` : ''); }
   protected source(key: string): string { return sourceName(key, this.storeName()); }
   protected status(key: string): string { return this.labels.label('order', key); }
-  protected show(day: number, hour: number, cell: ReportHeatCell, event: Event): void {
-    if (event.type === 'focus') this.pinned = false;
-    if (this.pinned) return;
+  protected toggle(day: number, hour: number, cell: ReportHeatCell, event: Event): void {
+    if (this.active()?.day === day && this.active()?.hour === hour) { this.close(); return; }
     const button = event.currentTarget as HTMLElement;
-    const root = button.closest('crm-report-heatmap')!.getBoundingClientRect();
+    const root = this.element.nativeElement.getBoundingClientRect();
     const box = button.getBoundingClientRect();
     this.left.set(Math.max(0, Math.min(box.left - root.left, root.width - 320)));
     this.top.set(box.bottom - root.top + 4);
     this.active.set({ day, hour, cell });
   }
-  protected pin(day: number, hour: number, cell: ReportHeatCell, event: Event): void {
-    if (this.pinned && this.active()?.day === day && this.active()?.hour === hour) { this.close(); return; }
-    this.pinned = false; this.show(day, hour, cell, event); this.pinned = true;
-  }
-  protected close(): void { this.active.set(null); this.pinned = false; }
-  protected leave(): void { if (!this.pinned) this.active.set(null); }
+  protected close(): void { this.active.set(null); }
+  protected outside(event: Event): void { if (!this.element.nativeElement.contains(event.target as Node | null)) this.close(); }
   protected blur(event: FocusEvent): void { if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) this.close(); }
 }
