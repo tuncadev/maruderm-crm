@@ -12,6 +12,8 @@ import { Icon, type IconName } from '../../shared/icon';
 import { orderMoney } from '../../shared/order-format';
 import { sourceBar, sourceLogo, sourceName } from '../../shared/order-sources';
 import { SalesChart } from '../../shared/sales-chart';
+import { ReportCalendar } from '../../shared/report-calendar';
+import { ReportHeatmap } from '../../shared/report-heatmap';
 import { CrmTable } from '../../shared/table';
 import { ORDER_TONES, ToneBadge } from '../../shared/tone-badge';
 import { UI } from '../../shared/ui';
@@ -19,7 +21,6 @@ import { UI } from '../../shared/ui';
 type Preset = 7 | 30 | 90 | 365;
 type Kpi = 'sales' | 'orders' | 'average' | 'items' | 'paid' | 'lost';
 const PRESETS: readonly Preset[] = [7, 30, 90, 365];
-const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 /** Today's calendar date in Kyiv, the timezone every order date is reported in. */
 const kyivToday = (): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(new Date());
 const shiftDate = (date: string, days: number): string => new Date(Date.parse(date + 'T12:00:00Z') + days * 86_400_000).toISOString().slice(0, 10);
@@ -28,7 +29,7 @@ const shiftDate = (date: string, days: number): string => new Date(Date.parse(da
 // each figure compared with the range of the same length just before it.
 @Component({
   selector: 'crm-staff-reports',
-  imports: [DataQuality, Icon, SalesChart, CrmTable, ToneBadge],
+  imports: [DataQuality, Icon, SalesChart, ReportCalendar, ReportHeatmap, CrmTable, ToneBadge],
   templateUrl: './reports.html',
   host: { class: 'block w-full' },
 })
@@ -86,10 +87,15 @@ export class StaffReports {
     return {
       days: daily.map((point, index) => index % step === 0 || index === daily.length - 1 ? format.format(new Date(point.date + 'T12:00:00Z')) : ''),
       current: daily.map(point => Number(point.value)), previous: daily.map(point => Number(point.previous)),
+      details: daily.map((point, index) => ({
+        date: new Intl.DateTimeFormat(this.locale.language(), { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(point.date + 'T12:00:00Z')),
+        value: this.money(point.value), previous: this.money(point.previous),
+        previousDate: new Intl.DateTimeFormat(this.locale.language(), { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(shiftDate(this.report()!.previousFrom.slice(0, 10), index) + 'T12:00:00Z')),
+      })),
     };
   });
   protected readonly totalValue = computed(() => Number(this.report()?.current.value ?? 0));
-  protected readonly weekdays = computed(() => (this.report()?.weekdays ?? []).map((day, index) => ({ ...day, label: this.admin().overviewData.insights.days[WEEKDAYS[index]] })));
+  protected readonly storeName = computed(() => this.branding.name());
   protected readonly returningShare = computed(() => {
     const customers = this.report()?.customers;
     return customers?.named ? Math.round((customers.returning / customers.named) * 100) : 0;
@@ -119,6 +125,19 @@ export class StaffReports {
     void this.load();
   }
   protected setCurrency(currency: string): void { this.currency.set(currency); void this.load(); }
+
+  /** Pan the loaded interval, keeping its length and clamping its end to today. */
+  protected shiftChart(days: number): void {
+    const data = this.report();
+    if (!data || this.loading()) return;
+    const from = data.from.slice(0, 10);
+    const to = data.until.slice(0, 10);
+    const available = Math.round((Date.parse(kyivToday()) - Date.parse(to)) / 86_400_000);
+    const shift = Math.min(days, available);
+    if (shift) this.applyRange(shiftDate(from, shift), shiftDate(to, shift));
+  }
+  protected chartStep(): number { return Math.max(1, Math.round((this.report()?.daily.length ?? 1) / 4)); }
+  protected chartAtToday(): boolean { return (this.report()?.until.slice(0, 10) ?? '') >= kyivToday(); }
 
   protected async load(): Promise<void> {
     const current = ++this.request;

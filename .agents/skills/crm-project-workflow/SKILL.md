@@ -173,3 +173,13 @@ Earlier dashboard refinement (owner request 2026-10-29): use the stock Tailwind 
 - Inspect optional HTTP query keys with null coalescing; reconciliation requests do not carry modified_after. Reuse one Http sequence for fail/retry scenarios instead of stacking wildcard fakes.
 
 - **2026-11-06, approved local mirror activation:** the MySQL session rejected epoch-day `1970-01-01 00:00:01` for the initial TIMESTAMP cursor. SQLite checks did not catch the timezone-boundary restriction; no orders were imported before the error. Use January 2 for the initial cursor and refresh the persisted sync state before saving an error marker, so rejected dirty cursor fields are not retried by the catch block. Check partial database state before resuming; preserve the existing approved schema and source scope.
+
+- **2026-11-13, CRM report chart (Codex):** a read-only lookup guessed `backend/app/Commerce/OrderReport.php`; the actual file is `backend/app/OrderReport.php`. Inventory exact source paths with `rg --files` before reading them. The failed lookup made no changes.
+
+- **2026-11-13, CRM calendar research (Codex):** a combined read-only search included the removed `ui-concepts` directory. Inventory current reference directories before searching historical UI paths; the matching heatmap remains in `frontend/src/app/features/staff/overview.html`.
+
+- **2026-11-13, CRM weekday heatmap (Codex):** one fixture expected 09:00 UTC on October 26 at 12:00 Kyiv, overlooking the October 25 daylight-saving change. The focused test caught it; corrected to 11:00 Kyiv. Use date-specific IANA timezone offsets in hour-group assertions, especially around DST boundaries.
+
+- **2026-11-13, CRM report popups (Codex):** owner review found hover cards behind later glass cards. Backdrop blur creates a stacking context, so a child popup z-index cannot lift it over sibling sections. Report sections now rise while a `data-report-popup` descendant is present. Apply popup layering at the containing card as well as the popup; owner performs visual acceptance.
+
+- **2026-11-13, CRM/private analytics (Codex):** chmod(0600) on existing project env files masked their named PHP ACLs and made the reader return 503. Restored PHP read access with the existing ACLs, verified anonymous/bad-key rejection and an authenticated aggregate read. Preserve ACLs when updating existing env files; do not change permissions blindly. Discovery also guessed Branding/WordPressBranding source filenames, and one ACL command repeated backend/ while already in backend; inventory exact paths and use absolute paths for cross-project operations.

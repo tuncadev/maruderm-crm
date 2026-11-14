@@ -45,15 +45,35 @@
       }
     </ul>
 
-    <section [class]="ui.card + ' mt-4 p-5'" aria-labelledby="report-sales">
+    <section [class]="ui.card + ' relative mt-4 p-5 has-[[data-report-popup]]:z-20'" aria-labelledby="report-sales">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div><h2 id="report-sales" [class]="ui.h2">{{ text().salesTitle }}</h2><p [class]="ui.muted">{{ text().salesHint }}</p></div>
         <p class="text-2xl font-semibold tracking-tight tabular-nums">{{ money(data.current.value) }}</p>
       </div>
       @if (chart().current.length > 1) {
-        <crm-sales-chart class="mt-4" [days]="chart().days" [current]="chart().current" [previous]="chart().previous" [label]="text().salesChartLabel.replace('{current}', money(data.current.value)).replace('{previous}', money(data.previous.value))" [currentLabel]="text().thisPeriod" [previousLabel]="text().previousPeriod" />
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p [class]="ui.faint">{{ text().chartInteraction }}</p>
+          <div class="flex gap-2">
+            <button type="button" [class]="ui.small" [disabled]="loading()" (click)="shiftChart(-chartStep())">{{ text().chartEarlier }}</button>
+            <button type="button" [class]="ui.small" [disabled]="loading() || chartAtToday()" (click)="shiftChart(chartStep())">{{ text().chartLater }}</button>
+          </div>
+        </div>
+        <crm-sales-chart class="mt-4" [days]="chart().days" [current]="chart().current" [previous]="chart().previous" [details]="chart().details" [draggable]="!loading()" (shift)="shiftChart($event)" [label]="text().salesChartLabel.replace('{current}', money(data.current.value)).replace('{previous}', money(data.previous.value)) + '. ' + text().chartInteraction" [currentLabel]="text().thisPeriod" [previousLabel]="text().previousPeriod" />
       } @else { <p [class]="ui.muted + ' mt-6'">{{ text().singleDay }}</p> }
       <p [class]="ui.faint + ' mt-3'">{{ admin().overviewData.basis }}</p>
+    </section>
+
+    <section [class]="ui.card + ' relative mt-4 p-5 has-[[data-report-popup]]:z-20'" aria-labelledby="report-heatmap">
+      <h2 id="report-heatmap" [class]="ui.h2">{{ admin().overviewData.insights.heatmap }}</h2>
+      <p [class]="ui.muted">{{ text().heatmapHint }}</p>
+      <crm-report-heatmap class="mt-4" [cells]="data.heatmap" [currency]="data.currency" [storeName]="storeName()" />
+    </section>
+
+    <section [class]="ui.card + ' relative mt-4 p-5 has-[[data-report-popup]]:z-20'" aria-labelledby="report-visits">
+      <h2 id="report-visits" [class]="ui.h2">{{ text().visitsTitle }}</h2>
+      @if (data.visits.state !== 'available') { <p [class]="ui.muted + ' mt-3'" role="status">{{ text().visitsUnavailable }}</p> }
+      @else if (data.visits.partial) { <p [class]="ui.muted + ' mt-3'" role="status">{{ text().visitsPartial.replace('{date}', data.visits.availableFrom) }}</p> }
+      <crm-report-heatmap class="mt-4" [cells]="data.completedHeatmap" [comparison]="true" [visits]="data.visits" [currency]="data.currency" [storeName]="storeName()" />
     </section>
 
     <div class="mt-4 grid gap-4 lg:grid-cols-5">
@@ -120,15 +140,9 @@
     </div>
 
     <div class="mt-4 grid gap-4 lg:grid-cols-5">
-      <section [class]="ui.card + ' p-5 lg:col-span-3'" aria-labelledby="report-weekdays">
-        <h2 id="report-weekdays" [class]="ui.h2">{{ text().weekdays }}</h2><p [class]="ui.muted">{{ text().weekdaysHint }}</p>
-        <ul class="mt-4 space-y-2">
-          @for (day of weekdays(); track $index) {
-            <li class="flex items-center gap-3 text-sm"><span class="w-12 shrink-0 font-medium">{{ day.label }}</span>
-              <span class="h-2 flex-1 rounded-full bg-zinc-200 dark:bg-zinc-700"><span class="block h-2 w-(--bar-size) rounded-full bg-blue-600 dark:bg-blue-500" [style.--bar-size]="bar(day.value, values(weekdays()))"></span></span>
-              <span class="shrink-0 text-end tabular-nums">{{ money(day.value) }} <span class="text-xs text-zinc-600 dark:text-zinc-400">· {{ text().ordersCount.replace('{count}', number(day.count)) }}</span></span></li>
-          }
-        </ul>
+      <section [class]="ui.card + ' relative p-5 has-[[data-report-popup]]:z-20 lg:col-span-3'" aria-labelledby="report-weekdays">
+        <h2 id="report-weekdays" [class]="ui.h2">{{ text().calendarTitle }}</h2>
+        <crm-report-calendar class="mt-3" [days]="data.daily" [currency]="data.currency" [storeName]="storeName()" />
       </section>
       <section [class]="ui.card + ' flex flex-col p-5 lg:col-span-2'" aria-labelledby="report-customers">
         <h2 id="report-customers" [class]="ui.h2">{{ text().customers }}</h2><p [class]="ui.muted">{{ text().customersHint }}</p>

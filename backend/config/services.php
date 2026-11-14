@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'website_visits' => ['url' => env('WORDPRESS_ANALYTICS_URL'), 'key' => env('WORDPRESS_ANALYTICS_READ_KEY')],
 
     // EVA Merchant API and Kasta Hub base addresses; credentials are saved in Root > Integrations.
     'eva' => ['url' => env('EVA_API_BASE_URL', 'https://merchant-api.eva.ua/api/v1')],

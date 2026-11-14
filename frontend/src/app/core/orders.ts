@@ -142,11 +142,21 @@ export interface OrderInsights {
 }
 /** Administrator Reports from GET /orders/report; money values are 4-decimal strings in `currency`. */
 export interface ReportTotals { orders: number; sales: number; value: string; average: string; items: number; paid: number; lost: number; }
+export interface ReportDay {
+  date: string; value: string; previous: string; orderCount: number;
+  orders: { number: string; source: string; statusKey: string; total: string;
+    products: { name: string; quantity: number }[]; productCount: number }[];
+}
+export interface ReportHeatCell { count: number; value: string; orders: ReportDay['orders']; }
+export type ReportVisits = { state: 'not_configured' | 'unavailable' } | { state: 'available'; cells: number[][]; partial: boolean; availableFrom: string };
 export interface OrderReport {
   snapshot?: ReadSnapshot;
   from: string; until: string; days: number; previousFrom: string; previousUntil: string; timezone: string; updatedAt: string;
   currency: string; currencies: string[]; current: ReportTotals; previous: ReportTotals;
-  daily: { date: string; value: string; previous: string }[];
+  daily: ReportDay[];
+  heatmap: ReportHeatCell[][];
+  completedHeatmap: ReportHeatCell[][];
+  visits: ReportVisits;
   sources: { source: string; count: number; items: number; value: string }[];
   products: { name: string; sku: string; quantity: number; orders: number; value: string }[];
   statuses: { key: string; tone: StatusTone; count: number }[];

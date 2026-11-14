@@ -31,12 +31,16 @@ class OrderReport
         $previousEnd = $start->subSecond();
         $identity = $this->source->identity();
 
-        return Cache::remember("order-report.$identity.$currency.".$start->toDateString().'.'.$end->toDateString(), 60,
+        return Cache::remember("order-report.v4.$identity.$currency.".$start->toDateString().'.'.$end->toDateString(), 60,
             function () use ($start, $end, $previousStart, $previousEnd, $days, $currency, $now): array {
                 [$rows, $unavailable] = $this->source->all();
                 $current = $this->emptyTotals();
                 $previous = $this->emptyTotals();
                 $daily = $previousDaily = array_fill(0, $days, 0);
+                $dailyCounts = array_fill(0, $days, 0);
+                $dailyOrders = array_fill(0, $days, []);
+                $heatmap = array_fill(0, 7, array_fill(0, 24, ['count' => 0, 'units' => 0, 'orders' => []]));
+                $completedHeatmap = $heatmap;
                 $sources = $products = $statuses = $payments = $cities = [];
                 $weekdays = array_fill(0, 7, ['count' => 0, 'units' => 0]);
                 $customers = [];
@@ -68,6 +72,28 @@ class OrderReport
                     }
                     $this->addTotals($current, $row, $counted, $units);
                     $daily[min($index, $days - 1)] += $units;
+                    $dayIndex = min($index, $days - 1);
+                    $dailyCounts[$dayIndex]++;
+                    $cell = &$heatmap[$created->dayOfWeekIso - 1][$created->hour];
+                    $cell['count']++;
+                    $cell['units'] += $units;
+                    if (count($cell['orders']) < 5) {
+                        $cell['orders'][] = $this->preview($row);
+                    }
+                    unset($cell);
+                    if ($row['statusKey'] === 'completed') {
+                        $completedCell = &$completedHeatmap[$created->dayOfWeekIso - 1][$created->hour];
+                        $completedCell['count']++;
+                        $completedCell['units'] += $units;
+                        if (count($completedCell['orders']) < 5) {
+                            $completedCell['orders'][] = $this->preview($row);
+                        }
+                        unset($completedCell);
+                    }
+                    // Bounded, allowlisted previews only; no customer contacts or upstream metadata.
+                    if (count($dailyOrders[$dayIndex]) < 5) {
+                        $dailyOrders[$dayIndex][] = $this->preview($row);
+                    }
                     $statuses[$row['statusKey']] ??= ['key' => $row['statusKey'], 'tone' => $row['statusTone'], 'count' => 0];
                     $statuses[$row['statusKey']]['count']++;
                     $sources[$row['source']] ??= ['source' => $row['source'], 'count' => 0, 'units' => 0, 'items' => 0];
@@ -105,7 +131,8 @@ class OrderReport
                 }
                 $dates = [];
                 for ($index = 0; $index < $days; $index++) {
-                    $dates[] = ['date' => $start->addDays($index)->toDateString(), 'value' => $this->decimal($daily[$index]), 'previous' => $this->decimal($previousDaily[$index])];
+                    $dates[] = ['date' => $start->addDays($index)->toDateString(), 'value' => $this->decimal($daily[$index]), 'previous' => $this->decimal($previousDaily[$index]),
+                        'orderCount' => $dailyCounts[$index], 'orders' => $dailyOrders[$index]];
                 }
                 $money = fn (array $item): array => [...array_diff_key($item, ['units' => 0]), 'value' => $this->decimal($item['units'])];
                 usort($statuses, fn (array $a, array $b): int => $b['count'] <=> $a['count']);
@@ -117,6 +144,8 @@ class OrderReport
                     'currency' => $currency, 'currencies' => array_keys($currencies) ?: [$currency],
                     'current' => $this->totals($current), 'previous' => $this->totals($previous),
                     'daily' => $dates,
+                    'heatmap' => array_map(fn (array $week): array => array_map($money, $week), $heatmap),
+                    'completedHeatmap' => array_map(fn (array $week): array => array_map($money, $week), $completedHeatmap),
                     'sources' => array_map($money, $this->top($sources, 'units', PHP_INT_MAX)),
                     'products' => array_map($money, $this->top($products, 'units')),
                     'statuses' => array_values($statuses),
@@ -127,6 +156,19 @@ class OrderReport
                     'unavailableSources' => $unavailable, 'snapshot' => $this->source->metadata(),
                 ];
             });
+    }
+
+    /** Bounded order summaries shared by calendar days and weekday/hour groups. */
+    private function preview(array $row): array
+    {
+        return [
+            'number' => (string) $row['number'], 'source' => $row['source'],
+            'statusKey' => $row['statusKey'], 'total' => $row['total'],
+            'products' => array_map(fn (array $line): array => [
+                'name' => $line['name'], 'quantity' => $line['quantity'],
+            ], array_slice($row['products'], 0, 3)),
+            'productCount' => count($row['products']),
+        ];
     }
 
     /** @return array{orders: int, sales: int, units: int, items: int, paid: int, lost: int} */
