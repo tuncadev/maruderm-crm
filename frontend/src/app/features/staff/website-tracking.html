@@ -81,11 +81,11 @@
           <div class="p-5"><h2 id="tracking-sources" [class]="ui.h2">{{ text().sources }}</h2><p [class]="ui.muted">{{ text().sourcesHint }}</p></div>
           <div [class]="ui.tableWrap" tabindex="0" role="region" aria-labelledby="tracking-sources">
             <table crmTable [class]="ui.table">
-              <thead><tr><th scope="col" [class]="ui.th">{{ text().source }}</th><th scope="col" [class]="ui.th">{{ text().medium }}</th><th scope="col" [class]="ui.thEnd">{{ text().sessions }}</th><th scope="col" [class]="ui.thEnd">{{ text().checkoutStarted }}</th></tr></thead>
+              <thead><tr><th scope="col" [class]="ui.th">{{ text().source }}</th><th scope="col" [class]="ui.th">{{ text().medium }}</th><th scope="col" [class]="ui.thEnd">{{ text().sessions }}</th><th scope="col" [class]="ui.thEnd">{{ text().checkoutStarted }}</th><th scope="col" [class]="ui.thEnd">{{ text().checkoutCompleted }}</th></tr></thead>
               <tbody>
                 @for (row of data.channels; track $index) {
-                  <tr><th scope="row" [class]="ui.td + ' text-start font-medium wrap-anywhere'">{{ displaySource(row) }}</th><td [class]="ui.td">{{ row.medium === 'referral' ? text().referral : (row.medium || '—') }}</td><td [class]="ui.tdEnd">{{ number(row.sessions) }}</td><td [class]="ui.tdEnd">{{ number(row.checkoutStarted) }}</td></tr>
-                } @empty { <tr><td colspan="4" [class]="ui.td + ' ' + ui.muted">{{ text().empty }}</td></tr> }
+                  <tr><th scope="row" [class]="ui.td + ' text-start font-medium wrap-anywhere'">{{ displaySource(row) }}</th><td [class]="ui.td">{{ row.medium === 'referral' ? text().referral : (row.medium || '—') }}</td><td [class]="ui.tdEnd">{{ number(row.sessions) }}</td><td [class]="ui.tdEnd">{{ number(row.checkoutStarted) }}</td><td [class]="ui.tdEnd">{{ number(row.checkoutCompleted) }}</td></tr>
+                } @empty { <tr><td colspan="5" [class]="ui.td + ' ' + ui.muted">{{ text().empty }}</td></tr> }
               </tbody>
             </table>
           </div>
