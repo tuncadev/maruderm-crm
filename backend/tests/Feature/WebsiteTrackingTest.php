@@ -61,7 +61,7 @@ class WebsiteTrackingTest extends TestCase
     {
         $this->signIn(RoleName::Root);
         $this->getJson(self::ENDPOINT)->assertOk()->assertExactJson(['state' => 'not_configured']);
-        $this->getJson('/api/v1/website-tracking/report?from=2026-08-01&to=2026-11-25')->assertUnprocessable();
+        $this->getJson('/api/v1/website-tracking/report?from=2024-01-01&to=2026-11-25')->assertUnprocessable();
         Http::assertNothingSent();
 
         $this->configure('https://store.example.test/wp-json/maruderm/v1/analytics/heatmap');
@@ -69,6 +69,21 @@ class WebsiteTrackingTest extends TestCase
         $this->getJson(self::ENDPOINT)->assertOk()->assertExactJson(['state' => 'unavailable']);
         Http::assertSentCount(1);
         Http::assertSent(fn ($request): bool => str_starts_with($request->url(), 'https://store.example.test/wp-json/maruderm/v1/analytics/website-report?'));
+    }
+
+    public function test_long_period_requests_only_retained_coverage_without_creating_old_zeros(): void
+    {
+        $this->signIn(RoleName::Administrator);
+        $this->configure('https://store.example.test/wp-json/maruderm/v1/analytics/heatmap');
+        $source = $this->report();
+        $source['from'] = '2026-08-27';
+        $source['to'] = '2026-11-24';
+        Http::fake(['*' => Http::response($source)]);
+        $this->getJson('/api/v1/website-tracking/report?from=2025-11-25&to=2026-11-24')
+            ->assertOk()->assertJsonPath('from', '2025-11-25')->assertJsonPath('partial', true)
+            ->assertJsonPath('availableFrom', '2026-08-27')->assertJsonCount(1, 'daily')
+            ->assertJsonPath('daily.0.date', '2026-11-01');
+        Http::assertSent(fn ($request): bool => $request['from'] === '2026-08-27' && $request['to'] === '2026-11-24');
     }
 
     public function test_rejects_number_in_place_of_campaign_identifier(): void

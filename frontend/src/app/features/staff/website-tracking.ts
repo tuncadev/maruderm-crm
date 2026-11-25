@@ -9,13 +9,14 @@ import { SalesChart } from '../../shared/sales-chart';
 import { CrmTable } from '../../shared/table';
 import { UI } from '../../shared/ui';
 
-const DAY_MS = 86_400_000;
+import { WebsiteTrackingCalendar } from './website-tracking-calendar';
+import { PRESETS, presetDates, validDateRange, type TrackingPreset } from './website-tracking-dates';
+
 const getToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(new Date());
-const daysBefore = (date: string, days: number) => new Date(Date.parse(date + 'T12:00:00Z') - days * DAY_MS).toISOString().slice(0, 10);
 
 @Component({
   selector: 'crm-website-tracking',
-  imports: [Icon, SalesChart, CrmTable],
+  imports: [Icon, SalesChart, CrmTable, WebsiteTrackingCalendar],
   templateUrl: './website-tracking.html',
   host: { class: 'block w-full' },
 })
@@ -26,13 +27,12 @@ export class WebsiteTracking {
   private request = 0;
   protected readonly ui = UI;
   protected readonly today = getToday();
-  protected readonly presets = [7, 30, 90] as const;
-  protected readonly selection = signal<number | null>(30);
-  protected readonly from = signal(daysBefore(this.today, 29));
+  protected readonly presets = PRESETS;
+  protected readonly selection = signal<TrackingPreset | null>('oneMonth');
+  protected readonly from = signal(presetDates('oneMonth', this.today).from);
   protected readonly to = signal(this.today);
   protected readonly search = signal('');
   protected readonly loading = signal(false);
-  protected readonly invalid = signal(false);
   protected readonly state = signal<'available' | 'not_configured' | 'unavailable' | null>(null);
   protected readonly report = signal<WebsiteTrackingReport | null>(null);
   protected readonly text = computed(() => TRANSLATIONS[this.locale.language()].websiteTracking);
@@ -88,21 +88,16 @@ export class WebsiteTracking {
     void this.load();
   }
 
-  protected preset(days: number): void {
-    this.selection.set(days);
-    this.from.set(daysBefore(this.today, days - 1));
-    this.to.set(this.today);
-    this.invalid.set(false);
+  protected preset(preset: TrackingPreset): void {
+    const { from, to } = presetDates(preset, this.today);
+    this.selection.set(preset);
+    this.from.set(from);
+    this.to.set(to);
     void this.load();
   }
 
-  protected apply(from: string, to: string): void {
-    const length = (Date.parse(to) - Date.parse(from)) / DAY_MS + 1;
-    if (!Number.isFinite(length) || length < 1 || length > 90 || to > this.today || from < '2000-01-01') {
-      this.invalid.set(true);
-      return;
-    }
-    this.invalid.set(false);
+  protected apply({ from, to }: { from: string; to: string }): void {
+    if (!validDateRange(from, to, this.today)) return;
     this.selection.set(null);
     this.from.set(from);
     this.to.set(to);
