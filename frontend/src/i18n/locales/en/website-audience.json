@@ -1,0 +1,42 @@
+{
+  "socials": "Socials",
+  "socialHint": "Tracked sessions from social platforms and website orders with a verified social source. Completed means the order currently has WooCommerce Completed status.",
+  "platform": "Platform",
+  "sessions": "Tracked sessions",
+  "placed": "Placed orders",
+  "completed": "Completed orders",
+  "coverage": "Website orders with a verified social source: {known}. Without one: {unknown}.",
+  "socialOrdersUnavailable": "Social order attribution is unavailable for this period. Session counts are still shown.",
+  "unavailableValue": "Unavailable",
+  "socialEmpty": "No social sessions or verifiably attributed social orders in this period.",
+  "customers": "Checkout accounts",
+  "customerHint": "Website orders placed in this period, split by whether an account is linked to the order.",
+  "checkoutType": "Account status",
+  "accountHint": "An account-linked order does not prove the customer was signed in when ordering.",
+  "signedIn": "Verified signed-in checkout",
+  "signedInValue": "{orders} placed · {completed} completed",
+  "signedInHint": "Included in account-linked orders. Sign-in was not recorded for older checkouts.",
+  "signedInUnavailable": "Verified sign-in counts aren’t available for this period.",
+  "customerUnavailable": "Checkout account statistics are unavailable for this period.",
+  "checkout": {
+    "guest": "Guest (no linked account)",
+    "accountLinked": "Account-linked",
+    "unknown": "Unknown"
+  },
+  "platforms": {
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "messenger": "Messenger",
+    "audience_network": "Meta Audience Network",
+    "tiktok": "TikTok",
+    "youtube": "YouTube",
+    "pinterest": "Pinterest",
+    "linkedin": "LinkedIn",
+    "telegram": "Telegram",
+    "x": "X",
+    "snapchat": "Snapchat",
+    "threads": "Threads",
+    "whatsapp": "WhatsApp",
+    "reddit": "Reddit"
+  }
+}

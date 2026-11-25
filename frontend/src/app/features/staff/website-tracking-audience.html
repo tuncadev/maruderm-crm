@@ -1,0 +1,85 @@
+<section [class]="ui.card + ' min-w-0 overflow-hidden'" aria-labelledby="tracking-socials">
+  <div class="space-y-2 p-5">
+    <h2 id="tracking-socials" [class]="ui.h2">{{ text().socials }}</h2>
+    <p [class]="ui.muted">{{ text().socialHint }}</p>
+    @if (orderCoverage(); as coverage) {
+      <p [class]="ui.info">{{ coverage }}</p>
+    } @else {
+      <p [class]="ui.info">{{ text().socialOrdersUnavailable }}</p>
+    }
+  </div>
+  <div [class]="ui.tableWrap" tabindex="0" role="region" aria-labelledby="tracking-socials">
+    <table crmTable [class]="ui.table">
+      <thead>
+        <tr>
+          <th scope="col" [class]="ui.th">{{ text().platform }}</th>
+          <th scope="col" [class]="ui.thEnd">{{ text().sessions }}</th>
+          <th scope="col" [class]="ui.thEnd">{{ text().placed }}</th>
+          <th scope="col" [class]="ui.thEnd">{{ text().completed }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.site) {
+          <tr>
+            <th scope="row" [class]="ui.td + ' text-start font-medium'">
+              <span class="flex items-center gap-2">
+                <span [class]="ui.iconTile + ' shrink-0'" aria-hidden="true">
+                  <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" focusable="false">
+                    @for (path of row.paths; track path) { <path [attr.d]="path" /> }
+                  </svg>
+                </span>
+                {{ row.label }}
+              </span>
+            </th>
+            <td [class]="ui.tdEnd">{{ format(row.sessions) }}</td>
+            <td [class]="ui.tdEnd"><span [attr.aria-label]="row.orders === null ? text().unavailableValue : null">{{ format(row.orders) }}</span></td>
+            <td [class]="ui.tdEnd + ' font-medium'"><span [attr.aria-label]="row.completed === null ? text().unavailableValue : null">{{ format(row.completed) }}</span></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" [class]="ui.td + ' ' + ui.muted">{{ text().socialEmpty }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section [class]="ui.card + ' min-w-0 overflow-hidden'" aria-labelledby="tracking-checkout-accounts">
+  <div class="space-y-2 p-5">
+    <h2 id="tracking-checkout-accounts" [class]="ui.h2">{{ text().customers }}</h2>
+    <p [class]="ui.muted">{{ text().customerHint }}</p>
+  </div>
+  @if (orders(); as data) {
+    <div [class]="ui.tableWrap" tabindex="0" role="region" aria-labelledby="tracking-checkout-accounts">
+      <table crmTable [class]="ui.table">
+        <thead>
+          <tr>
+            <th scope="col" [class]="ui.th">{{ text().checkoutType }}</th>
+            <th scope="col" [class]="ui.thEnd">{{ text().placed }}</th>
+            <th scope="col" [class]="ui.thEnd">{{ text().completed }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of buyers(); track row.key) {
+            <tr>
+              <th scope="row" [class]="ui.td + ' text-start font-medium'">{{ text().checkout[row.key] }}</th>
+              <td [class]="ui.tdEnd">{{ format(row.orders) }}</td>
+              <td [class]="ui.tdEnd + ' font-medium'">{{ format(row.completed) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p [class]="ui.muted + ' px-5 pt-4'">{{ text().accountHint }}</p>
+    @if (data.buyers.signedIn; as signedIn) {
+      <div class="space-y-1 px-5 pb-5 pt-4">
+        <h3 class="text-sm font-medium">{{ text().signedIn }}</h3>
+        <p class="text-sm font-medium tabular-nums">{{ formatCount(signedIn) }}</p>
+        <p [class]="ui.muted">{{ text().signedInHint }}</p>
+      </div>
+    } @else {
+      <p [class]="ui.muted + ' px-5 pb-5 pt-3'">{{ text().signedInUnavailable }}</p>
+    }
+  } @else {
+    <p [class]="ui.muted + ' px-5 pb-5'" role="status">{{ text().customerUnavailable }}</p>
+  }
+</section>
