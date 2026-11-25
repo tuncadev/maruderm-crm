@@ -2,6 +2,7 @@
 
 namespace App;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Throwable;
@@ -36,12 +37,14 @@ class WebsiteTracking
         [$url, $params] = $endpoint;
         $identity = hash('sha256', $url.'|'.json_encode($params).'|'.$key);
 
-        return Cache::remember("website-tracking.$identity.$from.$to", 60, function () use ($url, $params, $key, $from, $to): array {
+        // WordPress retains recent events and caps reads at 90 days. Preserve the user's requested period without fabricating earlier traffic.
+        $sourceFrom = max($from, CarbonImmutable::parse($to, 'Europe/Kyiv')->subDays(89)->toDateString());
+        $result = Cache::remember("website-tracking.$identity.$sourceFrom.$to", 60, function () use ($url, $params, $key, $sourceFrom, $to): array {
             try {
                 $response = Http::acceptJson()->withToken($key)->timeout(8)->connectTimeout(3)
-                    ->withOptions(['allow_redirects' => false])->get($url, [...$params, 'from' => $from, 'to' => $to]);
+                    ->withOptions(['allow_redirects' => false])->get($url, [...$params, 'from' => $sourceFrom, 'to' => $to]);
                 if ($response->successful() && strlen($response->body()) <= 240000) {
-                    return $this->readReport($response->json(), $from, $to) ?? ['state' => 'unavailable'];
+                    return $this->readReport($response->json(), $sourceFrom, $to) ?? ['state' => 'unavailable'];
                 }
             } catch (Throwable) {
                 // Do not expose upstream failures, connection details, or credentials.
@@ -49,6 +52,14 @@ class WebsiteTracking
 
             return ['state' => 'unavailable'];
         });
+
+        if ($result['state'] === 'available' && $sourceFrom !== $from) {
+            $result['from'] = $from;
+            $result['partial'] = true;
+            $result['availableFrom'] = max($sourceFrom, $result['availableFrom']);
+        }
+
+        return $result;
     }
 
     private function endpoint(string $url): ?array
