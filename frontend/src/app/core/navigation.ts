@@ -1,7 +1,7 @@
 import type { IconName } from '../shared/icon';
 import type { StaffRole } from './roles';
 
-export type NavKey = 'dashboard' | 'overview' | 'orders' | 'customers' | 'products' | 'reports' | 'team' | 'teams'
+export type NavKey = 'dashboard' | 'overview' | 'orders' | 'customers' | 'products' | 'reports' | 'websiteTracking' | 'team' | 'teams'
   | 'tasks' | 'users' | 'requests' | 'integrations' | 'audit' | 'settings';
 export type NavGroupKey = 'store' | 'workspace' | 'administration';
 export interface NavItem {
@@ -20,6 +20,7 @@ export const ROOT_NAV: NavGroup[] = [
     { key: 'orders', icon: 'cart', route: '/root/orders' },
     { key: 'customers', icon: 'users', route: '/root/customers' },
     { key: 'products', icon: 'box', route: '/root/products' },
+    { key: 'websiteTracking', icon: 'trend', route: '/root/website-tracking' },
   ] },
   { label: 'workspace', items: [{ key: 'tasks', icon: 'grid', route: '/root/tasks' }] },
   { label: 'administration', items: [
@@ -41,6 +42,7 @@ const ADMINISTRATOR_NAV: NavGroup[] = [
     { key: 'customers', icon: 'users', route: '/dashboard/customers' },
     { key: 'products', icon: 'box', route: '/dashboard/products' },
     { key: 'reports', icon: 'chart', route: '/dashboard/reports' },
+    { key: 'websiteTracking', icon: 'trend', route: '/dashboard/website-tracking' },
   ] },
   { label: 'workspace', items: [
     { key: 'tasks', icon: 'grid', route: '/dashboard/tasks' },

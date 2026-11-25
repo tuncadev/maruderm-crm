@@ -1,0 +1,110 @@
+<header class="flex flex-wrap items-start justify-between gap-4">
+  <div><h1 [class]="ui.h1">{{ text().title }}</h1><p [class]="ui.muted">{{ text().intro }}</p></div>
+  <p [class]="ui.info"><crm-icon name="shield" class="size-4 shrink-0" aria-hidden="true" />{{ text().consent }}</p>
+</header>
+
+<section [class]="ui.card + ' mt-5 p-4'" aria-labelledby="tracking-period">
+  <h2 id="tracking-period" class="sr-only">{{ text().period }}</h2>
+  <div class="flex flex-wrap items-end gap-3">
+    <div class="flex flex-wrap gap-2" [attr.aria-label]="text().period" role="group">
+      @for (days of presets; track days) {
+        <button type="button" [class]="ui.chip" [attr.aria-pressed]="selection() === days" (click)="preset(days)">{{ text().days.replace('{days}', number(days)) }}</button>
+      }
+    </div>
+    <label [class]="ui.label + ' mb-0'">{{ text().from }}<input #dateFrom [class]="ui.field + ' mt-1'" type="date" [value]="from()" [max]="today" [attr.aria-invalid]="invalid()" [attr.aria-describedby]="invalid() ? 'tracking-date-error' : null"></label>
+    <label [class]="ui.label + ' mb-0'">{{ text().to }}<input #dateTo [class]="ui.field + ' mt-1'" type="date" [value]="to()" [max]="today" [attr.aria-invalid]="invalid()" [attr.aria-describedby]="invalid() ? 'tracking-date-error' : null"></label>
+    <button [class]="ui.secondary" type="button" (click)="apply(dateFrom.value, dateTo.value)">{{ text().apply }}</button>
+  </div>
+  @if (invalid()) { <p id="tracking-date-error" [class]="ui.error" role="alert">{{ text().invalid }}</p> }
+</section>
+
+<div class="mt-5 space-y-4" [attr.aria-busy]="loading()">
+  @if (loading()) { <p [class]="ui.muted" role="status">{{ text().loading }}</p> }
+  @if (state() === 'not_configured' || state() === 'unavailable') {
+    <div [class]="ui.card + ' p-5'" role="status">
+      <p [class]="ui.muted">{{ state() === 'not_configured' ? text().notConfigured : text().unavailable }}</p>
+      @if (state() === 'unavailable') { <button type="button" [class]="ui.small + ' mt-3'" (click)="load()">{{ text().retry }}</button> }
+    </div>
+  }
+  @if (report(); as data) {
+    @if (data.partial) { <p [class]="ui.info" role="status">{{ text().partial.replace('{date}', date(data.availableFrom)) }}</p> }
+    @if (!data.summary.sessions) { <p [class]="ui.info" role="status">{{ text().noSessions }}</p> }
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      @for (item of cards(); track item.label) {
+        <li [class]="ui.card + ' flex flex-col p-4'">
+          <div class="flex items-center justify-between gap-2"><span [class]="ui.muted">{{ item.label }}</span><span [class]="ui.iconTile + ' shrink-0'" aria-hidden="true"><crm-icon [name]="item.icon" class="size-4" /></span></div>
+          <strong class="mt-2 text-2xl tabular-nums">{{ item.value }}</strong>
+          <p [class]="ui.faint + ' mt-auto pt-2'">{{ item.detail }}</p>
+        </li>
+      }
+    </ul>
+
+    <div class="grid gap-4 xl:grid-cols-5">
+      <section [class]="ui.card + ' min-w-0 p-5 xl:col-span-3'" aria-labelledby="tracking-trend">
+        <h2 id="tracking-trend" [class]="ui.h2">{{ text().trend }}</h2><p [class]="ui.muted">{{ text().trendHint }}</p>
+        @if (data.daily.length > 1 && data.summary.sessions) {
+          <crm-sales-chart class="mt-4" [days]="trend().labels" [current]="trend().sessions" [previous]="trend().tagged" [details]="trend().details" [label]="trend().label" [currentLabel]="text().sessions" [previousLabel]="text().tagged" />
+        } @else { <p [class]="ui.muted + ' mt-5'">{{ text().trendEmpty }}</p> }
+      </section>
+
+      <section [class]="ui.card + ' p-5 xl:col-span-2'" aria-labelledby="tracking-funnel">
+        <h2 id="tracking-funnel" [class]="ui.h2">{{ text().funnel }}</h2><p [class]="ui.muted">{{ text().funnelHint }}</p>
+        <ol class="mt-4 space-y-3">
+          @for (step of stages(); track step.name) {
+            <li>
+              <div class="mb-1 flex flex-wrap justify-between gap-2 text-sm"><span>{{ step.name }}</span><strong class="tabular-nums">{{ number(step.count) }} <span [class]="ui.faint">{{ rate(step.count, data.summary.sessions) }}</span></strong></div>
+              <div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-700" aria-hidden="true"><span class="block h-2 w-(--bar-size) rounded-full bg-blue-600 dark:bg-blue-400" [style.--bar-size]="bar(step.count, data.summary.sessions)"></span></div>
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+
+    <section [class]="ui.card + ' min-w-0 overflow-hidden'" aria-labelledby="tracking-campaigns">
+      <div class="flex flex-wrap items-end justify-between gap-3 p-5">
+        <div><h2 id="tracking-campaigns" [class]="ui.h2">{{ text().campaigns }}</h2><p [class]="ui.muted">{{ text().campaignHint }}</p></div>
+        <label [class]="ui.label + ' mb-0'">{{ text().search }}<input #searchInput type="search" [class]="ui.field + ' mt-1'" [value]="search()" (input)="search.set(searchInput.value)" [placeholder]="text().searchPlaceholder"></label>
+      </div>
+      <div [class]="ui.tableWrap" tabindex="0" role="region" aria-labelledby="tracking-campaigns">
+        <table crmTable [class]="ui.table">
+          <thead><tr><th scope="col" [class]="ui.th">{{ text().campaign }}</th><th scope="col" [class]="ui.th">{{ text().source }} / {{ text().medium }}</th><th scope="col" [class]="ui.th">{{ text().ad }}</th><th scope="col" [class]="ui.thEnd">{{ text().sessions }}</th><th scope="col" [class]="ui.thEnd">{{ text().checkoutStarted }}</th><th scope="col" [class]="ui.thEnd">{{ text().checkoutCompleted }}</th></tr></thead>
+          <tbody>
+            @for (row of campaigns(); track $index) {
+              <tr><th scope="row" [class]="ui.td + ' text-start font-medium wrap-anywhere'">{{ row.campaign || text().unnamed }} @if (row.campaignId) { <span [class]="ui.faint + ' block font-mono'">{{ text().campaignId }}: {{ row.campaignId }}</span> }</th><td [class]="ui.td">{{ row.source ? displaySource(row) : text().unknown }}<span [class]="ui.faint + ' block'">{{ row.medium || '—' }}</span></td><td [class]="ui.td + ' font-mono wrap-anywhere'">{{ row.adId || '—' }}</td><td [class]="ui.tdEnd">{{ number(row.sessions) }}</td><td [class]="ui.tdEnd">{{ number(row.checkoutStarted) }}</td><td [class]="ui.tdEnd">{{ number(row.checkoutCompleted) }}</td></tr>
+            } @empty { <tr><td colspan="6" [class]="ui.td + ' ' + ui.muted">{{ search() && data.campaigns.length ? text().noMatches : text().noCampaigns }}</td></tr> }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="grid gap-4 xl:grid-cols-2">
+      <section [class]="ui.card + ' min-w-0 overflow-hidden'" aria-labelledby="tracking-sources">
+        <div class="p-5"><h2 id="tracking-sources" [class]="ui.h2">{{ text().sources }}</h2><p [class]="ui.muted">{{ text().sourcesHint }}</p></div>
+        <div [class]="ui.tableWrap" tabindex="0" role="region" aria-labelledby="tracking-sources">
+          <table crmTable [class]="ui.table">
+            <thead><tr><th scope="col" [class]="ui.th">{{ text().source }}</th><th scope="col" [class]="ui.th">{{ text().medium }}</th><th scope="col" [class]="ui.thEnd">{{ text().sessions }}</th><th scope="col" [class]="ui.thEnd">{{ text().checkoutStarted }}</th></tr></thead>
+            <tbody>
+              @for (row of data.channels; track $index) {
+                <tr><th scope="row" [class]="ui.td + ' text-start font-medium wrap-anywhere'">{{ displaySource(row) }}</th><td [class]="ui.td">{{ row.medium === 'referral' ? text().referral : (row.medium || '—') }}</td><td [class]="ui.tdEnd">{{ number(row.sessions) }}</td><td [class]="ui.tdEnd">{{ number(row.checkoutStarted) }}</td></tr>
+              } @empty { <tr><td colspan="4" [class]="ui.td + ' ' + ui.muted">{{ text().empty }}</td></tr> }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section [class]="ui.card + ' min-w-0 overflow-hidden'" aria-labelledby="tracking-landing">
+        <div class="p-5"><h2 id="tracking-landing" [class]="ui.h2">{{ text().landing }}</h2><p [class]="ui.muted">{{ text().landingHint }}</p></div>
+        <div [class]="ui.tableWrap" tabindex="0" role="region" aria-labelledby="tracking-landing">
+          <table crmTable [class]="ui.table">
+            <thead><tr><th scope="col" [class]="ui.th">{{ text().page }}</th><th scope="col" [class]="ui.thEnd">{{ text().sessions }}</th><th scope="col" [class]="ui.thEnd">{{ text().addedToCart }}</th><th scope="col" [class]="ui.thEnd">{{ text().checkoutStarted }}</th></tr></thead>
+            <tbody>
+              @for (row of data.landingPages; track row.path) {
+                <tr><th scope="row" [class]="ui.td + ' text-start font-medium wrap-anywhere'">{{ row.path }}</th><td [class]="ui.tdEnd">{{ number(row.sessions) }}</td><td [class]="ui.tdEnd">{{ number(row.addToCart) }}</td><td [class]="ui.tdEnd">{{ number(row.checkoutStarted) }}</td></tr>
+              } @empty { <tr><td colspan="4" [class]="ui.td + ' ' + ui.muted">{{ text().empty }}</td></tr> }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  }
+</div>
