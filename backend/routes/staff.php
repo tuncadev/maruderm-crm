@@ -25,6 +25,7 @@ use App\Http\Controllers\StoreIntegrationController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserManagementController;
+use App\Http\Controllers\WebsiteTrackingController;
 use App\Http\Middleware\ActiveStaff;
 use App\Http\Resources\StaffUserResource;
 use App\Models\User;
@@ -58,6 +59,7 @@ Route::prefix('api/v1')->group(function (): void {
             Route::get('orders/overview', [OrderController::class, 'overview']);
             Route::get('orders/insights', [OrderController::class, 'insights']);
             Route::get('orders/report', [OrderController::class, 'report']);
+            Route::get('website-tracking/report', WebsiteTrackingController::class);
             Route::put('orders/fiscal-link', [OrderFiscalLinkController::class, 'store'])->middleware('throttle:20,1');
             Route::delete('orders/fiscal-link', [OrderFiscalLinkController::class, 'destroy'])->middleware('throttle:20,1');
             Route::get('orders/{orderId}', [OrderController::class, 'show'])->whereNumber('orderId');

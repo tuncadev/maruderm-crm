@@ -8,6 +8,7 @@ const samples = () => import('./features/store/sample-pages');
 const orders = () => import('./features/store/orders').then(m => m.Orders);
 const customers = () => import('./features/store/customers').then(m => m.Customers);
 const products = () => import('./features/store/products').then(m => m.Products);
+const websiteTracking = () => import('./features/staff/website-tracking').then(m => m.WebsiteTracking);
 // Store pages are Administrator-only in the staff workspace; the API also enforces this.
 // canMatch runs before the parent's staffGuard, so on a fresh load or refresh the session must be restored first.
 const administrator = async () => {
@@ -28,6 +29,7 @@ export const routes: Routes = [
       { path: 'orders', loadComponent: orders },
       { path: 'customers', loadComponent: customers },
       { path: 'products', loadComponent: products },
+      { path: 'website-tracking', loadComponent: websiteTracking },
       { path: 'audit', loadComponent: () => import('./features/root/audit').then(m => m.Audit) },
       { path: 'integrations', loadComponent: () => import('./features/root/integrations-hub').then(m => m.IntegrationsHub) },
       { path: 'integrations/woocommerce', loadComponent: () => import('./features/root/woocommerce').then(m => m.WooCommerceSettings) },
@@ -72,6 +74,7 @@ export const routes: Routes = [
       { path: 'customers', canMatch: [administrator], loadComponent: customers },
       { path: 'products', canMatch: [administrator], loadComponent: products },
       { path: 'reports', canMatch: [administrator], loadComponent: () => import('./features/staff/reports').then(m => m.StaffReports) },
+      { path: 'website-tracking', canMatch: [administrator], loadComponent: websiteTracking },
       { path: '**', redirectTo: '' },
     ],
   },
