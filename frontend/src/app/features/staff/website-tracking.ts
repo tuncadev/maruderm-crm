@@ -9,6 +9,7 @@ import { SalesChart } from '../../shared/sales-chart';
 import { CrmTable } from '../../shared/table';
 import { UI } from '../../shared/ui';
 
+import { WebsiteTrackingLanding } from './website-tracking-landing';
 import { WebsiteTrackingCalendar } from './website-tracking-calendar';
 import { PRESETS, presetDates, validDateRange, type TrackingPreset } from './website-tracking-dates';
 
@@ -16,7 +17,7 @@ const getToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv
 
 @Component({
   selector: 'crm-website-tracking',
-  imports: [Icon, SalesChart, CrmTable, WebsiteTrackingCalendar],
+  imports: [Icon, SalesChart, CrmTable, WebsiteTrackingCalendar, WebsiteTrackingLanding],
   templateUrl: './website-tracking.html',
   host: { class: 'block w-full' },
 })

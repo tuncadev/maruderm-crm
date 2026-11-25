@@ -91,19 +91,7 @@
           </div>
         </section>
 
-        <section [class]="ui.card + ' min-w-0 overflow-hidden'" aria-labelledby="tracking-landing">
-          <div class="p-5"><h2 id="tracking-landing" [class]="ui.h2">{{ text().landing }}</h2><p [class]="ui.muted">{{ text().landingHint }}</p></div>
-          <div [class]="ui.tableWrap" tabindex="0" role="region" aria-labelledby="tracking-landing">
-            <table crmTable [class]="ui.table">
-              <thead><tr><th scope="col" [class]="ui.th">{{ text().page }}</th><th scope="col" [class]="ui.thEnd">{{ text().sessions }}</th><th scope="col" [class]="ui.thEnd">{{ text().addedToCart }}</th><th scope="col" [class]="ui.thEnd">{{ text().checkoutStarted }}</th></tr></thead>
-              <tbody>
-                @for (row of data.landingPages; track row.path) {
-                  <tr><th scope="row" [class]="ui.td + ' text-start font-medium wrap-anywhere'">{{ row.path }}</th><td [class]="ui.tdEnd">{{ number(row.sessions) }}</td><td [class]="ui.tdEnd">{{ number(row.addToCart) }}</td><td [class]="ui.tdEnd">{{ number(row.checkoutStarted) }}</td></tr>
-                } @empty { <tr><td colspan="4" [class]="ui.td + ' ' + ui.muted">{{ text().empty }}</td></tr> }
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <crm-website-tracking-landing [rows]="data.landingPages" />
       </div>
     }
   }

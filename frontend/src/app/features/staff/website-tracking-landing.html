@@ -1,0 +1,25 @@
+<section [class]="ui.card + ' min-w-0 overflow-hidden'" aria-labelledby="tracking-landing">
+  <div class="p-5"><h2 id="tracking-landing" [class]="ui.h2">{{ copy().websiteTracking.landing }}</h2><p [class]="ui.muted">{{ copy().websiteTracking.landingHint }}</p></div>
+  <div [class]="ui.tableWrap" tabindex="0" role="region" aria-labelledby="tracking-landing">
+    <table crmTable [class]="ui.table">
+      <thead><tr><th scope="col" [class]="ui.th">{{ copy().websiteTracking.page }}</th><th scope="col" [class]="ui.thEnd">{{ copy().websiteTracking.sessions }}</th><th scope="col" [class]="ui.thEnd">{{ copy().websiteTracking.addedToCart }}</th><th scope="col" [class]="ui.thEnd">{{ copy().websiteTracking.checkoutStarted }}</th></tr></thead>
+      <tbody>
+        @for (row of visible(); track row.path) {
+          <tr><th scope="row" [class]="ui.td + ' text-start font-medium wrap-anywhere'">@if (row.href; as href) {
+                <a [href]="href" [class]="ui.link + ' underline'" target="_blank" rel="noopener noreferrer">{{ row.path }}</a>
+              } @else { {{ row.path }} }</th><td [class]="ui.tdEnd">{{ number(row.sessions) }}</td><td [class]="ui.tdEnd">{{ number(row.addToCart) }}</td><td [class]="ui.tdEnd">{{ number(row.checkoutStarted) }}</td></tr>
+        } @empty { <tr><td colspan="4" [class]="ui.td + ' ' + ui.muted">{{ copy().websiteTracking.empty }}</td></tr> }
+      </tbody>
+    </table>
+  </div>
+  @if (pages() > 1) {
+    @let navigation = copy().administrator.liveOrders;
+    <nav class="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 px-4 py-3 dark:border-zinc-700" aria-labelledby="tracking-landing">
+      <p [class]="ui.muted" role="status">{{ navigation.page }} {{ number(page()) }} / {{ number(pages()) }}</p>
+      <div class="flex gap-2">
+        <button type="button" [class]="ui.small" [disabled]="page() === 1" (click)="turn(-1)">{{ navigation.previous }}</button>
+        <button type="button" [class]="ui.small" [disabled]="page() === pages()" (click)="turn(1)">{{ navigation.next }}</button>
+      </div>
+    </nav>
+  }
+</section>
