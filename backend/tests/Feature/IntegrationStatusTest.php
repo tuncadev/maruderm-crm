@@ -30,11 +30,12 @@ class IntegrationStatusTest extends TestCase
 
     public function test_administrator_reads_stored_source_status_without_calling_providers(): void
     {
-        StoreIntegration::create(['provider' => 'woocommerce', 'revision' => 1, 'status' => 'rejected', 'checked_at' => now()]);
+        $checkedAt = now()->startOfSecond();
+        StoreIntegration::create(['provider' => 'woocommerce', 'revision' => 1, 'status' => 'rejected', 'checked_at' => $checkedAt]);
         $this->signIn(RoleName::Administrator);
 
         $this->getJson('/api/v1/orders/sources')->assertOk()->assertJsonCount(11, 'items')
-            ->assertJsonPath('items.0', ['key' => 'woocommerce', 'state' => 'error', 'reason' => 'rejected', 'checkedAt' => now()->toIso8601String()])
+            ->assertJsonPath('items.0', ['key' => 'woocommerce', 'state' => 'error', 'reason' => 'rejected', 'checkedAt' => $checkedAt->toIso8601String()])
             ->assertJsonPath('items.1.state', 'off')
             ->assertJsonPath('items.2.reason', 'not_configured')
             ->assertJsonPath('items.3', ['key' => 'eva', 'state' => 'off', 'reason' => 'not_configured', 'checkedAt' => null])

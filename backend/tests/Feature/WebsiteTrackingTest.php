@@ -119,6 +119,7 @@ class WebsiteTrackingTest extends TestCase
 
         $this->getJson('/api/v1/website-tracking/report?from=2025-11-25&to=2026-11-24')->assertOk()
             ->assertJsonPath('socials.0.sessions', 2)
+            ->assertJsonPath('channels.0.checkoutCompleted', 1)
             ->assertJsonPath('orderStats.buyers.guest.completed', 2)
             ->assertJsonPath('orderStats.socials.0.completed', 1)
             ->assertJsonMissingPath('orderStats.buyers.signedIn')
@@ -160,7 +161,7 @@ class WebsiteTrackingTest extends TestCase
             'availableFrom' => '2026-08-27', 'session_hash' => 'discard',
             'summary' => ['sessions' => 2, 'pageViews' => 3, 'engaged' => 1, 'tagged' => 2, 'productViews' => 1, 'addToCart' => 1, 'checkoutStarted' => 1, 'checkoutCompleted' => 0],
             'daily' => [['date' => '2026-11-01', 'sessions' => 2, 'tagged' => 2]],
-            'channels' => [['source' => 'ig', 'medium' => 'paid_social', 'sessions' => 2, 'checkoutStarted' => 1]],
+            'channels' => [['source' => 'ig', 'medium' => 'paid_social', 'sessions' => 2, 'checkoutStarted' => 1, 'checkoutCompleted' => 1]],
             'socials' => [['site' => 'instagram', 'sessions' => 2]],
             'landingPages' => [['path' => '/catalog', 'sessions' => 2, 'addToCart' => 1, 'checkoutStarted' => 1]],
             'campaigns' => array_map(fn (string $id): array => [

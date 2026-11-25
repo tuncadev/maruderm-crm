@@ -21,7 +21,7 @@ class WebsiteTracking
     private const SUMMARY = ['sessions', 'pageViews', 'engaged', 'tagged', 'productViews', 'addToCart', 'checkoutStarted', 'checkoutCompleted'];
 
     private const TABLES = [
-        'channels' => [['source' => 191, 'medium' => 80], ['sessions', 'checkoutStarted'], 50],
+        'channels' => [['source' => 191, 'medium' => 80], ['sessions', 'checkoutStarted', 'checkoutCompleted'], 50],
         'landingPages' => [['path' => 255], ['sessions', 'addToCart', 'checkoutStarted'], 50],
         'campaigns' => [['source' => 80, 'medium' => 80, 'campaign' => 160, 'campaignId' => 80, 'adId' => 80], ['sessions', 'checkoutStarted', 'checkoutCompleted'], 50],
     ];
@@ -44,7 +44,7 @@ class WebsiteTracking
 
         // WordPress retains recent events and caps reads at 90 days. Preserve the user's requested period without fabricating earlier traffic.
         $sourceFrom = max($from, CarbonImmutable::parse($to, 'Europe/Kyiv')->subDays(89)->toDateString());
-        $result = Cache::remember("website-tracking.$identity.$sourceFrom.$to", 60, function () use ($url, $params, $key, $sourceFrom, $to): array {
+        $result = Cache::remember("website-tracking.v2.$identity.$sourceFrom.$to", 60, function () use ($url, $params, $key, $sourceFrom, $to): array {
             try {
                 $response = Http::acceptJson()->withToken($key)->timeout(8)->connectTimeout(3)
                     ->withOptions(['allow_redirects' => false])->get($url, [...$params, 'from' => $sourceFrom, 'to' => $to]);
