@@ -36,6 +36,7 @@ function knownSite(site: string): site is SocialSite { return Object.hasOwn(SOCI
 export class WebsiteTrackingAudience {
   readonly socials = input.required<readonly WebsiteSocialVisit[]>();
   readonly orderStats = input<WebsiteOrderStats | null>(null);
+  readonly trafficAvailable = input(true);
   private readonly locale = inject(LocaleService);
   protected readonly ui = UI;
   protected readonly text = computed(() => TRANSLATIONS[this.locale.language()].websiteAudience);
@@ -53,10 +54,10 @@ export class WebsiteTrackingAudience {
       site,
       label: this.text().platforms[site],
       paths: SOCIAL_MARKS[site],
-      sessions: visits.get(site) ?? 0,
+      sessions: this.trafficAvailable() ? visits.get(site) ?? 0 : null,
       orders: orders ? sales.get(site)?.orders ?? 0 : null,
       completed: orders ? sales.get(site)?.completed ?? 0 : null,
-    })).sort((left, right) => right.sessions - left.sessions || (right.orders ?? 0) - (left.orders ?? 0) || left.label.localeCompare(right.label, this.locale.language()));
+    })).sort((left, right) => (right.sessions ?? 0) - (left.sessions ?? 0) || (right.orders ?? 0) - (left.orders ?? 0) || left.label.localeCompare(right.label, this.locale.language()));
   });
 
   protected readonly buyers = computed(() => {

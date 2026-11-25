@@ -94,5 +94,6 @@
         <crm-website-tracking-landing [rows]="data.landingPages" />
       </div>
     }
+    <crm-website-tracking-audience [socials]="data.socials" [trafficAvailable]="data.daily.length > 0" [orderStats]="data.orderStats ?? null" />
   }
 </div>
