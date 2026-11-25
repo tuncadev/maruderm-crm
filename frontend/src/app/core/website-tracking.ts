@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import type { WebsiteOrderStats, WebsiteSocialVisit } from '../features/staff/website-tracking-audience-types';
 
 export interface TrackingSummary {
   sessions: number;
@@ -27,6 +28,8 @@ export interface WebsiteTrackingReport {
   summary: TrackingSummary;
   daily: TrackingDay[];
   channels: TrackingChannel[];
+  socials: WebsiteSocialVisit[];
+  orderStats?: WebsiteOrderStats;
   landingPages: TrackingLanding[];
   campaigns: TrackingCampaign[];
 }

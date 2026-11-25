@@ -14,6 +14,10 @@ class WebsiteTracking
 
     private const REPORT_ROUTE = '/maruderm/v1/analytics/website-report';
 
+    private const ORDER_ROUTE = '/maruderm/v1/analytics/website-order-report';
+
+    private const SITES = ['facebook', 'instagram', 'messenger', 'audience_network', 'tiktok', 'youtube', 'pinterest', 'linkedin', 'telegram', 'x', 'snapchat', 'threads', 'whatsapp', 'reddit'];
+
     private const SUMMARY = ['sessions', 'pageViews', 'engaged', 'tagged', 'productViews', 'addToCart', 'checkoutStarted', 'checkoutCompleted'];
 
     private const TABLES = [
@@ -30,7 +34,8 @@ class WebsiteTracking
             return ['state' => 'not_configured'];
         }
 
-        $endpoint = $this->endpoint($url);
+        $orderEndpoint = $this->endpoint($url, self::ORDER_ROUTE);
+        $endpoint = $this->endpoint($url, self::REPORT_ROUTE);
         if ($endpoint === null) {
             return ['state' => 'unavailable'];
         }
@@ -59,10 +64,14 @@ class WebsiteTracking
             $result['availableFrom'] = max($sourceFrom, $result['availableFrom']);
         }
 
+        if ($result['state'] === 'available' && $orderEndpoint !== null) {
+            $result['orderStats'] = $this->readOrders($orderEndpoint, $key, $from, $to);
+        }
+
         return $result;
     }
 
-    private function endpoint(string $url): ?array
+    private function endpoint(string $url, string $route): ?array
     {
         $parts = parse_url($url);
         if (! is_array($parts) || ($parts['scheme'] ?? '') !== 'https' || empty($parts['host'])
@@ -74,7 +83,7 @@ class WebsiteTracking
         parse_str($parts['query'] ?? '', $params);
         if (isset($params['rest_route'])) {
             return $params['rest_route'] === self::HEATMAP_ROUTE
-                ? [$origin.$path, ['rest_route' => self::REPORT_ROUTE]] : null;
+                ? [$origin.$path, ['rest_route' => $route]] : null;
         }
 
         $suffix = '/wp-json'.self::HEATMAP_ROUTE;
@@ -83,7 +92,70 @@ class WebsiteTracking
             return null;
         }
 
-        return [$origin.substr($path, 0, -strlen($suffix)).'/wp-json'.self::REPORT_ROUTE, []];
+        return [$origin.substr($path, 0, -strlen($suffix)).'/wp-json'.$route, []];
+    }
+
+    private function readOrders(array $endpoint, string $key, string $from, string $to): array
+    {
+        [$url, $params] = $endpoint;
+        $identity = hash('sha256', $url.'|'.json_encode($params).'|'.$key);
+
+        return Cache::remember("website-orders.$identity.$from.$to", 60, function () use ($url, $params, $key, $from, $to): array {
+            try {
+                $response = Http::acceptJson()->withToken($key)->timeout(8)->connectTimeout(3)
+                    ->withOptions(['allow_redirects' => false])->get($url, [...$params, 'from' => $from, 'to' => $to]);
+                if ($response->successful() && strlen($response->body()) <= 16000) {
+                    return $this->readOrderReport($response->json(), $from, $to) ?? ['state' => 'unavailable'];
+                }
+            } catch (Throwable) {
+                // Keep the traffic report available if WooCommerce aggregate reads fail.
+            }
+
+            return ['state' => 'unavailable'];
+        });
+    }
+
+    private function readOrderReport(mixed $input, string $from, string $to): ?array
+    {
+        if (! is_array($input) || ($input['state'] ?? '') !== 'available' || ($input['timezone'] ?? '') !== 'Europe/Kyiv'
+            || ($input['from'] ?? '') !== $from || ($input['to'] ?? '') !== $to || ! is_array($input['buyers'] ?? null)) {
+            return null;
+        }
+        $buyers = [];
+        $buckets = ['guest', 'accountLinked', 'unknown'];
+        if (array_key_exists('signedIn', $input['buyers'])) {
+            $buckets[] = 'signedIn';
+        }
+        foreach ($buckets as $bucket) {
+            $stats = $this->fields($input['buyers'][$bucket] ?? null, [], ['orders', 'completed']);
+            if ($stats === null || $stats['completed'] > $stats['orders']) {
+                return null;
+            }
+            $buyers[$bucket] = $stats;
+        }
+        $socials = $this->socialRows($input['socials'] ?? null, ['orders', 'completed']);
+        $attribution = $this->fields($input['attribution'] ?? null, [], ['attributedOrders', 'unattributedOrders']);
+        if ($attribution === null || $socials === null) {
+            return null;
+        }
+        foreach ($socials as $row) {
+            if ($row['completed'] > $row['orders']) {
+                return null;
+            }
+        }
+
+        return ['state' => 'available', 'buyers' => $buyers, 'socials' => $socials, 'attribution' => $attribution];
+    }
+
+    private function socialRows(mixed $input, array $counts): ?array
+    {
+        $rows = $this->table($input, ['site' => 24], $counts, count(self::SITES));
+        if ($rows === null) {
+            return null;
+        }
+        $sites = array_column($rows, 'site');
+
+        return array_diff($sites, self::SITES) === [] && count(array_unique($sites)) === count($sites) ? $rows : null;
     }
 
     private function readReport(mixed $input, string $from, string $to): ?array
@@ -95,7 +167,8 @@ class WebsiteTracking
         }
         $summary = $this->fields($input['summary'] ?? null, [], self::SUMMARY);
         $daily = $this->table($input['daily'] ?? null, ['date' => 10], ['sessions', 'tagged'], 90);
-        if ($summary === null || $daily === null) {
+        $socials = $this->socialRows($input['socials'] ?? null, ['sessions']);
+        if ($summary === null || $daily === null || $socials === null) {
             return null;
         }
         $previous = '';
@@ -108,7 +181,7 @@ class WebsiteTracking
 
         $result = [
             'state' => 'available', 'from' => $from, 'to' => $to, 'timezone' => 'Europe/Kyiv', 'partial' => $input['partial'],
-            'availableFrom' => $input['availableFrom'], 'summary' => $summary, 'daily' => $daily,
+            'availableFrom' => $input['availableFrom'], 'summary' => $summary, 'daily' => $daily, 'socials' => $socials,
         ];
         foreach (self::TABLES as $name => [$texts, $counts, $limit]) {
             $result[$name] = $this->table($input[$name] ?? null, $texts, $counts, $limit);

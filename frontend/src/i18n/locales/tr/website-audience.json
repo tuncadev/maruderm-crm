@@ -1,0 +1,42 @@
+{
+  "socials": "Sosyal medya",
+  "socialHint": "Sosyal platformlardan izlenen oturumlar ve sosyal kaynağı doğrulanmış web sitesi siparişleri. Tamamlanan siparişler WooCommerce’te şu anda Tamamlandı durumundadır.",
+  "platform": "Platform",
+  "sessions": "İzlenen oturumlar",
+  "placed": "Verilen siparişler",
+  "completed": "Tamamlanan siparişler",
+  "coverage": "Sosyal kaynağı doğrulanmış web sitesi siparişleri: {known}. Doğrulanmış sosyal kaynağı olmayanlar: {unknown}.",
+  "socialOrdersUnavailable": "Bu dönem için sosyal sipariş kaynağı bilgisi yok. Oturum sayıları gösterilmeye devam ediyor.",
+  "unavailableValue": "Kullanılamıyor",
+  "socialEmpty": "Bu dönemde sosyal oturum veya kaynağı doğrulanmış sosyal sipariş yok.",
+  "customers": "Siparişlerde hesap kullanımı",
+  "customerHint": "Bu dönemde verilen web sitesi siparişleri, siparişe hesap bağlı olup olmadığına göre gruplandırılır.",
+  "checkoutType": "Hesap durumu",
+  "accountHint": "Bir siparişe hesap bağlı olması, müşterinin sipariş verirken giriş yaptığını kanıtlamaz.",
+  "signedIn": "Giriş yapıldığı doğrulanan siparişler",
+  "signedInValue": "Verilen: {orders} · tamamlanan: {completed}",
+  "signedInHint": "Bu siparişler hesaba bağlı siparişlere dahildir. Eski siparişlerde giriş bilgisi kaydedilmedi.",
+  "signedInUnavailable": "Bu dönem için doğrulanmış giriş sayıları kullanılamıyor.",
+  "customerUnavailable": "Bu dönem için siparişlerde hesap kullanımı verileri kullanılamıyor.",
+  "checkout": {
+    "guest": "Misafir (bağlı hesap yok)",
+    "accountLinked": "Hesaba bağlı",
+    "unknown": "Bilinmiyor"
+  },
+  "platforms": {
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "messenger": "Messenger",
+    "audience_network": "Meta Audience Network",
+    "tiktok": "TikTok",
+    "youtube": "YouTube",
+    "pinterest": "Pinterest",
+    "linkedin": "LinkedIn",
+    "telegram": "Telegram",
+    "x": "X",
+    "snapchat": "Snapchat",
+    "threads": "Threads",
+    "whatsapp": "WhatsApp",
+    "reddit": "Reddit"
+  }
+}
