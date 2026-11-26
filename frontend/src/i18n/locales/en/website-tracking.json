@@ -72,5 +72,24 @@
   "previousMonth": "Previous month",
   "nextMonth": "Next month",
   "closeCalendar": "Close calendar",
-  "noCoverage": "No tracking data is retained for this range. Coverage starts on {date}."
+  "noCoverage": "No tracking data is retained for this range. Coverage starts on {date}.",
+  "adDetails": {
+    "heading": "Ad details",
+    "show": "Show details",
+    "hide": "Hide details",
+    "unavailable": "Ad details are unavailable.",
+    "pagesPerSession": "Pages per session",
+    "bounceHelp": "One page view with no recorded engagement, scroll milestone, or shopping action.",
+    "depth": "Pages viewed per session",
+    "onePage": "1 page",
+    "twoPages": "2 pages",
+    "threePlusPages": "3+ pages",
+    "funnel": "Shopping funnel",
+    "funnelHelp": "Each step counts sessions independently. Confirmation does not verify payment.",
+    "landing": "Top landing pages",
+    "next": "Top next pages",
+    "noPath": "No pages recorded here.",
+    "otherPath": "Other routes",
+    "pathHelp": "Up to 5 destinations per list. Next page is the first different page after landing. Percentages use all sessions in this row."
+  }
 }

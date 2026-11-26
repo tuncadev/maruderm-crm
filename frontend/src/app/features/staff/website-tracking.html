@@ -66,11 +66,27 @@
         </div>
         <div [class]="ui.tableWrap" tabindex="0" role="region" aria-labelledby="tracking-campaigns">
           <table crmTable [class]="ui.table">
-            <thead><tr><th scope="col" [class]="ui.th">{{ text().campaign }}</th><th scope="col" [class]="ui.th">{{ text().source }} / {{ text().medium }}</th><th scope="col" [class]="ui.th">{{ text().ad }}</th><th scope="col" [class]="ui.thEnd">{{ text().sessions }}</th><th scope="col" [class]="ui.thEnd">{{ text().checkoutStarted }}</th><th scope="col" [class]="ui.thEnd">{{ text().checkoutCompleted }}</th></tr></thead>
+            <thead><tr><th scope="col" [class]="ui.th">{{ text().campaign }}</th><th scope="col" [class]="ui.th">{{ text().source }} / {{ text().medium }}</th><th scope="col" [class]="ui.th">{{ text().ad }}</th><th scope="col" [class]="ui.thEnd">{{ text().sessions }}</th><th scope="col" [class]="ui.thEnd">{{ text().checkoutStarted }}</th><th scope="col" [class]="ui.thEnd">{{ text().checkoutCompleted }}</th><th scope="col" [class]="ui.thEnd">{{ text().adDetails.heading }}</th></tr></thead>
             <tbody>
-              @for (row of campaigns(); track $index) {
-                <tr><th scope="row" [class]="ui.td + ' text-start font-medium wrap-anywhere'">{{ row.campaign || text().unnamed }} @if (row.campaignId) { <span [class]="ui.faint + ' block font-mono'">{{ text().campaignId }}: {{ row.campaignId }}</span> }</th><td [class]="ui.td">{{ row.source ? displaySource(row) : text().unknown }}<span [class]="ui.faint + ' block'">{{ row.medium || '—' }}</span></td><td [class]="ui.td + ' font-mono wrap-anywhere'">{{ row.adId || '—' }}</td><td [class]="ui.tdEnd">{{ number(row.sessions) }}</td><td [class]="ui.tdEnd">{{ number(row.checkoutStarted) }}</td><td [class]="ui.tdEnd">{{ number(row.checkoutCompleted) }}</td></tr>
-              } @empty { <tr><td colspan="6" [class]="ui.td + ' ' + ui.muted">{{ search() && data.campaigns.length ? text().noMatches : text().noCampaigns }}</td></tr> }
+              @for (row of campaigns(); track campaignKey(row)) {
+                @let key = campaignKey(row);
+                @let open = expandedCampaign() === key;
+                @let panelId = "tracking-ad-details-" + $index;
+                <tr><th scope="row" [class]="ui.td + ' text-start font-medium wrap-anywhere'">{{ row.campaign || text().unnamed }} @if (row.campaignId) { <span [class]="ui.faint + ' block font-mono'">{{ text().campaignId }}: {{ row.campaignId }}</span> }</th><td [class]="ui.td">{{ row.source ? displaySource(row) : text().unknown }}<span [class]="ui.faint + ' block'">{{ row.medium || '—' }}</span></td><td [class]="ui.td + ' font-mono wrap-anywhere'">{{ row.adId || '—' }}</td><td [class]="ui.tdEnd">{{ number(row.sessions) }}</td><td [class]="ui.tdEnd">{{ number(row.checkoutStarted) }}</td><td [class]="ui.tdEnd">{{ number(row.checkoutCompleted) }}</td>
+                  <td [class]="ui.tdEnd">
+                    @if (row.details) {
+                      <button type="button" class="rounded-md px-2 py-1 text-sm underline underline-offset-2 focus-visible:outline-2" [attr.aria-expanded]="open" [attr.aria-controls]="open ? panelId : null" (click)="toggleCampaign(key)">
+                        {{ open ? text().adDetails.hide : text().adDetails.show }}
+                      </button>
+                    } @else { <span [class]="ui.muted" [title]="text().adDetails.unavailable">—</span> }
+                  </td>
+                </tr>
+                @if (row.details; as details) {
+                  @if (open) {
+                    <tr><td colspan="7" [class]="ui.td" [id]="panelId"><crm-website-tracking-ad-details [row]="row" [data]="details" /></td></tr>
+                  }
+                }
+              } @empty { <tr><td colspan="7" [class]="ui.td + ' ' + ui.muted">{{ search() && data.campaigns.length ? text().noMatches : text().noCampaigns }}</td></tr> }
             </tbody>
           </table>
         </div>

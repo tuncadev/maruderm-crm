@@ -16,7 +16,24 @@ export interface TrackingSummary {
 export interface TrackingDay { date: string; sessions: number; tagged: number; }
 export interface TrackingChannel { source: string; medium: string; sessions: number; checkoutStarted: number; checkoutCompleted: number; }
 export interface TrackingLanding { path: string; sessions: number; addToCart: number; checkoutStarted: number; }
-export interface TrackingCampaign extends TrackingChannel { campaign: string; campaignId: string; adId: string; }
+export interface TrackingCampaignPath { path: string; sessions: number; }
+export interface TrackingCampaignDetails {
+  pageViews: number;
+  onePage: number;
+  twoPages: number;
+  threePlusPages: number;
+  bounces: number;
+  productViews: number;
+  addToCart: number;
+  landingPages: TrackingCampaignPath[];
+  nextPages: TrackingCampaignPath[];
+}
+export interface TrackingCampaign extends TrackingChannel {
+  campaign: string;
+  campaignId: string;
+  adId: string;
+  details?: TrackingCampaignDetails;
+}
 
 export interface WebsiteTrackingReport {
   state: 'available';

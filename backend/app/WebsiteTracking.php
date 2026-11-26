@@ -20,6 +20,8 @@ class WebsiteTracking
 
     private const SUMMARY = ['sessions', 'pageViews', 'engaged', 'tagged', 'productViews', 'addToCart', 'checkoutStarted', 'checkoutCompleted'];
 
+    private const CAMPAIGN_DETAIL_COUNTS = ['pageViews', 'onePage', 'twoPages', 'threePlusPages', 'bounces', 'productViews', 'addToCart'];
+
     private const TABLES = [
         'channels' => [['source' => 191, 'medium' => 80], ['sessions', 'checkoutStarted', 'checkoutCompleted'], 50],
         'landingPages' => [['path' => 255], ['sessions', 'addToCart', 'checkoutStarted'], 50],
@@ -44,7 +46,7 @@ class WebsiteTracking
 
         // WordPress retains recent events and caps reads at 90 days. Preserve the user's requested period without fabricating earlier traffic.
         $sourceFrom = max($from, CarbonImmutable::parse($to, 'Europe/Kyiv')->subDays(89)->toDateString());
-        $result = Cache::remember("website-tracking.v2.$identity.$sourceFrom.$to", 60, function () use ($url, $params, $key, $sourceFrom, $to): array {
+        $result = Cache::remember("website-tracking.v3.$identity.$sourceFrom.$to", 60, function () use ($url, $params, $key, $sourceFrom, $to): array {
             try {
                 $response = Http::acceptJson()->withToken($key)->timeout(8)->connectTimeout(3)
                     ->withOptions(['allow_redirects' => false])->get($url, [...$params, 'from' => $sourceFrom, 'to' => $to]);
@@ -190,7 +192,53 @@ class WebsiteTracking
             }
         }
 
+        foreach ($result['campaigns'] as $index => &$row) {
+            $details = $this->campaignDetails($input['campaigns'][$index]['details'] ?? null, $row['sessions']);
+            if ($details !== null) {
+                $row['details'] = $details;
+            }
+        }
+        unset($row);
+
         return $result;
+    }
+
+    private function campaignDetails(mixed $input, int $sessions): ?array
+    {
+        $details = $this->fields($input, [], self::CAMPAIGN_DETAIL_COUNTS);
+        if ($details === null || $sessions === 0 || $details['pageViews'] < $sessions
+            || $sessions !== $details['onePage'] + $details['twoPages'] + $details['threePlusPages']
+            || $details['bounces'] > $details['onePage'] || $details['productViews'] > $sessions
+            || $details['addToCart'] > $sessions) {
+            return null;
+        }
+        foreach (['landingPages' => $sessions, 'nextPages' => $sessions - $details['onePage']] as $kind => $limit) {
+            $paths = $this->table($input[$kind] ?? null, ['path' => 255], ['sessions'], 5);
+            if ($paths === null || array_sum(array_column($paths, 'sessions')) > $limit) {
+                return null;
+            }
+            foreach ($paths as $row) {
+                if ($row['sessions'] < 1 || ! $this->isCampaignPath($row['path'])) {
+                    return null;
+                }
+            }
+            $details[$kind] = $paths;
+        }
+
+        return $details;
+    }
+
+    private function isCampaignPath(string $path): bool
+    {
+        if (in_array($path, ['(other)', '/', '/ru', '/ru/'], true)
+            || preg_match('~^(?:/ru)?/(?:account|cart|checkout|shop-checkout|login)$~D', $path)) {
+            return true;
+        }
+
+        $decoded = rawurldecode($path);
+
+        return preg_match('~^(?:/ru)?/(?:catalog|tovar)(?:/[\p{L}\p{N}._-]+)*/?$~uD', $decoded) === 1
+            && preg_match('~(?:^|/)\.{1,2}(?:/|$)~', $decoded) !== 1 && stripos($path, '%2f') === false;
     }
 
     private function table(mixed $input, array $texts, array $counts, int $limit): ?array

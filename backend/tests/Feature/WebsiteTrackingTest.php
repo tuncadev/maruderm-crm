@@ -57,6 +57,31 @@ class WebsiteTrackingTest extends TestCase
             && $request['from'] === '2026-11-01' && $request['to'] === '2026-11-10');
     }
 
+    public function test_ad_details_allow_only_consistent_counts_and_public_or_masked_paths(): void
+    {
+        $this->signIn(RoleName::Administrator);
+        $this->configure('https://store.example.test/wp-json/maruderm/v1/analytics/heatmap');
+        $data = $this->report();
+        $data['campaigns'][0]['details'] = [
+            'pageViews' => 2, 'onePage' => 0, 'twoPages' => 1, 'threePlusPages' => 0, 'bounces' => 0,
+            'productViews' => 1, 'addToCart' => 1, 'session_hash' => 'hidden',
+            'landingPages' => [['path' => '/tovar/serum', 'sessions' => 1, 'visitor' => 'hidden']],
+            'nextPages' => [['path' => '/checkout', 'sessions' => 1]],
+        ];
+        $data['campaigns'][1]['details'] = $data['campaigns'][0]['details'];
+        $data['campaigns'][1]['details']['nextPages'][0]['path'] = '/account/order/123';
+        Http::fake(['*' => Http::response($data)]);
+
+        $this->getJson(self::ENDPOINT)->assertOk()
+            ->assertJsonPath('campaigns.0.details.pageViews', 2)
+            ->assertJsonPath('campaigns.0.details.landingPages.0.path', '/tovar/serum')
+            ->assertJsonPath('campaigns.0.details.nextPages.0.path', '/checkout')
+            ->assertJsonMissingPath('campaigns.0.details.session_hash')
+            ->assertJsonMissingPath('campaigns.0.details.landingPages.0.visitor')
+            ->assertJsonMissingPath('campaigns.1.details')
+            ->assertJsonPath('campaigns.1.sessions', 1);
+    }
+
     public function test_distinguishes_configuration_or_upstream_failure_from_zero_traffic(): void
     {
         $this->signIn(RoleName::Root);
