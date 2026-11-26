@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Branding } from '../../core/branding';
 import { LocaleService } from '../../core/locale';
-import { WebsiteTrackingApi, type WebsiteTrackingReport, type TrackingChannel } from '../../core/website-tracking';
+import { WebsiteTrackingApi, type WebsiteTrackingReport, type TrackingChannel, type TrackingCampaign } from '../../core/website-tracking';
 import { TRANSLATIONS } from '../../../i18n/catalog';
 import { Icon, type IconName } from '../../shared/icon';
 import { SalesChart } from '../../shared/sales-chart';
@@ -11,6 +11,7 @@ import { UI } from '../../shared/ui';
 
 import { WebsiteTrackingLanding } from './website-tracking-landing';
 import { WebsiteTrackingAudience } from './website-tracking-audience';
+import { WebsiteTrackingAdDetails } from './website-tracking-ad-details';
 import { WebsiteTrackingCalendar } from './website-tracking-calendar';
 import { PRESETS, presetDates, validDateRange, type TrackingPreset } from './website-tracking-dates';
 
@@ -18,7 +19,7 @@ const getToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv
 
 @Component({
   selector: 'crm-website-tracking',
-  imports: [Icon, SalesChart, CrmTable, WebsiteTrackingCalendar, WebsiteTrackingLanding, WebsiteTrackingAudience],
+  imports: [Icon, SalesChart, CrmTable, WebsiteTrackingCalendar, WebsiteTrackingLanding, WebsiteTrackingAudience, WebsiteTrackingAdDetails],
   templateUrl: './website-tracking.html',
   host: { class: 'block w-full' },
 })
@@ -34,6 +35,7 @@ export class WebsiteTracking {
   protected readonly from = signal(presetDates('oneMonth', this.today).from);
   protected readonly to = signal(this.today);
   protected readonly search = signal('');
+  protected readonly expandedCampaign = signal<string | null>(null);
   protected readonly loading = signal(false);
   protected readonly state = signal<'available' | 'not_configured' | 'unavailable' | null>(null);
   protected readonly report = signal<WebsiteTrackingReport | null>(null);
@@ -111,6 +113,7 @@ export class WebsiteTracking {
     this.loading.set(true);
     this.state.set(null);
     this.report.set(null);
+    this.expandedCampaign.set(null);
     try {
       const result = await firstValueFrom(this.api.get(this.from(), this.to()));
       if (request !== this.request) return;
@@ -129,6 +132,14 @@ export class WebsiteTracking {
   }
   protected bar(n: number, total: number): string { return (total ? Math.min(100, Math.max(0, n / total * 100)) : 0) + '%'; }
   protected date(value: string): string { return new Intl.DateTimeFormat(this.locale.language(), { dateStyle: 'medium', timeZone: 'Europe/Kyiv' }).format(new Date(value + 'T12:00:00Z')); }
+
+  protected campaignKey(row: TrackingCampaign): string {
+    return JSON.stringify([row.source, row.medium, row.campaign, row.campaignId, row.adId]);
+  }
+
+  protected toggleCampaign(key: string): void {
+    this.expandedCampaign.update(open => open === key ? null : key);
+  }
 
   protected displaySource(row: TrackingChannel): string {
     switch (row.source.toLowerCase()) {

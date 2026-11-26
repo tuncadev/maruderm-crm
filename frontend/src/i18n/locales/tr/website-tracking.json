@@ -72,5 +72,24 @@
   "previousMonth": "Önceki ay",
   "nextMonth": "Sonraki ay",
   "closeCalendar": "Takvimi kapat",
-  "noCoverage": "Bu aralık için takip verisi saklanmıyor. Veriler {date} tarihinde başlıyor."
+  "noCoverage": "Bu aralık için takip verisi saklanmıyor. Veriler {date} tarihinde başlıyor.",
+  "adDetails": {
+    "heading": "Reklam ayrıntıları",
+    "show": "Ayrıntıları göster",
+    "hide": "Ayrıntıları gizle",
+    "unavailable": "Reklam ayrıntıları kullanılamıyor.",
+    "pagesPerSession": "Oturum başına sayfa",
+    "bounceHelp": "Etkileşim, kaydırma eşiği veya alışveriş işlemi kaydedilmemiş tek sayfa görüntülemesi.",
+    "depth": "Oturum başına sayfa görüntüleme",
+    "onePage": "1 sayfa",
+    "twoPages": "2 sayfa",
+    "threePlusPages": "3+ sayfa",
+    "funnel": "Alışveriş hunisi",
+    "funnelHelp": "Her adımda oturumlar ayrı sayılır. Onay, ödemenin yapıldığını göstermez.",
+    "landing": "En sık açılan giriş sayfaları",
+    "next": "En sık ziyaret edilen sonraki sayfalar",
+    "noPath": "Burada kaydedilmiş sayfa yok.",
+    "otherPath": "Diğer yollar",
+    "pathHelp": "Her listede en fazla 5 sayfa gösterilir. Sonraki sayfa, giriş sayfasından sonraki ilk farklı sayfadır. Yüzdeler bu satırdaki tüm oturumlara göre hesaplanır."
+  }
 }

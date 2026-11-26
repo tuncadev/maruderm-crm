@@ -1,0 +1,54 @@
+<div class="space-y-4 p-4 text-start whitespace-normal">
+  <div class="grid gap-3 md:grid-cols-3">
+    <div class="rounded-lg border border-slate-700/50 p-3">
+      <div class="text-sm">{{ text().pageViews }}</div>
+      <div class="text-xl font-semibold tabular-nums">{{ number(data().pageViews) }}</div>
+    </div>
+    <div class="rounded-lg border border-slate-700/50 p-3">
+      <div class="text-sm">{{ text().adDetails.pagesPerSession }}</div>
+      <div class="text-xl font-semibold tabular-nums">{{ average() }}</div>
+    </div>
+    <div class="rounded-lg border border-slate-700/50 p-3">
+      <div class="text-sm">{{ text().bounce }}</div>
+      <div class="text-xl font-semibold tabular-nums">{{ share(data().bounces) }} <span class="text-sm font-normal">({{ number(data().bounces) }} / {{ number(row().sessions) }})</span></div>
+      <p class="mt-1 text-xs">{{ text().adDetails.bounceHelp }}</p>
+    </div>
+  </div>
+  <div class="grid gap-4 lg:grid-cols-2">
+    <section>
+      <h3 class="font-semibold">{{ text().adDetails.depth }}</h3>
+      <dl class="mt-1 divide-y divide-slate-700/50">
+        @for (entry of depth(); track entry.label) {
+          <div class="flex flex-wrap justify-between gap-2 py-2 text-sm"><dt>{{ entry.label }}</dt><dd class="tabular-nums">{{ number(entry.count) }} ({{ share(entry.count) }})</dd></div>
+        }
+      </dl>
+    </section>
+    <section>
+      <h3 class="font-semibold">{{ text().adDetails.funnel }}</h3>
+      <p class="mt-1 text-xs">{{ text().adDetails.funnelHelp }}</p>
+      <dl class="mt-1 divide-y divide-slate-700/50">
+        @for (entry of funnel(); track entry.label) {
+          <div class="flex flex-wrap justify-between gap-2 py-2 text-sm"><dt>{{ entry.label }}</dt><dd class="tabular-nums">{{ number(entry.count) }} ({{ share(entry.count) }})</dd></div>
+        }
+      </dl>
+    </section>
+    @for (group of paths(); track group.label) {
+      <section class="min-w-0">
+        <h3 class="font-semibold">{{ group.label }}</h3>
+        <dl class="mt-1 divide-y divide-slate-700/50">
+          @for (entry of group.rows; track entry.path) {
+            <div class="flex justify-between gap-2 py-2 text-sm">
+              <dt class="min-w-0 wrap-anywhere">
+                @if (entry.href) {
+                  <a class="underline underline-offset-2" [href]="entry.href" target="_blank" rel="noopener noreferrer">{{ entry.path }}</a>
+                } @else { {{ entry.path === '(other)' ? text().adDetails.otherPath : entry.path }} }
+              </dt>
+              <dd class="shrink-0 tabular-nums">{{ number(entry.sessions) }} ({{ share(entry.sessions) }})</dd>
+            </div>
+          } @empty { <p class="py-2 text-sm">{{ text().adDetails.noPath }}</p> }
+        </dl>
+      </section>
+    }
+  </div>
+  <p class="text-xs">{{ text().adDetails.pathHelp }}</p>
+</div>
