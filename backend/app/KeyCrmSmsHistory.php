@@ -12,11 +12,10 @@ use RuntimeException;
 /** Read-only KeyCRM app API adapter. The only POST is authentication; message and automation writes are absent. */
 class KeyCrmSmsHistory
 {
-    private const BASE = 'https://hzlglobal2026.api.keycrm.app';
-
     public function configured(): bool
     {
-        return (string) config('services.keycrm_sms.username') !== '' && (string) config('services.keycrm_sms.password') !== '';
+        return CrmDeployment::isMaruderm()
+            && (string) config('services.keycrm_sms.username') !== '' && (string) config('services.keycrm_sms.password') !== '';
     }
 
     public function identity(): string
@@ -94,14 +93,18 @@ class KeyCrmSmsHistory
 
     private function remember(string $key, callable $read): array
     {
+        if (! $this->configured()) {
+            throw new RuntimeException('SMS history is not configured for this CRM installation.');
+        }
+
         return Cache::remember('keycrm.sms.'.$this->identity().'.'.$key, 120, $read);
     }
 
     private function client(): PendingRequest
     {
         return Http::acceptJson()->asJson()->connectTimeout(3)->timeout(8)
-            ->withHeaders(['Origin' => 'https://hzlglobal2026.keycrm.app', 'UserLocale' => 'en'])
-            ->withUserAgent('Maruderm-CRM/1.0')->withOptions(['allow_redirects' => false, 'verify' => true]);
+            ->withHeaders(['Origin' => config('crm-deployment.maruderm.keycrm_sms.origin'), 'UserLocale' => 'en'])
+            ->withUserAgent(config('crm-deployment.maruderm.keycrm_sms.user_agent'))->withOptions(['allow_redirects' => false, 'verify' => true]);
     }
 
     private function permit(): void
@@ -117,7 +120,7 @@ class KeyCrmSmsHistory
     {
         $encrypted = Cache::remember('keycrm.sms.auth.'.$this->identity(), 600, function (): string {
             $this->permit();
-            $response = $this->client()->post(self::BASE.'/auth/login', ['username' => config('services.keycrm_sms.username'), 'password' => config('services.keycrm_sms.password')]);
+            $response = $this->client()->post(config('crm-deployment.maruderm.keycrm_sms.api').'/auth/login', ['username' => config('services.keycrm_sms.username'), 'password' => config('services.keycrm_sms.password')]);
             $token = $response->json('access_token');
             if (! $response->successful() || ! is_string($token) || $token === '') {
                 throw new RuntimeException('SMS history sign-in unavailable.');
@@ -133,7 +136,7 @@ class KeyCrmSmsHistory
     {
         $token = $this->token();
         $this->permit();
-        $response = $this->client()->withToken($token)->get(self::BASE.$path, $query);
+        $response = $this->client()->withToken($token)->get(config('crm-deployment.maruderm.keycrm_sms.api').$path, $query);
         if ($response->status() === 401) {
             Cache::forget('keycrm.sms.auth.'.$this->identity());
         }

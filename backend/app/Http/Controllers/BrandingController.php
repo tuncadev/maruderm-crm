@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\CrmDeployment;
 use App\SourceIdentity;
 use App\WooCommerceClient;
 use App\WordPressBridge;
@@ -15,6 +16,15 @@ class BrandingController extends Controller
 {
     public function __invoke(WordPressBridge $bridge): JsonResponse
     {
+        if (! CrmDeployment::isMaruderm()) {
+            $name = trim(strip_tags((string) config('crm-deployment.standalone_brand_name')));
+            $logo = config('crm-deployment.standalone_brand_logo');
+
+            return $name === ''
+                ? response()->json(['code' => 'branding_unavailable'], 503)
+                : response()->json(['name' => $name, 'logoUrl' => self::httpsLogo($logo)])->header('Cache-Control', 'no-store');
+        }
+
         $url = config('services.wordpress.branding_url');
         $legacy = is_string($url) && str_starts_with($url, 'https://') ? $url : null;
         $store = $bridge->credentials()['url'];
@@ -44,8 +54,7 @@ class BrandingController extends Controller
 
                         return [
                             'name' => trim(strip_tags($data['name'])),
-                            'logoUrl' => is_string($logo) && filter_var($logo, FILTER_VALIDATE_URL)
-                                && str_starts_with($logo, 'https://') ? $logo : null,
+                            'logoUrl' => self::httpsLogo($logo),
                         ];
                     }
                 }
@@ -90,14 +99,20 @@ class BrandingController extends Controller
     /** The headless storefront's public header logo (theme "logo" setting) from its WPGraphQL site chrome. */
     private function storefrontLogo(string $store): ?string
     {
+        $field = config('crm-deployment.maruderm.branding_graphql_field');
         try {
             $logo = Http::acceptJson()->connectTimeout(2)->timeout(5)->withOptions(['allow_redirects' => false])
-                ->post($store.'/graphql', ['query' => '{ marudermSiteChrome { logoUrl } }'])
-                ->throw()->json('data.marudermSiteChrome.logoUrl');
+                ->post($store.'/graphql', ['query' => '{ '.$field.' { logoUrl } }'])
+                ->throw()->json('data.'.$field.'.logoUrl');
         } catch (Throwable) {
             return null;
         }
 
+        return self::httpsLogo($logo);
+    }
+
+    private static function httpsLogo(mixed $logo): ?string
+    {
         return is_string($logo) && filter_var($logo, FILTER_VALIDATE_URL) && str_starts_with($logo, 'https://') ? $logo : null;
     }
 }
