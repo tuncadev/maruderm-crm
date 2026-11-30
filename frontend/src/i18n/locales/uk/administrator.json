@@ -240,6 +240,7 @@
     "paymentState": "Статус оплати",
     "channel": "Джерело",
     "fiscalisation": "Фіскалізація",
+    "fiscal_unverified": "Статус чека не підтверджено",
     "fiscal_unknown": "Поза періодом чеків Checkbox",
     "fiscal_add": "Додати чек Checkbox до замовлення {number}",
     "fiscal_code": "Фіскальний номер чека",

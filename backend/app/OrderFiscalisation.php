@@ -30,6 +30,11 @@ class OrderFiscalisation
 
     public function __construct(private CheckboxReceipts $receipts) {}
 
+    public function configured(): bool
+    {
+        return $this->receipts->configured();
+    }
+
     /** The stable reference a manual link stores: source, Prom account and the source's order id. */
     public static function orderKey(string $source, string $id, ?int $account = null): string
     {

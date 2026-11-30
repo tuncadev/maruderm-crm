@@ -20,6 +20,9 @@ class CheckboxReceipts
 {
     private const PAGE = 100;
 
+    // Leave a day of headroom under Checkbox’s 90-day search limit.
+    private const WINDOW_DAYS = 89;
+
     private const MAX = 2000;
 
     public function __construct(private CheckboxSettings $settings) {}
@@ -38,6 +41,8 @@ class CheckboxReceipts
         if (! $item || ! $this->settings->configured($item)) {
             return [];
         }
+        $from = $from->utc();
+        $to = $to->utc();
         $key = 'checkbox.receipts.'.SourceIdentity::integration($item).'.'.$from->format('YmdH').'.'.$to->format('YmdH');
         $cached = Cache::get($key);
         if (is_array($cached)) {
@@ -45,27 +50,40 @@ class CheckboxReceipts
         }
         $credentials = $this->settings->credentials($item);
         $receipts = [];
-        $complete = false;
+        for ($start = $from; $start->lessThan($to); $start = $end) {
+            $end = min($start->addDays(self::WINDOW_DAYS), $to);
+            foreach ($this->readWindow($item, $credentials, $start, $end) as $receipt) {
+                // Adjacent queries share an inclusive boundary; a receipt must only be matched once.
+                $receipts['fiscal:'.$receipt['fiscalCode']] ??= $receipt;
+            }
+        }
+        $receipts = array_values($receipts);
+        Cache::put($key, array_map(fn (array $receipt): array => [...$receipt, 'date' => $receipt['date']->toIso8601String()], $receipts), now()->addMinutes(10));
+
+        return $receipts;
+    }
+
+    private function readWindow(ServiceIntegration $item, array $credentials, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $receipts = [];
         for ($offset = 0; $offset < self::MAX; $offset += self::PAGE) {
             $page = $this->get($item, $credentials, '/receipts/search', ['from_date' => $from->toIso8601String(), 'to_date' => $to->toIso8601String(),
                 'self_receipts' => 'false', 'desc' => 'false', 'limit' => self::PAGE, 'offset' => $offset]);
-            $results = is_array($page['results'] ?? null) ? $page['results'] : [];
+            $results = $page['results'] ?? null;
+            if (! is_array($results)) {
+                throw new RuntimeException('Checkbox receipt results are invalid.');
+            }
             foreach ($results as $receipt) {
                 if (is_array($receipt) && ($normal = self::normalise($receipt))) {
                     $receipts[] = $normal;
                 }
             }
             if (count($results) < self::PAGE) {
-                $complete = true;
-                break;
+                return $receipts;
             }
         }
-        if (! $complete) {
-            throw new RuntimeException('Receipt collection exceeds the safe limit.');
-        }
-        Cache::put($key, array_map(fn (array $receipt): array => [...$receipt, 'date' => $receipt['date']->toIso8601String()], $receipts), now()->addMinutes(10));
 
-        return $receipts;
+        throw new RuntimeException('Receipt collection exceeds the safe limit.');
     }
 
     /** One sale receipt by its fiscal code (GET /receipts?fiscal_code=), or null when Checkbox has none. */

@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\CheckboxReceipts;
 use App\CreateStaffUser;
 use App\Models\OrderFiscalLink;
 use App\Models\ServiceIntegration;
 use App\OrderFiscalisation;
+use App\OrderSources;
 use App\RoleName;
+use Carbon\CarbonImmutable;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -75,6 +78,69 @@ class OrderFiscalLinkTest extends TestCase
         $this->putJson('/api/v1/orders/fiscal-link', ['source' => 'woocommerce', 'order_id' => '1', 'fiscal_code' => 'FOUND1'])->assertUnauthorized();
         $this->actAs(RoleName::Accountant);
         $this->putJson('/api/v1/orders/fiscal-link', ['source' => 'woocommerce', 'order_id' => '1', 'fiscal_code' => 'FOUND1'])->assertForbidden();
+    }
+
+    private function listingSource(array $rows): void
+    {
+        $source = $this->mock(OrderSources::class);
+        $source->shouldReceive('tableRows')->once()->with('')->andReturn([$rows, []]);
+        $source->shouldReceive('metadata')->once()->andReturn([]);
+    }
+
+    public function test_order_receipt_lookup_splits_the_provider_window_and_deduplicates_its_boundary(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-30T08:00:00Z'));
+        $this->checkbox();
+        $this->actAs();
+        $this->listingSource([
+            ['source' => 'woocommerce', 'id' => '1001', 'number' => '1001', 'createdAt' => '2026-08-31T12:00:00Z', 'total' => '100.00', 'currency' => 'UAH'],
+            ['source' => 'woocommerce', 'id' => '1002', 'number' => '1002', 'createdAt' => '2026-11-28T11:00:00Z', 'total' => '100.00', 'currency' => 'UAH'],
+        ]);
+        $windows = [];
+        Http::fake(['*/receipts/search*' => function (Request $request) use (&$windows) {
+            parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
+            $from = CarbonImmutable::parse($query['from_date']);
+            $to = CarbonImmutable::parse($query['to_date']);
+            $windows[] = [$from->toIso8601String(), $to->toIso8601String()];
+            if ($to->greaterThan($from->addDays(90))) {
+                return Http::response(['code' => 'date.wrong_interval'], 400);
+            }
+
+            return Http::response(['results' => [
+                ['type' => 'SELL', 'fiscal_code' => 'BOUNDARY1', 'total_sum' => 10000, 'fiscal_date' => '2026-11-27T12:00:00Z', 'order_id' => '1002'],
+            ]]);
+        }]);
+        $this->getJson('/api/v1/orders?table=1')->assertOk()
+            ->assertJsonPath('fiscalisation', true)->assertJsonPath('fiscalComplete', true)
+            ->assertJsonPath('orders.0.fiscalCode', 'BOUNDARY1')->assertJsonPath('orders.1.fiscal', 'none');
+        $this->assertCount(1, app(CheckboxReceipts::class)->between(
+            CarbonImmutable::parse('2026-08-30T12:00:00Z'), CarbonImmutable::parse('2026-11-30T09:00:00Z'),
+        ));
+        $this->assertSame([
+            ['2026-08-30T12:00:00+00:00', '2026-11-27T12:00:00+00:00'],
+            ['2026-11-27T12:00:00+00:00', '2026-11-30T09:00:00+00:00'],
+        ], $windows);
+    }
+
+    public function test_receipt_outage_keeps_the_column_present_and_status_unknown(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-30T08:00:00Z'));
+        $this->checkbox();
+        $this->actAs();
+        $this->listingSource([
+            ['source' => 'woocommerce', 'id' => '1001', 'number' => '1001', 'createdAt' => '2026-08-31T12:00:00Z', 'total' => '100.00', 'currency' => 'UAH'],
+        ]);
+        Http::fake(['*/receipts/search*' => function (Request $request) {
+            parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
+
+            return CarbonImmutable::parse($query['from_date'])->month === 8
+                ? Http::response(['results' => []])
+                : Http::response([], 503);
+        }]);
+
+        $this->getJson('/api/v1/orders?table=1')->assertOk()
+            ->assertJsonPath('fiscalisation', true)->assertJsonPath('fiscalComplete', false)
+            ->assertJsonPath('orders.0.fiscal', null)->assertJsonPath('orders.0.fiscalConfidence', 'unknown');
     }
 
     public function test_reports_when_checkbox_is_not_configured(): void

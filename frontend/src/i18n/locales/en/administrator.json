@@ -240,6 +240,7 @@
     "paymentState": "Payment status",
     "channel": "Source",
     "fiscalisation": "Fiscalisation",
+    "fiscal_unverified": "Receipt status unverified",
     "fiscal_unknown": "Outside the Checkbox receipt window",
     "fiscal_add": "Add a Checkbox receipt to order {number}",
     "fiscal_code": "Receipt fiscal code",
