@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\CrmDeployment;
 use App\Models\User;
 use App\RoleName;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -26,6 +27,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        CrmDeployment::boot();
+
         Password::defaults(fn () => Password::min(8)->letters()->mixedCase()->symbols());
 
         RateLimiter::for('staff-login', fn (Request $request) => [

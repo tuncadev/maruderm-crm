@@ -11,15 +11,16 @@ use Throwable;
 /** Order identity + unique send-event correlation, verified against TurboSMS. Customer identity alone is insufficient. */
 class OrderSmsStatus
 {
-    private const SOURCES = ['woocommerce' => 2, 'prom' => 3, 'rozetka' => 7, 'kasta' => 8, 'eva' => 9];
-
     public function __construct(private KeyCrmSmsHistory $history, private TurboSmsSettings $settings) {}
 
     public function inspect(array $references): array
     {
         $result = array_map(fn (array $ref): array => [...$ref, 'sms' => self::status('unknown')], $references);
+        if (! $this->history->configured()) {
+            return array_map(fn (array $ref): array => [...$ref, 'sms' => self::status('not_connected')], $references);
+        }
         $settings = $this->settings->record();
-        if (! $this->history->configured() || ! $this->settings->configured($settings)) {
+        if (! $this->settings->configured($settings)) {
             return array_map(fn (array $ref): array => [...$ref, 'sms' => self::status('not_connected')], $references);
         }
         try {
@@ -27,8 +28,9 @@ class OrderSmsStatus
         } catch (Throwable) {
             return $result;
         }
+        $sourceIds = config('crm-deployment.maruderm.keycrm_sms.source_ids');
         foreach ($references as $index => $ref) {
-            $matches = array_values(array_filter($orders, fn (array $order): bool => $order['source_id'] === (self::SOURCES[$ref['source']] ?? null)
+            $matches = array_values(array_filter($orders, fn (array $order): bool => $order['source_id'] === ($sourceIds[$ref['source']] ?? null)
                 && $order['source_uuid'] === (string) $ref['id']));
             if (count($matches) !== 1 || ! $matches[0]['client_id']) {
                 continue;
