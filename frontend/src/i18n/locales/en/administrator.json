@@ -205,6 +205,40 @@
     "previewRequest": "Preview request"
   },
   "liveOrders": {
+    "wooHealth": {
+      "title": "WooCommerce polling evidence",
+      "scope": "Stored polling evidence only. It does not check WooCommerce or prove that monitoring is running.",
+      "refresh": "Refresh evidence",
+      "loading": "Reading stored evidence…",
+      "unavailable": "Polling evidence is unavailable.",
+      "notRecorded": "Not recorded",
+      "attempt": "Latest attempt",
+      "success": "Last verified sync",
+      "watermark": "Source covered through",
+      "readAt": "Evidence read at",
+      "states": {
+        "unknown": "Current health unconfirmed",
+        "degraded": "Stored evidence shows an issue",
+        "disabled": "Polling is disabled",
+        "verified": "Stored sync evidence verified"
+      },
+      "reasons": {
+        "monitorMissing": "No independent monitor observation is recorded.",
+        "monitorStale": "The last monitor observation is stale.",
+        "workerStale": "The last recorded worker activity is stale.",
+        "successStale": "The last verified sync is stale.",
+        "sourceStale": "Source coverage is stale.",
+        "evidenceMissing": "Required evidence is missing.",
+        "coverageIncomplete": "Source coverage is incomplete.",
+        "outcomeUnproven": "The latest attempt’s outcome is unconfirmed.",
+        "recordedFailure": "A failure is recorded; it is not proof of the latest attempt’s outcome.",
+        "authenticationRejected": "Authentication was rejected.",
+        "rateLimited": "The source rate limit was reached.",
+        "malformedContract": "The source returned an invalid response.",
+        "inconsistent": "The stored evidence is inconsistent or unsupported.",
+        "workerDisabled": "The polling worker is disabled."
+      }
+    },
     "source": "Orders from the website, Prom.ua and Rozetka",
     "readOnly": "Read only",
     "loading": "Loading orders…",

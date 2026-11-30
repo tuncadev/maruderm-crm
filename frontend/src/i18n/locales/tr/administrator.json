@@ -205,6 +205,40 @@
     "previewRequest": "Talebi önizle"
   },
   "liveOrders": {
+    "wooHealth": {
+      "title": "WooCommerce sorgulama kayıtları",
+      "scope": "Yalnızca kayıtlı sorgulama verileri görüntülenir. Bu panel WooCommerce’e bağlanmaz ve izlemenin çalıştığını doğrulamaz.",
+      "refresh": "Kayıtları yenile",
+      "loading": "Kayıtlı veriler okunuyor…",
+      "unavailable": "Sorgulama kayıtlarına erişilemiyor.",
+      "notRecorded": "Kayıt yok",
+      "attempt": "Son deneme",
+      "success": "Son doğrulanmış senkronizasyon",
+      "watermark": "Kaynak verilerinin kapsadığı son tarih",
+      "readAt": "Kayıtların okunma zamanı",
+      "states": {
+        "unknown": "Güncel durum doğrulanmadı",
+        "degraded": "Kayıtlı veriler bir soruna işaret ediyor",
+        "disabled": "Sorgulama kapalı",
+        "verified": "Kayıtlı senkronizasyon verileri doğrulandı"
+      },
+      "reasons": {
+        "monitorMissing": "Bağımsız bir izleme kaydı yok.",
+        "monitorStale": "Son izleme kaydı güncel değil.",
+        "workerStale": "Son işlem etkinliği kaydı güncel değil.",
+        "successStale": "Son doğrulanmış senkronizasyon güncel değil.",
+        "sourceStale": "Kaynak verileri güncel değil.",
+        "evidenceMissing": "Gerekli kayıtlar eksik.",
+        "coverageIncomplete": "Kaynak verileri eksik.",
+        "outcomeUnproven": "Son denemenin sonucu doğrulanmadı.",
+        "recordedFailure": "Bir hata kaydedildi ancak bu kayıt son denemenin sonucunu doğrulamaz.",
+        "authenticationRejected": "Kimlik doğrulama reddedildi.",
+        "rateLimited": "Kaynağın istek sınırına ulaşıldı.",
+        "malformedContract": "Kaynak geçersiz bir yanıt verdi.",
+        "inconsistent": "Kayıtlı veriler tutarsız veya desteklenmiyor.",
+        "workerDisabled": "Sorgulama işlemi kapalı."
+      }
+    },
     "source": "Web sitesi, Prom.ua ve Rozetka siparişleri",
     "readOnly": "Salt okunur",
     "loading": "Siparişler yükleniyor…",

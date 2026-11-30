@@ -1,3 +1,4 @@
+import { WooPollingHealth } from './woo-polling-health';
 import { DataQuality } from '../../shared/data-quality';
 import { Router } from '@angular/router';
 import { Auth } from '../../core/auth';
@@ -65,7 +66,7 @@ const DESC_FIRST: readonly SortColumn[] = ['createdAt', 'itemCount', 'total'];
 // Live, read-only store and marketplace orders with filter chips, sortable headers, pagination and expandable order details.
 @Component({
   selector: 'crm-orders',
-  imports: [DataQuality, FormsModule, Icon, CrmTable, ToneBadge],
+  imports: [DataQuality, FormsModule, Icon, CrmTable, ToneBadge, WooPollingHealth],
   templateUrl: './orders.html',
   host: { class: 'block w-full' },
 })
@@ -73,6 +74,10 @@ export class Orders {
   private readonly taskPreview = inject(TaskData);
   private readonly router = inject(Router);
   private readonly auth = inject(Auth);
+  protected readonly showWooPollingHealth = computed(() => {
+    const user = this.auth.user();
+    return user?.status === 'active' && !user.passwordSetupRequired && (user.isRoot || user.roles.includes('administrator'));
+  });
   protected readonly taskCopy = computed(() => TRANSLATIONS[this.locale.language()].tasks);
   protected createTask(order: Pick<OrderRow, 'id' | 'number' | 'source' | 'account' | 'origin'>): void {
     this.taskPreview.orderDraft.set({ id: order.id, number: order.number, source: order.origin ?? order.source, ...(order.account ? { account: order.account } : {}) });
