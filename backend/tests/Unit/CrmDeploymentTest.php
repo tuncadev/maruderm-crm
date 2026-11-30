@@ -3,6 +3,8 @@
 namespace Tests\Unit;
 
 use App\CrmDeployment;
+use App\Models\User;
+use App\Notifications\PasswordSetupNotification;
 use App\OrderMirror;
 use App\SourceIdentity;
 use Illuminate\Support\Facades\DB;
@@ -19,12 +21,16 @@ class CrmDeploymentTest extends TestCase
             config(['app.crm_instance' => 'maruderm', 'database.default' => 'mysql',
                 'database.connections.mysql.database' => $database, 'order-sync.database' => $database]);
 
+            $appUrl = config('app.url');
+            $callbackUrl = config('order-sync.backend_url');
             $cookie = config('session.cookie');
             $prefix = config('cache.prefix');
             CrmDeployment::boot();
             OrderMirror::assertDatabase();
 
             $this->assertSame(hash('sha256', json_encode(['maruderm', 'mysql', $database])), SourceIdentity::instance());
+            $this->assertSame($appUrl, config('app.url'));
+            $this->assertSame($callbackUrl, config('order-sync.backend_url'));
             $this->assertSame($cookie, config('session.cookie'));
             $this->assertSame($prefix, config('cache.prefix'));
         }
@@ -55,6 +61,20 @@ class CrmDeploymentTest extends TestCase
         }
     }
 
+    public function test_password_link_and_order_callback_use_only_the_standalone_origin(): void
+    {
+        $this->configureStandalone('second-store', 'second_store_crm');
+        config(['app.url' => 'https://CRM.second-store.example.test:443/',
+            'order-sync.backend_url' => 'https://crm.second-store.example.test',
+            'order-sync.backend_urls' => ['local' => 'https://crm.maruderm.local']]);
+        CrmDeployment::boot();
+
+        $recipient = new User(['email' => 'staff@example.test']);
+        $link = (new PasswordSetupNotification('fixture-token'))->resetUrl($recipient);
+        $this->assertSame('https://crm.second-store.example.test/password/set#token=fixture-token&email=staff%40example.test', $link);
+        $this->assertSame('https://crm.second-store.example.test', config('order-sync.backend_url'));
+    }
+
     /** @return iterable<string, array{array<string, mixed>}> */
     public static function unsafeConfiguration(): iterable
     {
@@ -70,6 +90,15 @@ class CrmDeploymentTest extends TestCase
         yield 'reused previous keys' => [['app.previous_keys' => ['old-test-key']]];
         yield 'alternate cache database connection' => [['cache.stores.database.connection' => 'external']];
         yield 'alternate session database connection' => [['session.connection' => 'external']];
+        yield 'missing explicit callback' => [['order-sync.backend_url' => null]];
+        yield 'missing or insecure app URL' => [['app.url' => 'http://localhost']];
+        yield 'inherited pilot app URL' => [['app.url' => 'https://crm.maruderm.local']];
+        yield 'inherited pilot callback URL' => [['order-sync.backend_url' => 'https://crm.maruderm.com.ua']];
+        yield 'same pilot origin for both settings' => [['app.url' => 'https://CRM.Maruderm.com.ua:443/', 'order-sync.backend_url' => 'https://CRM.Maruderm.com.ua:443/']];
+        yield 'standalone origins disagree' => [['order-sync.backend_url' => 'https://crm.other-store.example.test']];
+        yield 'standalone origin ports disagree' => [['order-sync.backend_url' => 'https://crm.second-store.example.test:8443']];
+        yield 'matching path-bearing URLs' => [['app.url' => 'https://crm.second-store.example.test/tenant', 'order-sync.backend_url' => 'https://crm.second-store.example.test/tenant']];
+        yield 'matching credential-bearing URLs' => [['app.url' => 'https://user:pass@crm.second-store.example.test/', 'order-sync.backend_url' => 'https://user:pass@crm.second-store.example.test/']];
         yield 'shared queue' => [['queue.default' => 'redis']];
     }
 
@@ -98,6 +127,7 @@ class CrmDeploymentTest extends TestCase
     {
         config([
             'crm-deployment.profile' => 'standalone', 'app.crm_instance' => $id,
+            'app.url' => 'https://crm.'.$id.'.example.test', 'order-sync.backend_url' => 'https://crm.'.$id.'.example.test',
             'crm-deployment.standalone_database' => $database, 'database.default' => 'mysql',
             'database.connections.mysql.database' => $database, 'database.connections.mysql.url' => null,
             'database.connections.mysql.username' => 'fixture_user', 'database.connections.mysql.password' => 'fixture_password',

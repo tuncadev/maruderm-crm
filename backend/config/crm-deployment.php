@@ -6,6 +6,7 @@ return [
     'standalone_brand_name' => env('CRM_BRAND_NAME'),
     'standalone_brand_logo' => env('CRM_BRAND_LOGO_URL'),
     'maruderm' => [
+        'reserved_domains' => ['maruderm.com.ua', 'maruderm.local', 'maruderm.dev', 'maruderm.test', 'maruderm.next', 'maruderm.sale'],
         'databases' => ['local' => 'maruderm_crm', 'production' => 'citymody_crm'],
         'branding_graphql_field' => 'marudermSiteChrome',
         'keycrm_sms' => [

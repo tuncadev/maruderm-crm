@@ -41,6 +41,12 @@ final class CrmDeployment
             throw new RuntimeException('CRM deployment requires a supported profile and a distinct instance identifier.');
         }
 
+        $appOrigin = self::standaloneHttpsOrigin(config('app.url'));
+        $callbackOrigin = self::standaloneHttpsOrigin(config('order-sync.backend_url'));
+        if ($appOrigin === null || $callbackOrigin !== $appOrigin) {
+            throw new RuntimeException('A standalone CRM requires explicit matching non-Maruderm HTTPS app and callback origins.');
+        }
+
         self::assertDefaultDatabase();
         $username = config('database.connections.mysql.username');
         if (! is_string($username) || trim($username) === '' || strcasecmp(trim($username), 'root') === 0
@@ -66,6 +72,8 @@ final class CrmDeployment
         }
 
         config([
+            'app.url' => $appOrigin,
+            'order-sync.backend_url' => $callbackOrigin,
             'session.cookie' => 'crm-'.$instance.'-session',
             'session.domain' => null,
             'session.encrypt' => true,
@@ -74,5 +82,30 @@ final class CrmDeployment
             'cache.stores.file.path' => storage_path('framework/cache/'.$instance.'/data'),
             'cache.stores.file.lock_path' => storage_path('framework/cache/'.$instance.'/locks'),
         ]);
+    }
+
+    private static function standaloneHttpsOrigin(mixed $value): ?string
+    {
+        $parts = is_string($value) && filter_var($value, FILTER_VALIDATE_URL) ? parse_url($value) : false;
+        if (! $parts || strtolower($parts['scheme'] ?? '') !== 'https'
+            || isset($parts['user']) || isset($parts['pass'])
+            || isset($parts['query']) || isset($parts['fragment'])
+            || ! in_array($parts['path'] ?? '', ['', '/'], true)) {
+            return null;
+        }
+
+        $host = strtolower($parts['host'] ?? '');
+        if (! str_contains($host, '.') || str_ends_with($host, '.') || filter_var($host, FILTER_VALIDATE_IP)
+            || ! filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
+            return null;
+        }
+        foreach (config('crm-deployment.maruderm.reserved_domains') as $domain) {
+            if ($host === $domain || str_ends_with($host, '.'.$domain)) {
+                return null;
+            }
+        }
+        $port = $parts['port'] ?? 443;
+
+        return $port > 0 ? 'https://'.$host.($port === 443 ? '' : ':'.$port) : null;
     }
 }
