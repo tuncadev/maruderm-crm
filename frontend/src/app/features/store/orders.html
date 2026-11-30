@@ -79,7 +79,7 @@
           </td>
           @if (fiscalisation()) { <td [class]="ui.td + ' text-center ' + rowEdge(order.source, 'middle')">
             <span class="inline-flex items-center justify-center gap-1">
-              @if (order.fiscal; as state) { <crm-tone-badge [label]="fiscal(state)" [tone]="fiscalTones[state]" [dot]="false" /> } @else { <span class="text-zinc-500 dark:text-zinc-400" role="img" [attr.aria-label]="live().fiscal_unknown" [title]="live().fiscal_unknown">—</span> }
+              @if (order.fiscal; as state) { <crm-tone-badge [label]="fiscal(state)" [tone]="fiscalTones[state]" [dot]="false" /> } @else if (!fiscalComplete()) { <span class="text-xs text-zinc-600 dark:text-zinc-400">{{ live().fiscal_unverified }}</span> } @else { <span class="text-zinc-500 dark:text-zinc-400" role="img" [attr.aria-label]="live().fiscal_unknown" [title]="live().fiscal_unknown">—</span> }
               @if (canLinkFiscal(order) && fiscalEditing() !== rowKey(order)) { <button type="button" class="inline-flex size-6 items-center justify-center rounded-md text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-300 dark:hover:bg-zinc-800 dark:focus-visible:outline-blue-400" [attr.aria-label]="live().fiscal_add.replace('{number}', order.number)" [title]="live().fiscal_add.replace('{number}', order.number)" (click)="startFiscal(order)"><crm-icon name="plus" class="size-4" /></button> }
             </span>
             @if (order.fiscalConfidence === 'inferred') { <span class="block pt-1 text-xs text-amber-900 dark:text-amber-200">{{ quality().inferred }}</span> }

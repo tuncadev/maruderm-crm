@@ -240,6 +240,7 @@
     "paymentState": "Ödeme durumu",
     "channel": "Kaynak",
     "fiscalisation": "Mali fiş",
+    "fiscal_unverified": "Fiş durumu doğrulanamadı",
     "fiscal_unknown": "Checkbox fiş döneminin dışında",
     "fiscal_add": "{number} numaralı siparişe Checkbox fişi ekle",
     "fiscal_code": "Fişin mali kodu",
