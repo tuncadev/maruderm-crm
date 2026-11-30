@@ -4,6 +4,8 @@
   <button type="button" [class]="ui.secondary" [disabled]="loading()" (click)="load(page())"><crm-icon name="refresh" class="size-4" />{{ live().refresh }}</button>
 </div>
 
+@if (showWooPollingHealth()) { <crm-woo-polling-health /> }
+
 @if (!fiscalComplete()) { <p role="status" class="mt-3 text-sm font-medium text-amber-900 dark:text-amber-200">{{ quality().fiscalIncomplete }}</p> }
 <section [class]="ui.card + ' mt-6 overflow-hidden'">
   <form class="flex flex-col gap-3 border-b border-zinc-200 p-4 sm:flex-row sm:items-center dark:border-zinc-800" role="search" (ngSubmit)="load(1)">
