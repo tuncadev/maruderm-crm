@@ -29,6 +29,7 @@ runs:
       shell: bash
       run: |
         npm run test:i18n
+        node --test scripts/woo-polling-health.test.mjs
         npm run build
         npm run check:backend
         python3 -m unittest discover -s deploy/tests -p 'test_*.py'
