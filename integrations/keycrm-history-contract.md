@@ -39,3 +39,11 @@ Maintain a capability worksheet per required family/account: **verified, partial
 ## Offline evidence
 
 From the backend directory run: vendor/bin/phpunit tests/Unit/KeyCrmHistoryMigrationContractTest.php. The fixture covers durable checkpoints, replay, older periods, overlapping account IDs, signed amounts and separate currencies, original file digests, restored timeline recall, redacted aggregate reports and explicit capability blockers. It uses only temporary SQLite and synthetic records. It does not attest to real KeyCRM coverage, archive security controls, supported production workflows or migration readiness.
+
+### Blank capability worksheet and offline check
+
+The test-only worksheet factory is in backend/tests/Fixtures/SyntheticHistoryCapabilityWorksheet.php. Call its blank method with synthetic account aliases to generate one unverified row per required family/account. The required scope is supplied separately to the blocker check, so a missing row is not silently waived. Fill a verified row only after evidence covers the lifetime including archived states (and original bytes for attachments), and an independent count or monetary control from a different reference, method, and observer agrees.
+
+The offline checker cross-checks references against a separately supplied evidence catalog keyed by opaque fixture IDs. Catalog records bind account, family, scope end, method, observer, count, and the relevant lifetime/attachment evidence or signed currency controls. It rejects absent evidence, copied controls, count mismatches, missing rows and invalid amounts. Tests pass only on registered synthetic evidence; even a structurally valid real worksheet would still require review of genuine evidence, not just labels or references. Do not paste customer data, links, or secrets into this worksheet.
+
+Run from backend: vendor/bin/phpunit tests/Unit/KeyCrmHistoryCapabilityWorksheetTest.php.
