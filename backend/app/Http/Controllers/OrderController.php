@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\EvaOrders;
+use App\IntegrationHealth;
+use App\IntegrationHealthEvidence;
 use App\IntegrationStatus;
 use App\KastaOrders;
 use App\OrderInsights;
+use App\OrderMirror;
 use App\OrderOverview;
 use App\OrderReport;
 use App\OrderTable;
@@ -167,6 +170,24 @@ class OrderController extends Controller
         $this->authorizeReader($request);
 
         return response()->json(['items' => $status->all()]);
+    }
+
+    public function woocommercePollingHealth(Request $request, OrderMirror $mirror): JsonResponse
+    {
+        $this->authorizeReader($request);
+        try {
+            $enabled = $mirror->enabled();
+            $state = $enabled ? $mirror->storedPollingState() : null;
+            $maximumAge = (int) config('order-sync.stale_seconds');
+            // The request is a local observation, not a heartbeat from an independent monitor.
+            $evidence = IntegrationHealthEvidence::fromWooSyncState($enabled, $state, monitorObservedAt: null);
+            $receipt = (new IntegrationHealth($maximumAge, $maximumAge, $maximumAge, $maximumAge))
+                ->classify($evidence, CarbonImmutable::now('UTC'));
+
+            return response()->json(['scope' => 'woocommerce_polling', ...$receipt]);
+        } catch (Throwable) {
+            return response()->json(['code' => 'polling_health_unavailable'], 503);
+        }
     }
 
     private function authorizeReader(Request $request): void

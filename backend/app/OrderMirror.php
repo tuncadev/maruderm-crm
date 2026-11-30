@@ -44,6 +44,14 @@ class OrderMirror
         return CommerceSyncState::firstOrCreate(['scope' => $this->scope()])->refresh();
     }
 
+    /** Look up existing polling evidence for the current source; never initialize a cursor on a staff read. */
+    public function storedPollingState(): ?CommerceSyncState
+    {
+        self::assertDatabase();
+
+        return CommerceSyncState::find($this->scope());
+    }
+
     public function metadata(): array
     {
         self::assertDatabase();
